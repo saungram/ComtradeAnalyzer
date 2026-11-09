@@ -79,8 +79,8 @@
         .theme-btn:hover { background-color: var(--input-bg) !important; }
         
         .header-stats { display: flex; gap: 10px; align-items: center; font-family: monospace; font-size: 1em; }
-        .t1-display { color: #ef4444; font-weight: bold; }
-        .t2-display { color: #3b82f6; font-weight: bold; }
+        .t1-display { color: #ec4899; font-weight: bold; }
+        .t2-display { color: #06b6d4; font-weight: bold; }
         .delta-display { color: #eab308; font-weight: bold; padding: 4px 8px; background: var(--table-bg); border-radius: 4px; border: 1px solid var(--border-color); }
 
         .main-container { position: relative; flex-grow: 1; display: flex; flex-direction: column; }
@@ -177,10 +177,15 @@
         
         @media print {
             @page { size: landscape; margin: 10mm; }
+            :root {
+                --axis-color: #000000 !important;
+            }
             html, body { background-color: #ffffff !important; color: #000000 !important; height: auto !important; margin: 0 !important; padding: 0 !important; overflow: visible !important; }
             
             .action-box { visibility: hidden !important; }
             .control-panel, .drop-overlay, .modal, .color-picker, .resizer { display: none !important; }
+            
+            .print-hide { display: none !important; }
             
             /* Enforce Separate Pages */
             .print-new-page {
@@ -239,7 +244,9 @@
 				flex-direction: column !important;
 			}
             
-            #row-D {
+            #digital-cursor-table-container { display: none !important; }
+			
+			#row-D {
 				display: block !important; 
 				break-inside: auto !important; 
 				page-break-inside: auto !important;
@@ -282,8 +289,8 @@
 			
             .group-title-input { color: #000 !important; border: none !important; padding: 0 !important; margin: 0 !important; }
             canvas { max-width: 100% !important; }
-            .val-t1 { color: #ef4444 !important; }
-            .val-t2 { color: #3b82f6 !important; }
+            .val-t1 { color: #ec4899 !important; }
+            .val-t2 { color: #06b6d4 !important; }
 
             /* Content selection toggles */
             body.print-hide-analog .chart-row[id^="row-A-"],
@@ -311,8 +318,8 @@
         <div class="print-info-item"><div class="print-info-label">Signal Frequency</div><div class="print-info-value" id="pc-sig-freq">--</div></div>
         <div class="print-info-item"><div class="print-info-label">Sampling Frequency</div><div class="print-info-value" id="pc-samp-freq">--</div></div>
         <div class="print-info-item" style="grid-column: span 2;"><div class="print-info-label">Trigger Time</div><div class="print-info-value" id="pc-trig-time">--</div></div>
-        <div class="print-info-item"><div class="print-info-label">Cursor 1 Time (T1)</div><div class="print-info-value" id="pc-cursor1" style="color: #ef4444;">--</div></div>
-        <div class="print-info-item"><div class="print-info-label">Cursor 2 Time (T2)</div><div class="print-info-value" id="pc-cursor2" style="color: #3b82f6;">--</div></div>
+        <div class="print-info-item"><div class="print-info-label">Cursor 1 Time (T1)</div><div class="print-info-value" id="pc-cursor1" style="color: #ec4899;">--</div></div>
+        <div class="print-info-item"><div class="print-info-label">Cursor 2 Time (T2)</div><div class="print-info-value" id="pc-cursor2" style="color: #06b6d4;">--</div></div>
         <div class="print-info-item" style="grid-column: span 2;"><div class="print-info-label">Cursor Time Difference (&Delta;T)</div><div class="print-info-value" id="pc-delta" style="color: #d97706;">--</div></div>
         <div class="print-info-item"><div class="print-info-label">Record Duration</div><div class="print-info-value" id="pc-duration">--</div></div>
         <div class="print-info-item"><div class="print-info-label">Scaling Mode</div><div class="print-info-value" id="pc-scale">--</div></div>
@@ -583,7 +590,7 @@
             <div class="vis-item"><input type="checkbox" id="printOptAnalog" checked><label for="printOptAnalog">Analog & Math Traces</label></div>
             <div class="vis-item"><input type="checkbox" id="printOptDigital" checked><label for="printOptDigital">Digital Event Chart</label></div>
             <div class="vis-item"><input type="checkbox" id="printOptTiming" checked><label for="printOptTiming">Digital Signal Timing Table</label></div>
-            <div class="vis-item"><input type="checkbox" id="printOptSoe" checked><label for="printOptSoe">Sequence of Events Table</label></div>
+            <div class="vis-item"><input type="checkbox" id="printOptSoe" checked><label for="printOptSoe">Sequence of Events</label></div>
             <div style="display: flex; gap: 10px; margin-top: 20px;">
                 <button id="execPrintBtn" class="btn-default" style="flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px;">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
@@ -645,7 +652,9 @@
     let globalIsCentered = false;
 
     let cursor1 = null, cursor2 = null; 
-    let activeDragCursor = null, lastActiveCursor = 1; 
+    let activeDragCursor = null, lastActiveCursor = 1;
+	let clickedDigitalSignalIndex = null;
+	let clickedDigitalSignalName = '--';
     let isSyncing = false; let syncPending = false; let cursorUpdatePending = false;
     let digitalVisible = true;
     let isBoxZoomActive = false;
@@ -778,6 +787,8 @@
     });
 
     document.getElementById('execPrintBtn').addEventListener('click', () => {
+        const originalTitle = document.title;
+        document.title = "Comtrade Analysis Report";
         const hideAnalog = !document.getElementById('printOptAnalog').checked;
         const hideDigital = !document.getElementById('printOptDigital').checked;
         const hideTiming = !document.getElementById('printOptTiming').checked;
@@ -790,6 +801,7 @@
 
         document.getElementById('printModal').style.display = 'none';
         window.print();
+        document.title = originalTitle;
     });
 
     function isNameTaken(proposedName, ignoreGroupIdx = -1) {
@@ -930,7 +942,7 @@
             const sel = document.getElementById(id); sel.innerHTML = '';
             cfgData.analogs.forEach((ch, i) => {
                 if(ch.deleted || ch.name === 'AFC Frequency') return;
-                const opt = document.createElement('option'); opt.value = i; opt.textContent = `CH${ch.index}: ${ch.name}`; sel.appendChild(opt); 
+                const opt = document.createElement('option'); opt.value = i; opt.textContent = ` ${ch.name}`; sel.appendChild(opt); 
             });
         });
     }
@@ -949,7 +961,7 @@
             const sel = document.getElementById(id); sel.innerHTML = '';
             cfgData.analogs.forEach((ch, i) => {
                 if(ch.deleted || groupedChannels.has(i) || ch.name === 'AFC Frequency') return;
-                const opt = document.createElement('option'); opt.value = i; opt.textContent = `CH${ch.index}: ${ch.name}`; sel.appendChild(opt); 
+                const opt = document.createElement('option'); opt.value = i; opt.textContent = ` ${ch.name}`; sel.appendChild(opt); 
             });
         });
         const gSig1 = document.getElementById('gSig1'); if (gSig1.options.length > 0) gSig1.dispatchEvent(new Event('change'));
@@ -1079,7 +1091,7 @@
         cfgData.analogs.forEach((ch, i) => {
             if (!ch.deleted && ch.name !== 'AFC Frequency') { if (op === 'S') { if (getUnitClass(ch.units) === 'V') validS1.push(i); } else { validS1.push(i); } }
         });
-        validS1.forEach(i => { const opt = document.createElement('option'); opt.value = i; opt.textContent = `CH${cfgData.analogs[i].index}: ${cfgData.analogs[i].name}`; sig1.appendChild(opt); });
+        validS1.forEach(i => { const opt = document.createElement('option'); opt.value = i; opt.textContent = ` ${cfgData.analogs[i].name}`; sig1.appendChild(opt); });
         
         if (validS1.length === 0) return;
         if (validS1.includes(parseInt(curr1))) sig1.value = curr1; else sig1.value = validS1[0];
@@ -1095,7 +1107,7 @@
                 else { validS2.push(i); }
             }
         });
-        validS2.forEach(i => { const opt = document.createElement('option'); opt.value = i; opt.textContent = `CH${cfgData.analogs[i].index}: ${cfgData.analogs[i].name}`; sig2.appendChild(opt); });
+        validS2.forEach(i => { const opt = document.createElement('option'); opt.value = i; opt.textContent = ` ${cfgData.analogs[i].name}`; sig2.appendChild(opt); });
         if (validS2.length > 0) { if (validS2.includes(parseInt(curr2))) sig2.value = curr2; else sig2.value = validS2[0]; }
     }
 
@@ -1178,8 +1190,9 @@
         let groupedChannels = new Set(); customGroups.forEach(g => { g.indices.forEach(idx => groupedChannels.add(idx)); });
         let html = `<div class="section-header"><h4 style="margin:0;">Individual Signals</h4><div><button onclick="toggleAllVis('analogs', true)" class="btn-action btn-small">All</button><button onclick="toggleAllVis('analogs', false)" class="btn-danger btn-small">None</button></div></div>`;
         cfgData.analogs.forEach((ch, i) => {
-            if (ch.deleted || groupedChannels.has(i)) return; 
-            html += `<div class="vis-item"><input type="checkbox" id="visA_${i}" ${!ch.hidden ? 'checked' : ''} onchange="toggleVisibility('row-A-', ${i}, this.checked);"><label for="visA_${i}">CH${ch.index}: ${ch.name}</label></div>`;
+            if (ch.deleted || groupedChannels.has(i)) return;
+            const cleanName = ch.name.replace(/\(\s*\)/g, '').replace(/CH\d+/i, '').trim();
+            html += `<div class="vis-item"><input type="checkbox" id="visA_${i}" ${!ch.hidden ? 'checked' : ''} onchange="toggleVisibility('row-A-', ${i}, this.checked);"><label for="visA_${i}">${cleanName}</label></div>`;
         });
         body.innerHTML += html; document.getElementById('visModal').style.display = 'flex';
     });
@@ -1708,7 +1721,7 @@
         cfgData.analogs.forEach((ch, i) => { 
             if (ch.deleted || ch.name === 'AFC Frequency') return; 
             const cleanName = ch.name.replace(/\(\s*\)/g, '').replace(/CH\d+/i, '').trim(); 
-            const opt = document.createElement('option'); opt.value = i; opt.textContent = `CH${ch.index}: ${cleanName}`; afcSelect.appendChild(opt); 
+            const opt = document.createElement('option'); opt.value = i; opt.textContent = ` ${cleanName}`; afcSelect.appendChild(opt); 
         });
         if (Array.from(afcSelect.options).some(o => o.value === currentAfc)) afcSelect.value = currentAfc; else afcSelect.value = "-1";
 
@@ -1717,7 +1730,7 @@
         cfgData.analogs.forEach((ch, i) => { 
             if (ch.deleted || ch.name === 'AFC Frequency') return; 
             const cleanName = ch.name.replace(/\(\s*\)/g, '').replace(/CH\d+/i, '').trim(); 
-            const opt = document.createElement('option'); opt.value = i; opt.textContent = `CH${ch.index}: ${cleanName}`; refSelect.appendChild(opt); 
+            const opt = document.createElement('option'); opt.value = i; opt.textContent = ` ${cleanName}`; refSelect.appendChild(opt); 
         });
         if (Array.from(refSelect.options).some(o => o.value === currentRef)) refSelect.value = currentRef; else refSelect.value = "-1";
 
@@ -1786,7 +1799,7 @@
         id: 'cursorRenderer',
         afterDraw: chart => {
             const ctx = chart.ctx, xAxis = chart.scales.x;
-            [ {val: cursor1, color: '#ef4444'}, {val: cursor2, color: '#3b82f6'} ].forEach(c => {
+            [ {val: cursor1, color: '#ec4899'}, {val: cursor2, color: '#06b6d4'} ].forEach(c => {
                 if (c.val !== null && c.val >= xAxis.min && c.val <= xAxis.max) {
                     const xPixel = xAxis.getPixelForValue(c.val); ctx.save(); ctx.beginPath(); ctx.moveTo(xPixel, chart.scales.y.top); ctx.lineTo(xPixel, chart.scales.y.bottom);
                     ctx.lineWidth = 1.5; ctx.strokeStyle = c.color; ctx.stroke(); ctx.restore(); 
@@ -1880,7 +1893,7 @@
         actionBox.appendChild(btnAC); actionBox.appendChild(hideBtn); actionBox.appendChild(deleteBtn); tableSec.appendChild(actionBox);
         
         const tableWrapper = document.createElement('div'); tableWrapper.style.width = '100%';
-        if (channel.isComplex) { tableWrapper.innerHTML = `<table class="stats-table"><tr><th>Parameter</th><th style="color: #ef4444;">C1</th><th style="color: #3b82f6;">C2</th></tr><tr><td>Mag</td><td id="c1-magC-${idx}" class="val-t1">--</td><td id="c2-magC-${idx}" class="val-t2">--</td></tr><tr><td>Angle</td><td id="c1-angC-${idx}" class="val-t1">--</td><td id="c2-angC-${idx}" class="val-t2">--</td></tr><tr><td>Real</td><td id="c1-realC-${idx}" class="val-t1">--</td><td id="c2-realC-${idx}" class="val-t2">--</td></tr><tr><td>Imag</td><td id="c1-imagC-${idx}" class="val-t1">--</td><td id="c2-imagC-${idx}" class="val-t2">--</td></tr></table>`; } 
+        if (channel.isComplex) { tableWrapper.innerHTML = `<table class="stats-table"><tr><th>Parameter</th><th style="color: #ec4899;">C1</th><th style="color: #06b6d4;">C2</th></tr><tr><td>Mag</td><td id="c1-magC-${idx}" class="val-t1">--</td><td id="c2-magC-${idx}" class="val-t2">--</td></tr><tr><td>Angle</td><td id="c1-angC-${idx}" class="val-t1">--</td><td id="c2-angC-${idx}" class="val-t2">--</td></tr><tr><td>Real</td><td id="c1-realC-${idx}" class="val-t1">--</td><td id="c2-realC-${idx}" class="val-t2">--</td></tr><tr><td>Imag</td><td id="c1-imagC-${idx}" class="val-t1">--</td><td id="c2-imagC-${idx}" class="val-t2">--</td></tr></table>`; } 
         else { tableWrapper.innerHTML = `<table class="stats-table"><tr><th>Parameter</th><th style="color: #ef4444;">C1</th><th style="color: #3b82f6;">C2</th></tr><tr><td>Inst</td><td id="c1-inst-${idx}" class="val-t1">--</td><td id="c2-inst-${idx}" class="val-t2">--</td></tr><tr><td>RMS</td><td id="c1-rms-${idx}" class="val-t1">--</td><td id="c2-rms-${idx}" class="val-t2">--</td></tr><tr><td>Fund Mag</td><td id="c1-mag-${idx}" class="val-t1">--</td><td id="c2-mag-${idx}" class="val-t2">--</td></tr><tr><td>Phase Ang</td><td id="c1-pha-${idx}" class="val-t1">--</td><td id="c2-pha-${idx}" class="val-t2">--</td></tr></table>`; }
         tableSec.appendChild(tableWrapper); row.appendChild(canvasSec); row.appendChild(tableSec); document.getElementById('workspaceContainer').appendChild(row);
 
@@ -2028,7 +2041,7 @@
         const actionBox = document.createElement('div'); 
         actionBox.className = 'action-box';
         
-        let currentDigitalFilter = 'CHANGING'; // Default active mode
+        let currentDigitalFilter = 'CHANGING';
         const btnC = document.createElement('button'); btnC.className = 'icon-btn'; btnC.style.fontWeight = 'bold'; btnC.style.fontFamily = 'monospace'; btnC.textContent = 'Δ'; btnC.title = 'Show State Changing Signals Only';
         const btnA = document.createElement('button'); btnA.className = 'icon-btn'; btnA.style.fontWeight = 'bold'; btnA.style.fontFamily = 'monospace'; btnA.textContent = 'A'; btnA.title = 'Show Active Signals Only (Has 1s)';
         const btnI = document.createElement('button'); btnI.className = 'icon-btn'; btnI.style.fontWeight = 'bold'; btnI.style.fontFamily = 'monospace'; btnI.textContent = 'I'; btnI.title = 'Show Inactive Signals Only (Always 0)';
@@ -2081,8 +2094,8 @@
                         grid: { display: true, color: 'rgba(128,128,128,0.1)' }, 
                         ticks: { 
                             stepSize: 2, 
-                            autoSkip: false,
-							labelOffset: 25, // required for bottom alignment
+                            autoSkip: false, 
+                            labelOffset: 25, 
                             color: getTextColor(),
                             font: { family: 'monospace', size: 11 }
                         },
@@ -2286,7 +2299,6 @@
         if (!digitalVisible || cfgData.numD === 0) return;
         
         let allEvents = [];
-        
         cfgData.digitals.forEach((dCh, ch) => {
             const arr = digitalData[ch];
             const len = arr.length;
@@ -2294,27 +2306,23 @@
             
             let startIndex = -1;
             for (let i = 0; i < len; i++) {
-                if (arr[i] === 1) { 
-                    startIndex = i; 
-                    break; 
-                }
+                if (arr[i] === 1) { startIndex = i; break; }
             }
             
             if (startIndex !== -1) {
                 let currentState = 1;
-                allEvents.push({ t: timeData[startIndex], state: 1, name: sigName });
+                allEvents.push({ t: timeData[startIndex], state: 1, name: sigName, ch: ch });
                 
                 for (let i = startIndex + 1; i < len; i++) {
                     if (arr[i] !== currentState) {
                         currentState = arr[i];
-                        allEvents.push({ t: timeData[i], state: currentState, name: sigName });
+                        allEvents.push({ t: timeData[i], state: currentState, name: sigName, ch: ch });
                     }
                 }
             }
         });
 
         if (allEvents.length === 0) return;
-        
         allEvents.sort((a, b) => a.t - b.t);
 
         const row = document.createElement('div');
@@ -2350,25 +2358,42 @@
         header.appendChild(actionBox);
         row.appendChild(header);
 
+        //const bodyContainer = document.createElement('div');
+        //bodyContainer.style.display = 'flex';
+        //bodyContainer.style.width = '100%';
+		
+		const bodyContainer = document.createElement('div');
+        bodyContainer.style.display = 'flex';
+        bodyContainer.style.flexWrap = 'wrap';
+        bodyContainer.style.gap = '20px';
+        bodyContainer.style.width = '100%';
+        bodyContainer.style.alignItems = 'flex-start';
+
         const tableWrapper = document.createElement('div');
+        //tableWrapper.style.width = '100%';
+		tableWrapper.style.flex = '1';
         tableWrapper.style.overflowX = 'auto';
-        tableWrapper.style.width = '100%';
-        tableWrapper.style.marginTop = '10px';
         tableWrapper.style.border = '1px solid var(--border-color)';
         tableWrapper.style.borderRadius = '6px';
 
         const table = document.createElement('table');
         table.className = 'stats-table chron-table';
+        // Changed to max-content to size columns dynamically based on cell text length
         table.style.width = 'max-content'; table.style.border = 'none'; table.style.margin = '0';
         
+        let currentSoeRefMs = 0; 
+
         table.innerHTML = `
             <thead>
                 <tr>
-                    <th style="position: sticky; top: 0; z-index: 2;">Event No.</th>
+                    <th style="position: sticky; top: 0; z-index: 2;">Event</th>
                     <th style="position: sticky; top: 0; z-index: 2;">Absolute Timestamp</th>
-                    <th style="position: sticky; top: 0; z-index: 2;">Time Rel. to Trigger (ms)</th>
+                    <th style="position: sticky; top: 0; z-index: 2;">Time to Trigger (ms)</th>
+                    <th style="position: sticky; top: 0; z-index: 2; background-color: rgba(14, 165, 233, 0.1);">Relative Time (ms)</th>
                     <th style="text-align: left; position: sticky; top: 0; z-index: 2;">Signal Name</th>
-                    <th style="position: sticky; top: 0; z-index: 2;">State</th>
+                    <th style="position: sticky; top: 0; z-index: 2; min-width: 60px;">State</th>
+                    <th class="print-hide" style="position: sticky; top: 0; z-index: 2; color: #ec4899; min-width: 60px;">C1</th>
+                    <th class="print-hide" style="position: sticky; top: 0; z-index: 2; color: #06b6d4; min-width: 60px;">C2</th>
                 </tr>
             </thead>
         `;
@@ -2384,20 +2409,43 @@
                 if (currentSoeFilter === 'LOW' && ev.state !== 0) return;
 
                 const isAlt = (count - 1) % 2 !== 0;
-                const bgCell = isAlt ? 'rgba(128, 128, 128, 0.1)' : 'transparent';
+                let bgCell = isAlt ? 'rgba(128, 128, 128, 0.1)' : 'transparent';
                 const relTimeMs = ev.t * (timeUnit === 's' ? 1000 : 1);
+                const newRelTimeMs = relTimeMs - currentSoeRefMs;
+                
+                if (relTimeMs === currentSoeRefMs && currentSoeRefMs !== 0) { bgCell = 'rgba(14, 165, 233, 0.2)'; }
+
                 const absTimeStr = getAbsoluteTimeStr(cfgData.triggerTimeStr, relTimeMs);
                 const stateStr = ev.state === 1 ? '<span style="color:#ef4444; font-weight:bold;">High</span>' : '<span style="color:#10b981; font-weight:bold;">Low</span>';
 
-                tbodyHTML += `<tr style="background-color: ${bgCell};">
+                let dispName = ev.name;
+                if (dispName.length > 64) dispName = '...' + dispName.slice(-61);
+
+                // Add data-ch to identify the channel for cursor updates
+                tbodyHTML += `<tr style="background-color: ${bgCell}; cursor: pointer;" data-time="${relTimeMs}" data-ch="${ev.ch}" class="soe-row" title="Click to highlight cursors and set time ref">
                     <td>${count++}</td>
                     <td style="font-family: monospace;">${absTimeStr}</td>
-                    <td style="font-family: monospace;">${relTimeMs.toFixed(3)}</td>
-                    <td style="text-align: left; font-family: monospace;">${ev.name}</td>
+                    <td style="font-family: monospace; text-align: right;">${relTimeMs.toFixed(3)}</td>
+                    <td style="font-family: monospace; font-weight: bold; color: var(--primary-color); text-align: right;">${newRelTimeMs.toFixed(3)}</td>
+                    <td style="text-align: left; font-family: monospace;" title="${ev.name}"><bdo dir="ltr">${dispName}</bdo></td>
                     <td>${stateStr}</td>
+                    <td class="print-hide soe-c1" data-ch="${ev.ch}" style="color: #ec4899;">--</td>
+                    <td class="print-hide soe-c2" data-ch="${ev.ch}" style="color: #06b6d4;">--</td>
                 </tr>`;
             });
             tbody.innerHTML = tbodyHTML;
+
+            tbody.querySelectorAll('.soe-row').forEach(row => {
+                row.addEventListener('click', function() {
+                    currentSoeRefMs = parseFloat(this.getAttribute('data-time'));
+                    window.clickedDigitalSignalIndex = parseInt(this.getAttribute('data-ch'));
+                    renderSOETable(); 
+                    if (!cursorUpdatePending) {
+                        cursorUpdatePending = true;
+                        requestAnimationFrame(() => { updateCursors(); cursorUpdatePending = false; });
+                    }
+                });
+            });
         };
 
         const updateSoeButtons = () => {
@@ -2410,15 +2458,16 @@
 
         btnExport.onclick = () => {
             if (typeof XLSX === 'undefined') { alert('Excel export library is still loading. Please try again in a moment.'); return; }
-            let ws_data = [["Event No.", "Absolute Timestamp", "Time Rel. to Trigger (ms)", "Signal Name", "State"]];
+            let ws_data = [["Event", "Absolute Timestamp", "Time to Trigger (ms)", "Relative Time (ms)", "Signal Name", "State"]];
             let count = 1;
             allEvents.forEach(ev => {
                 if (currentSoeFilter === 'HIGH' && ev.state !== 1) return;
                 if (currentSoeFilter === 'LOW' && ev.state !== 0) return;
                 const relTimeMs = ev.t * (timeUnit === 's' ? 1000 : 1);
+                const newRelTimeMs = relTimeMs - currentSoeRefMs;
                 const absTimeStr = getAbsoluteTimeStr(cfgData.triggerTimeStr, relTimeMs);
                 const stateStr = ev.state === 1 ? 'High' : 'Low';
-                ws_data.push([count++, absTimeStr, relTimeMs.toFixed(3), ev.name, stateStr]);
+                ws_data.push([count++, absTimeStr, relTimeMs.toFixed(3), newRelTimeMs.toFixed(3), ev.name, stateStr]);
             });
             const ws = XLSX.utils.aoa_to_sheet(ws_data);
             const wb = XLSX.utils.book_new();
@@ -2428,9 +2477,15 @@
 
         renderSOETable();
         tableWrapper.appendChild(table);
-        row.appendChild(tableWrapper);
         
+        bodyContainer.appendChild(tableWrapper);
+        row.appendChild(bodyContainer);
         document.getElementById('workspaceContainer').appendChild(row);
+
+        if (!cursorUpdatePending) {
+            cursorUpdatePending = true;
+            requestAnimationFrame(() => { updateCursors(); cursorUpdatePending = false; });
+        }
     }
 
     function getIndexForTime(t) {
@@ -2528,6 +2583,22 @@
                     document.getElementById(`c1-inst-${cIdx}`).textContent = inst1.toFixed(3) + suffix; document.getElementById(`c2-inst-${cIdx}`).textContent = inst2.toFixed(3) + suffix; document.getElementById(`c1-rms-${cIdx}`).textContent = rms1.toFixed(3) + suffix; document.getElementById(`c2-rms-${cIdx}`).textContent = rms2.toFixed(3) + suffix; document.getElementById(`c1-mag-${cIdx}`).textContent = fMag1.toFixed(3) + suffix; document.getElementById(`c2-mag-${cIdx}`).textContent = fMag2.toFixed(3) + suffix; document.getElementById(`c1-pha-${cIdx}`).textContent = p1.toFixed(2) + '°'; document.getElementById(`c2-pha-${cIdx}`).textContent = p2.toFixed(2) + '°';
                 }
             }
+        }
+
+        // Update SOE Table Cursor Values
+        if (cfgData.numD > 0 && digitalVisible && cursor1 !== null && cursor2 !== null && idx1 >= 0 && idx2 >= 0) {
+            document.querySelectorAll('.soe-c1').forEach(el => {
+                const ch = parseInt(el.getAttribute('data-ch'));
+                const val = digitalData[ch][idx1];
+                el.textContent = val === 1 ? 'High' : 'Low';
+                el.style.fontWeight = (ch === window.clickedDigitalSignalIndex) ? 'bold' : 'normal';
+            });
+            document.querySelectorAll('.soe-c2').forEach(el => {
+                const ch = parseInt(el.getAttribute('data-ch'));
+                const val = digitalData[ch][idx2];
+                el.textContent = val === 1 ? 'High' : 'Low';
+                el.style.fontWeight = (ch === window.clickedDigitalSignalIndex) ? 'bold' : 'normal';
+            });
         }
     }
 
