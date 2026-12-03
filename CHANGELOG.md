@@ -1,0 +1,114 @@
+# Changelog
+
+All notable changes to Comtrade Analyzer. Versions follow `MAJOR.MINOR.PATCH`: a new minor number for new features, a new patch number for fixes only.
+
+## [1.10.0] - 2026-12-03
+
+### Added
+- Desktop: a names button on the Digital Event Chart switches the signal names between the right (lined up with the analog charts, long names shortened) and the left (full names). The choice is kept when the page is refreshed.
+- Desktop: resting the mouse on a digital signal name shows the full name.
+
+## [1.9.1] - 2026-12-03
+
+### Fixed
+- Phones held sideways now get the phone layout. Wider phones in landscape were getting the desktop layout before.
+- On phones, an up or down swipe over a chart, including over the digital signal names, always scrolls the page and no longer pans the chart. Only a sideways swipe pans.
+
+## [1.9.0] - 2026-12-03
+
+### Changed
+- Desktop: the Digital Event Chart shows signal names on the right, in the same column as the analog value tables, so its time axis lines up exactly with the analog charts above and the cursors and zoom window fall in the same place. Long names are shortened from the front to fit. Phones and printouts keep the names on the left.
+
+## [1.8.2] - 2026-12-03
+
+### Fixed
+- Signal Timing and Sequence of Events now use the same text style: times, timestamps and signal names in the same fixed-width font at the same size, so the two tables match.
+
+## [1.8.1] - 2026-12-03
+
+### Fixed
+- Print: each analog or group chart is now drawn to end level with the value tables beside it, and is sized for the printed page so its text stays readable. Rows whose tables are too tall for one page keep the previous layout.
+
+## [1.8.0] - 2026-12-03
+
+### Added
+- Opens DAT files in the COMTRADE 2013 BINARY32 (32-bit) and FLOAT32 formats.
+- Records with several sample rates, or timed only by the DAT timestamps, now get a correct time axis. They are shown on one even time grid at the highest rate.
+
+### Fixed
+- COMTRADE 1991 dates (mm/dd/yy) are read correctly, and 1991 exports write dates in that format.
+- 2013 exports now include the time-zone and time-quality lines. The record's own values are kept when it has them.
+- Channel, signal and group names from the file are shown as plain text and can no longer be read as HTML.
+
+### Changed
+- Changing a setting is much faster on large records. The file is decoded once instead of on every change, and the phasor calculation no longer slows down with longer windows (a 200,000-sample record went from about 12 s to under 0.5 s per change, with identical results).
+
+## [1.7.1] - 2026-12-02
+
+### Fixed
+- Chart.js is now loaded at a fixed version (4.6.2) instead of "latest", so a future Chart.js release can't change or break the charts without warning.
+
+## [1.7.0] - 2026-12-02
+
+### Added
+- Desktop: rest the mouse on an analog chart and the curve nearest to it shows its value, unit and time, with a dot on the curve.
+- Desktop: setting, hovering on or dragging a time cursor shows its time in a label at the bottom of the cursor line.
+
+## [1.6.0] - 2026-12-02
+
+### Changed
+- Desktop charts: left-click and drag zooms to the dragged area, and right-click and drag pans the charts. A plain left or right click still sets C1 or C2. To move a cursor by dragging, press on its line; the mouse pointer changes to a sideways arrow there.
+- The Box Zoom button is no longer shown on desktop. Phones keep it, along with touch panning and pinch zoom.
+
+## [1.5.0] - 2026-12-02
+
+### Changed
+- Value tables beside analog and complex charts are more compact: shorter rows, smaller text and shading on every second row, like the other tables.
+- Table text and the C1/C2 headings use colours that stay readable in both dark and light themes.
+- Numbers in the value tables and signal names in Signal Timing now match the size of the text around them.
+- Sequence of Events: clicking a row highlights only that row, not every event with the same time.
+- Phone view: value tables are hidden until you tap the table button on that chart, so the charts follow one after another.
+
+### Added
+- Signal Timing: a **Δt (ms)** column after each pair of event columns shows the time between the two events.
+
+## [1.4.0] - 2026-12-02
+
+### Added
+- Vertical axis labels on analog and complex charts, chosen from the signal's unit, for example "Current (A/kA)" or "Voltage (V/kV)". When the type can't be identified, only the unit is shown in brackets.
+
+### Changed
+- Math traces: for `*` and `/`, the Result Unit field starts blank. If it is left empty, a pop-up asks for the unit instead of using "calc".
+- Arrow keys and other editing keys now work normally in every text field.
+
+## [1.3.0] - 2026-12-02
+
+### Added
+- Phone-friendly layout for screens up to 768px wide; the desktop view is unchanged.
+  - Settings in a three-column grid, larger tool buttons, and an upload box and pop-ups that fit the screen.
+  - Each chart sits above its values, with a bottom bar showing T1, T2 and ΔT and a C1/C2 switch for which cursor a tap moves.
+  - Swipe up and down to scroll, swipe sideways to pan a chart, and pinch to zoom.
+
+## [1.2.0] - 2026-12-01
+
+### Fixed
+- Printing no longer produces blank or nearly blank pages.
+- 3-phase power used the wrong current for phase B.
+- Math traces, groups and the reference angle now keep pointing at the right signals after signals are deleted.
+- Sequence of Events absolute times could be off by one second.
+- Export timestamps were wrong, and very long records could crash the export.
+- Signal Timing and Sequence of Events now appear correctly after hiding and showing digital signals.
+- A group can no longer contain the same signal twice.
+
+## [1.1.0] - 2026-12-01
+
+### Added
+- The open record is kept when the browser page is refreshed. Closing and reopening the browser starts on the upload page.
+- **Home** button (replaces Close Record) returns to the upload page, with a pop-up in the app's own style.
+- **Save & Go Home** option in the Home pop-up.
+- Escape closes any open pop-up.
+- In Chrome and Edge, the save dialog opens in the folder the record came from.
+
+## [1.0.0]
+
+- The version before these changes.
