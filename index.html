@@ -80,6 +80,10 @@
         
         .header-stats { display: flex; gap: 10px; align-items: center; font-family: monospace; font-size: 1em; }
         .t1-display { color: #ec4899; font-weight: bold; }
+        /* T1 / T2 time fields: a box like the ΔT box, in the cursor's colour */
+        .header-stats .cursor-time-input { font: inherit; color: inherit; background: var(--table-bg); border: 1px solid currentColor; border-radius: 4px; width: 8ch; min-width: 0; max-width: none; padding: 3px 6px; text-align: right; outline: none; box-sizing: content-box; cursor: text; }
+        .header-stats .cursor-time-input:hover { border-color: var(--text-main); }
+        .header-stats .cursor-time-input:focus { box-shadow: 0 0 0 2px rgba(14, 165, 233, 0.35); }
         .t2-display { color: #06b6d4; font-weight: bold; }
         .delta-display { color: #eab308; font-weight: bold; padding: 4px 8px; background: var(--table-bg); border-radius: 4px; border: 1px solid var(--border-color); }
 
@@ -133,13 +137,19 @@
         .stats-table th { background: var(--table-th); font-weight: bold; position: sticky; top: 0; }
         .stats-table th:first-child, .stats-table td:first-child { width: 30%; background: var(--table-td); font-weight: bold; text-align: left; color: var(--text-muted); }
         .stats-table th:nth-child(2), .stats-table td:nth-child(2), .stats-table th:nth-child(3), .stats-table td:nth-child(3) { width: 35%; }
-        .val-t1, .val-t2 { font-family: monospace, monospace; } /* doubled name stops browsers shrinking monospace text */
+        .val-t1, .val-t2, .val-d { font-family: monospace, monospace; } /* doubled name stops browsers shrinking monospace text */
 
         /* Value tables beside analog/complex charts: compact rows, striped like the other tables, theme-aware colours */
-        :root { --c1-head: #f87171; --c2-head: #60a5fa; --c1c-head: #f472b6; --c2c-head: #22d3ee; }
-        body.light-theme { --c1-head: #dc2626; --c2-head: #2563eb; --c1c-head: #db2777; --c2c-head: #0891b2; }
+        :root { --c1-head: #f87171; --c2-head: #60a5fa; --c1c-head: #f472b6; --c2c-head: #22d3ee; --c12-head: #eab308; }
+        body.light-theme { --c1-head: #dc2626; --c2-head: #2563eb; --c1c-head: #db2777; --c2c-head: #0891b2; --c12-head: #a16207; }
         .stats-table.analog-stats { font-size: 0.75em; }
-        .stats-table.analog-stats th, .stats-table.analog-stats td { padding: 2px 8px; line-height: 1.3; }
+        .stats-table.analog-stats th, .stats-table.analog-stats td { padding: 2px 6px; line-height: 1.3; }
+        .stats-table.analog-stats th:first-child, .stats-table.analog-stats td:first-child { width: 24%; }
+        .stats-table.analog-stats th:nth-child(n+2), .stats-table.analog-stats td:nth-child(n+2) { width: 25.33%; }
+        /* rows grow with the chart when it is made taller (see addResizer) */
+        .stats-table.analog-stats th, .stats-table.analog-stats tbody td { padding-top: calc(2px + var(--row-pad, 0px)); padding-bottom: calc(2px + var(--row-pad, 0px)); }
+        /* the Parameter heading is shaded like the C1 and C2 headings */
+        .stats-table.analog-stats th:first-child { background: var(--table-th); }
         .stats-table.analog-stats td { color: var(--text-main); }
         .stats-table.analog-stats td:first-child { color: var(--text-main); }
         .stats-table.analog-stats tbody tr:nth-child(even) td { background: rgba(128, 128, 128, 0.12); }
@@ -147,6 +157,7 @@
         .stats-table.analog-stats th.c2-head { color: var(--c2-head); }
         .stats-table.analog-stats th.c1c-head { color: var(--c1c-head); }
         .stats-table.analog-stats th.c2c-head { color: var(--c2c-head); }
+        .stats-table.analog-stats th.c12-head { color: var(--c12-head); }
         
         /* Signal Timing Table overrides */
         .stats-table.soe-table { width: max-content; table-layout: auto; border-collapse: collapse; margin: 0; }
@@ -195,6 +206,7 @@
         body.print-prep .chart-row:not(#row-D) .canvas-container { flex-grow: 0; }
         body.print-prep .table-section > div:not(.action-box) { max-height: none !important; overflow: visible !important; }
         
+        .print-dig-pages { display: none; }
         @media print {
             @page { size: landscape; margin: 10mm; }
             :root {
@@ -329,6 +341,18 @@
             /*    A very tall digital chart is shrunk to fit one page instead of leaving a blank page before it. */
             #row-D .canvas-container { height: auto !important; }
             #row-D .canvas-container canvas { width: 100% !important; height: auto !important; max-height: 175mm !important; object-fit: contain; object-position: left top; }
+            /*    With many signals the digital chart is printed as several page-sized pictures instead (see printDigitalPages). */
+            body.print-dig-split #row-D .canvas-container { display: none !important; }
+            .print-dig-pages { display: block !important; }
+            .print-dig-page { display: block; width: 100%; height: auto; max-height: 172mm; object-fit: contain; object-position: left top; break-inside: avoid; page-break-inside: avoid; }
+            .print-dig-page + .print-dig-page { break-before: page; page-break-before: always; }
+            /* Signal Timing and Sequence of Events: smaller text and tighter rows and columns on paper */
+            #row-SignalTiming .stats-table, #row-Chronological-SOE .stats-table { font-size: 7.5pt !important; }
+            #row-SignalTiming .stats-table th, #row-SignalTiming .stats-table td,
+            #row-Chronological-SOE .stats-table th, #row-Chronological-SOE .stats-table td { padding: 1px 5px !important; line-height: 1.2 !important; min-width: 0 !important; }
+            #row-SignalTiming .stats-table td span, #row-Chronological-SOE .stats-table td span { font-size: inherit !important; }
+            #row-SignalTiming .chart-header, #row-Chronological-SOE .chart-header { min-height: 0 !important; height: auto !important; margin-bottom: 3px !important; }
+            #row-SignalTiming > div:not(.chart-header) { margin-top: 0 !important; }
             /* 3. A row with more value tables than fit on one page may continue on the next page. */
             .chart-row.print-tall { break-inside: auto !important; page-break-inside: auto !important; }
             /* 4. Traces hidden in Views & Visibility are not printed (they used to print as empty frames). */
@@ -341,14 +365,40 @@
         /* Desktop hover read-outs: value of the nearest analog curve, and the time of a cursor being set or moved */
         .hover-readout { position: fixed; z-index: 950; pointer-events: none; display: none; background: var(--surface-color); color: var(--text-main);
             border: 1px solid var(--border-color); border-radius: 4px; padding: 3px 7px; font-size: 12px; font-family: monospace, monospace; white-space: nowrap; box-shadow: 0 2px 6px rgba(0,0,0,0.3); }
+        /* multi-line value read-out: time on top, then one line per signal; the nearest signal is highlighted */
+        .hover-readout.hover-values { padding: 4px 6px; }
+        .hover-values .hv-time { color: var(--text-main); font-size: 13px; font-weight: bold; padding: 1px 4px 4px; margin-bottom: 3px; border-bottom: 1px solid var(--border-color); }
+        .hover-values .hv-time-lbl { color: var(--primary-color); margin-right: 6px; }
+        .hover-values .hv-row { display: grid; grid-template-columns: 10px auto auto; column-gap: 8px; align-items: center; padding: 1px 4px; border-radius: 3px; opacity: 0.8; }
+        .hover-values .hv-row.hv-near { opacity: 1; font-weight: bold; background: rgba(128, 128, 128, 0.22); }
+        .hover-values .hv-sw { width: 10px; height: 10px; border-radius: 2px; }
+        .hover-values .hv-val { text-align: right; }
+        /* the signal selected on the Digital Event Chart is highlighted and bold in Signal Timing */
+        #row-SignalTiming tr.dig-sel td, #row-SignalTiming tr.dig-sel td span { font-weight: bold; }
+        #row-SignalTiming tr.dig-sel td { background-color: rgba(14, 165, 233, 0.2) !important; } /* same highlight as the selected Sequence of Events row */
         .hover-dot { position: fixed; z-index: 949; pointer-events: none; display: none; width: 8px; height: 8px; margin: -5px 0 0 -5px; border-radius: 50%; border: 1px solid var(--surface-color); }
         @media print { .hover-readout, .hover-dot { display: none !important; } }
         /* Desktop: dragging on a chart always box-zooms, so the Box Zoom button is only needed on phones */
         #boxZoomBtn { display: none; }
+        /* Desktop top bar: every control is the same height (32px), sits on the same line as the setting boxes,
+           and uses the same font and text size. (Phones keep their own larger layout below.) */
+        @media screen and (min-width: 769px) and (hover: hover), screen and (min-width: 769px) and (pointer: fine), screen and (min-width: 769px) and (min-height: 501px) {
+            .control-panel { align-items: flex-end; padding-bottom: 11px; }
+            .header-left, .header-center, .header-right { align-items: flex-end; }
+            .control-panel .control-group { gap: 5px; }
+            .control-panel select { font-family: inherit; font-size: 13px; height: 32px; box-sizing: border-box; padding: 0 6px; }
+            .control-panel .toggle-container { height: 32px; box-sizing: border-box; align-items: stretch; }
+            .control-panel .toggle-container label { display: flex; align-items: center; padding: 0 11px; font-size: 13px; }
+            .control-panel .tool-btn { width: 32px; height: 32px; }
+            .control-panel .header-stats { font-family: inherit; font-size: 13px; font-variant-numeric: tabular-nums; align-items: center; height: 32px; }
+            .control-panel .t1-display, .control-panel .t2-display { font-weight: 600; display: flex; align-items: center; gap: 4px; }
+            .control-panel .header-stats .cursor-time-input { font-weight: 600; height: 32px; box-sizing: border-box; padding: 0 8px; width: calc(8ch + 16px); }
+            .control-panel .delta-display { font-weight: 600; height: 32px; box-sizing: border-box; display: flex; align-items: center; padding: 0 10px; }
+            .control-panel .theme-btn { width: 32px; height: 32px; box-sizing: border-box; }
+        }
         /* Phone layout: narrow screens, and phones held in landscape (touch screen, short height) */
         @media screen and (max-width: 768px), screen and (hover: none) and (pointer: coarse) and (max-height: 500px) {
             #boxZoomBtn { display: flex; }
-            .dig-names-btn { display: none !important; }
             .phone-only { display: flex; }
             body { padding-bottom: 56px; }   /* room for the cursor bar fixed at the bottom */
 
@@ -366,6 +416,7 @@
             .header-right { position: fixed; left: 0; right: 0; bottom: 0; z-index: 900; min-width: 0; justify-content: space-between;
                 padding: 8px 10px calc(8px + env(safe-area-inset-bottom)); background: var(--surface-color); border-top: 1px solid var(--border-color); gap: 8px; }
             .header-stats { gap: 8px; font-size: 0.8em; flex-wrap: wrap; min-width: 0; }
+            .header-stats .cursor-time-input { width: 7.5ch; padding: 2px 4px; }
             .delta-display { padding: 2px 6px; }
             .tap-cursor-toggle { gap: 0; border: 1px solid var(--border-color); border-radius: 6px; overflow: hidden; flex-shrink: 0; }
             .tap-cursor-toggle button { border-radius: 0; box-shadow: none; padding: 8px 12px; background: var(--input-bg); color: var(--text-muted); transform: none; font-size: 0.85em; }
@@ -468,8 +519,8 @@
             <button type="button" data-cursor="1" class="active">C1</button><button type="button" data-cursor="2">C2</button>
         </div>
         <div class="header-stats">
-            <div class="t1-display" id="headerTime1">T1: --</div>
-            <div class="t2-display" id="headerTime2">T2: --</div>
+            <div class="t1-display" id="headerTime1">T1: <input type="text" inputmode="decimal" class="cursor-time-input" id="t1Input" value="--" title="Type a time for cursor C1 and press Enter" autocomplete="off" spellcheck="false"> <span class="cursor-time-unit">--</span></div>
+            <div class="t2-display" id="headerTime2">T2: <input type="text" inputmode="decimal" class="cursor-time-input" id="t2Input" value="--" title="Type a time for cursor C2 and press Enter" autocomplete="off" spellcheck="false"> <span class="cursor-time-unit">--</span></div>
             <div class="delta-display" id="headerDeltaTime">&Delta;T: --</div>
         </div>
         <button id="themeToggleBtn" class="theme-btn" title="Toggle Light/Dark Theme">
@@ -807,14 +858,52 @@
 	let clickedDigitalSignalName = '--';
     let isSyncing = false; let syncPending = false; let cursorUpdatePending = false;
     let digitalVisible = true;
-    let digitalNamesLeft = false; // desktop: true shows digital signal names on the left at full length
+    let digitalSelectedCh = null; // digital signal picked on the Digital Event Chart (drawn bold)
+    let soeSelectSignal = null;   // set by the Sequence of Events table
+    // Show the Digital Event Chart's selected signal in the tables below it
+    // A click anywhere outside the Digital Event Chart clears the selection. A click on a Sequence of Events row
+    // keeps that row's own selection (it only clears the chart's).
+    document.addEventListener('mousedown', (e) => {
+        if (digitalSelectedCh === null || e.button !== 0) return;
+        const dc = charts.find(c => c.canvas && c.canvas.closest('#row-D'));
+        if (dc && e.target === dc.canvas) return;
+        digitalSelectedCh = null;
+        if (dc) { styleDigitalSelection(dc); dc.update('none'); }
+        applyDigitalSelectionToTables(!(e.target.closest && e.target.closest('.soe-row')));
+    });
+    function applyDigitalSelectionToTables(selectInSoe) {
+        document.querySelectorAll('#row-SignalTiming tr[data-ch]').forEach(tr => tr.classList.toggle('dig-sel', digitalSelectedCh !== null && +tr.dataset.ch === digitalSelectedCh));
+        if (selectInSoe && soeSelectSignal) soeSelectSignal(digitalSelectedCh);
+        if (!cursorUpdatePending) { cursorUpdatePending = true; requestAnimationFrame(() => { updateCursors(); cursorUpdatePending = false; }); }
+    }
     let isBoxZoomActive = false;
     let savedZoom = null;
     
     const defaultColors = ['#a855f7', '#06b6d4', '#ef4444', '#3b82f6', '#f59e0b', '#10b981', '#ec4899', '#eab308'];
     const phaseColors = ['#ef4444', '#eab308', '#3b82f6'];
 
+    // Dragging a chart taller also makes its table rows taller by the same proportion as the chart's plot area
+    // (the part inside the axes), up to 1.5 times their normal height; the chart itself can keep growing.
+    // Rows only grow into room the chart has made: tables taller than the chart would stretch it, making the
+    // chart grow faster than the drag.
+    const ROW_GROW_MAX = 1.5;
     function addResizer(container) {
+        let baseHeight = 0, basePlot = 0; // the chart's height and plot-area height before it was first dragged
+        const growRows = (h) => {
+            const row = container.closest('.chart-row'); if (!row) return;
+            const tr = row.querySelector('.analog-stats tbody tr'); if (!tr) return;
+            const wrap = tr.closest('.table-section > div'); if (!wrap) return;
+            if (!row.dataset.rowNaturalH) {
+                row.style.setProperty('--row-pad', '0px'); const h0 = tr.getBoundingClientRect().height; if (!h0) return;
+                row.dataset.rowNaturalH = h0; row.dataset.tablesNaturalH = wrap.scrollHeight; row.dataset.tableRows = wrap.querySelectorAll('tr').length;
+            }
+            const nat = parseFloat(row.dataset.rowNaturalH), tables0 = parseFloat(row.dataset.tablesNaturalH), nRows = parseInt(row.dataset.tableRows) || 1;
+            // the axes, labels and margins keep their size, so the plot area grows by as many pixels as the chart
+            const kPlot = basePlot > 0 ? 1 + (h - baseHeight) / basePlot : h / baseHeight;
+            const kFit = 1 + (h - tables0) / (nRows * nat);
+            const k = Math.min(ROW_GROW_MAX, Math.max(1, Math.min(kPlot, kFit)));
+            row.style.setProperty('--row-pad', ((k - 1) * nat / 2).toFixed(2) + 'px');
+        };
         const resizer = document.createElement('div');
         resizer.className = 'resizer';
         container.appendChild(resizer);
@@ -822,12 +911,15 @@
         resizer.addEventListener('mousedown', (e) => {
             e.preventDefault();
             startY = e.clientY;
-            startHeight = container.getBoundingClientRect().height;
+            const cs0 = getComputedStyle(container), padV = parseFloat(cs0.paddingTop) + parseFloat(cs0.paddingBottom);
+            startHeight = container.getBoundingClientRect().height - padV; // style.height sets the height inside the padding
+            if (!baseHeight) { baseHeight = startHeight + padV; const ch = Chart.getChart(container.querySelector('canvas')); basePlot = ch && ch.chartArea ? ch.chartArea.bottom - ch.chartArea.top : 0; }
             document.body.style.cursor = 'ns-resize';
             
             const doDrag = (e) => {
                 const newHeight = Math.max(80, startHeight + e.clientY - startY);
                 container.style.height = newHeight + 'px';
+                growRows(newHeight + padV);
             };
             
             const stopDrag = () => {
@@ -884,6 +976,45 @@
         document.querySelectorAll('[data-print-orig-width]').forEach(cont => { cont.style.width = cont.dataset.printOrigWidth; delete cont.dataset.printOrigWidth; });
         charts.forEach(c => c.resize());
         document.querySelectorAll('.chart-row.print-tall').forEach(row => row.classList.remove('print-tall'));
+    }
+
+    // For printing, the digital chart is drawn as one picture per page, every one with its own time axis. Each page
+    // is filled with as many signals as fit (PRINT_DIG_PAGE_PX tall at PRINT_DIG_W wide is about a landscape page)
+    // and the rest go on the next page; the last picture is only as tall as its signals. (A long chart used to be
+    // shrunk to one unreadable page, and a chart taller than the page left a blank page behind it.)
+    const PRINT_DIG_ROW_PX = 20, PRINT_DIG_W = 1100, PRINT_DIG_PAGE_PX = 690, PRINT_DIG_AXIS_PX = 66;
+    function printDigitalPages() {
+        clearDigitalPages();
+        const row = document.getElementById('row-D'); if (!row || row.style.display === 'none' || document.body.classList.contains('print-hide-digital')) return;
+        const d = charts.find(c => c.canvas && c.canvas.closest('#row-D')); if (!d) return;
+        const numVis = d.data.datasets.length; if (!numVis) return;
+        const cont = d.canvas.parentElement; // d.options is rebuilt on every update, so it is read afresh each time
+        const orig = { w: cont.style.width, h: cont.style.height, min: d.options.scales.y.min, max: d.options.scales.y.max, off: d.options.scales.y.ticks.labelOffset };
+        const pages = document.createElement('div'); pages.className = 'print-dig-pages';
+        const perPage = Math.max(1, Math.floor((PRINT_DIG_PAGE_PX - PRINT_DIG_AXIS_PX) / PRINT_DIG_ROW_PX));
+        cont.style.width = PRINT_DIG_W + 'px';
+        for (let a = 0; a < numVis; a += perPage) {
+            const n = Math.min(perPage, numVis - a); // signals a .. a+n-1, counted from the top
+            cont.style.height = (n * PRINT_DIG_ROW_PX + PRINT_DIG_AXIS_PX) + 'px';
+            d.options.scales.y.min = (numVis - a - n) * 2 - 0.5; d.options.scales.y.max = (numVis - 1 - a) * 2 + 1.5;
+            d.resize(); d.update('none');
+            // each name sits beside the middle of its trace (one y unit below its tick) at this row height
+            d.options.scales.y.ticks.labelOffset = Math.abs(d.scales.y.getPixelForValue(0) - d.scales.y.getPixelForValue(1)); d.update('none');
+            // copied onto a canvas (not an <img>): it is ready at once, so it is already there when the browser
+            // takes the page for printing (a picture still loading printed as a blank page)
+            const cv = document.createElement('canvas'); cv.className = 'print-dig-page'; cv.width = d.canvas.width; cv.height = d.canvas.height;
+            cv.style.aspectRatio = cv.width + ' / ' + cv.height; // keeps the printed picture's shape (height: auto alone did not for a short one)
+            const cx = cv.getContext('2d'); cx.fillStyle = '#ffffff'; cx.fillRect(0, 0, cv.width, cv.height); cx.drawImage(d.canvas, 0, 0);
+            pages.appendChild(cv);
+        }
+        cont.style.width = orig.w; cont.style.height = orig.h; d.options.scales.y.min = orig.min; d.options.scales.y.max = orig.max; d.options.scales.y.ticks.labelOffset = orig.off;
+        d.resize(); d.update('none');
+        cont.parentNode.insertBefore(pages, cont.nextSibling);
+        document.body.classList.add('print-dig-split');
+    }
+    function clearDigitalPages() {
+        document.querySelectorAll('.print-dig-pages').forEach(el => el.remove());
+        document.body.classList.remove('print-dig-split');
     }
 
     window.addEventListener('beforeprint', () => {
@@ -949,9 +1080,11 @@
             chart.resize();
             chart.update('none');
         });
+        printDigitalPages();
     });
 
     window.addEventListener('afterprint', () => {
+        clearDigitalPages();
         restorePrintLayout();
         if (document.body.dataset.revertDark === 'true') {
             document.body.classList.remove('light-theme');
@@ -1688,6 +1821,7 @@
     }
 
     function parseFiles(restoreState = null) {
+        digitalSelectedCh = null;
         const cfgLines = filesLoaded.cfg.split('\n').map(l => l.trim().replace(/\r/g, ''));
         const firstLineParts = cfgLines[0].split(','); 
         const is1991 = firstLineParts.length < 3 || (firstLineParts[2].trim() !== '1999' && firstLineParts[2].trim() !== '2013');
@@ -1800,7 +1934,7 @@
         return {
             recordSavedAt: filesLoaded.savedAt || null,
             virtualSignals: virtualSignals, customGroups: customGroups, colorMap: colorMap, globalIsComplexMap: globalIsComplexMap,
-            hiddenAnalogs: cfgData.analogs.map(ch => ch.hidden), deletedAnalogs: cfgData.originalAnalogs.map(ch => ch.deleted || false), digitalVisible: digitalVisible, digitalNamesLeft: digitalNamesLeft,
+            hiddenAnalogs: cfgData.analogs.map(ch => ch.hidden), deletedAnalogs: cfgData.originalAnalogs.map(ch => ch.deleted || false), digitalVisible: digitalVisible,
             triggerTimeStr: cfgData.triggerTimeStr, startTimeSec: cfgData.startTimeSec,
             controls: { scalingMode: document.querySelector('input[name="scalingMode"]:checked').value, calcMethod: sel('calcMethodSelect'), afcSource: sel('afcSourceSelect'), rmsWindow: sel('rmsWindowSelect'), fftWindow: sel('fftWindowSelect'), refAngle: sel('refAngleSelect') },
             zoom: zoom, cursor1: cursor1, cursor2: cursor2,
@@ -1815,7 +1949,7 @@
 
     function applyWorkspaceState(state) {
         virtualSignals = state.virtualSignals || []; customGroups = state.customGroups || []; colorMap = state.colorMap || {};
-        globalIsComplexMap = state.globalIsComplexMap || {}; digitalVisible = state.digitalVisible ?? true; digitalNamesLeft = !!state.digitalNamesLeft;
+        globalIsComplexMap = state.globalIsComplexMap || {}; digitalVisible = state.digitalVisible ?? true;
         if (state.hiddenAnalogs) state.hiddenAnalogs.forEach((h, i) => { if (cfgData.analogs[i]) cfgData.analogs[i].hidden = h; if (cfgData.originalAnalogs[i]) cfgData.originalAnalogs[i].hidden = h; });
         if (state.deletedAnalogs) state.deletedAnalogs.forEach((d, i) => { if (cfgData.originalAnalogs[i]) cfgData.originalAnalogs[i].deleted = d; });
         if (state.triggerTimeStr) cfgData.triggerTimeStr = state.triggerTimeStr;
@@ -2345,10 +2479,12 @@
         });
         cfgData.analogs.forEach((ch, idx) => { if (!ch.deleted && !groupedChannels.has(idx)) { const cleanName = ch.name.replace(/\(\s*\)/g, '').replace(/CH\d+/i, '').trim(); createChartRow(ch, idx, cleanName); } });
         
+        soeSelectSignal = null;
         if (cfgData.numD > 0) {
             createDigitalChartRow();
             createSignalTimingRow();
             createChronologicalSOERow();
+            if (digitalSelectedCh !== null) applyDigitalSelectionToTables(true);
         }
         
         if (!preserveZoom) {
@@ -2373,6 +2509,11 @@
         id: 'cursorRenderer',
         afterDraw: chart => {
             const ctx = chart.ctx, xAxis = chart.scales.x;
+            // Trigger time (relative time 0): permanent dashed line in the text colour (black, light grey on the dark theme), drawn under the cursors
+            if (0 >= xAxis.min && 0 <= xAxis.max) {
+                const tx = xAxis.getPixelForValue(0); ctx.save(); ctx.beginPath(); ctx.setLineDash([6, 4]); ctx.moveTo(tx, chart.scales.y.top); ctx.lineTo(tx, chart.scales.y.bottom);
+                ctx.lineWidth = 1.5; ctx.strokeStyle = getTextColor(); ctx.stroke(); ctx.restore();
+            }
             [ {val: cursor1, color: '#ec4899'}, {val: cursor2, color: '#06b6d4'} ].forEach(c => {
                 if (c.val !== null && c.val >= xAxis.min && c.val <= xAxis.max) {
                     const xPixel = xAxis.getPixelForValue(c.val); ctx.save(); ctx.beginPath(); ctx.moveTo(xPixel, chart.scales.y.top); ctx.lineTo(xPixel, chart.scales.y.bottom);
@@ -2406,31 +2547,36 @@
     const hideTimeTip = () => { clearTimeout(timeTipTimer); timeTip.style.display = 'none'; };
     window.addEventListener('scroll', () => { hideValueTip(); hideTimeTip(); }, true);
 
-    // Value of the analog curve closest (vertically) to the mouse, at the mouse's time
+    // Values at the mouse's time, shown when the mouse rests near a curve: the time on the first line, then one
+    // line per signal on the chart (one for a single chart, one per signal for a group), with the curve closest
+    // to the mouse highlighted and marked with a dot.
     function showNearestValue(chart, e) {
         const xs = chart.scales.x, ys = chart.scales.y, a = chart.chartArea;
         if (e.offsetX < a.left || e.offsetX > a.right || e.offsetY < a.top || e.offsetY > a.bottom) return;
-        const t = xs.getValueForPixel(e.offsetX); let best = null;
+        const t = xs.getValueForPixel(e.offsetX); let best = null; const rows = [];
         chart.data.datasets.forEach((ds, di) => {
             if (ds.unit === undefined || !chart.isDatasetVisible(di)) return;
             const pts = ds._data || ds.data; if (!pts || !pts.length) return;
             let lo = 0, hi = pts.length - 1;
             while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (pts[mid].x < t) lo = mid; else hi = mid; }
             const pt = Math.abs(pts[lo].x - t) <= Math.abs(pts[hi].x - t) ? pts[lo] : pts[hi];
+            const row = { ds, pt }; rows.push(row);
             if (!isFinite(pt.y)) return;
             const d = Math.abs(ys.getPixelForValue(pt.y) - e.offsetY);
-            if (d <= HOVER_MAX_PX && (!best || d < best.d)) best = { d, pt, ds };
+            if (d <= HOVER_MAX_PX && (!best || d < best.d)) best = { d, pt, ds, row };
         });
         if (!best) return;
         const r = chart.canvas.getBoundingClientRect();
         const px = r.left + xs.getPixelForValue(best.pt.x), py = r.top + ys.getPixelForValue(best.pt.y);
-        const v = Math.abs(best.pt.y) >= 1000 ? best.pt.y.toFixed(1) : best.pt.y.toFixed(3);
-        valueTip.textContent = `${best.ds.label ? best.ds.label + ': ' : ''}${v} ${best.ds.unit || ''}  @ ${best.pt.x.toFixed(3)} ${timeUnit}`;
+        const fmt = (y) => !isFinite(y) ? '--' : Math.abs(y) >= 1000 ? y.toFixed(1) : y.toFixed(3);
+        valueTip.classList.add('hover-values');
+        valueTip.innerHTML = `<div class="hv-time"><span class="hv-time-lbl">Time</span>${best.pt.x.toFixed(3)} ${escapeHtml(timeUnit)}</div>` + rows.map(rw =>
+            `<div class="hv-row${rw === best.row ? ' hv-near' : ''}"><span class="hv-sw" style="background:${escapeHtml(rw.ds.borderColor)}"></span><span>${escapeHtml(rw.ds.label || '')}</span><span class="hv-val">${fmt(rw.pt.y)} ${escapeHtml(rw.ds.unit || '')}</span></div>`).join('');
         valueDot.style.background = best.ds.borderColor; valueDot.style.left = px + 'px'; valueDot.style.top = py + 'px'; valueDot.style.display = 'block';
         valueTip.style.display = 'block';
         const w = valueTip.offsetWidth, h = valueTip.offsetHeight;
-        valueTip.style.left = Math.min(px + 10, window.innerWidth - w - 4) + 'px';
-        valueTip.style.top = (py - h - 10 < 4 ? py + 10 : py - h - 10) + 'px';
+        valueTip.style.left = Math.min(px + 12, window.innerWidth - w - 4) + 'px';
+        valueTip.style.top = Math.max(4, Math.min(py - h - 10 < 4 ? py + 12 : py - h - 10, window.innerHeight - h - 4)) + 'px';
     }
 
     // Time of cursor n, shown at the bottom of its line on this chart
@@ -2447,6 +2593,46 @@
         clearTimeout(timeTipTimer); if (holdMs) timeTipTimer = setTimeout(hideTimeTip, holdMs);
     }
 
+    // Absolute trigger time, shown at the bottom of the trigger line (relative time 0) on this chart
+    function showTriggerTime(chart) {
+        const xs = chart.scales.x, r = chart.canvas.getBoundingClientRect();
+        const abs = cfgData ? getAbsoluteTimeStr(cfgData.triggerTimeStr, 0) : '--';
+        timeTip.textContent = `Trigger: ${abs === '--' ? (cfgData && cfgData.triggerTimeStr) || '--' : abs}`;
+        timeTip.style.color = getTextColor(); timeTip.style.borderColor = getTextColor();
+        timeTip.style.display = 'block';
+        const w = timeTip.offsetWidth;
+        timeTip.style.left = Math.max(4, Math.min(r.left + xs.getPixelForValue(0) - w / 2, window.innerWidth - w - 4)) + 'px';
+        timeTip.style.top = (r.top + chart.chartArea.bottom + 2) + 'px';
+        clearTimeout(timeTipTimer);
+    }
+
+    // Cursors stay inside the record, and a cursor placed on a chart stays inside that chart's visible time range
+    function clampCursorTime(t, chart) {
+        if (t === null || t === undefined || isNaN(t) || !timeData.length) return t;
+        let lo = timeData[0], hi = timeData[timeData.length - 1];
+        if (chart && chart.scales && chart.scales.x) { lo = Math.max(lo, chart.scales.x.min); hi = Math.min(hi, chart.scales.x.max); }
+        return Math.min(hi, Math.max(lo, t));
+    }
+    // T1 and T2 in the top bar can be typed in. Times before the start or after the end of the record are set to
+    // the start or end; Escape puts back the current value.
+    ['t1Input', 't2Input'].forEach((id, k) => {
+        const el = document.getElementById(id); const n = k + 1;
+        const apply = () => {
+            if (!cfgData || !timeData.length) { updateCursors(); return; }
+            const v = parseFloat(el.value.replace(',', '.'));
+            if (isNaN(v)) { el.blur(); updateCursors(); return; }
+            const t = clampCursorTime(v);
+            if (n === 1) cursor1 = t; else cursor2 = t; lastActiveCursor = n;
+            el.blur(); updateCursors();
+        };
+        el.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') { e.preventDefault(); apply(); }
+            else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); const c = n === 1 ? cursor1 : cursor2; el.value = c !== null && c !== undefined ? (+c).toFixed(3) : '--'; el.blur(); }
+        });
+        el.addEventListener('change', apply);
+        el.addEventListener('focus', () => el.select());
+    });
+
     function attachDesktopMouse(canvas, chart, getXVal) {
         let press = null;
         canvas.addEventListener('mousemove', (e) => {
@@ -2454,6 +2640,7 @@
             if (cursorGrab || press) return;
             const n = cursorNear(e);
             if (n) { showCursorTime(chart, n); return; }
+            if (triggerNear(e)) { showTriggerTime(chart); return; }
             hideTimeTip();
             hoverTimer = setTimeout(() => showNearestValue(chart, e), HOVER_DELAY_MS);
         });
@@ -2462,6 +2649,11 @@
         canvas.addEventListener('wheel', () => hideValueTip());
         // Pressing on a cursor line (within CURSOR_GRAB_PX) drags that cursor instead of zooming/panning.
         const CURSOR_GRAB_PX = 6;
+        const triggerNear = (e) => {
+            const xs = chart.scales.x, ca = chart.chartArea;
+            if (!xs || 0 < xs.min || 0 > xs.max || e.offsetY < ca.top || e.offsetY > ca.bottom) return false;
+            return Math.abs(xs.getPixelForValue(0) - e.offsetX) <= CURSOR_GRAB_PX;
+        };
         const cursorNear = (e) => {
             const xs = chart.scales.x; let best = null, bestD = CURSOR_GRAB_PX + 1;
             [[1, cursor1], [2, cursor2]].forEach(([n, t]) => {
@@ -2476,12 +2668,19 @@
             const n = cursorNear(e); if (!n) return;
             e.stopImmediatePropagation(); cursorGrab = { n, canvas, button: e.button, x: e.clientX, y: e.clientY, t: getXVal(e), moved: false }; lastActiveCursor = n;
         }, true);
+        // While a cursor is held, keep following the mouse even off the chart, so it stops exactly at the edge
+        window.addEventListener('mousemove', (e) => {
+            if (!cursorGrab || cursorGrab.canvas !== canvas || e.target === canvas || !cursorGrab.moved) return;
+            const t = clampCursorTime(chart.scales.x.getValueForPixel(e.clientX - canvas.getBoundingClientRect().left), chart);
+            if (cursorGrab.n === 1) cursor1 = t; else cursor2 = t; showCursorTime(chart, cursorGrab.n);
+            if (!cursorUpdatePending) { cursorUpdatePending = true; requestAnimationFrame(() => { updateCursors(); cursorUpdatePending = false; }); }
+        });
         canvas.addEventListener('mousemove', (e) => {
             if (cursorGrab) {
                 if (cursorGrab.canvas !== canvas) return;
                 if (!cursorGrab.moved && Math.hypot(e.clientX - cursorGrab.x, e.clientY - cursorGrab.y) <= CLICK_SLOP_PX) return;
                 cursorGrab.moved = true;
-                const t = getXVal(e); if (cursorGrab.n === 1) cursor1 = t; else cursor2 = t; showCursorTime(chart, cursorGrab.n);
+                const t = clampCursorTime(getXVal(e), chart); if (cursorGrab.n === 1) cursor1 = t; else cursor2 = t; showCursorTime(chart, cursorGrab.n);
                 if (!cursorUpdatePending) { cursorUpdatePending = true; requestAnimationFrame(() => { updateCursors(); cursorUpdatePending = false; }); }
                 return;
             }
@@ -2502,7 +2701,8 @@
         canvas.addEventListener('mouseup', (e) => {
             const p = press; press = null;
             if (!p || p.button !== e.button || p.dragging) return;
-            const t = getXVal(e); activeDragCursor = null;
+            if (chart.$namesSelectOnly && (e.offsetX < chart.chartArea.left || e.offsetX > chart.chartArea.right)) return;
+            const t = clampCursorTime(getXVal(e), chart); activeDragCursor = null;
             lastActiveCursor = p.button === 0 ? 1 : 2;
             if (lastActiveCursor === 1) cursor1 = t; else cursor2 = t;
             updateCursors(); showCursorTime(chart, lastActiveCursor, 1500);
@@ -2512,9 +2712,9 @@
     }
 
     function attachCursorEvents(canvas, chart) {
-        const getXVal = (e) => chart.scales.x.getValueForPixel(e.offsetX || (e.touches && e.touches[0].clientX - canvas.getBoundingClientRect().left));
+        const getXVal = (e) => clampCursorTime(chart.scales.x.getValueForPixel(e.offsetX || (e.touches && e.touches[0].clientX - canvas.getBoundingClientRect().left)), chart);
         if (!isPhoneLayout()) { attachDesktopMouse(canvas, chart, getXVal); return; }
-        canvas.addEventListener('mousedown', (e) => { if (e.shiftKey || isBoxZoomActive) return; const t = getXVal(e); activeDragCursor = (e.button === 0) ? (isPhoneLayout() ? tapCursorTarget : 1) : 2; lastActiveCursor = activeDragCursor; if (activeDragCursor === 1) cursor1 = t; else cursor2 = t; updateCursors(); });
+        canvas.addEventListener('mousedown', (e) => { if (e.shiftKey || isBoxZoomActive) return; if (chart.$namesSelectOnly && (e.offsetX < chart.chartArea.left || e.offsetX > chart.chartArea.right)) return; const t = getXVal(e); activeDragCursor = (e.button === 0) ? (isPhoneLayout() ? tapCursorTarget : 1) : 2; lastActiveCursor = activeDragCursor; if (activeDragCursor === 1) cursor1 = t; else cursor2 = t; updateCursors(); });
         canvas.addEventListener('mousemove', (e) => { if (!activeDragCursor || e.shiftKey || isBoxZoomActive) return; const t = getXVal(e); if (activeDragCursor === 1) cursor1 = t; else cursor2 = t; if(!cursorUpdatePending) { cursorUpdatePending = true; requestAnimationFrame(() => { updateCursors(); cursorUpdatePending = false; }); } });
         canvas.addEventListener('mouseup', () => activeDragCursor = null); canvas.addEventListener('mouseleave', () => activeDragCursor = null); canvas.oncontextmenu = (e) => e.preventDefault(); 
     }
@@ -2624,8 +2824,8 @@
         actionBox.appendChild(btnAC); actionBox.appendChild(hideBtn); actionBox.appendChild(deleteBtn); tableSec.appendChild(actionBox);
         
         const tableWrapper = document.createElement('div'); tableWrapper.style.width = '100%';
-        if (channel.isComplex) { tableWrapper.innerHTML = `<table class="stats-table analog-stats"><thead><tr><th>Parameter</th><th class="c1c-head">C1</th><th class="c2c-head">C2</th></tr></thead><tbody><tr><td>Mag</td><td id="c1-magC-${idx}" class="val-t1">--</td><td id="c2-magC-${idx}" class="val-t2">--</td></tr><tr><td>Angle</td><td id="c1-angC-${idx}" class="val-t1">--</td><td id="c2-angC-${idx}" class="val-t2">--</td></tr><tr><td>Real</td><td id="c1-realC-${idx}" class="val-t1">--</td><td id="c2-realC-${idx}" class="val-t2">--</td></tr><tr><td>Imag</td><td id="c1-imagC-${idx}" class="val-t1">--</td><td id="c2-imagC-${idx}" class="val-t2">--</td></tr></tbody></table>`; } 
-        else { tableWrapper.innerHTML = `<table class="stats-table analog-stats"><thead><tr><th>Parameter</th><th class="c1-head">C1</th><th class="c2-head">C2</th></tr></thead><tbody><tr><td>Inst</td><td id="c1-inst-${idx}" class="val-t1">--</td><td id="c2-inst-${idx}" class="val-t2">--</td></tr><tr><td>RMS</td><td id="c1-rms-${idx}" class="val-t1">--</td><td id="c2-rms-${idx}" class="val-t2">--</td></tr><tr><td>Fund Mag</td><td id="c1-mag-${idx}" class="val-t1">--</td><td id="c2-mag-${idx}" class="val-t2">--</td></tr><tr><td>Phase Ang</td><td id="c1-pha-${idx}" class="val-t1">--</td><td id="c2-pha-${idx}" class="val-t2">--</td></tr></tbody></table>`; }
+        if (channel.isComplex) { tableWrapper.innerHTML = `<table class="stats-table analog-stats"><thead><tr><th>Parameter</th><th class="c1c-head">C1</th><th class="c2c-head">C2</th><th class="c12-head" title="C1 − C2: instantaneous and RMS subtracted as numbers, phasors subtracted as vectors">C1−C2</th></tr></thead><tbody><tr><td>Mag</td><td id="c1-magC-${idx}" class="val-t1">--</td><td id="c2-magC-${idx}" class="val-t2">--</td><td id="d-magC-${idx}" class="val-d">--</td></tr><tr><td>Angle</td><td id="c1-angC-${idx}" class="val-t1">--</td><td id="c2-angC-${idx}" class="val-t2">--</td><td id="d-angC-${idx}" class="val-d">--</td></tr><tr><td>Real</td><td id="c1-realC-${idx}" class="val-t1">--</td><td id="c2-realC-${idx}" class="val-t2">--</td><td id="d-realC-${idx}" class="val-d">--</td></tr><tr><td>Imag</td><td id="c1-imagC-${idx}" class="val-t1">--</td><td id="c2-imagC-${idx}" class="val-t2">--</td><td id="d-imagC-${idx}" class="val-d">--</td></tr></tbody></table>`; } 
+        else { tableWrapper.innerHTML = `<table class="stats-table analog-stats"><thead><tr><th>Parameter</th><th class="c1-head">C1</th><th class="c2-head">C2</th><th class="c12-head" title="C1 − C2: instantaneous and RMS subtracted as numbers, phasors subtracted as vectors">C1−C2</th></tr></thead><tbody><tr><td>Inst</td><td id="c1-inst-${idx}" class="val-t1">--</td><td id="c2-inst-${idx}" class="val-t2">--</td><td id="d-inst-${idx}" class="val-d">--</td></tr><tr><td>RMS</td><td id="c1-rms-${idx}" class="val-t1">--</td><td id="c2-rms-${idx}" class="val-t2">--</td><td id="d-rms-${idx}" class="val-d">--</td></tr><tr><td>Fund Mag</td><td id="c1-mag-${idx}" class="val-t1">--</td><td id="c2-mag-${idx}" class="val-t2">--</td><td id="d-mag-${idx}" class="val-d">--</td></tr><tr><td>Phase Ang</td><td id="c1-pha-${idx}" class="val-t1">--</td><td id="c2-pha-${idx}" class="val-t2">--</td><td id="d-pha-${idx}" class="val-d">--</td></tr></tbody></table>`; }
         tableSec.appendChild(tableWrapper); row.appendChild(canvasSec); row.appendChild(tableSec); document.getElementById('workspaceContainer').appendChild(row);
 
         const scale = channelScales[idx] || 1; const chartFormattedData = new Array(timeData.length); const sourceArr = channel.isComplex && channel.complexData ? channel.complexData.mag : signalData[idx];
@@ -2735,9 +2935,9 @@
         group.indices.forEach((cIdx) => {
             if(!cfgData.analogs[cIdx] || cfgData.analogs[cIdx].deleted) return; 
             const ch = cfgData.analogs[cIdx]; const cleanName = ch.name.replace(/\(\s*\)/g, '').replace(/CH\d+/i, '').trim();
-            tablesHTML += `<table class="stats-table analog-stats"><thead><tr><th colspan="3" style="font-size: 0.9em;">${escapeHtml(cleanName)} [${escapeHtml(channelMetadata[cIdx].unit)}]</th></tr><tr><th>Parameter</th><th class="c1-head">C1</th><th class="c2-head">C2</th></tr></thead><tbody>`;
-            if (ch.isComplex) { tablesHTML += `<tr><td>Mag</td><td id="c1-magC-${cIdx}" class="val-t1">--</td><td id="c2-magC-${cIdx}" class="val-t2">--</td></tr><tr><td>Angle</td><td id="c1-angC-${cIdx}" class="val-t1">--</td><td id="c2-angC-${cIdx}" class="val-t2">--</td></tr><tr><td>Real</td><td id="c1-realC-${cIdx}" class="val-t1">--</td><td id="c2-realC-${cIdx}" class="val-t2">--</td></tr><tr><td>Imag</td><td id="c1-imagC-${cIdx}" class="val-t1">--</td><td id="c2-imagC-${cIdx}" class="val-t2">--</td></tr></tbody></table>`; } 
-            else { tablesHTML += `<tr><td>Inst</td><td id="c1-inst-${cIdx}" class="val-t1">--</td><td id="c2-inst-${cIdx}" class="val-t2">--</td></tr><tr><td>RMS</td><td id="c1-rms-${cIdx}" class="val-t1">--</td><td id="c2-rms-${cIdx}" class="val-t2">--</td></tr><tr><td>Fund Mag</td><td id="c1-mag-${cIdx}" class="val-t1">--</td><td id="c2-mag-${cIdx}" class="val-t2">--</td></tr><tr><td>Phase Ang</td><td id="c1-pha-${cIdx}" class="val-t1">--</td><td id="c2-pha-${cIdx}" class="val-t2">--</td></tr></tbody></table>`; }
+            tablesHTML += `<table class="stats-table analog-stats"><thead><tr><th colspan="4" style="font-size: 0.9em;">${escapeHtml(cleanName)} [${escapeHtml(channelMetadata[cIdx].unit)}]</th></tr><tr><th>Parameter</th><th class="c1-head">C1</th><th class="c2-head">C2</th><th class="c12-head" title="C1 − C2: instantaneous and RMS subtracted as numbers, phasors subtracted as vectors">C1−C2</th></tr></thead><tbody>`;
+            if (ch.isComplex) { tablesHTML += `<tr><td>Mag</td><td id="c1-magC-${cIdx}" class="val-t1">--</td><td id="c2-magC-${cIdx}" class="val-t2">--</td><td id="d-magC-${cIdx}" class="val-d">--</td></tr><tr><td>Angle</td><td id="c1-angC-${cIdx}" class="val-t1">--</td><td id="c2-angC-${cIdx}" class="val-t2">--</td><td id="d-angC-${cIdx}" class="val-d">--</td></tr><tr><td>Real</td><td id="c1-realC-${cIdx}" class="val-t1">--</td><td id="c2-realC-${cIdx}" class="val-t2">--</td><td id="d-realC-${cIdx}" class="val-d">--</td></tr><tr><td>Imag</td><td id="c1-imagC-${cIdx}" class="val-t1">--</td><td id="c2-imagC-${cIdx}" class="val-t2">--</td><td id="d-imagC-${cIdx}" class="val-d">--</td></tr></tbody></table>`; } 
+            else { tablesHTML += `<tr><td>Inst</td><td id="c1-inst-${cIdx}" class="val-t1">--</td><td id="c2-inst-${cIdx}" class="val-t2">--</td><td id="d-inst-${cIdx}" class="val-d">--</td></tr><tr><td>RMS</td><td id="c1-rms-${cIdx}" class="val-t1">--</td><td id="c2-rms-${cIdx}" class="val-t2">--</td><td id="d-rms-${cIdx}" class="val-d">--</td></tr><tr><td>Fund Mag</td><td id="c1-mag-${cIdx}" class="val-t1">--</td><td id="c2-mag-${cIdx}" class="val-t2">--</td><td id="d-mag-${cIdx}" class="val-d">--</td></tr><tr><td>Phase Ang</td><td id="c1-pha-${cIdx}" class="val-t1">--</td><td id="c2-pha-${cIdx}" class="val-t2">--</td><td id="d-pha-${cIdx}" class="val-d">--</td></tr></tbody></table>`; }
         });
         tableWrapper.innerHTML = tablesHTML; tableSec.appendChild(tableWrapper); row.appendChild(canvasSec); row.appendChild(tableSec); document.getElementById('workspaceContainer').appendChild(row);
 
@@ -2755,7 +2955,7 @@
 
     // Line the digital chart's time axis up with the analog charts: same left edge (padding where the analog
     // y-axis is) and same right edge (signal names take the width of the value-table column).
-    const digitalNamesOnRight = () => !digitalNamesLeft && !isPhoneLayout() && !document.body.classList.contains('print-prep');
+    const digitalNamesOnRight = () => !isPhoneLayout() && !document.body.classList.contains('print-prep');
     function computeDigitalAlign(chart) {
         // Phones and printouts keep the names on the left across the full width, as before
         const use = digitalNamesOnRight();
@@ -2769,6 +2969,19 @@
         return { left, right };
     }
     const digitalAlignPlugin = { id: 'digitalAlign', beforeUpdate: (chart) => { chart.$digAlign = computeDigitalAlign(chart); } };
+
+    // Selected digital signal: thick line in its colour, and its name bold, larger and in its colour.
+    const digitalSelDataset = (chart) => digitalSelectedCh === null ? null : chart.data.datasets.find(ds => ds.$ch === digitalSelectedCh) || null;
+    const digitalSelColor = (chart) => { const ds = digitalSelDataset(chart); return ds ? ds.$col : null; };
+    const isSelTick = (c) => !!(c.tick && c.chart.$digChAtTick && digitalSelectedCh !== null && c.chart.$digChAtTick(c.tick.value) === digitalSelectedCh);
+    function styleDigitalSelection(chart) {
+        const any = !!digitalSelDataset(chart);
+        chart.data.datasets.forEach(ds => {
+            const sel = any && ds.$ch === digitalSelectedCh;
+            ds.borderColor = ds.$col;
+            ds.borderWidth = sel ? 3.5 : 1.5;
+        });
+    }
 
     function createDigitalChartRow() {
         const row = document.createElement('div'); 
@@ -2802,12 +3015,7 @@
         hideBtn.innerHTML = `<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><line x1="3" y1="3" x2="21" y2="21"></line></svg>`;
         hideBtn.onclick = () => { toggleVisibility('row-D', 0, false, true); };
         
-        // Desktop: switch the signal names between the right-hand column (aligned with the analog charts, long names shortened) and the left (full names)
-        const btnNames = document.createElement('button'); btnNames.className = 'icon-btn dig-names-btn';
-        btnNames.innerHTML = `<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><polyline points="7 7 3 11 7 15"></polyline><polyline points="17 9 21 13 17 17"></polyline><line x1="3" y1="11" x2="13" y2="11"></line><line x1="11" y1="13" x2="21" y2="13"></line></svg>`;
-        const updateNamesBtn = () => { btnNames.classList.toggle('active-filter', digitalNamesLeft); btnNames.title = digitalNamesLeft ? 'Signal names: on the left, full length (click to put them on the right, aligned with the analog charts)' : 'Signal names: on the right, aligned with the analog charts (click to show them on the left at full length)'; };
-
-        actionBox.appendChild(btnNames); actionBox.appendChild(btnC); actionBox.appendChild(btnA); actionBox.appendChild(btnI); actionBox.appendChild(hideBtn); 
+        actionBox.appendChild(btnC); actionBox.appendChild(btnA); actionBox.appendChild(btnI); actionBox.appendChild(hideBtn); 
         header.appendChild(actionBox);
         row.appendChild(header);
 
@@ -2857,8 +3065,9 @@
                             stepSize: 2, 
                             autoSkip: false, 
                             labelOffset: 25, 
-                            color: getTextColor(),
-                            font: { family: 'monospace', size: 11 }
+                            // the selected signal's name is bold, larger and in its own colour
+                            font: (c) => ({ family: 'monospace', size: isSelTick(c) ? 12 : 11, weight: isSelTick(c) ? 'bold' : 'normal' }),
+                            color: (c) => isSelTick(c) ? (digitalSelColor(c.chart) || getTextColor()) : getTextColor()
                         },
                         title: { display: false, color: getTextColor() }
                     } 
@@ -2905,24 +3114,29 @@
                 for (let i = 0; i < timeData.length; i++) {
                     cData[i] = { x: timeData[i], y: dArr[i] + yOffset };
                 }
-                datasets.push({ label: item.dCh.name, data: cData, borderColor: col, borderWidth: 1.5, stepped: true });
+                datasets.push({ label: item.dCh.name, data: cData, borderColor: col, borderWidth: 1.5, stepped: true, $ch: item.ch, $col: col, $yOff: yOffset });
             });
             
             chart.data.datasets = datasets;
             chart.options.scales.y.max = numVis > 0 ? (numVis - 1) * 2 + 1.5 : 1.5;
+            // channel whose row contains a y value, and channel whose name a y tick carries
+            chart.$digChAt = (value) => { const i = numVis - 1 - Math.floor((value + 0.5) / 2); return (i >= 0 && i < numVis) ? visibleChannels[i].ch : null; };
+            chart.$digChAtTick = (value) => { const i = numVis - 1 - Math.floor(value / 2); return (i >= 0 && i < numVis) ? visibleChannels[i].ch : null; };
             chart.$digNames = (value) => { const i = numVis - 1 - Math.floor(value / 2); return (i >= 0 && i < numVis) ? (visibleChannels[i].dCh.name || `D${visibleChannels[i].ch + 1}`) : ''; };
             chart.options.scales.y.ticks.callback = function(value) { 
+                if (this.min !== undefined && value <= this.min + 1e-9 && this.min > 0) return ''; // a printed page part: the bottom edge tick belongs to the next page's signal
                 const reversedIdx = numVis - 1 - Math.floor(value / 2); 
                 if (reversedIdx >= 0 && reversedIdx < numVis) {
                     let name = visibleChannels[reversedIdx].dCh.name || `D${visibleChannels[reversedIdx].ch + 1}`;
                     // in the right-hand column, keep the name within the column width (about 7 px per character)
-                    const maxChars = chart.$digAlign ? Math.max(8, Math.floor((chart.$digAlign.right - 16) / 7)) : (digitalNamesLeft && !isPhoneLayout() ? Infinity : 64);
+                    const maxChars = chart.$digAlign ? Math.max(8, Math.floor((chart.$digAlign.right - 16) / 7)) : 64;
                     return name.length > maxChars ? '…' + name.slice(-(maxChars - 1)) : name;
                 }
                 return ''; 
             };
             
             chart.options.scales.y.position = digitalNamesOnRight() ? 'right' : 'left';
+            styleDigitalSelection(chart);
             chart.resize();
             chart.update('none');
         };
@@ -2930,8 +3144,20 @@
         btnC.onclick = () => { currentDigitalFilter = currentDigitalFilter === 'CHANGING' ? 'ALL' : 'CHANGING'; updateFilterButtons(); renderDigitalChart(); };
         btnA.onclick = () => { currentDigitalFilter = currentDigitalFilter === 'ACTIVE' ? 'ALL' : 'ACTIVE'; updateFilterButtons(); renderDigitalChart(); };
         btnI.onclick = () => { currentDigitalFilter = currentDigitalFilter === 'INACTIVE' ? 'ALL' : 'INACTIVE'; updateFilterButtons(); renderDigitalChart(); };
-        btnNames.onclick = () => { digitalNamesLeft = !digitalNamesLeft; updateNamesBtn(); renderDigitalChart(); if (typeof saveViewState === 'function') saveViewState(); };
-        updateNamesBtn();
+
+        // Clicking a signal's name or its trace selects it (bold line and name). Clicking the selected name again clears it.
+        chart.$namesSelectOnly = true;
+        let selDown = null;
+        canvas.addEventListener('mousedown', (e) => { selDown = { x: e.clientX, y: e.clientY, button: e.button }; }, true);
+        canvas.addEventListener('mouseup', (e) => {
+            const d = selDown; selDown = null;
+            if (!d || e.button !== 0 || d.button !== 0 || Math.hypot(e.clientX - d.x, e.clientY - d.y) > CLICK_SLOP_PX || !chart.$digChAt) return;
+            const a = chart.chartArea; if (e.offsetY < a.top || e.offsetY > a.bottom) return;
+            const ch = chart.$digChAt(chart.scales.y.getValueForPixel(e.offsetY)); if (ch === null) return;
+            const onName = e.offsetX < a.left || e.offsetX > a.right;
+            digitalSelectedCh = (onName && digitalSelectedCh === ch) ? null : ch;
+            styleDigitalSelection(chart); chart.update('none'); applyDigitalSelectionToTables(true);
+        });
 
         // Resting the mouse on a signal name shows the full name
         let tip = document.getElementById('digNameTip');
@@ -3024,7 +3250,7 @@
             const isAlt = sIdx % 2 !== 0;
             const bgCell = isAlt ? 'rgba(128, 128, 128, 0.1)' : 'transparent';
             
-            tableHTML += `<tr style="background-color: ${bgCell};">
+            tableHTML += `<tr style="background-color: ${bgCell};" data-ch="${sig.ch}">
                 <td style="text-align: left; font-family: monospace, monospace; padding-left: 10px;">${escapeHtml(sig.name)}</td>`;
             
             for (let i = 0; i < colsToRender; i++) {
@@ -3266,6 +3492,16 @@
             XLSX.writeFile(wb, `${filesLoaded.baseName}_SequenceOfEvents.xlsx`);
         };
 
+        // Selecting a signal on the Digital Event Chart selects that signal's first event here, as if its row had
+        // been clicked; clearing the selection there clears the highlighted row here.
+        soeSelectSignal = (ch) => {
+            if (ch === null) { selectedSoeIdx = -1; window.clickedDigitalSignalIndex = null; renderSOETable(); return; }
+            const shown = (ev) => !(currentSoeFilter === 'HIGH' && ev.state !== 1) && !(currentSoeFilter === 'LOW' && ev.state !== 0);
+            let idx = allEvents.findIndex(ev => ev.ch === ch && shown(ev)); if (idx < 0) idx = allEvents.findIndex(ev => ev.ch === ch);
+            if (idx < 0) return;
+            selectedSoeIdx = idx; currentSoeRefMs = allEvents[idx].t * (timeUnit === 's' ? 1000 : 1); window.clickedDigitalSignalIndex = ch;
+            renderSOETable();
+        };
         renderSOETable();
         tableWrapper.appendChild(table);
         
@@ -3332,7 +3568,8 @@
     function updateCursors() {
         charts.forEach(c => c.draw());
         const t1Str = cursor1 !== null ? cursor1.toFixed(3) : '--', t2Str = cursor2 !== null ? cursor2.toFixed(3) : '--';
-        document.getElementById('headerTime1').textContent = `T1: ${t1Str} ${timeUnit}`; document.getElementById('headerTime2').textContent = `T2: ${t2Str} ${timeUnit}`;
+        [['t1Input', t1Str], ['t2Input', t2Str]].forEach(([id, v]) => { const el = document.getElementById(id); if (document.activeElement !== el) el.value = v; });
+        document.querySelectorAll('.cursor-time-unit').forEach(el => { el.textContent = timeUnit; });
         document.getElementById('headerDeltaTime').innerHTML = (cursor1 !== null && cursor2 !== null) ? `&Delta;T: ${(Math.abs(cursor1 - cursor2)).toFixed(3)} ${timeUnit}` : `&Delta;T: --`;
         const rmsCycles = parseInt(document.getElementById('rmsWindowSelect').value); const fftCycles = parseInt(document.getElementById('fftWindowSelect').value);
         const refChIdx = parseInt(document.getElementById('refAngleSelect').value); 
@@ -3345,6 +3582,13 @@
 
         if (refChIdx >= 0 && refChIdx < cfgData.numA) { const refCh = cfgData.analogs[refChIdx]; if (idx1 >= 0) { refPhase1 = Math.atan2(refCh.complexData.i[idx1], refCh.complexData.r[idx1]) * 180 / Math.PI; refPhase2 = Math.atan2(refCh.complexData.i[idx2], refCh.complexData.r[idx2]) * 180 / Math.PI; } }
         
+        // C1 − C2 of two phasors given as magnitude and angle (degrees): vector difference, angle in (-180, 180]
+        const phasorDiff = (m1, a1, m2, a2) => {
+            const r = m1 * Math.cos(a1 * Math.PI / 180) - m2 * Math.cos(a2 * Math.PI / 180), i = m1 * Math.sin(a1 * Math.PI / 180) - m2 * Math.sin(a2 * Math.PI / 180);
+            const mag = Math.hypot(r, i); let ang = Math.atan2(i, r) * 180 / Math.PI; if (ang <= -180) ang += 360;
+            return { mag: mag < 5e-7 ? 0 : mag, ang };
+        };
+        const setDiff = (cIdx, key, text) => { const el = document.getElementById(`d-${key}-${cIdx}`); if (el) el.textContent = text; };
         const getShiftedUnit = (unit) => {
             if (unit.startsWith('M')) return 'k' + unit.substring(1); if (unit.startsWith('k')) return unit.substring(1);
             if (unit === 'V' || unit === 'A' || unit === 'VA') return 'm' + unit; if (unit.startsWith('m')) return 'µ' + unit.substring(1); return unit;
@@ -3362,6 +3606,10 @@
                     if (!channel.isRatio) { ang1 -= refPhase1; ang2 -= refPhase2; }
                     while (ang1 > 180) ang1 -= 360; while (ang1 <= -180) ang1 += 360; while (ang2 > 180) ang2 -= 360; while (ang2 <= -180) ang2 += 360;
                     document.getElementById(`c1-magC-${cIdx}`).textContent = mag1.toFixed(3) + suffix; document.getElementById(`c2-magC-${cIdx}`).textContent = mag2.toFixed(3) + suffix; document.getElementById(`c1-angC-${cIdx}`).textContent = ang1.toFixed(2) + '°'; document.getElementById(`c2-angC-${cIdx}`).textContent = ang2.toFixed(2) + '°'; document.getElementById(`c1-realC-${cIdx}`).textContent = r1.toFixed(3) + suffix; document.getElementById(`c2-realC-${cIdx}`).textContent = r2.toFixed(3) + suffix; document.getElementById(`c1-imagC-${cIdx}`).textContent = i1.toFixed(3) + suffix; document.getElementById(`c2-imagC-${cIdx}`).textContent = i2.toFixed(3) + suffix;
+                    // C1 − C2: the phasors are subtracted as vectors (each in its own cursor's reference frame, as shown in the
+                    // Angle row), the Real and Imag rows as the numbers shown
+                    const dv = phasorDiff(mag1, ang1, mag2, ang2); setDiff(cIdx, 'magC', dv.mag.toFixed(3) + suffix); setDiff(cIdx, 'angC', dv.mag > 0 ? dv.ang.toFixed(2) + '°' : '--');
+                    setDiff(cIdx, 'realC', (r1 - r2).toFixed(3) + suffix); setDiff(cIdx, 'imagC', (i1 - i2).toFixed(3) + suffix);
                 }
             } else {
                 if (cursor1 !== null && cursor2 !== null && document.getElementById(`c1-inst-${cIdx}`) && document.getElementById(`c2-inst-${cIdx}`)) {
@@ -3372,6 +3620,10 @@
                     if (!channel.isRatio) { p1 -= refPhase1; p2 -= refPhase2; }
                     while (p1 > 180) p1 -= 360; while (p1 <= -180) p1 += 360; while (p2 > 180) p2 -= 360; while (p2 <= -180) p2 += 360;
                     document.getElementById(`c1-inst-${cIdx}`).textContent = inst1.toFixed(3) + suffix; document.getElementById(`c2-inst-${cIdx}`).textContent = inst2.toFixed(3) + suffix; document.getElementById(`c1-rms-${cIdx}`).textContent = rms1.toFixed(3) + suffix; document.getElementById(`c2-rms-${cIdx}`).textContent = rms2.toFixed(3) + suffix; document.getElementById(`c1-mag-${cIdx}`).textContent = fMag1.toFixed(3) + suffix; document.getElementById(`c2-mag-${cIdx}`).textContent = fMag2.toFixed(3) + suffix; document.getElementById(`c1-pha-${cIdx}`).textContent = p1.toFixed(2) + '°'; document.getElementById(`c2-pha-${cIdx}`).textContent = p2.toFixed(2) + '°';
+                    // C1 − C2: instantaneous and RMS values are subtracted as numbers; the fundamental phasors
+                    // (Fund Mag at Phase Ang) are subtracted as vectors, giving the magnitude and angle of the difference
+                    setDiff(cIdx, 'inst', (inst1 - inst2).toFixed(3) + suffix); setDiff(cIdx, 'rms', (rms1 - rms2).toFixed(3) + suffix);
+                    const dv = phasorDiff(fMag1, p1, fMag2, p2); setDiff(cIdx, 'mag', dv.mag.toFixed(3) + suffix); setDiff(cIdx, 'pha', dv.mag > 0 ? dv.ang.toFixed(2) + '°' : '--');
                 }
             }
         }
@@ -3448,14 +3700,16 @@
             datBlob = new Blob([buffer], { type: "application/octet-stream" });
         }
 
+        // exported files take the name of the loaded record's files (e.g. FAULT01.cfg / FAULT01.dat)
+        const exportBase = (filesLoaded.baseName && filesLoaded.baseName !== 'analyzer_export') ? filesLoaded.baseName : 'export';
         if (version === 'CFF') {
             const cffParts = []; cffParts.push("--- file type: CFG ---\r\n"); cffParts.push(cfgStr); cffParts.push("--- file type: INF ---\r\n"); cffParts.push("--- file type: HDR ---\r\n");
             if (format === 'ASCII') { cffParts.push("--- file type: DAT ASCII ---\r\n"); } else { cffParts.push(`--- file type: DAT BINARY:${datBlob.size} ---\r\n`); }
             cffParts.push(datBlob); const cffBlob = new Blob(cffParts, { type: "application/octet-stream" });
-            const link = document.createElement("a"); link.href = URL.createObjectURL(cffBlob); link.download = "export.cff"; document.body.appendChild(link); link.click(); document.body.removeChild(link);
+            const link = document.createElement("a"); link.href = URL.createObjectURL(cffBlob); link.download = `${exportBase}.cff`; document.body.appendChild(link); link.click(); document.body.removeChild(link);
         } else {
-            const cfgBlob = new Blob([cfgStr], { type: "text/plain" }); const link = document.createElement("a"); link.href = URL.createObjectURL(cfgBlob); link.download = "export.cfg"; document.body.appendChild(link); link.click();
-            setTimeout(() => { link.href = URL.createObjectURL(datBlob); link.download = "export.dat"; link.click(); document.body.removeChild(link); }, 500);
+            const cfgBlob = new Blob([cfgStr], { type: "text/plain" }); const link = document.createElement("a"); link.href = URL.createObjectURL(cfgBlob); link.download = `${exportBase}.cfg`; document.body.appendChild(link); link.click();
+            setTimeout(() => { link.href = URL.createObjectURL(datBlob); link.download = `${exportBase}.dat`; link.click(); document.body.removeChild(link); }, 500);
         }
     }
 

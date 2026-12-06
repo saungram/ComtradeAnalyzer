@@ -2,6 +2,48 @@
 
 All notable changes to Comtrade Analyzer. Versions follow `MAJOR.MINOR.PATCH`: a new minor number for new features, a new patch number for fixes only.
 
+## [1.10.3] - 2026-12-04
+
+### Added
+- Value tables beside analog charts: a C1−C2 column. Instantaneous and RMS values are subtracted as numbers. The fundamental phasors are subtracted as vectors, so Fund Mag and Phase Ang show the size and angle of the difference phasor (for example 1.2 kA∠−118.65° − 12 kA∠−118.65° = 10.8 kA∠61.35°). For calculated (complex) channels, Mag and Angle are the vector difference and Real and Imag the differences of the parts. The angle shows -- when the difference is zero.
+- Analog and digital charts: a permanent black dashed vertical line (light grey on the dark theme, so it stays visible) marks the trigger time (relative time 0). It stays in place on every chart, under the C1 and C2 cursors.
+- Desktop: resting the mouse on the trigger line shows the absolute trigger time (date and time from the record) at the bottom of the line.
+
+### Changed
+- Export COMTRADE: the exported files take the name of the loaded record (for example FAULT01.cfg and FAULT01.dat, or FAULT01.cff) instead of export.cfg / export.dat.
+- Value tables: column widths rebalanced for four columns (Parameter a little narrower, the value columns equal).
+- Print: the Digital Event Chart is no longer squeezed onto one page. Each page is filled with as many signals as fit (about 31), and only the rest go on to the next page, so a chart of up to about 31 signals prints on one page. Every page has its own time axis, cursors and trigger line, with names beside the middle of their traces. The pages are drawn as canvases, ready at once, so they are in place when the browser prints.
+- Print: Signal Timing and Sequence of Events use smaller text (7.5 pt) with tighter rows and columns, so more rows fit on each page.
+
+### Fixed
+- Print: a blank page no longer appears after the Digital Event Chart. Each digital page is now sized to fit the page.
+- Dragging a chart taller: table rows (headings included) now grow with the chart's plot area and fill the extra room, instead of falling behind it. In a group, rows no longer push the chart taller than the drag. Each new drag no longer makes the chart jump 5 px.
+
+## [1.10.2] - 2026-12-04
+
+### Changed
+- Desktop: the value shown when the mouse rests near a curve is now a small box with several lines. The time is on the first line, in larger bold text, followed by one line for each signal on the chart, with its colour, name, value and unit. That's two lines for a single-signal chart and four for a three-signal group. The signal closest to the mouse is highlighted and marked with a dot on its curve.
+
+### Added
+- Digital Event Chart: clicking a signal's name or its trace selects it. Its line is drawn thick and its name is bold and in its own colour. The other signals are unchanged. Clicking the selected name again, or clicking anywhere outside the chart, clears the selection. Clicking a name no longer moves a cursor.
+- The selected digital signal is also highlighted and shown in bold in Signal Timing, and its first event is selected in Sequence of Events, as if that row had been clicked, so the relative times count from it. Clearing the selection clears both.
+
+### Removed
+- Desktop: the button that moved the digital signal names to the left. Names stay on the right, lined up with the analog charts, and resting the mouse on a name still shows it in full.
+
+## [1.10.1] - 2026-12-03
+
+### Fixed
+- Value tables: the Parameter heading is now shaded like the C1 and C2 headings.
+- Desktop: dragging a chart taller makes the rows of its value table taller too, in proportion, up to one and a half times their normal height. The chart itself can keep growing.
+- A cursor can no longer be dragged or clicked outside the chart area. It stops at the edge of the visible time range, and never goes before the start or after the end of the record.
+
+### Changed
+- Desktop top bar: all controls are now the same height and sit on one line, and the setting boxes, buttons, T1, T2 and ΔT use the same font and text size.
+
+### Added
+- T1 and T2 in the top bar can be typed in: click the time, type a new one and press Enter (Escape cancels). The T1 and T2 times are shown in boxes. A time before the start or after the end of the record is set to the start or end.
+
 ## [1.10.0] - 2026-12-03
 
 ### Added
