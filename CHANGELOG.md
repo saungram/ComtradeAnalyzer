@@ -2,6 +2,24 @@
 
 All notable changes to Comtrade Analyzer. Versions follow `MAJOR.MINOR.PATCH`: a new minor number for new features, a new patch number for fixes only.
 
+## [1.60.0] - 2026-12-23
+
+### Added
+- **Fault Checks**, a new section (View menu, off until switched on): one line for each check with its result, opened for the settings, tables and charts. Printed with the report, kept through a refresh.
+  - **Record quality** (W1): dead phases, phase order, reversed polarity, power direction, neutral against the sum of the phases, clipping, offset, missing samples. The fault headsup says so when something is found.
+  - **Fault timeline** (D1): the stages of an evolving fault, with the duration, current and distance of each.
+  - **Source impedance and SIR** (S1): Zs of each sequence from the change the fault makes, fault level, SIR.
+  - **Distance relay operation** (R1): when the impedance entered each zone (RIO file or zone builder), the expected trip time with the zone delays, and the actual trip: correct, late, too early, unwanted or missing.
+  - **Fault direction** (R3): negative- and zero-sequence impedance, memory voltage, and the conventional torque elements (90° connection, 67N, 67Q), compared with the relay's own direction signals.
+  - **Superimposed (delta) waveforms** (D2): Δv and Δi, with the direction from their signs.
+  - **Peak current, DC offset and X/R** (E3), with a check against the breaker rating.
+  - **Healthy-phase overvoltage** (S4) and whether the network is effectively earthed.
+  - **Power swing and out-of-step** (S2): blinders, angle between the systems, pole slips, trips during a swing.
+  - **CT saturation** (E2): the saturated parts and the current the CT should have given, and a knee voltage check.
+- Fault Analysis: **Eriksson** location method (L1), beside the existing ones, for phase-phase and phase-ground loops, and a **Source impedance** panel for it. The local end is measured from the record and the far end is taken from the other tab's record when they are left empty.
+
+The existing location methods, impedance methods and results are unchanged.
+
 ## [1.59.0] - 2026-12-23
 
 ### Changed

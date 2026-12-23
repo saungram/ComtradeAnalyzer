@@ -137,11 +137,27 @@ Open with the toolbar button or **F2**. It needs a three-phase voltage group and
 3. **Fault timing:** inception and clearing are found automatically. *Fault at* and *Pre-fault at* can be Auto, C1 or C2.
 4. **Fault type:** detected automatically from the superimposed currents (I0/I2 sector). Choose it by hand if needed.
 5. **Parallel line effect:** switch on mutual compensation with the parallel line IN channel. It is used only while |IN|/|INp| ≥ the set ratio (default 80 %), so faults on the parallel line don't over-reach.
-6. **Algorithms:** impedance method (k0, kr-kx, RMD, SARC) and location method (Reactance, Impedance, Takagi, Modified Takagi, Negative-sequence Takagi, Long-line reactance/Takagi for lines over about 150 km).
+6. **Algorithms:** impedance method (k0, kr-kx, RMD, SARC) and location method (Reactance, Impedance, Takagi, Modified Takagi, Negative-sequence Takagi, Long-line reactance/Takagi for lines over about 150 km, Eriksson with the source impedances of both ends).
+7. **Source impedance** (for Eriksson and the power swing check): left empty, this end is measured from the record and the far end comes from the record in the other tab.
 
 **Results:** fault type, distance (km and %), distance range (p10–p90), loop impedance, inception/clearing/duration, and a per-loop table with an Rf estimate. These depend only on the Location algorithms; the impedance method changes only the impedance shown on its own line and in the R-X diagram.
 
 **Fault Location section** (on the page, printed with the report): distance-versus-time chart (a flat line means a trustworthy result), line parameter and residual compensation tables, pre-fault and fault phasor tables, and **C1/C2** buttons to tie the pre-fault/fault times to the cursors.
+
+**Fault Checks section** (View → Fault Checks): one line per check, opened for its settings, tables and charts.
+
+| Check | What it tells |
+| --- | --- |
+| Record quality | Dead or swapped phases, reversed polarity, clipping, offset |
+| Fault timeline | Stages of an evolving fault |
+| Source impedance and SIR | Zs behind the relay, fault level, line length class |
+| Distance relay operation | Zone entry, expected and actual trip time (set the zone delays) |
+| Fault direction | Sequence impedance and conventional torque elements against the relay |
+| Superimposed (delta) waveforms | Δv and Δi of the fault alone |
+| Peak current, DC offset and X/R | First peak, time constant, breaker rating |
+| Healthy-phase overvoltage | Rise of the healthy phases, effective earthing |
+| Power swing and out-of-step | Swing or fault, pole slips, trips on a swing |
+| CT saturation | Saturated parts and the rebuilt true current |
 
 ### 11. Two-ended analysis (L / R tabs)
 
