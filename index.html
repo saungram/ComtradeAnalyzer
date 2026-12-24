@@ -337,6 +337,12 @@
         .analysis-section.section-collapsed > :not(.chart-header) { display: none !important; }
         .section-tools label.pv-pick { display: inline-flex; flex-direction: row; flex-wrap: nowrap; align-items: center; gap: 4px; white-space: nowrap; margin: 0; }
         .zv-plot { position: relative; width: 100%; height: 420px; margin-top: 4px; }
+        /* Phase-Phase and Phase-Ground side by side (header button); printed one below the other (1.62.0) */
+        @media screen {
+            .pv-body.zv-side { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+            .zv-side .zv-table-wrap { align-items: safe center; } .zv-side .zv-tables { gap: 8px; justify-content: safe center; }
+            .zv-side .stats-table.zv-table { width: 340px; min-width: 340px; } .zv-side .stats-table.zv-table th, .zv-side .stats-table.zv-table td { padding: 3px 4px; } .zv-side .stats-table.zv-table th:first-child { width: 38px; }
+        }
         .zv-title { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
         .zv-tbtn { font-size: 0.85em; } .pv-chip.zv-tbtn.on { background: var(--primary-fill); border-color: var(--primary-fill); color: #fff; }
         .zv-plot .zv-resizer { bottom: -6px; } .pv-card:hover .zv-resizer { background-color: rgba(14, 165, 233, 0.1); } .zv-resizer { touch-action: none; }
@@ -369,6 +375,8 @@
         .zv-box { position: absolute; display: none; border: 1px dashed var(--primary-color); background: rgba(14, 165, 233, 0.12); pointer-events: none; z-index: 4; }
         .zv-rio-btn { color: var(--text-main); }
         .zv-fit { display: inline-flex; align-items: center; gap: 4px; position: absolute; right: 4px; bottom: 44px; font-size: 0.75em; padding: 2px 8px; border: 1px solid var(--border-color); border-radius: 4px; background: var(--table-bg); color: var(--text-main); cursor: pointer; opacity: 0.85; }
+        .zv-xy { position: absolute; right: 12px; bottom: 5px; padding-left: 6px; background: var(--table-bg); font-size: 12px; font-variant-numeric: tabular-nums; line-height: 1.2; white-space: pre; color: var(--text-main); pointer-events: none; }   /* R, X, Z and angle at the mouse (1.63.0), the size of the axis labels */
+        .zv-xy span + span { margin-left: 14px; } .zv-xy b { display: inline-block; text-align: right; font-weight: inherit; }
         .zv-note { font-size: 0.72em; color: var(--text-muted); margin-top: 4px; }
         .zv-k0 input { width: 56px !important; min-width: 0 !important; font-size: 0.95em; background: var(--table-bg); color: var(--text-main); border: 1px solid var(--border-color); border-radius: 4px; padding: 2px 4px; }
         .hv-info { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px; }
@@ -561,7 +569,7 @@
         .zb-table select { padding: 4px 5px; }
         .zb-btns { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
         .fa-par em { font-style: normal; font-size: 0.85em; color: var(--text-muted); white-space: nowrap; }
-        /* Fault Checks (1.60.0) */
+        /* Fault Checks (1.65.0) */
         .fc-list { margin-top: 6px; border: 1px solid var(--border-color); border-radius: 8px; overflow: hidden; }
         .fc-item + .fc-item { border-top: 1px solid var(--border-color); }
         .fc-head { display: grid; grid-template-columns: 14px 255px 92px minmax(0, 1fr); align-items: center; gap: 10px; width: 100%; min-height: 38px; padding: 6px 12px; background: transparent; border: none; border-radius: 0; box-shadow: none; color: var(--text-main); text-align: left; font: inherit; font-size: 0.9em; cursor: pointer; }
@@ -574,6 +582,9 @@
         .fc-in { margin: 2px 0 12px; } .fc-in:empty { display: none; } .fc-in .bw-f { flex: 0 1 165px; } .fc-in input, .fc-in input::placeholder { font-size: 13px !important; } .fc-in .bw-num em { font-size: 11px; } .fc-zt { display: contents; }
         .stats-table.fc-table { margin: 6px 0 10px; } .fc-out { overflow-x: auto; font-size: 0.95em; } .stats-table.fc-table td:last-child { text-align: left; } .fc-fwd { color: #10b981; } .fc-rev { color: #ef4444; }
         body.light-theme .fc-fwd { color: #047857; } body.light-theme .fc-rev { color: #b91c1c; }
+        .fc-sub { margin: 10px 0 2px; font-weight: 600; font-size: 0.9em; color: var(--text-main); } .fc-amb { color: #f59e0b; } body.light-theme .fc-amb { color: #b45309; } .fc-mut { color: var(--text-muted); font-weight: normal; }
+        .stats-table.fc-table { max-width: 100%; } .stats-table.fc-table th { white-space: normal; } .stats-table.fc-table td:last-child { white-space: normal; } .fc-in .fc-zb { align-self: flex-end; margin-bottom: 2px; } .fc-in select { max-width: 100%; }
+        .fc-polars { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px 14px; margin: 8px 0; } .fc-polars figure { margin: 0; min-width: 0; } .fc-polars figcaption { text-align: center; font-size: 0.82em; color: var(--text-muted); } .fc-polars figcaption b { color: var(--text-main); } .fc-chart.fc-pol { height: 230px; margin: 0; } .fc-pol canvas { width: 100%; height: 100%; display: block; }
         .fc-chart { position: relative; height: 230px; margin: 8px 0; } .fc-two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; } .fc-sq { height: 340px; min-width: 0; }
         .fc-bars { margin: 8px 0 4px; font-size: 0.85em; } .fc-brow { display: grid; grid-template-columns: 90px minmax(0, 1fr); gap: 8px; align-items: center; } .fc-blab { text-align: right; color: var(--text-main); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .fc-btrack { position: relative; height: 24px; border-bottom: 1px solid var(--border-color); } .fc-btrack b { position: absolute; top: 4px; height: 16px; border-radius: 3px; font-size: 11px; line-height: 16px; color: #fff; text-align: center; overflow: hidden; white-space: nowrap; font-weight: 600; }
@@ -797,7 +808,7 @@
             body.print-dig-split #row-D .canvas-container { display: none !important; }
             .analysis-section { display: block !important; break-inside: auto !important; page-break-inside: auto !important; }
             .analysis-section[style*="display: none"], .analysis-section.section-collapsed { display: none !important; }
-            .section-tools, .zv-fit, .zv-tbtn, .fc-in, .fc-arrow { display: none !important; }
+            .section-tools, .zv-fit, .zv-xy, .zv-tbtn, .fc-in, .fc-arrow { display: none !important; }
             .fc-item { break-inside: auto; } .fc-chart, .fc-bars, .fc-table tr, .fc-head { break-inside: avoid; } .fc-head { break-after: avoid; } .fc-head { grid-template-columns: 230px 80px minmax(0, 1fr); min-height: 0; padding: 4px 8px; } .fc-body { padding: 2px 8px 8px; } .stats-table.fc-table { font-size: 11px; } .stats-table.fc-table th, .stats-table.fc-table td { padding: 2px 6px; } .fc-out { overflow: visible; } .fc-pill, .fc-btrack b { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
             .zv-table-wrap[style*="display: none"] { display: none !important; }
             .hv-table-wrap { max-height: none !important; overflow: visible !important; }
@@ -981,7 +992,7 @@
             .help-q { width: 26px; height: 26px; }
             .header-stats .cursor-time-input { padding-top: 5px; padding-bottom: 5px; }
             .rec-tabs button { min-width: 30px; }
-            .pv-chip { min-height: 30px; } .zv-fit { min-height: 28px; }
+            .zv-side-btn { display: none !important; } .pv-chip { min-height: 30px; } .zv-fit { min-height: 28px; }
             .modal-header .close-btn, #faultSummary .fs-head .close-btn { min-width: 36px; min-height: 36px; display: inline-flex; align-items: center; justify-content: center; }
         }
         /* 1.48.1: people who ask their device for less motion get the fades without the sliding */
@@ -1587,7 +1598,7 @@ Phasor X = (&radic;2 / N) &Sigma; x[k]&middot;e<sup>&minus;j&theta;[k]</sup>   o
 <p>Each menu item shows the icon of its toolbar button in the same colour, so menu and toolbar read alike. Also in the menus: <b>File &rarr; Recent records</b> (the last 8 records, kept in the browser, open again with one click), <b>File &rarr; Record information</b> (station, device, COMTRADE version, trigger and start time, duration, frequency, sampling, channels, primary or secondary values, CT and VT ratios, and the channel list; signals changed in Tools &rarr; Edit signals are listed with their new name, unit and scale), <b>View presets</b> (Fault study: Phasor, Impedance, Fault Location / Transformer; Timing: Digital, Signal Timing, SOE; Show everything), <b>Analysis &rarr; Transformer analysis</b>, <b>Report</b> (event report as an HTML file with the record information, headsup, fault analysis, charts and SOE; print; copy the headsup) and <b>Help &rarr; About</b>.</p>
 <p>The header bar keeps the everyday buttons; Group signals, Transformed / Scaled / Math trace, Sequence components and Adjust trigger time are in the <b>Tools</b> menu only. <b>View &rarr; Canvas order&hellip;</b> (also a header button) sets the order of the sections below the analog charts: click a section to select it (lightly highlighted) and move it with &#9650; / &#9660; (or the arrow keys), or drag it by its handle; <b>Default order</b> puts it back; the page and print follow it, and it is kept with the record. Default: Time Line, Phasor View, Harmonic View, Impedance Analysis, Travelling Wave (Bewley), Fault Location, Digital Event Chart, Signal Timing, Sequence of Events.</p>
 <p>A section switched off in the <b>View</b> menu is taken off the page completely (header too) and is not printed; switch it on again in the same menu. A section hidden or folded with its own eye on the page stays ticked in the View menu. The print dialog ticks follow the View menu, and changing a tick there switches that section on or off in the View menu too. A section hidden with its own eye stays ticked and is printed. A newly opened record starts with the analog charts, Digital Event Chart, Signal Timing and Sequence of Events; switch the analysis sections on in the View menu or with a View preset.</p>
-<p><b>Keyboard shortcuts:</b> Ctrl+O open, Ctrl+S save configuration, Ctrl+P print, Ctrl+I record information, F1 user guide, F2 Fault Analysis, F4 events headsup, F8 fault headsup, F9 event report.</p>
+<p><b>Keyboard shortcuts:</b> Ctrl+O open, Ctrl+S save configuration, Ctrl+P print, Ctrl+I record information, F1 user guide, F2 Fault Analysis, F4 events headsup, F8 fault headsup, F9 event report. After a click on an R-X plot: hold Ctrl to pan it, hold Shift to lock its aspect ratio.</p>
 <dl>
 <dt>Home</dt><dd>Closes the record (after asking) and returns to the start page.</dd>
 <dt>Group Signals</dt><dd>Builds a three-phase group from three signals (red, yellow, blue). Groups are drawn on one chart and are the input for sequence components, power, the Phasor / Harmonic / Impedance views and Fault Analysis. Groups are found automatically from channel names when the record opens.</dd>
@@ -1722,11 +1733,15 @@ Phase-ground:  Z<sub>AG</sub> = Va / (Ia + k0&middot;IN [+ k0M&middot;INp])     
 <h3>Using the R-X plot</h3>
 <ul>
 <li>Left-drag: zoom to a box. Right-drag: pan. Drag on the R or X axis: zoom. Double-click or <b>Fit</b>: the standard range. The X axis runs over 120&nbsp;% of the largest reactance of the load cut-out edge and the zones shown (for example &plusmn;15&nbsp;&Omega; when the load cut-out edge is at 12.5&nbsp;&Omega;), and R runs on along the whole width at the same scale. With no zones it is &plusmn;100&nbsp;&Omega;. The plot never zooms in or out to follow the locus or the C1 and C2 points; parts outside the range are not shown (the tables still give the values). Pinch on a touch screen. R and X always have the same scale, so angles are true.</li>
+<li><b>Hand</b> (hand button, left of the padlock of each plot): click it and the cursor over that plot becomes a hand; drag to pan the plot in any direction. The button is filled blue while it is on. Click it again for the normal cursor, where a drag zooms to a box. The R and X axes, double-click and <b>Fit</b> work as usual with the hand on.</li>
 <li><b>Lock</b> (padlock button, left of the table button of each plot) keeps the aspect ratio: zooming the R or X axis then zooms the other axis with it. Unlocked, each axis zooms on its own.</li>
+<li><b>Keys:</b> hold <b>Ctrl</b> for the hand and <b>Shift</b> for the lock, on both plots, for as long as the key is held. Click an R-X plot once first; after a click on any other chart the keys do nothing here until an R-X plot is clicked again. A hand or lock switched on by its button stays on when the key is released.</li>
 <li>The path each loop has travelled up to cursor C1 is solid and twice as thick, and the path still ahead is 60&nbsp;% transparent (C2 is used with the C1 points switched off).</li>
+<li>With the mouse over a plot, the <b>R, X, Z and &theta; at the mouse</b> are shown at its bottom right corner, with three decimals (&theta; from &minus;180&deg; to 180&deg;).</li>
+<li><b>Side by side</b> (two-page button in the section header): shows the Phase-Phase and Phase-Ground plots next to each other. Click it again to put them one below the other. While only one of them is shown it keeps the whole width. Prints always have them one below the other.</li>
 <li>Click a loop name in the legend to hide or show it. Drag the bottom edge to resize. <b>Table</b> shows or hides the table.</li>
 <li><b>Import RIO</b> (or drop a <code>.rio</code> on the page): draws the zones of a relay test file (Omicron RIO: LINE, LINEP, ARC, ARCP, CIRCLE, MHO, LENS; FAULTLOOP LN / LL / ALL). Phase-ground zones (LN, L-E, PG, AN, BN, CN ...) go on the phase-ground plot only, phase-phase zones (LL, L-L, PP, AB, BC, CA, LLL ...) on the phase-phase plot only, zones for all loops on both; a zone with no FAULTLOOP is placed by its label (for example <i>Z1 PG</i>, <i>Z2 L-L</i>). Secondary zones are converted with the VT/CT ratios of the RIO. Export puts the imported file back out; the bin removes the zones.</li>
-<li><b>Zones</b> opens the zone builder. It is hidden while a RIO file is imported and comes back when the imported zones are removed (trash icon).</li>
+<li><b>Zones</b> opens the zone builder. It can be used while a RIO file is imported too: the plots then show the zones of both, <b>Export</b> saves the zones of the builder, and the bin removes both.</li>
 <li><b>Zone entered:</b> while the impedance of a shown loop at cursor C1 lies inside a trip zone, that zone's boundary is drawn thicker. Move C1 through the fault to see the locus enter and leave each zone (with the C1 points switched off, C2 is used).</li>
 <li><b>On the boundary:</b> a C1 or C2 point is drawn twice as large while its loop impedance is on a trip zone's boundary (within 2&nbsp;% of the boundary impedance), and changes back at once when it leaves the line. Only the two impedance values count (|Z<sub>loop</sub> &minus; Z<sub>boundary</sub>| / |Z<sub>boundary</sub>|, to the nearest point of the boundary), so zooming or resizing the plot does not change the size.</li>
 </ul>
@@ -1869,15 +1884,16 @@ I<sub>ref</sub> = &Delta;I<sub>loop</sub> (Takagi), IN (modified Takagi), I2 of 
 <h2>Fault Checks</h2>
 <p>One line for each check: its name, a result (<b>OK</b>, <b>Note</b>, <b>Check</b>, <b>Problem</b> or <b>No result</b>) and what it found. Click a line to open its settings, tables and charts. Switch the section on with <b>View &rarr; Fault Checks</b>. The checks use the voltage and current groups, line parameters and fault timing of <a data-go="fault">Fault Analysis</a> (gear button). Values follow the P / S switch, except where a unit says primary. Times are in ms after the fault inception. Empty settings take the value shown in grey. The report prints the lines, and the details of the ones that are open.</p>
 <dl>
-<dt>Record quality</dt><dd>Tests the channels: dead or missing phases, phase order, reversed polarity, power direction of each phase before the fault, the measured neutral against the sum of the phases, clipped peaks, a constant offset, missing samples and time before the fault. When something is found, the fault headsup also says so.</dd>
-<dt>Fault timeline</dt><dd>The fault type every quarter cycle, joined into stages, so an evolving fault (AG, then ABG) shows as separate bars. Each stage has its start, duration, highest current and loop impedance.</dd>
-<dt>Source impedance and SIR</dt><dd>The network behind the relay from the change the fault makes, Z<sub>S</sub> = &minus;&Delta;V / &Delta;I for each sequence, the fault level at the bus, and SIR = |Z<sub>S1</sub>| / |Z<sub>L1</sub>|. A strong bus gives a small &Delta;V and an uncertain value. For a fault behind the relay the values are of the line and the far source.</dd>
-<dt>Distance relay operation</dt><dd>When the loop impedance of the fault entered each zone, how long it stayed, and when the relay should have tripped: entry + zone delay + relay output time. This is compared with the trip signal: correct, late, too early, unwanted (no zone entered) or failure to trip. The zones come from the RIO file or the <a data-go="zones">zone builder</a>. Set the zone delays of the relay: they are not in the record. An empty delay leaves the zone out.</dd>
-<dt>Fault direction</dt><dd>Negative-sequence (32Q) and zero-sequence (32V) impedance, positive sequence with memory voltage, and the <b>conventional torque</b> elements: 90&deg; connection for each faulted phase, 3I0 against &minus;3V0 (67N) and I2 against &minus;V2 (67Q). Forward is into the line. The relay's own forward / reverse signals are compared when the record has them.</dd>
-<dt>Superimposed (delta) waveforms</dt><dd>Each sample minus the one n cycles earlier. Load and normal voltage disappear, and only what the fault adds stays. &Delta;v and the replica current have opposite signs for a forward fault.</dd>
-<dt>Peak current, DC offset and X/R</dt><dd>The fault current of each phase as a sine wave plus one decaying DC part (least squares): rms value, first peak, DC offset, time constant and X/R = &omega;&tau;. Enter the breaking current of the breaker to compare it with the first peak, the largest possible first peak (IEC 60909 factor &kappa;) and the DC part when the contacts part.</dd>
+<dt>Record quality</dt><dd>Tests the channels: dead or missing phases, phase order, reversed polarity, power direction of each phase before the fault, VT and CT circuit supervision by sequence components (unbalanced voltages with balanced currents point to the VT circuit, the other way round to the CT circuit), a measured neutral voltage against the sum of the phase voltages, clipped peaks, a constant offset, missing samples and time before the fault. Hidden groups are not tested, and a measured IN is not compared with 3I0. When something is found, the fault headsup also says so.</dd>
+<dt>Fault timeline</dt><dd>The fault type every quarter cycle, joined into stages, so an evolving fault (AG, then ABG) shows as separate bars. Each stage has its start, duration, highest current, calculated 3I0 and loop impedance.</dd>
+<dt>Fault signature</dt><dd>The sequence components of each stage against what its fault type must give: &Delta;I2 / &Delta;I1, &Delta;I0 / &Delta;I1, the angle of I2 against I0 (the faulted phase of an earth fault) and against I1 (the phases of a phase-phase fault), V2, V0 and which voltage falls most. A test that differs points to a wrong channel or polarity, a changing fault, CT saturation, or something that is not a short circuit.</dd>
+<dt>Source impedance and SIR</dt><dd>The network behind the relay from the change the fault makes, Z<sub>S</sub> = &minus;&Delta;V / &Delta;I for each sequence, the fault level at the bus, and SIR = |Z<sub>S1</sub>| / |Z<sub>L1</sub>|. A strong bus gives a small &Delta;V and an uncertain value. For a fault behind the relay the values are of the line and the far source. The nominal voltage for the fault level is <b>Vnom</b> in the Source impedance panel of Fault Analysis.</dd>
+<dt>Distance relay operation</dt><dd>When the loop impedance of the fault entered each zone, how long it stayed, and when the relay should have tripped: entry + zone delay + relay output time. This is compared with the trip signal: correct, late, too early, unwanted (no zone entered) or failure to trip. The zones come from the RIO file or the <a data-go="zones">zone builder</a>. The zone delays come from the RIO file (TRIPTIME) or the zone builder (Delay column; its button is in this check), and can be typed over here; an empty delay leaves the zone out. <b>Zone timers start</b> at each zone's own entry, or at the first pickup of any zone, as Siemens distance relays do. When the record has the relay's zone signals (found by name, or chosen for each zone), the relay's own pickup, held time up to the trip, and operate time are shown beside the calculated ones; a zone signal that comes after the trip is disregarded.</dd>
+<dt>Fault direction</dt><dd>Negative-sequence (32Q) and zero-sequence (32V) impedance, positive sequence with memory voltage, and the <b>conventional torque</b> elements: 90&deg; connection for each faulted phase, 3I0 against &minus;3V0 (67N) and I2 against &minus;V2 (67Q). Forward is into the line. The relay's own forward / reverse signals are compared when the record has them. Z2F and Z2R belong to the sequence-impedance elements, RCA to the phase torque and MTA to the earth torque. Each torque element has a phasor plot: the operating current against the polarising voltage over the fault, the maximum torque line and the forward half.</dd>
+<dt>Superimposed (delta) waveforms</dt><dd>Each sample minus the one n cycles earlier (5 cycles unless set, fewer when the record is short). Load and normal voltage disappear, and only what the fault adds stays. &Delta;v and the replica current have opposite signs for a forward fault.</dd>
+<dt>Peak current, DC offset and X/R</dt><dd>The fault current of each phase as a sine wave plus one decaying DC part (least squares): rms value, first peak, DC offset, time constant and X/R = &omega;&tau;. Enter the breaking current of the breaker to compare it with the first peak, the largest possible first peak (IEC 60909 factor &kappa;) and the DC part when the contacts part. Each faulted phase current is fitted on its own, also for a phase-phase fault. <b>Chart shows</b> picks the phase drawn with its DC part, or all fault phases.</dd>
 <dt>Healthy-phase overvoltage</dt><dd>For earth faults: the highest healthy-phase voltage after the first cycle over its value before the fault. Up to 1.4 the network is effectively earthed. The factor expected from Z0 / Z1 of the source is shown beside it.</dd>
-<dt>Power swing and out-of-step</dt><dd>The path of V1 / I1 between two blinders. A balanced change that takes longer than the set time is a swing, a faster one a fault. Leaving on the opposite side is a pole slip (out of step). A trip during the swing is reported. Swings need long records.</dd>
+<dt>Power swing and out-of-step</dt><dd>The path of V1 / I1 between two blinders. A balanced change that takes longer than the set time is a swing, a faster one a fault. Leaving on the opposite side is a pole slip (out of step). A trip during the swing is reported. V and I coherency is tested too: on a swing all three phases move together, I1 changes smoothly and V1 falls as I1 rises, so a swing that stays outside the blinders is still reported, and a change in one step is taken as a fault. Swings need long records.</dd>
 <dt>CT saturation</dt><dd>Finds the parts where the measured current falls below the sine wave plus DC part fitted to the healthy samples, and shows the current the CT should have given. With the knee voltage and resistances it also checks the size of the CT: V<sub>k</sub> &ge; (1 + X/R)&middot;I<sub>F</sub>&middot;(R<sub>CT</sub> + R<sub>L</sub> + R<sub>B</sub>).</dd>
 </dl>
 <p>The formulas are in <a data-go="formulas">Calculations</a>.</p>
@@ -3521,7 +3537,7 @@ Swing:      Z1 = V1 / I1,  E<sub>S</sub> = V1 + Z<sub>SA</sub>&middot;I1,  E<sub
         // and the Fault Analysis line parameters (typed or imported) are cleared. (A configuration JSON's groups, colours and
         // traces were already dropped above.) Not for a refresh or an L / R tab switch (restoreState), nor for a record opened in
         // the R tab, which shares the local end's line parameters.
-        if (!restoreState && !pend) { zvState.rio = null; if (recTab !== 'R') FA_PARAMS.concat(FA_SRC, ['lpNote', 'bwD', 'bwV', 'bwT']).forEach(k => { faState[k] = ''; }); fcState.set = {}; fcState.zt = {}; }   // the R tab keeps the shared line
+        if (!restoreState && !pend) { zvState.rio = null; if (recTab !== 'R') FA_PARAMS.concat(FA_SRC, ['lpNote', 'bwD', 'bwV', 'bwT', 'vn']).forEach(k => { faState[k] = ''; }); fcState.set = {}; fcState.zt = {}; fcState.zs = {}; }   // the R tab keeps the shared line
         // 1.54.0 (sheet SN 56.12): a newly opened record starts with the default view: the analog charts, Digital Event Chart,
         // Signal Timing and Sequence of Events. The analysis canvases are off (switch them on in the View menu or a View preset).
         if (!restoreState) { viewRemoved = new Set(VIEW_DEFAULT_OFF); paintViewRemoved(); }
@@ -3604,7 +3620,7 @@ Swing:      Z1 = V1 / I1,  E<sub>S</sub> = V1 + Z<sub>SA</sub>&middot;I1,  E<sub
             hiddenAnalogs: cfgData.analogs.map(ch => ch.hidden), deletedAnalogs: cfgData.originalAnalogs.map(ch => ch.deleted || false), digitalVisible: digitalVisible,
             triggerTimeStr: cfgData.triggerTimeStr, startTimeSec: cfgData.startTimeSec,
             controls: { scalingMode: document.querySelector('input[name="scalingMode"]:checked').value, calcMethod: sel('calcMethodSelect'), afcSource: sel('afcSourceSelect'), rocofWindow: sel('rocofWindowSelect'), rmsWindow: sel('rmsWindowSelect'), fftWindow: sel('fftWindowSelect'), refAngle: sel('refAngleSelect'), phaseSeq: sel('phaseSeqSelect') },
-            zoom: zoom, cursor1: cursor1, cursor2: cursor2, chartOrder: chartOrder, sections: { tl: tlState.sel, tlHidden: tlState.hidden, pv: pvState.collapsed, hv: hvState.collapsed, hvCycles: hvState.cycles, hvShow: hvState.show, hvHeights: hvState.heights, hvTables: hvState.tables, hvVals: hvState.vals, pvSel: pvState.sel ? [...pvState.sel] : null, pvSizes: pvState.sizes, hvSel: hvState.sel ? [...hvState.sel] : null, zv: zvState.collapsed, zvSel: zvState.sel ? [...zvState.sel] : null, zvV: zvState.v, zvI: zvState.i, zvK0m: zvState.k0m, zvK0a: zvState.k0a, zvShow: zvState.show, zvHeights: zvState.heights, zvTables: zvState.tables, zvRio: zvState.rio, zvOff: zvState.off, zvZb: zvState.zb || null, zvCur: zvState.cur, zvLock: zvState.lock, fc: { collapsed: fcState.collapsed, open: fcState.open, set: fcState.set, zt: fcState.zt }, tf: tfState.collapsed, tfSel: tfState.sel ? [...tfState.sel] : null, tfMode: tfState.mode, fold: Object.assign({}, foldState), removed: [...viewRemoved], order: sectionOrder.slice(), fa: Object.fromEntries(Object.keys(faState).map(k => [k, faState[k]])) },
+            zoom: zoom, cursor1: cursor1, cursor2: cursor2, chartOrder: chartOrder, sections: { tl: tlState.sel, tlHidden: tlState.hidden, pv: pvState.collapsed, hv: hvState.collapsed, hvCycles: hvState.cycles, hvShow: hvState.show, hvHeights: hvState.heights, hvTables: hvState.tables, hvVals: hvState.vals, pvSel: pvState.sel ? [...pvState.sel] : null, pvSizes: pvState.sizes, hvSel: hvState.sel ? [...hvState.sel] : null, zv: zvState.collapsed, zvSel: zvState.sel ? [...zvState.sel] : null, zvV: zvState.v, zvI: zvState.i, zvK0m: zvState.k0m, zvK0a: zvState.k0a, zvShow: zvState.show, zvHeights: zvState.heights, zvTables: zvState.tables, zvRio: zvState.rio, zvOff: zvState.off, zvZb: zvState.zb || null, zvCur: zvState.cur, zvLock: zvState.lock, fc: { collapsed: fcState.collapsed, open: fcState.open, set: fcState.set, zt: fcState.zt, zs: fcState.zs }, zvSide: zvState.side, tf: tfState.collapsed, tfSel: tfState.sel ? [...tfState.sel] : null, tfMode: tfState.mode, fold: Object.assign({}, foldState), removed: [...viewRemoved], order: sectionOrder.slice(), fa: Object.fromEntries(Object.keys(faState).map(k => [k, faState[k]])) },
             lightTheme: document.body.classList.contains('light-theme'), scrollY: window.scrollY
         };
     }
@@ -3861,8 +3877,8 @@ Swing:      Z1 = V1 / I1,  E<sub>S</sub> = V1 + Z<sub>SA</sub>&middot;I1,  E<sub
         zvState.collapsed = !!sec.zv; zvState.v = sec.zvV || null; zvState.i = sec.zvI || null; zvState.k0m = +sec.zvK0m || 0; zvState.k0a = +sec.zvK0a || 0;
         zvState.show = Array.isArray(sec.zvShow) && (sec.zvShow[0] || sec.zvShow[1]) ? [!!sec.zvShow[0], !!sec.zvShow[1]] : [true, false];
         zvState.heights = sec.zvHeights && typeof sec.zvHeights === 'object' ? sec.zvHeights : {}; zvState.tables = sec.zvTables && typeof sec.zvTables === 'object' ? sec.zvTables : {}; zvState.rio = sec.zvRio && Array.isArray(sec.zvRio.zones) ? rioReparse(sec.zvRio) : null; zvState.off = sec.zvOff && typeof sec.zvOff === 'object' ? sec.zvOff : {};
-        zvState.lock = sec.zvLock && typeof sec.zvLock === 'object' ? sec.zvLock : {}; zvState.zb = sec.zvZb && Array.isArray(sec.zvZb.zones) ? sec.zvZb : null; zvState.cur = Array.isArray(sec.zvCur) && (sec.zvCur[0] || sec.zvCur[1]) ? [!!sec.zvCur[0], !!sec.zvCur[1]] : [true, true]; const fd = sec.fold || {}; ['D', 'ST', 'SOE'].forEach(k => { foldState[k] = !!fd[k]; });
-        { const o = sec.fc && typeof sec.fc === 'object' ? sec.fc : null, ob = (x) => x && typeof x === 'object' ? x : {}; if (!o) viewRemoved.add('row-FaultChecks'); fcState.collapsed = !!(o && o.collapsed); fcState.open = ob(o && o.open); fcState.set = ob(o && o.set); fcState.zt = ob(o && o.zt); }   // saved before 1.60.0: Fault Checks stay off
+        zvState.side = !!sec.zvSide; zvState.lock = sec.zvLock && typeof sec.zvLock === 'object' ? sec.zvLock : {}; zvState.zb = sec.zvZb && Array.isArray(sec.zvZb.zones) ? sec.zvZb : null; zvState.cur = Array.isArray(sec.zvCur) && (sec.zvCur[0] || sec.zvCur[1]) ? [!!sec.zvCur[0], !!sec.zvCur[1]] : [true, true]; const fd = sec.fold || {}; ['D', 'ST', 'SOE'].forEach(k => { foldState[k] = !!fd[k]; });
+        { const o = sec.fc && typeof sec.fc === 'object' ? sec.fc : null, ob = (x) => x && typeof x === 'object' ? x : {}; if (!o) viewRemoved.add('row-FaultChecks'); fcState.collapsed = !!(o && o.collapsed); fcState.open = ob(o && o.open); fcState.set = ob(o && o.set); fcState.zt = ob(o && o.zt); fcState.zs = ob(o && o.zs); }   // saved before 1.65.0: Fault Checks stay off
         if (sec.fa && typeof sec.fa === 'object') Object.keys(faState).forEach(k => { if (sec.fa[k] !== undefined) faState[k] = sec.fa[k]; }); faNormalize();
         if (!!state.lightTheme !== document.body.classList.contains('light-theme')) document.getElementById('themeToggleBtn').click();
         if (state.scrollY) requestAnimationFrame(() => requestAnimationFrame(() => window.scrollTo(0, state.scrollY)));
@@ -3986,7 +4002,7 @@ Swing:      Z1 = V1 / I1,  E<sub>S</sub> = V1 + Z<sub>SA</sub>&middot;I1,  E<sub
     function switchRecTab(t) {
         if (!cfgData || t === recTab) return;
         saveViewState();
-        const carry = recCarry(), from = recTab, shared = {}; FA_PARAMS.concat(['units', 'twoEndSel', 'pre', 'at', 'lpNote'], BW_KEYS).forEach(k => { shared[k] = faState[k]; }); FA_SRC.forEach((k, j) => { shared[k] = faState[FA_SRC[(j + 2) % 4]]; });   // this end and far end change places
+        const carry = recCarry(), from = recTab, shared = {}; FA_PARAMS.concat(['units', 'twoEndSel', 'pre', 'at', 'lpNote', 'vn'], BW_KEYS).forEach(k => { shared[k] = faState[k]; }); FA_SRC.forEach((k, j) => { shared[k] = faState[FA_SRC[(j + 2) % 4]]; });   // this end and far end change places
         persistDbRequest('readonly', store => store.get(recKey(t))).then(record => {
             if (!record || !record.cfg || !record.dat) { pendingRecTab = { t, carry, shared, at: Date.now() }; showRecHome(t); return; }
             recTab = t; try { sessionStorage.setItem(REC_TAB_KEY, t); } catch (e) {}
@@ -4614,7 +4630,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         if (!xlsxLoading) xlsxLoading = new Promise((ok, fail) => { const sc = document.createElement('script'); sc.src = 'lib/xlsx-0.18.5.full.min.js'; sc.onload = ok; sc.onerror = () => { xlsxLoading = null; fail(); }; document.head.appendChild(sc); });
         return xlsxLoading;
     }
-    const APP_VERSION = '1.60.0', APP_RELEASE = '23 Dec 2026';
+    const APP_VERSION = '1.65.0', APP_RELEASE = '24 Dec 2026';
     document.getElementById('aboutVersion').textContent = APP_VERSION; document.getElementById('aboutDate').textContent = APP_RELEASE;
     // ---- Events headsup (1.49.0, Nahid): a panel listing the binary signals that are high (1) at cursor C1, each with
     // the time it last went high (its last 0 → 1 change at or before C1), in channel order. It follows C1 as it moves.
@@ -4802,7 +4818,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         fsProtTimes(tm, add, r);
         // CT saturation of the line current group (shown only when it is clear)
         { const c = faChannels(), ig = c.A.find(x => x.g.name === faState.i) || c.A[0]; let a = null; try { a = ig && txAnalyse(ig.g); } catch (e) {} if (a && a.sat) add('CT saturation', `<span style="color:#ef4444">phase ${a.sat.phases.map(p => 'ABC'[p]).join(', ')} from ${a.sat.after.toFixed(0)} ms</span> (distortion ${a.sat.thd.toFixed(0)} %)`); }
-        { const q = fcQualityNote(); if (q) add('Record quality', `<span style="color:#f59e0b" title="Details: Fault Checks, Record quality">${q.bad.length} to check: ${[...new Set(q.bad.map(o => o.what))].slice(0, 2).join(', ')}</span>`); }   // 1.60.0
+        { const q = fcQualityNote(); if (q) add('Record quality', `<span style="color:#f59e0b" title="Details: Fault Checks, Record quality">${q.bad.length} to check: ${[...new Set(q.bad.map(o => o.what))].slice(0, 2).join(', ')}</span>`); }   // 1.65.0
         return { r, title: (filesLoaded.baseName || 'Record'), rows, text, note: '' };
     }
     // relay trip, breaker opening, clearing and autoreclose times from the digital channels (line and transformer)
@@ -6822,6 +6838,8 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
     // of Show buttons (any number of charts, or All), and one card per analog chart, one card per row, in the chart
     // order. The cursors are set on the shared Time Line above the sections (and on any analog chart).
     // and zoomed exactly as on the analog charts.
+    const ICON_SIDE = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1.5" y="3" width="9" height="18" rx="1"/><rect x="13.5" y="3" width="9" height="18" rx="1"/><path d="M4.5 8h3M4.5 12h3M4.5 16h3M16.5 8h3M16.5 12h3M16.5 16h3" stroke-width="1.6"/></svg>';
+    const ICON_HAND = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 11V6a2 2 0 0 0-4 0"/><path d="M14 10V4a2 2 0 0 0-4 0v2"/><path d="M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg>';
     const ICON_LOCK = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>', ICON_UNLOCK = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.6-1.7"/></svg>';
     const ICON_UPLOAD = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>', ICON_TRASH = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>', ICON_FIT = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><polyline points="21 15 21 21 15 21"/><polyline points="3 9 3 3 9 3"/></svg>';
     // time axis labels: only the regular ticks (no labels at the zoom edges), with as many decimals as the tick step needs
@@ -7380,7 +7398,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
     // Each card draws the locus of its three loops over the time range shown on the analog charts, marks C1 and/or C2
     // (header buttons), can show relay zones imported from a RIO file, and lists Z, angle, R and X per cursor.
     // Ohms follow the P/S switch (primary or secondary).
-    const zvState = { id: 'row-ImpedanceView', lock: {}, sel: null, collapsed: false, cards: [], v: null, i: null, k0m: 0, k0a: 0, cache: null,
+    const zvState = { id: 'row-ImpedanceView', lock: {}, hand: {}, keys: { ctrl: false, shift: false }, side: false, sel: null, collapsed: false, cards: [], v: null, i: null, k0m: 0, k0a: 0, cache: null,
         noTimeline: true, iconToggle: true, show: [true, false], cur: [true, true], heights: {}, tables: {}, rio: null, off: {} };
     const ZV_LOOPS = { PP: [['AB', 0, 1], ['BC', 1, 2], ['CA', 2, 0]], PG: [['AG', 0], ['BG', 1], ['CG', 2]] };
     const ZV_ZONE_COLORS = ['#10b981', '#a855f7', '#f97316', '#94a3b8', '#e11d48', '#84cc16', '#6366f1', '#d946ef'];
@@ -7399,6 +7417,22 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         });
         return out;
     }
+    // the hand tool and the aspect lock of a plot: on by its button, or on both plots while Ctrl / Shift is held (1.61.0)
+    const zvHandOn = (card) => !!zvState.hand[card.title] || zvState.keys.ctrl, zvLockOn = (card) => !!zvState.lock[card.title] || zvState.keys.shift;
+    // The keys work once an R-X plot has been clicked, until another chart is clicked. They are let go when the window loses the focus.
+    (() => {
+        let armed = false;
+        const setKeys = (ctrl, shift) => { const k = zvState.keys; if (k.ctrl === ctrl && k.shift === shift) return; k.ctrl = ctrl; k.shift = shift; zvState.cards.forEach(c => { if (c.paintTools) c.paintTools(); }); };
+        const typing = () => { const a = document.activeElement; return !!a && a.matches('input:not([type="checkbox"]):not([type="radio"]):not([type="button"]), textarea, select, [contenteditable="true"]'); };
+        window.addEventListener('pointerdown', (e) => {
+            const t = e.target; if (!t || !t.closest) return;
+            if (t.closest('.zv-plot')) { armed = true; if (typing()) document.activeElement.blur(); setKeys(e.ctrlKey, e.shiftKey); }
+            else if (!t.closest('#' + zvState.id) && t.closest('canvas, .chart-row, .pv-card')) { armed = false; setKeys(false, false); }
+        }, true);
+        const onKey = (e) => { if (e.key !== 'Control' && e.key !== 'Shift') return; if (!armed || (e.type === 'keydown' && typing())) return; setKeys(e.ctrlKey, e.shiftKey); };
+        window.addEventListener('keydown', onKey, true); window.addEventListener('keyup', onKey, true);
+        window.addEventListener('blur', () => setKeys(false, false));
+    })();
     const zvDefaultHeight = () => isPhoneLayout() ? 320 : 420;
     function createImpedanceViewRow() {
         zvState.cards = []; zvState.cache = null;
@@ -7415,14 +7449,20 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
             hb.addEventListener('click', () => hideSectionCard(zvState, card, drawImpedanceView));
             // aspect lock of this plot, left of the table button: an axis drag then zooms the other axis with it, at the ratio of the scales now (1.58.0)
             const lk = document.createElement('button'); lk.type = 'button'; lk.className = 'pv-chip zv-tbtn chip-icon zv-lock';
-            const paintLock = () => { const on = !!zvState.lock[card.title]; lk.innerHTML = on ? ICON_LOCK : ICON_UNLOCK; lk.classList.toggle('on', on); lk.setAttribute('aria-pressed', String(on)); lk.title = on ? 'Aspect ratio locked: zooming the R or X axis zooms the other one with it. Click to unlock.' : 'Lock the aspect ratio, so that zooming the R or X axis zooms the other one with it'; };
+            const paintLock = () => { const on = zvLockOn(card); lk.innerHTML = on ? ICON_LOCK : ICON_UNLOCK; lk.classList.toggle('on', on); lk.setAttribute('aria-pressed', String(on)); lk.title = on ? 'Aspect ratio locked: zooming the R or X axis zooms the other one with it. Click to unlock.' : 'Lock the aspect ratio, so that zooming the R or X axis zooms the other one with it (or hold Shift, after a click on an R-X plot)'; };
             lk.addEventListener('click', () => { zvState.lock[card.title] = !zvState.lock[card.title]; paintLock(); saveViewState(); }); paintLock();
-            const t = el.querySelector('.pv-title'); t.classList.add('zv-title'); const btns = document.createElement('div'); btns.className = 'hv-title-btns'; btns.appendChild(lk); btns.appendChild(tb); btns.appendChild(hb); t.appendChild(btns);
+            // hand tool of this plot, left of the padlock: while on, a left-drag pans the plot instead of zooming to a box (1.65.0)
+            const hd = document.createElement('button'); hd.type = 'button'; hd.className = 'pv-chip zv-tbtn chip-icon zv-hand'; hd.innerHTML = ICON_HAND;
+            const paintHand = () => { const on = zvHandOn(card); hd.classList.toggle('on', on); hd.setAttribute('aria-pressed', String(on)); hd.title = on ? 'Hand tool on: drag the plot to pan. Click to go back to the normal cursor (drag: zoom to a box).' : 'Hand tool: drag the plot to pan (or hold Ctrl, after a click on an R-X plot)'; };
+            hd.addEventListener('click', () => { zvState.hand[card.title] = !zvState.hand[card.title]; paintHand(); }); paintHand();
+            card.paintTools = () => { paintHand(); paintLock(); if (card.hover) card.hover(); };   // Ctrl or Shift pressed or released
+            const t = el.querySelector('.pv-title'); t.classList.add('zv-title'); const btns = document.createElement('div'); btns.className = 'hv-title-btns'; btns.appendChild(hd); btns.appendChild(lk); btns.appendChild(tb); btns.appendChild(hb); t.appendChild(btns);
             const pc = document.createElement('div'); pc.className = 'zv-plot'; pc.style.height = (zvState.heights[card.title] || zvDefaultHeight()) + 'px';
             const cv = document.createElement('canvas'); pc.appendChild(cv);
-            const fit = document.createElement('button'); fit.type = 'button'; fit.className = 'zv-fit'; fit.innerHTML = ICON_FIT; fit.title = 'Fit the R-X plot to the zones and the load cut-out (or double-click the plot). Left-drag: zoom to a box; right-drag: pan; drag on the R or X axis to zoom; pinch on a touch screen.';
+            const fit = document.createElement('button'); fit.type = 'button'; fit.className = 'zv-fit'; fit.innerHTML = ICON_FIT; fit.title = 'Fit the R-X plot to the zones and the load cut-out (or double-click the plot). Left-drag: zoom to a box; right-drag, or left-drag with the hand tool on: pan; drag on the R or X axis to zoom; pinch on a touch screen.';
             fit.addEventListener('click', () => { card.rxUser = false; drawImpedanceView(); }); pc.appendChild(fit);
             const box = document.createElement('div'); box.className = 'zv-box'; pc.appendChild(box); card.boxEl = box;
+            const xy = document.createElement('div'); xy.className = 'zv-xy'; pc.appendChild(xy); card.xyEl = xy;
             addRxBoxZoom(card, pc, cv);
             // drag handle at the bottom: this diagram's height
             const rz = document.createElement('div'); rz.className = 'resizer zv-resizer'; rz.title = 'Drag to make this diagram taller or shorter'; pc.appendChild(rz);
@@ -7461,9 +7501,13 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
                 cb.appendChild(b);
             });
             paint(); tools.appendChild(cb);
+            // both plots side by side (1.62.0); a phone is too narrow for it, so the button is left out there
+            const sd = document.createElement('button'); sd.type = 'button'; sd.className = 'pv-chip chip-icon zv-side-btn'; sd.innerHTML = ICON_SIDE;
+            const paintSide = () => { sd.classList.toggle('on', zvState.side); sd.setAttribute('aria-pressed', String(zvState.side)); sd.title = zvState.side ? 'Show the phase-phase and phase-ground charts one below the other' : 'Show the phase-phase and phase-ground charts side by side'; };
+            sd.addEventListener('click', () => { zvState.side = !zvState.side; paintSide(); drawImpedanceView(); saveViewState(); }); paintSide();
             // own zone characteristics (zone builder)
             const zbb = document.createElement('button'); zbb.type = 'button'; zbb.className = 'pv-chip zb-open chip-icon'; zbb.innerHTML = ICON_ZONES; zbb.title = 'Create quadrilateral zone characteristics (phase-phase and phase-ground) and export them as a RIO file';
-            zbb.addEventListener('click', () => openZoneBuilder()); tools.appendChild(zbb);
+            zbb.addEventListener('click', () => openZoneBuilder()); tools.appendChild(zbb); tools.appendChild(sd);
         });
     }
     // RIO file: read, keep its zones, redraw
@@ -7484,8 +7528,6 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         [ex, x].forEach(b => { if (b) b.style.display = on ? '' : 'none'; });
         if (ex) ex.title = manual ? 'Export the zones from the zone builder as an OMICRON RIO file' : zvState.rio ? `Export the imported relay zones (${zvState.rio.name})` : '';
         if (x) x.title = 'Remove the zones from the R-X plots' + (zvState.rio ? ` (imported: ${zvState.rio.name})` : '') + (manual ? '. The zone builder keeps its zones: open Zones to show them again.' : '');
-        // 1.53.0 (sheet SN 30.25): the Zones (zone builder) button is gone while a RIO file is imported and back once it is removed
-        const zbb = document.querySelector('#' + zvState.id + ' .zb-open'); if (zbb) zbb.style.display = zvState.rio ? 'none' : '';
     }
     function importRioFile(f) {
         if (!f) return; const rd = new FileReader();
@@ -7514,7 +7556,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
     // angle, resistive reach to the right (the left side at half of it), top line tilt. Shared: the 4th-quadrant line
     // (below the R axis at -angle, mirrored for reverse zones), the 2nd-quadrant line, and the load cut-out (load R at
     // ±load angle around the R axis, both sides). Reaches in primary or secondary ohms. Exported as an OMICRON RIO file.
-    const ZB_DEFAULTS = () => [['Z1', 'F', 80], ['Z2', 'F', 120], ['Z3', 'F', 200], ['Z4', 'R', 20]].map(([name, dir, pct]) => ({ on: true, name, dir, pct: String(pct), ang: '', rpp: '', rpg: '', tilt: '0' }));
+    const ZB_DEFAULTS = () => [['Z1', 'F', 80, 0], ['Z2', 'F', 120, 400], ['Z3', 'F', 200, 800], ['Z4', 'R', 20, 1200]].map(([name, dir, pct, t]) => ({ on: true, name, dir, pct: String(pct), ang: '', rpp: '', rpg: '', tilt: '0', t: String(t) }));   // t: zone delay in ms (1.65.0), for the Fault Checks
     function zbState() {
         if (!zvState.zb || !Array.isArray(zvState.zb.zones)) zvState.zb = { show: true, units: 'P', a4: '15', a2: '115', loadR: '', loadA: '30', zones: ZB_DEFAULTS() };
         return zvState.zb;
@@ -7602,7 +7644,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         const zb = zbState(); if (!zb.show) return [];
         const viewS = document.querySelector('input[name="scalingMode"]:checked').value === 'S', zr = faZRatio(card.vIdx[0], card.indices[0]);
         const k = zb.units === 'S' ? (viewS ? 1 : zr) : (viewS ? 1 / zr : 1), line = zbLine(zr), out = [];
-        zb.zones.forEach(z => { if (!z.on) return; const P = zbShape(z, card.loop, line); if (!P) return; const pts = P.concat([P[0]]).map(p => [p[0] * k, p[1] * k]); out.push({ label: z.name || 'Zone', loop: card.loop === 'PP' ? 'LL' : 'LN', trip: true, pts, fit: pts, own: true }); });
+        zb.zones.forEach(z => { if (!z.on) return; const P = zbShape(z, card.loop, line); if (!P) return; const pts = P.concat([P[0]]).map(p => [p[0] * k, p[1] * k]); out.push({ label: z.name || 'Zone', loop: card.loop === 'PP' ? 'LL' : 'LN', trip: true, pts, fit: pts, own: true, t: parseFloat(z.t) }); });
         // load characteristic, dotted: load R at ±load angle on both sides, shown with or without zones it cuts
         const LR = parseFloat(zb.loadR), LA = parseFloat(zb.loadA) * Math.PI / 180;
         if (LR > 0 && LA > 0 && LA < Math.PI / 2) {
@@ -7628,15 +7670,15 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
     <div class="fa-hint" id="zb-line"></div>
   </section>
   <section class="fa-box"><h4>Zones</h4>
-    <div class="zb-table-wrap"><table class="stats-table zb-table"><thead><tr><th>On</th><th>Name</th><th>Direction</th><th>Reach (% of line)</th><th>Angle (°)</th><th>R reach PP (Ω)</th><th>R reach PG (Ω)</th><th>Tilt (°)</th><th></th></tr></thead><tbody></tbody></table></div>
+    <div class="zb-table-wrap"><table class="stats-table zb-table"><thead><tr><th>On</th><th>Name</th><th>Direction</th><th>Reach (% of line)</th><th>Angle (°)</th><th>R reach PP (Ω)</th><th>R reach PG (Ω)</th><th>Tilt (°)</th><th>Delay (ms)</th><th></th></tr></thead><tbody></tbody></table></div>
     <div class="zb-btns"><button type="button" class="pv-chip" id="zb-add">Add zone</button><button type="button" class="pv-chip" id="zb-reset">Default zones</button><button type="button" class="pv-chip" id="zb-export">Export RIO</button></div>
-    <div class="fa-hint">Empty angle: the line angle. Empty R reach: the zone's reach impedance. The left resistive reach is half the right one; the 2nd quadrant line cuts it where it is narrower. Reverse zones are the forward shape turned by 180°. Zones are drawn on both R-X plots (PP with R reach PP, PG with R reach PG) as positive-sequence impedances.</div>
+    <div class="fa-hint">Empty angle: the line angle. Empty R reach: the zone's reach impedance. The left resistive reach is half the right one; the 2nd quadrant line cuts it where it is narrower. Reverse zones are the forward shape turned by 180°. Zones are drawn on both R-X plots (PP with R reach PP, PG with R reach PG) as positive-sequence impedances. The delay is the zone time for the Distance relay operation check (Fault Checks); empty: 0, 400, 800 … ms by the zone number.</div>
   </section>
 </div>`;
             document.body.appendChild(m);
             const close = () => { m.style.display = 'none'; };
             m.querySelector('.close-btn').addEventListener('click', close); m.addEventListener('click', (e) => { if (e.target === m) close(); });
-            const apply = () => { zbState().show = true; saveViewState(); drawImpedanceView(); paintZbLine(); };
+            const apply = () => { zbState().show = true; saveViewState(); drawImpedanceView(); paintZbLine(); drawFaultChecks(); };
             m.addEventListener('input', (e) => {
                 const el = e.target, row = el.closest('tr[data-i]');
                 if (row) { const z = zbState().zones[+row.dataset.i], k = el.dataset.k; if (!z || !k) return; z[k] = el.type === 'checkbox' ? el.checked : el.value; }
@@ -7647,7 +7689,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
             m.addEventListener('change', (e) => { if (e.target.tagName === 'SELECT' || e.target.type === 'radio' || e.target.type === 'checkbox') m.dispatchEvent(new Event('input')) ; });
             m.addEventListener('click', (e) => {
                 const del = e.target.closest('.zb-del'); if (del) { zbState().zones.splice(+del.closest('tr').dataset.i, 1); fillZbTable(); apply(); return; }
-                if (e.target.id === 'zb-add') { const zs = zbState().zones; zs.push({ on: true, name: 'Z' + (zs.length + 1), dir: 'F', pct: '100', ang: '', rpp: '', rpg: '', tilt: '0' }); fillZbTable(); apply(); }
+                if (e.target.id === 'zb-add') { const zs = zbState().zones; zs.push({ on: true, name: 'Z' + (zs.length + 1), dir: 'F', pct: '100', ang: '', rpp: '', rpg: '', tilt: '0', t: '' }); fillZbTable(); apply(); }
                 else if (e.target.id === 'zb-reset') { zbState().zones = ZB_DEFAULTS(); fillZbTable(); apply(); }
                 else if (e.target.id === 'zb-export') exportZonesRio();
             });
@@ -7659,7 +7701,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
     function fillZbTable() {
         const m = document.getElementById('zbModal'); if (!m) return; const zr = zvState.cards[0] ? faZRatio(zvState.cards[0].vIdx[0], zvState.cards[0].indices[0]) : 1, line = zbLine(zr);
         const inp = (z, k, ph) => `<input type="${k === 'name' ? 'text' : 'number'}" step="any" data-k="${k}" value="${escapeHtml(String(z[k] ?? ''))}" placeholder="${ph || ''}">`;
-        m.querySelector('.zb-table tbody').innerHTML = zbState().zones.map((z, i) => `<tr data-i="${i}"><td><input type="checkbox" data-k="on" ${z.on ? 'checked' : ''}></td><td>${inp(z, 'name')}</td><td><select data-k="dir"><option value="F" ${z.dir !== 'R' ? 'selected' : ''}>Forward</option><option value="R" ${z.dir === 'R' ? 'selected' : ''}>Reverse</option></select></td><td>${inp(z, 'pct')}</td><td>${inp(z, 'ang', line ? line.ang.toFixed(2) : 'line')}</td><td>${inp(z, 'rpp', 'auto')}</td><td>${inp(z, 'rpg', 'auto')}</td><td>${inp(z, 'tilt')}</td><td><button type="button" class="section-toggle section-toggle-icon zb-del" title="Remove this zone">${ICON_TRASH}</button></td></tr>`).join('');
+        m.querySelector('.zb-table tbody').innerHTML = zbState().zones.map((z, i) => `<tr data-i="${i}"><td><input type="checkbox" data-k="on" ${z.on ? 'checked' : ''}></td><td>${inp(z, 'name')}</td><td><select data-k="dir"><option value="F" ${z.dir !== 'R' ? 'selected' : ''}>Forward</option><option value="R" ${z.dir === 'R' ? 'selected' : ''}>Reverse</option></select></td><td>${inp(z, 'pct')}</td><td>${inp(z, 'ang', line ? line.ang.toFixed(2) : 'line')}</td><td>${inp(z, 'rpp', 'auto')}</td><td>${inp(z, 'rpg', 'auto')}</td><td>${inp(z, 'tilt')}</td><td>${inp(z, 't', 'auto')}</td><td><button type="button" class="section-toggle section-toggle-icon zb-del" title="Remove this zone">${ICON_TRASH}</button></td></tr>`).join('');
     }
     function paintZbLine() {
         const m = document.getElementById('zbModal'); if (!m) return;
@@ -7679,7 +7721,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         let idx = 0;
         zb.zones.forEach((z, zi) => { if (!z.on) return; [['LL', 'PP'], ['LN', 'PG']].forEach(([fl, lp]) => {
             const P = zbShape(z, lp, line); if (!P) return; idx++;
-            txt += `    BEGIN ZONE\r\n    INDEX       ${zi + 1}\r\n    TYPE        TRIPPING\r\n    FAULTLOOP   ${fl}\r\n    LABEL       ${z.name || 'Zone ' + (zi + 1)}\r\n    ACTIVE      YES\r\n      BEGIN SHAPE\r\n`;
+            txt += `    BEGIN ZONE\r\n    INDEX       ${zi + 1}\r\n    TYPE        TRIPPING\r\n    FAULTLOOP   ${fl}\r\n    LABEL       ${z.name || 'Zone ' + (zi + 1)}\r\n    ACTIVE      YES\r\n${parseFloat(z.t) >= 0 ? `    TRIPTIME    ${(parseFloat(z.t) / 1000).toFixed(3)}\r\n` : ''}      BEGIN SHAPE\r\n`;
             P.forEach((p, i) => { const q = P[(i + 1) % P.length], a = Math.atan2(q[1] - p[1], q[0] - p[0]) * 180 / Math.PI; txt += `        LINE        ${f3(p[0])},  ${f3(p[1])},  ${f3(a)},  LEFT\r\n`; });
             txt += `        AUTOCLOSE   YES\r\n        INVERT      NO\r\n      END SHAPE\r\n    END ZONE\r\n`;
         }); });
@@ -7690,7 +7732,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
     }
     // R-X plot mouse controls (R and X always at the same scale):
     //  - left-drag in the plot: a box, zoomed to on release
-    //  - right-drag in the plot: pan
+    //  - right-drag in the plot, or left-drag with the hand tool on (button, or Ctrl held): pan
     //  - double-click: fit (as the Fit button)
     //  - drag on the R or X axis: right / up zooms in, left / down zooms out, around the plot centre
     //  The mouse wheel scrolls the page; on a touch screen one finger pans and two fingers pinch-zoom.
@@ -7699,14 +7741,29 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         const rel = (e) => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
         const axisAt = (x, y) => { const a = card.rx && card.rx.chartArea; if (!a) return null; if (y > a.bottom + 2 && x >= a.left && x <= a.right) return 'x'; if (x < a.left - 2 && y >= a.top && y <= a.bottom) return 'y'; return null; };
         const inArea = (x, y) => { const a = card.rx && card.rx.chartArea; return !!a && x >= a.left && x <= a.right && y >= a.top && y <= a.bottom; };
+        // R, X, Z and angle under the mouse, at the bottom right corner of the plot; also while dragging, and again after a redraw
+        let xyAt = null; const f3 = (v) => (Math.abs(v) < 5e-4 ? 0 : v).toFixed(3);
+        card.paintXY = () => {
+            const s = card.rx && card.rx.scales; if (!xyAt || !s || !inArea(xyAt[0], xyAt[1])) { card.xyEl.textContent = ''; return; }
+            const r = s.x.getValueForPixel(xyAt[0]), x = s.y.getValueForPixel(xyAt[1]), z = Math.hypot(r, x);
+            if (!card.xyEl.firstChild) card.xyEl.innerHTML = [['R', ' Ω,'], ['X', ' Ω,'], ['Z', ' Ω,'], ['θ', '°']].map(([n, u]) => `<span>${n} <b></b>${u}</span>`).join('');
+            // each value has the room of the largest one the plot can be panned to (twice card.lims), so nothing moves with the mouse
+            const [lx, ly] = card.lims(), room = (m, sign) => Math.floor(Math.log10(Math.max(1, m))) + 5 + sign, w = [room(2 * lx, 1), room(2 * ly, 1), room(2 * Math.hypot(lx, ly), 0), 8];
+            [r, x, z, z < 5e-4 ? 0 : Math.atan2(x, r) * 180 / Math.PI].forEach((v, k) => { const e = card.xyEl.children[k].querySelector('b'); e.style.width = w[k] + 'ch'; e.textContent = f3(v); });
+        };
+        cv.addEventListener('pointermove', (e) => { xyAt = e.pointerType === 'touch' ? null : rel(e); card.paintXY(); });
+        cv.addEventListener('pointerleave', () => { xyAt = null; card.paintXY(); });
+        const idleCursor = (e) => { const [x, y] = rel(e); return zvHandOn(card) && inArea(x, y) ? 'grab' : ''; };
         cv.addEventListener('contextmenu', (e) => e.preventDefault());
         cv.addEventListener('dblclick', (e) => { const [x, y] = rel(e); if (!inArea(x, y)) return; card.rxUser = false; card.aspect = 1; drawImpedanceView(); });
-        cv.addEventListener('mousemove', (e) => {
-            if (card.boxMode) return; const [x, y] = rel(e), z = axisAt(x, y);
-            if (z) { cv.style.cursor = z === 'x' ? 'ew-resize' : 'ns-resize'; hinted = z; axisHint.textContent = zvState.lock[card.title] ? (z === 'x' ? 'Drag → zoom in · ← zoom out (R and X, ratio locked)' : 'Drag ↑ zoom in · ↓ zoom out (R and X, ratio locked)') : z === 'x' ? 'Drag → zoom in · ← zoom out (R only; Fit restores the true shape)' : 'Drag ↑ zoom in · ↓ zoom out (X only; Fit restores the true shape)'; axisHint.style.display = 'block'; axisHint.style.left = (e.clientX + 14) + 'px'; axisHint.style.top = (e.clientY + 14) + 'px'; }
-            else if (hinted) { hinted = null; axisHint.style.display = 'none'; cv.style.cursor = ''; }
-        });
-        cv.addEventListener('mouseleave', () => { if (hinted) { hinted = null; axisHint.style.display = 'none'; cv.style.cursor = ''; } });
+        let lastMove = null; card.hover = () => { if (lastMove) hover(lastMove); };
+        const hover = (e) => {
+            lastMove = e; if (card.boxMode) return; const [x, y] = rel(e), z = axisAt(x, y);
+            if (z) { cv.style.cursor = z === 'x' ? 'ew-resize' : 'ns-resize'; hinted = z; axisHint.textContent = zvLockOn(card) ? (z === 'x' ? 'Drag → zoom in · ← zoom out (R and X, ratio locked)' : 'Drag ↑ zoom in · ↓ zoom out (R and X, ratio locked)') : z === 'x' ? 'Drag → zoom in · ← zoom out (R only; Fit restores the true shape)' : 'Drag ↑ zoom in · ↓ zoom out (X only; Fit restores the true shape)'; axisHint.style.display = 'block'; axisHint.style.left = (e.clientX + 14) + 'px'; axisHint.style.top = (e.clientY + 14) + 'px'; }
+            else { if (hinted) { hinted = null; axisHint.style.display = 'none'; } cv.style.cursor = idleCursor(e); }
+        };
+        cv.addEventListener('mousemove', hover);
+        cv.addEventListener('mouseleave', () => { lastMove = null; if (hinted) { hinted = null; axisHint.style.display = 'none'; cv.style.cursor = ''; } });
         cv.addEventListener('pointerdown', (e) => {
             if (!card.rx || e.pointerType !== 'mouse' || (e.button !== 0 && e.button !== 2)) return;
             const [x, y] = rel(e), z = axisAt(x, y);
@@ -7721,17 +7778,19 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
             }
             if (!inArea(x, y)) return;
             e.preventDefault(); e.stopPropagation(); card.boxMode = true;
-            if (e.button === 2) {
+            if (e.button === 2 || zvHandOn(card)) {
                 // pan: the view follows the mouse, at the scales now
                 const sx = card.rx.scales.x, sy = card.rx.scales.y, a = card.rx.chartArea, X0 = [sx.min, sx.max], Y0 = [sy.min, sy.max];
                 const kx = (X0[1] - X0[0]) / (a.right - a.left), ky = (Y0[1] - Y0[0]) / (a.bottom - a.top), p0 = [e.clientX, e.clientY];
                 cv.style.cursor = 'grabbing';
+                const byKey = e.button !== 2 && !zvState.hand[card.title];
                 const move = (ev) => {
+                    if (byKey && !zvHandOn(card)) { up(ev); return; }   // Ctrl released: the pan ends
                     let dx = -(ev.clientX - p0[0]) * kx, dy = (ev.clientY - p0[1]) * ky;
-                    const [lx, ly] = card.lims(), cl = (d, v, l) => Math.max(Math.min(0, -l - v[0]), Math.min(Math.max(0, l - v[1]), d)); dx = cl(dx, X0, lx); dy = cl(dy, Y0, ly);
+                    const [lx, ly] = card.lims(), cl = (d, v, l) => { const c = (v[0] + v[1]) / 2; return Math.max(-l - c, Math.min(l - c, d)); }; dx = cl(dx, X0, lx); dy = cl(dy, Y0, ly);
                     const o = card.rx.options; o.scales.x.min = X0[0] + dx; o.scales.x.max = X0[1] + dx; o.scales.y.min = Y0[0] + dy; o.scales.y.max = Y0[1] + dy; if (Math.abs(dx) > kx / 100 || Math.abs(dy) > ky / 100) card.rxUser = true; card.rx.update('none');
                 };
-                const up = () => { window.removeEventListener('pointermove', move, true); window.removeEventListener('pointerup', up, true); cv.style.cursor = ''; setTimeout(() => { card.boxMode = false; }, 0); };
+                const up = (ev) => { window.removeEventListener('pointermove', move, true); window.removeEventListener('pointerup', up, true); cv.style.cursor = idleCursor(ev); setTimeout(() => { card.boxMode = false; }, 0); };
                 window.addEventListener('pointermove', move, true); window.addEventListener('pointerup', up, true);
                 return;
             }
@@ -7798,7 +7857,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
                 return;
             }
             if (/^END\s+ZONE\b/.test(up) && !cur.loopSet) cur.loop = rioLoopFromLabel(cur.label);
-            if (/^END\s+ZONE\b/.test(up)) { const sh = rioShapePoints(cur.elems, cur.close); if (cur.active && sh.pts.length > 1) zones.push({ label: cur.label || `Zone ${zones.length + 1}`, loop: cur.loop, trip: !/^NON/.test(cur.type), pts: sh.pts, fit: sh.fit }); cur = null; return; }
+            if (/^END\s+ZONE\b/.test(up)) { const sh = rioShapePoints(cur.elems, cur.close); if (cur.active && sh.pts.length > 1) zones.push({ label: cur.label || `Zone ${zones.length + 1}`, loop: cur.loop, trip: !/^NON/.test(cur.type), pts: sh.pts, fit: sh.fit, t: cur.t }); cur = null; return; }
             if (kw === 'AUTOCLOSE') { cur.close = !/\bNO\b/.test(up); return; }
             if (/^BEGIN\s+SHAPE\b/.test(up)) { inShape = true; return; } if (/^END\s+SHAPE\b/.test(up)) { inShape = false; return; }
             if (SHAPES.test(kw)) { const rest = line.slice(kw.length); cur.elems.push({ kw, n: (rest.match(NUM) || []).map(Number), cw: /\bCW\b/i.test(rest) }); return; }
@@ -7806,6 +7865,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
             if (kw === 'LABEL') cur.label = (line.match(/"([^"]*)"/) || [, line.slice(5).trim()])[1];
             else if (kw === 'FAULTLOOP') { const fl = up.slice(9).trim(); cur.loop = rioLoopKind(fl); cur.loopSet = cur.loop !== 'ALL' || /^(ALL|LLE|LLG|L-L-E|L-L-G)\b/.test(fl.replace(/["']/g, '')); }   // 1.52.0: an unknown spelling falls back to the label
             else if (kw === 'TYPE') cur.type = up.slice(4).trim();
+            else if (kw === 'TRIPTIME') { const v = parseFloat((line.slice(kw.length).match(NUM) || [])[0]); if (v >= 0) cur.t = v * 1000; }   // 1.65.0: zone time in s, kept in ms for the Fault Checks
             else if (kw === 'ACTIVE') cur.active = !/\bNO\b|\bFALSE\b|\b0\b/.test(up.slice(6));
         });
         // zones are in secondary ohms unless IMPPRIM YES; primary ohms = secondary x (VT ratio / CT ratio)
@@ -7982,6 +8042,9 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
     }
     function drawImpedanceView() {
         paintZvTools(); const vis = sectionVisibleCards(zvState); if (!vis.length) return;
+        // side by side only while both plots are shown; one alone keeps the whole width
+        const body = vis[0].el.parentElement, side = zvState.side && vis.length === 2 && !isPhoneLayout();
+        if (body.classList.contains('zv-side') !== side) { body.classList.toggle('zv-side', side); vis.forEach(c => { if (c.rx) c.rx.resize(); }); }
         const idx = [cursor1 !== null ? getIndexForTime(cursor1) : -1, cursor2 !== null ? getIndexForTime(cursor2) : -1], tms = [cursor1, cursor2];
         const txt = getTextColor(), grid = getGridColor(), CC = ['#ec4899', '#06b6d4'], show = zvState.cur;   // C1 / C2 buttons: which cursors are marked and listed (both by default)
         const [t0, t1] = zvTimeRange();
@@ -8063,14 +8126,15 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
             const o = card.rx.options, zeroLine = (ctx) => ctx.tick && ctx.tick.value === 0 ? txt : grid;
             o.scales.x.ticks = { color: txt, maxTicksLimit: 14, includeBounds: false }; o.scales.y.ticks = { color: txt, maxTicksLimit: 10, includeBounds: false };
             o.scales.x.grid = { color: zeroLine }; o.scales.y.grid = { color: zeroLine };
+            o.scales.x.title.align = card.rxCanvas.clientWidth < 880 ? 'start' : 'center';   // on a narrow plot the values at the mouse need the rest of the line
             o.scales.x.title.text = `R (${ohm})`; o.scales.y.title.text = `X (${ohm})`; o.scales.x.title.color = txt; o.scales.y.title.color = txt; o.plugins.legend.labels.color = txt;
             // the same ohms per pixel on R and X (the plot keeps its true shape), never more than card.lims
             // card.aspect: X ohms per pixel over R ohms per pixel, 1 (true shape) unless an axis was zoomed on its own
             const place = (cx, cy, k) => {
                 const [W, H] = plotSize(), asp = card.aspect || 1;
                 const [lx, ly] = card.lims(); k = Math.min(k, 2 * lx / W, 2 * ly / H / asp);
-                const hx = k * W / 2, hy = k * asp * H / 2, cl = (c, h, l) => { const m = Math.max(0, l - h); return Math.max(-m, Math.min(m, c)); };
-                cx = cl(cx, hx, lx); cy = cl(cy, hy, ly);
+                const hx = k * W / 2, hy = k * asp * H / 2, cl = (c, l) => Math.max(-l, Math.min(l, c));   // the centre stays within card.lims, so a plot zoomed right out can still be panned (1.65.0)
+                cx = cl(cx, lx); cy = cl(cy, ly);
                 const oo = card.rx.options; oo.scales.x.min = cx - hx; oo.scales.x.max = cx + hx; oo.scales.y.min = cy - hy; oo.scales.y.max = cy + hy;
             };
             const setRange = () => {
@@ -8085,16 +8149,17 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
             card.zoomAxis = (z, v0, v1) => {
                 const a = card.rx.chartArea, sx = card.rx.scales.x, sy = card.rx.scales.y; if (!a || !(v1 > v0)) return; card.rxUser = true;
                 const W = a.right - a.left, H = a.bottom - a.top, kx0 = (sx.max - sx.min) / W, ky0 = (sy.max - sy.min) / H;
-                if (zvState.lock[card.title]) { place((sx.min + sx.max) / 2, (sy.min + sy.max) / 2, kx0 * (v1 - v0) / (z === 'x' ? sx.max - sx.min : sy.max - sy.min)); card.rx.update('none'); return; }   // both axes by the same factor
+                if (zvLockOn(card)) { place((sx.min + sx.max) / 2, (sy.min + sy.max) / 2, kx0 * (v1 - v0) / (z === 'x' ? sx.max - sx.min : sy.max - sy.min)); card.rx.update('none'); return; }   // both axes by the same factor
                 const kx = z === 'x' ? Math.min((v1 - v0) / W, 2 * card.lims()[0] / W) : kx0, ky = z === 'y' ? Math.min((v1 - v0) / H, 2 * card.lims()[1] / H) : ky0;
                 card.aspect = ky / kx; place((sx.min + sx.max) / 2, (sy.min + sy.max) / 2, kx); card.rx.update('none');
             };
             // the plot area changes with the tick labels, so settle the range over a few passes
             for (let pass = 0; pass < 3; pass++) { if (!card.rxUser) setRange(); else if (pass) keepShape(); card.rx.update('none'); }
             if (card.rxUser) keepShape(); else setRange();
-            { const [lx, ly] = card.lims(); card.rx.options.plugins.zoom.limits = { x: { min: -lx, max: lx }, y: { min: -ly, max: ly } }; }
+            { const [lx, ly] = card.lims(); card.rx.options.plugins.zoom.limits = { x: { min: -2 * lx, max: 2 * lx }, y: { min: -2 * ly, max: 2 * ly } }; }
             card.rx.update('none');
             // tables: a C1 table and a C2 table side by side, each with the three loops
+            if (card.paintXY) card.paintXY();
             if (card.tableWrap.style.display !== 'none' || true) {
                 let tables = '';
                 [0, 1].forEach(c => {
@@ -8117,14 +8182,14 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
     // Fault timing: the inception and clearing are found from the one-cycle change of the phase currents; the fault
     // phasors are taken where the loop impedance is steadiest (or at C2), the pre-fault phasors one cycle before the
     // inception (or at C1, or from the first cycle of the record).
-    const faState = { v: null, i: null, ip: '', at: 'auto', pre: 'auto', units: 'P', twoEndSel: 'best', len: '', R1: '', X1: '', B1: '', R0: '', X0: '', B0: '', R0M: '', X0M: '', lpNote: '', zsaR: '', zsaX: '', zsbR: '', zsbX: '',
+    const faState = { v: null, i: null, ip: '', at: 'auto', pre: 'auto', units: 'P', twoEndSel: 'best', len: '', R1: '', X1: '', B1: '', R0: '', X0: '', B0: '', R0M: '', X0M: '', lpNote: '', zsaR: '', zsaX: '', zsbR: '', zsbX: '', vn: '',
         mutOn: false, mutRatio: '80', ipInv: false, rmdRef: 'I2', rmdAngPP: '0', rmdAngPG: '0', locPP: 'react', locPG: 'react', impPP: 'loop', impPG: 'k0', type: 'auto', collapsed: false,
         recType: 'auto', tx2: '15', tx5: '30', txSat: '20', txGroup: null, txCollapsed: false,
         bwSig: 'I', bwComp: 'auto', bwExt: 'ds20', bwSens: 'normal', bwPick: 'de', bwD: '', bwV: '', bwT: '', bwCollapsed: false };
     const faOmega = () => 2 * Math.PI * (cfgData && cfgData.nominalFreq > 0 ? cfgData.nominalFreq : 50);   // B1 (µS/km) = ω·C1 (µF/km)
     const FA_PP_RF = 1 / 3;   // phase-phase RMD: RF with IF = 3 (I2a - I2b), as the Impedance Calculator (1.40.0; was RF/2 with IF = I2a - I2b)
     const FA_PARAMS = ['len', 'R1', 'X1', 'B1', 'R0', 'X0', 'B0', 'R0M', 'X0M'];
-    const FA_SRC = ['zsaR', 'zsaX', 'zsbR', 'zsbX'];   // 1.60.0: positive-sequence source impedances, total ohms in the units of the line parameters: a behind this relay, b behind the far end
+    const FA_SRC = ['zsaR', 'zsaX', 'zsbR', 'zsbX'];   // 1.65.0: positive-sequence source impedances, total ohms in the units of the line parameters: a behind this relay, b behind the far end
     const FA_LOC = { react: 'Reactance (X loop / X1)', takagi: 'Takagi (superimposed current)', mtakagi: 'Modified Takagi (zero-sequence current)', nstakagi: 'Negative-sequence Takagi (I2)', llreact: 'Long-line reactance (uses B1, B0)', lltakagi: 'Long-line Takagi (uses B1, B0)', eriksson: 'Eriksson (uses source impedances)' };
     const FA_IMP_PP = { loop: 'Traditional Method', rmd: 'Reactance Method (RMD)' };
     const FA_RMD_REF = { I2: 'I2 (negative sequence)', I0: 'I0 (zero sequence)' };
@@ -8342,7 +8407,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         r.kP = kP;
         const at = (k) => ({ V: Vf.map(f => f(k)), I: If.map(f => f(k)), INp: Ipf ? Ipf(k) : cx(0, 0) });
         const P = at(kP); P.IN = cAdd(cAdd(P.I[0], P.I[1]), P.I[2]);
-        const rate = faRotRate(k => faSeq(Vf.map(f => f(k)))[1], kStart, kP, N); let er = null, erRf = NaN;   // Eriksson (1.60.0)
+        const rate = faRotRate(k => faSeq(Vf.map(f => f(k)))[1], kStart, kP, N); let er = null, erRf = NaN;   // Eriksson (1.65.0)
         // loops for a fault type at sample k
         const loopsAt = (k, type, useM) => {
             const F = at(k), V = F.V, I = F.I, IN = cAdd(cAdd(I[0], I[1]), I[2]), INp = F.INp;
@@ -8362,7 +8427,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
             const locate = (Vl, Il, dIl, Zl, method, lp) => {
                 if (!r.hasParams) return NaN;
                 if (method === 'react') return Zl.i / Z1.i;
-                // 1.60.0: Eriksson, with the change of the fault current itself (no zero sequence) and the source impedances at both
+                // 1.65.0: Eriksson, with the change of the fault current itself (no zero sequence) and the source impedances at both
                 // ends; the pre-fault currents are turned on to the fault time. NaN until the fault time is chosen (er is set then)
                 if (method === 'eriksson') {
                     if (!er) return NaN;
@@ -8453,7 +8518,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         if ((/^ll/.test(faState.locPG) || /^ll/.test(faState.locPP)) && !(parseFloat(faState.B1) > 0)) r.warn.push('Long-line method without B1: the line is taken as lumped.');
         if (r.nsFallback) r.warn.push('No negative-sequence current in the loop (three-phase fault): Takagi is used instead of negative-sequence Takagi.');
         if ((faState.impPG === 'rmd' || faState.impPG === 'sarc' || faState.impPP === 'rmd') && !(isFinite(R1) && X1 > 0)) r.warn.push('RMD and SARC need R1 and X1 for the line angle; the plain loop impedance is shown.');
-        // 1.60.0: the source impedances measured from the change the fault makes, and those used by the Eriksson method
+        // 1.65.0: the source impedances measured from the change the fault makes, and those used by the Eriksson method
         {
             const t = rate * (kF - kP), rot = (c) => cMul(c, cx(Math.cos(t), Math.sin(t))), th = isFinite(Z1.r) && Z1.i > 0 ? cArg(Z1) : 80 * Math.PI / 180;
             r.src = faSourceZ(F.V, F.I, P.V.map(rot), P.I.map(rot), cx(Math.cos(th), Math.sin(th)));
@@ -8481,7 +8546,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
               for (let k = kStart; k <= kLast; k += st) { const F = at(k); S.all.t.push(timeData[k] / f); S.all.V.push(F.V.map(c => pr(c, vr))); S.all.I.push(F.I.map(c => pr(c, ir))); if (S.all.Np) S.all.Np.push(pr(F.INp, pir)); } }
             S.pct = pa && pa.primary > 0 && pa.secondary > 0 ? pa.primary / pa.secondary : 1;
             S.vt = va && va.primary > 0 && va.secondary > 0 ? va.primary / va.secondary : 1; S.ct = ia && ia.primary > 0 && ia.secondary > 0 ? ia.primary / ia.secondary : 1;
-            if (r.src && r.src.fwd && r.src.z1) S.zs = pr(r.src.z1, viewS ? zr : 1);   // 1.60.0: source impedance behind this end, primary ohms
+            if (r.src && r.src.fwd && r.src.z1) S.zs = pr(r.src.z1, viewS ? zr : 1);   // 1.65.0: source impedance behind this end, primary ohms
             r.endSum = S;
         }
         // distance over the fault window (the range of the result)
@@ -8614,7 +8679,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
     </section>
     <section class="fa-box fa-wide"><h4>Source impedance</h4>
       <div class="fa-params">
-        <div class="fa-prow"><b>This end</b>${par('zsaR', 'RS1', 'Ω', 'measured')}${par('zsaX', 'XS1', 'Ω', 'measured')}</div>
+        <div class="fa-prow"><b>This end</b>${par('zsaR', 'RS1', 'Ω', 'measured')}${par('zsaX', 'XS1', 'Ω', 'measured')}${par('vn', 'Vnom', 'kV', 'auto')}</div>
         <div class="fa-prow"><b>Far end</b>${par('zsbR', 'RS1', 'Ω', 'optional')}${par('zsbX', 'XS1', 'Ω', 'optional')}</div>
       </div>
       <div class="fa-hint" id="fa-src-hint"></div>
@@ -8649,7 +8714,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         fill('#fa-v', c.V.map(x => x.g.name), faState.v || zvState.v); fill('#fa-i', c.A.map(x => x.g.name), faState.i || zvState.i);
         fill('#fa-ip', c.N.map(x => cleanChName(x.i)), faState.ip, 'None');
         ['at', 'pre', 'type', 'locPP', 'locPG', 'impPP', 'impPG', 'rmdRef', 'rmdAngPP', 'rmdAngPG'].forEach(k => { const s = m.querySelector('#fa-' + k); if (s && faState[k] !== undefined) s.value = String(faState[k]); });
-        FA_PARAMS.concat(FA_SRC).forEach(k => { m.querySelector('#fa-' + k).value = faState[k]; }); m.querySelector('#fa-lpNote').value = faState.lpNote || '';
+        FA_PARAMS.concat(FA_SRC).forEach(k => { m.querySelector('#fa-' + k).value = faState[k]; }); m.querySelector('#fa-lpNote').value = faState.lpNote || ''; m.querySelector('#fa-vn').value = faState.vn || '';
         ['tx2', 'tx5', 'txSat'].forEach(k => { m.querySelector('#fa-' + k).value = faState[k]; });
         const rt = faRecType(); m.querySelectorAll('input[name="fa-rt"]').forEach(r => { r.checked = r.value === rt; }); m.querySelector('.fa-modal').classList.toggle('fa-xf', rt === 'xfmr');
         m.querySelector('#fa-mutOn').checked = faState.mutOn; m.querySelector('#fa-ipInv').checked = faState.ipInv; m.querySelector('#fa-mutRatio').value = faState.mutRatio;
@@ -8710,7 +8775,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         const m = document.getElementById('faultModal'); if (!m) return; const g = (k) => m.querySelector('#fa-' + k);
         faState.v = g('v').value || null; faState.i = g('i').value || null; faState.ip = g('ip').value || '';
         ['at', 'pre', 'type', 'locPP', 'locPG', 'impPP', 'impPG', 'rmdRef', 'rmdAngPP', 'rmdAngPG'].forEach(k => { faState[k] = g(k).value; });
-        FA_PARAMS.concat(FA_SRC).forEach(k => { faState[k] = g(k).value; }); faState.lpNote = g('lpNote').value.slice(0, 40);
+        FA_PARAMS.concat(FA_SRC).forEach(k => { faState[k] = g(k).value; }); faState.lpNote = g('lpNote').value.slice(0, 40); faState.vn = g('vn').value;
         ['tx2', 'tx5', 'txSat'].forEach(k => { faState[k] = g(k).value; });
         faState.mutOn = g('mutOn').checked; faState.mutRatio = g('mutRatio').value; faState.ipInv = g('ipInv').checked;
         const r = m.querySelector('input[name="fa-units"]:checked'); faState.units = r ? r.value : 'P';
@@ -8729,7 +8794,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
             if (open) {
                 m.querySelector('#fa-result').innerHTML = faResultHTML(r, false) + faCtSatHTML();
                 m.querySelector('#fa-ratio-hint').textContent = r.vg && r.ig ? `Z ratio (VT/CT) = ${r.zr.toFixed(4)}. Results are in ${r.viewS ? 'secondary' : 'primary'} ohms, as set by the P/S switch.` : '';
-                m.querySelector('#fa-src-hint').textContent = `Positive sequence, total ohms, ${faState.units === 'S' ? 'secondary' : 'primary'} as the line parameters. Used by the Eriksson method and the power swing check. Left empty, this end is measured from the record${r.src && r.src.fwd && r.src.z1 ? ` (${faPol(r.src.z1, 2)} ${r.viewS ? 'secondary' : 'primary'})` : ''} and the far end comes from the other tab's record, when it is open.`;
+                m.querySelector('#fa-src-hint').textContent = `Positive sequence, total ohms, ${faState.units === 'S' ? 'secondary' : 'primary'} as the line parameters. Used by the Eriksson method and the power swing check. Left empty, this end is measured from the record${r.src && r.src.fwd && r.src.z1 ? ` (${faPol(r.src.z1, 2)} ${r.viewS ? 'secondary' : 'primary'})` : ''} and the far end comes from the other tab's record, when it is open. Vnom: the phase-phase system voltage in primary kV, for the fault level in the Fault Checks; left empty, the VT primary is used.`;
                 m.querySelector('#fa-mut-state').textContent = faState.mutOn ? 'On' : 'Off'; m.querySelector('#fa-inv-state').textContent = faState.ipInv ? 'Inverted' : 'As recorded';
                 m.querySelector('#fa-mut-hint').textContent = r.err ? '' : faState.mutOn ? `Status: ${r.mutStatus}. Compensation is used only while IN / IN parallel is at least the set ratio.` : 'Off: the parallel line IN is not used.';
             }
@@ -8902,25 +8967,28 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
     // the record type changed: the Fault Location (line) or Transformer Analysis section follows
     function rebuildTypeSections() { createFaultLocationRow(); createBewleyRow(); createTransformerRow(); createFaultChecksRow(); orderSections(); refreshFaultResults(); }
 
-    // ---- Fault Checks (1.60.0, Nahid's marked list of 2026-12-22): one section with a line for each check: what it found, and
+    // ---- Fault Checks (1.65.0, Nahid's marked list of 2026-12-22): one section with a line for each check: what it found, and
     // its details, settings and charts when opened. The checks take the groups, line parameters and timing of Fault Analysis.
     // The fast ones use their own one-cycle phasors (fcPhasor), whatever DFT window is set, because they follow the fault
     // through its stages. All ohms, volts and amperes are those of the P/S switch unless a unit says otherwise.
-    const FC_LIST = [['quality', 'Record quality'], ['stages', 'Fault timeline'], ['source', 'Source impedance and SIR'], ['dist', 'Distance relay operation'], ['dir', 'Fault direction'],
+    const FC_LIST = [['quality', 'Record quality'], ['stages', 'Fault timeline'], ['sig', 'Fault signature'], ['source', 'Source impedance and SIR'], ['dist', 'Distance relay operation'], ['dir', 'Fault direction'],
         ['delta', 'Superimposed (delta) waveforms'], ['peak', 'Peak current, DC offset and X/R'], ['ov', 'Healthy-phase overvoltage'], ['swing', 'Power swing and out-of-step'], ['ctsat', 'CT saturation']];
-    const fcState = { collapsed: false, open: {}, set: {}, zt: {} };
+    const fcState = { collapsed: false, open: {}, set: {}, zt: {}, zs: {} };   // zt: zone delays typed here, zs: the relay signal chosen for a zone
     const FC_SIG = ['trip'];   // settings that hold a signal name
     // settings of each check: [key, label, unit, default shown while empty, tooltip]
     const FC_INPUTS = {
-        source: [['vn', 'Nominal voltage', 'kV', 'auto', 'Phase-phase system voltage in primary kV, for the fault level. Empty: the VT primary, or the voltage before the fault when the VT ratio does not fit it']],
         dist: [['top', 'Relay output time', 'ms', '10', 'From the zone picking up to the trip contact. The phasor window already takes about 10 to 20 ms before the zone picks up'], ['tol', 'Tolerance', '± ms', '30', 'A trip this close to the expected time counts as that zone']],
-        dir: [['z2f', 'Z2F forward limit', 'Ω', 'auto', 'Forward when z2 is below this. Empty: half the line Z1'], ['z2r', 'Z2R reverse limit', 'Ω', 'auto', 'Reverse when z2 is above this. Empty: a little above Z2F'], ['rca', 'Phase relay angle (RCA)', '°', '45', 'Conventional 90° connection: the current leads the polarising voltage (Vbc for phase A) by this angle at maximum torque'], ['mta0', 'Earth relay angle (MTA)', '°', '60', 'The residual current lags −3V0 by this angle at maximum torque']],
-        delta: [['dn', 'Cycles back (n)', 'cycles', '2', 'The waveform this many cycles earlier is subtracted. The trace is valid for the first n cycles of the fault']],
+        dir: [['z2f', '32Q / 32V: Z2F forward limit', 'Ω', 'auto', 'Forward when z2 is below this. Empty: half the line Z1'], ['z2r', '32Q / 32V: Z2R reverse limit', 'Ω', 'auto', 'Reverse when z2 is above this. Empty: a little above Z2F'], ['rca', 'Phase torque (67): RCA', '°', '45', 'Conventional 90° connection: the current leads the polarising voltage (Vbc for phase A) by this angle at maximum torque'], ['mta0', 'Earth torque (67N): MTA', '°', '60', 'The residual current lags −3V0 by this angle at maximum torque']],
+        delta: [['dn', 'Cycles back (n)', 'cycles', '5', 'The waveform this many cycles earlier is subtracted. The trace is valid for the first n cycles of the fault. Empty: 5 cycles, or fewer when the record has less before the fault']],
         peak: [['ibr', 'Breaking current rating', 'kA', 'none', 'Rated short-circuit breaking current of the breaker (rms, primary)'], ['imk', 'Making current rating', 'kA peak', 'auto', 'Rated making current. Empty: 2.5 times the breaking current at 50 Hz, 2.6 times at 60 Hz'], ['tdc', 'Rated DC time constant', 'ms', '45', 'Time constant for the DC part of the breaking rating (45 ms is standard)'], ['tcs', 'Contacts part after', 'ms', 'auto', 'From the fault inception to the breaker contacts parting. Empty: the breaker open signal, or else the end of the fault current']],
         ov: [['ke', 'Effectively earthed up to', '×', '1.4', 'Highest healthy-phase voltage over the voltage before the fault']],
         swing: [['rin', 'Inner blinder', 'Ω', 'auto', 'Distance from the line-angle axis. Empty: where the two systems are 120° apart'], ['rout', 'Outer blinder', 'Ω', 'auto', 'Empty: where the two systems are 90° apart'], ['tsw', 'Slowest fault', 'ms', '30', 'A change that takes longer than this between the two blinders is a swing, a faster one a fault']],
         ctsat: [['vk', 'Knee voltage', 'V', 'none', 'CT knee-point voltage (secondary)'], ['rct', 'CT resistance', 'Ω', '0', 'Secondary winding resistance'], ['rl', 'Lead resistance', 'Ω', '0', 'Both leads of the loop'], ['rb', 'Burden', 'Ω', '0', 'Relay and other burden']]
     };
+    // settings that are a choice: [key, label, tooltip, [[value, text]]]
+    const FC_SELECTS = { dist: [['zst', 'Zone timers start', 'When the delay of a zone starts to run: at the entry into that zone, or at the first pickup of any zone (Siemens distance relays start all zone timers with the distance pickup)', [['', 'At each zone entry'], ['gen', 'At the first pickup']]]], peak: [['pph', 'Chart shows', 'The phase current drawn with its DC part', [['', 'Most DC offset'], ['A', 'Phase A'], ['B', 'Phase B'], ['C', 'Phase C'], ['all', 'All fault phases']]]] };
+    const FC_ICON_OPEN = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="7 8 12 3 17 8"/><polyline points="7 16 12 21 17 16"/><line x1="5" y1="12" x2="19" y2="12" stroke-dasharray="2 3"/></svg>';
+    const FC_ICON_CLOSE = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="7 3 12 8 17 3"/><polyline points="7 21 12 16 17 21"/><line x1="5" y1="12" x2="19" y2="12"/></svg>';
     const fcSet = (k, d) => { const x = parseFloat(fcState.set[k]); return isFinite(x) ? x : d; };
     const fcI = (x) => !isFinite(x) ? '--' : x >= 1e3 ? (x / 1e3).toFixed(2) + ' kA' : x.toFixed(x >= 100 ? 0 : 2) + ' A';
     const fcV = (x) => !isFinite(x) ? '--' : x >= 1e3 ? (x / 1e3).toFixed(2) + ' kV' : x.toFixed(x >= 100 ? 1 : 2) + ' V';
@@ -9048,7 +9116,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         const miss = missingSamplesList(); if (miss.length) add('warn', 'Missing samples', escapeHtml(miss.join(', ')));
         if (cfgData.sampleRate / cfgData.nominalFreq < 16) add('warn', 'Sampling rate', `${(cfgData.sampleRate / cfgData.nominalFreq).toFixed(1)} samples per cycle: too few for harmonics and exact times`);
         const w0 = k2 - N + 1;   // the last full cycle before the fault
-        const groups = x.c.V.map(g => ({ g, v: true })).concat(x.c.A.map(g => ({ g, v: false })));
+        const groups = x.c.V.map(g => ({ g, v: true })).concat(x.c.A.map(g => ({ g, v: false }))).filter(q => q.g === x.vg || q.g === x.ig || !q.g.g.hidden);   // hidden groups are not tested (the two of Fault Analysis always are)
         const seqOf = (idx) => { const P = idx.map(i => { const p = fcPhasor(i); return cx(p.r[k2], p.i[k2]); }); return { P, S: faSeq(P) }; };
         let ordV = 0, ordI = 0;
         groups.forEach(({ g, v }) => {
@@ -9077,11 +9145,21 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
                 add('info', 'Power before the fault', `${(P3 / 1e6).toFixed(1)} MW ${P3 >= 0 ? 'out of the bus into the line' : 'into the bus. Normal when the line was importing, otherwise the CTs point the wrong way'}`);
             }
         }
-        // sum of the phases against a measured neutral
+        // VT and CT circuit supervision by sequence components, before the fault: a VT circuit fault unbalances the voltages
+        // only, a CT circuit fault the currents only; a real system unbalance shows in both
+        if (x.vg && x.tm) {
+            const sv = faSeq(x.V(k2)).map(cAbs), si = faSeq(x.I(k2)).map(cAbs), a0 = cfgData.analogs[x.ig.g.indices[0]] || {}, rI = (x.viewS ? a0.secondary : a0.primary) || 0, pc = (v) => (100 * v).toFixed(1) + ' %';
+            const vp = Math.max(sv[1], sv[2], 1e-12), ip = Math.max(si[1], si[2], 1e-12);   // the larger of the two turning systems, so that a swapped phase order (reported above) does not count here
+            const v2 = Math.min(sv[1], sv[2]) / vp, v0 = sv[0] / vp, i2 = Math.min(si[1], si[2]) / ip, i0 = si[0] / ip, load = ip > 0.05 * rI && ip > 1e-9, vu = Math.max(v2, v0), iu = Math.max(i2, i0);
+            if (vp > 1e-9) add(vu > 0.1 && (!load || iu < 0.1) ? 'warn' : 'ok', 'VT circuit supervision', `V2/V1 ${pc(v2)}, V0/V1 ${pc(v0)}${load ? `, with I2/I1 ${pc(i2)} and I0/I1 ${pc(i0)}` : ''}${vu > 0.1 ? (!load || iu < 0.1 ? ': the voltages are unbalanced and the currents are not, the pattern of a blown VT fuse, a wrong polarity or another VT circuit fault' : ': voltages and currents are both unbalanced, so the system itself is (an open phase or an unbalanced load)') : ': healthy'}`);
+            if (load) add(iu > 0.1 && vu < 0.05 ? 'warn' : 'ok', 'CT circuit supervision', `I2/I1 ${pc(i2)}, I0/I1 ${pc(i0)}, with V2/V1 ${pc(v2)}${iu > 0.1 ? (vu < 0.05 ? ': the currents are unbalanced and the voltages are not, the pattern of an open, shorted or wrongly connected CT circuit' : ': voltages and currents are both unbalanced') : ': healthy'}`);
+            else add('info', 'CT circuit supervision', 'too little load current before the fault to test');
+        }
+        // sum of the phase voltages against a measured neutral voltage
         const singles = cfgData.analogs.map((ch, i) => i).filter(i => i < (cfgData.originalNumA || 1e9) && signalData[i] && cfgData.analogs[i] && !cfgData.analogs[i].deleted && !cfgData.analogs[i].isComplex && !groups.some(q => q.g.g.indices.includes(i)));
         const rn = { A: /(^|[^A-Z0-9])(3?I(N|0|E|G|RES)\d?|I4|IY?N)([^A-Z0-9]|$)/i, V: /(^|[^A-Z0-9])([3]?[VU](N|0|E|RES)|V4)([^A-Z0-9]|$)/i };
         singles.forEach(i => {
-            const name = cleanChName(i), kind = /V$/.test(zvBaseUnit(i)) ? 'V' : /A$/.test(zvBaseUnit(i)) ? 'A' : ''; if (!kind || !rn[kind].test(name) || /PAR|INP|I0P|DIFF|REST/i.test(name)) return;
+            const name = cleanChName(i), kind = /V$/.test(zvBaseUnit(i)) ? 'V' : /A$/.test(zvBaseUnit(i)) ? 'A' : ''; if (kind !== 'V' || cfgData.analogs[i].hidden || !rn[kind].test(name)) return;   // voltages only: a measured IN is not compared with 3I0 (some relays leave it out or turn it round)
             const b = signalData[i], mb = zvUnitMult(zvBaseUnit(i)); let best = null;
             groups.filter(q => q.v === (kind === 'V')).forEach(({ g }) => {
                 const s = g.g.indices.map(j => signalData[j]), ms = zvUnitMult(zvBaseUnit(g.g.indices[0])); let ss = 0, bb = 0, sb = 0, ph = 0;
@@ -9150,15 +9228,64 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         const types = [...new Set(F.map(s => s.t))];
         return { st: far ? 'warn' : ev || again ? 'info' : 'ok', line: ev ? `Evolving fault: ${txt}` : again ? `${txt} (fault again after the line was dead or healthy)` : `One type throughout: ${txt}`,
             body: fcBars(types.map(t => ({ label: t, segs: F.filter(s => s.t === t).map(s => [x.ms(s.start), x.ms(s.end), col[t], `${t}, ${(x.ms(s.end) - x.ms(s.start)).toFixed(1)} ms`, s.t]) })), 0, t1, marks)
-                + fcTable(['Type', 'From (ms)', 'To (ms)', 'Lasts (ms)', 'Phase current', 'IN', 'Loop', 'Distance (km)', 'Rf est. (Ω)'], F.map(s => [s.t + (s.again ? ' (again)' : ''), fcN(x.ms(s.start)), fcN(x.ms(s.end)), fcN(x.ms(s.end) - x.ms(s.start)), fcI(s.i), fcI(s.in), s.lp || '--', fcN(s.d, 2), fcN(s.rf, 2)]))
+                + fcTable(['Type', 'From (ms)', 'To (ms)', 'Lasts (ms)', 'Phase current', '3I0 (calculated)', 'Loop', 'Distance (km)', 'Rf est. (Ω)'], F.map(s => [s.t + (s.again ? ' (again)' : ''), fcN(x.ms(s.start)), fcN(x.ms(s.end)), fcN(x.ms(s.end) - x.ms(s.start)), fcI(s.i), fcI(s.in), s.lp || '--', fcN(s.d, 2), fcN(s.rf, 2)]))
                 + (ev && fcPhaseFits(x).some(q => q.sat) ? '<div class="fa-warn">A CT saturates in this fault (see CT saturation), which can look like a change of the fault type.</div>' : '')
                 + (far ? `<div class="fa-warn">The stages are ${(Math.max(...ds) - Math.min(...ds)).toFixed(1)} km apart: possibly two separate faults (cross-country), or a fault resistance that changed.</div>` : '')
                 + `<div class="fa-hint">Times are from the fault inception. Middle values of each stage, after its first cycle; the distance is by reactance${x.z1 ? '' : ' (enter the line parameters)'}. A type that lasts under a cycle is not listed.</div>` };
     }
 
+    // ---- D7 fault signature: the sequence components at the fault time against what the fault type found must give
+    function fcSignature(x) {
+        if (!x.tm) return fcNA(FC_NOF);
+        // each stage of the fault (see Fault timeline) is tested at its middle, with the type it has there
+        const S = fcStages(x).filter(q => q.t && q.start < x.kEnd).slice(0, 4), L = S.length ? S.map(q => ({ t: q.t, k: Math.min(x.kEnd, q.end - 1, Math.max(q.start + x.N, Math.round((q.start + q.end) / 2))) })) : x.type ? [{ t: x.type, k: x.kF }] : [];
+        if (!L.length) return { st: 'info', line: 'The fault type is not clear', body: '' };
+        const R = L.map(q => fcSigOne(x, q.t, q.k)), bad = R.filter(q => q.fails), weak = R.filter(q => q.weak), nT = R.reduce((a, q) => a + q.n, 0);
+        return { st: bad.length ? 'warn' : weak.length === R.length ? 'info' : 'ok', sig: R, line: bad.length ? bad.map(q => `${q.fails} of ${q.n} tests do not fit ${q.t}${q.better ? ` (the sequence currents fit ${q.best} better)` : ''}`).join('; ') : weak.length === R.length ? 'Almost only zero-sequence current: a weak-infeed end or an earthed transformer behind the relay, so the phases cannot be tested' : `${R.map(q => q.t).join(', then ')} signature: all ${nT} tests fit`,
+            body: (bad.length ? '<div class="fa-warn">A signature that does not fit points to a wrong phase or polarity on a channel, a fault that is changing (see Fault timeline), CT saturation, or something that is not a short circuit (an open conductor, energising a transformer).</div>' : '')
+                + R.map(q => (R.length > 1 ? `<div class="fc-sub">${q.t}, at ${x.ms(q.k).toFixed(1)} ms</div>` : '') + q.body).join('')
+                + `<div class="fa-hint">${R.length > 1 ? 'Each stage of the fault is tested at its middle' : `At ${x.ms(R[0].k).toFixed(1)} ms after the inception`}${x.vg ? '' : ' (no voltage group: currents only)'}. ΔI is the fault current with the load before the fault taken out. Angles are in the phase order set, with phase A as reference: I2 against I0 points to the faulted phase of an earth fault (as the phase selection of relays does), I2 against I1 to the phases of a phase-phase fault. The fault type itself is found from the same currents; this check shows them and tests the sizes and the voltages as well.</div>` };
+    }
+    function fcSigOne(x, type, k) {
+        const P = x.pre(k), dI = x.I(k).map((c, j) => cSub(c, P.I[j])), si = faSeq(dI), m = si.map(cAbs), V = x.vg ? x.V(k) : null, sv = V ? faSeq(V).map(cAbs) : null, svp = V ? faSeq(P.V).map(cAbs) : null;
+        const deg = (c) => cArg(c) * 180 / Math.PI, dif = (a, b) => { let d = a - b; while (d > 180) d -= 360; while (d < -180) d += 360; return d; }, ang = (q, a, b) => deg(cMul(q[a], cConj(q[b])));
+        // the sequence currents of a solid fault of a type (phase A as reference, in the phase order set)
+        const ideal = (t) => { const p = fcPhs(t), o = [cx(0), cx(0), cx(0)]; o[p[0]] = cx(1); if (p.length === 2) o[p[1]] = cx(-1); return faSeq(o); };
+        const sig = (t) => { const p = fcPhs(t), g = /G$/.test(t); if (p.length === 3) return { i21: [0, 0.2], i01: [0, 0.15], a20: null, a21: null, tol: 0 };
+            if (p.length === 1) { const q = ideal(t); return { i21: [0.4, 2.5], i01: [0.15, Infinity], a20: ang(q, 2, 0), a21: ang(q, 2, 1), tol: 45 }; }
+            const q = ideal(t.replace('G', '')), qr = ideal('ABC'[[0, 1, 2].find(j => !p.includes(j))] + 'G');
+            return g ? { i21: [0.08, 1.2], i01: [0.05, Infinity], a20: ang(qr, 2, 0), a21: ang(q, 2, 1), tol: 60 } : { i21: [0.6, 1.6], i01: [0, 0.12], a20: null, a21: ang(q, 2, 1), tol: 45 }; };
+        const r21 = m[2] / Math.max(m[1], 1e-12), r01 = m[0] / Math.max(m[1], 1e-12), a20 = ang(si, 2, 0), a21 = ang(si, 2, 1), has0 = m[0] > 0.05 * Math.max(m[1], m[2]), has2 = m[2] > 0.05 * m[1], inR = (v, r) => v >= r[0] && v <= r[1];
+        const tests = (t) => { const e = sig(t), out = [{ id: 'i21', ok: inR(r21, e.i21) }, { id: 'i01', ok: inR(r01, e.i01) }];
+            if (e.a20 !== null) { const d = Math.abs(dif(a20, e.a20)); out.push({ id: 'a20', ok: has0 && has2 && d <= 60, err: d }); }
+            if (e.a21 !== null) { const d = Math.abs(dif(a21, e.a21)); out.push({ id: 'a21', ok: has2 && d <= e.tol, err: d }); }
+            return { e, out, bad: out.filter(o => !o.ok).length, err: out.reduce((a, o) => a + (o.err || 0), 0) }; };
+        const own = tests(type), cand = ['AG', 'BG', 'CG', 'AB', 'BC', 'CA', 'ABG', 'BCG', 'CAG', 'ABC'].map(t => ({ t, r: tests(t) })).sort((a, b) => a.r.bad - b.r.bad || a.r.err - b.r.err)[0], key = (t) => fcPhs(t).sort().join('') + (/G$/.test(t) ? 'G' : '');
+        const pct = (v) => (100 * v).toFixed(1) + ' %', aT = (v) => Math.abs(Math.abs(v) - 180) < 0.5 ? '180°' : fcN(v, 0) + '°', rT = (r) => r[1] === Infinity ? `above ${r[0]}` : r[0] === 0 ? `below ${r[1]}` : `${r[0]} to ${r[1]}`, e = own.e, ok = (id) => (own.out.find(o => o.id === id) || {}).ok;
+        const seqT = fcTable(['Sequence', 'ΔI (fault current without load)', 'V at the fault', 'V before'], ['Zero', 'Positive', 'Negative'].map((n, j) => [n, fcI(m[j]), sv ? fcV(sv[j]) : '--', svp ? fcV(svp[j]) : '--']));
+        // almost no positive- and negative-sequence current: the end only feeds zero-sequence current
+        if (/G$/.test(type) && m[1] < 0.15 * m[0] && m[2] < 0.15 * m[0]) return { t: type, k, weak: true, fails: 0, n: 0, body: seqT };
+        const rows = [['ΔI2 / ΔI1', rT(e.i21), fcN(r21, 2), ok('i21')], ['ΔI0 / ΔI1', rT(e.i01), fcN(r01, 2), ok('i01')]];
+        if (e.a20 !== null) rows.push(['Angle of I2 against I0', `${aT(e.a20)} ± 60°`, has0 && has2 ? aT(a20) : 'too small', ok('a20')]);
+        if (e.a21 !== null) rows.push(['Angle of I2 against I1', `${aT(e.a21)} ± ${e.tol}°`, has2 ? aT(a21) : 'too small', ok('a21')]);
+        if (V) {
+            const p = fcPhs(type), g = /G$/.test(type), rel = V.map((c, j) => cAbs(c) / Math.max(cAbs(P.V[j]), 1e-12)), PR = [[0, 1], [1, 2], [2, 0]], pp = PR.map(([a, b]) => cAbs(cSub(V[a], V[b])) / Math.max(cAbs(cSub(P.V[a], P.V[b])), 1e-12)), v21 = sv[2] / Math.max(sv[1], 1e-12), v01 = sv[0] / Math.max(sv[1], 1e-12), nm = (a) => a.map(j => 'ABC'[j]).join(', ');
+            if (p.length === 3) { rows.push(['V2 / V1', 'below 10 % (balanced fault)', pct(v21), v21 < 0.1], ['V0 / V1', 'below 10 %', pct(v01), v01 < 0.1], ['Phase voltages', 'all three fall alike', rel.map(pct).join(', ') + ' of pre-fault', Math.max(...rel) - Math.min(...rel) < 0.25]); }
+            else {
+                rows.push(['V2 / V1', 'present (unbalanced fault)', pct(v21), v21 > 0.005 ? true : null], ['V0 / V1', g ? 'present (earth fault)' : 'below 8 % (no earth)', pct(v01), g ? (v01 > 0.005 ? true : null) : v01 < 0.08]);
+                if (1 - Math.min(...rel, ...pp) < 0.02) rows.push(['Lowest voltage', g || p.length === 1 ? 'phase ' + nm(p) : 'V' + nm(p).replace(', ', ''), 'the voltages hardly change (strong source)', null]);
+                else if (g || p.length === 1) { const low = [0, 1, 2].sort((a, b) => rel[a] - rel[b]).slice(0, p.length); rows.push(['Lowest phase voltage', 'phase ' + nm(p.slice().sort()), `phase ${nm(low.slice().sort())} (${low.map(j => pct(rel[j])).join(', ')} of pre-fault)`, low.slice().sort().join() === p.slice().sort().join()]); }
+                else { const i = pp.indexOf(Math.min(...pp)), w = PR.findIndex(([a, b]) => p.includes(a) && p.includes(b)), n2 = ['AB', 'BC', 'CA']; rows.push(['Lowest phase-phase voltage', 'V' + n2[w], `V${n2[i]} (${pct(pp[i])} of pre-fault)`, i === w]); }
+            }
+        }
+        const n = rows.filter(r => r[3] !== null).length, fails = rows.filter(r => r[3] === false).length, better = key(cand.t) !== key(type) && cand.r.bad < own.bad;
+        const pill = (v) => v === null ? '<span class="fc-pill fc-info">Note</span>' : v ? '<span class="fc-pill fc-ok">Fits</span>' : '<span class="fc-pill fc-warn">Differs</span>';
+        return { t: type, k, fails, n, better, best: cand.t, body: fcTable(['Test', `Expected for ${type}`, 'Measured', 'Result'], rows.map(r => [r[0], r[1], r[2], pill(r[3])])) + seqT };
+    }
+
     // ---- S1 source impedance, fault level and SIR
     function fcVn(x) {   // phase-phase voltage, primary
-        const u = fcSet('vn', NaN); if (u > 0) return { v: u * 1e3, how: 'typed in' };
+        const u0 = parseFloat(faState.vn), u = u0 > 0 ? u0 : fcSet('vn', NaN); if (u > 0) return { v: u * 1e3, how: 'typed in' };
         const V1 = x.vg ? cAbs(faSeq(x.V(x.tm ? x.kPre : Math.min(x.n - 1, 2 * x.N)))[1]) * x.kv * Math.sqrt(3) : NaN, a = x.vg && cfgData.analogs[x.vg.g.indices[0]], p = a && a.primary > 0 ? a.primary * (a.primary < 1500 && V1 > 20 * a.primary ? 1e3 : 1) : 0;
         for (const q of [p, p * Math.sqrt(3)]) if (q > 0 && Math.abs(V1 / q - 1) < 0.15) return { v: q, how: 'VT primary' };
         return { v: V1, how: 'measured before the fault' };
@@ -9179,12 +9306,13 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
 
     // ---- R1 distance relay operation: which zone held the loop impedance for its delay, and did the trip come at that time
     const FC_ZT = { 1: '0', 2: '400', 3: '800', 4: '1200', 5: '1600' };
-    const fcZoneTime = (label) => { if (fcState.zt[label] !== undefined) return fcState.zt[label]; const m = /^\D*(\d)(?![\dA-Za-z])/.exec(label.trim()); return m ? FC_ZT[m[1]] || '' : ''; };
+    const fcZoneSrc = (label) => { for (const c of zvState.cards) for (const z of fcZones(c)) if (z.label === label && z.t >= 0) return z.t; return NaN; };   // the delay the RIO file or the zone builder gives
+    const fcZoneTime = (label) => { if (fcState.zt[label] !== undefined) return fcState.zt[label]; const zs = fcZoneSrc(label); if (zs >= 0) return String(+zs.toFixed(1)); const m = /^\D*(\d)(?![\dA-Za-z])/.exec(label.trim()); return m ? FC_ZT[m[1]] || '' : ''; };
     // trip zones of the R-X plots (the RIO file, or else the zone builder) for the PP or PG loops, as polygons in the ohms shown
     function fcZones(card) {
         const viewS = document.querySelector('input[name="scalingMode"]:checked').value === 'S', out = [];
-        if (zvState.rio) { const rr = zvState.rio.ratio > 0 ? zvState.rio.ratio : 1, k = zvState.rio.primary ? (viewS ? 1 / rr : 1) : (viewS ? 1 : rr); zvState.rio.zones.filter(z => z.trip !== false && (z.loop === 'ALL' || z.loop === (card.loop === 'PP' ? 'LL' : 'LN'))).forEach(z => out.push({ label: z.label, P: z.pts.map(p => [p[0] * k, p[1] * k]) })); }
-        if (!out.length) zbPlotZones(card).filter(z => z.trip !== false && !z.dash).forEach(z => out.push({ label: z.label, P: z.pts }));
+        if (zvState.rio) { const rr = zvState.rio.ratio > 0 ? zvState.rio.ratio : 1, k = zvState.rio.primary ? (viewS ? 1 / rr : 1) : (viewS ? 1 : rr); zvState.rio.zones.filter(z => z.trip !== false && (z.loop === 'ALL' || z.loop === (card.loop === 'PP' ? 'LL' : 'LN'))).forEach(z => out.push({ label: z.label, P: z.pts.map(p => [p[0] * k, p[1] * k]), t: z.t })); }
+        if (!out.length) zbPlotZones(card).filter(z => z.trip !== false && !z.dash).forEach(z => out.push({ label: z.label, P: z.pts, t: z.t }));
         return out.filter(z => z.P.length >= 3);
     }
     const fcInPoly = (x, y, P) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const a = P[i], b = P[j]; if ((a[1] > y) !== (b[1] > y) && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
@@ -9210,35 +9338,72 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
                 labels.forEach(end);
             });
         });
-        const rows = res.map(q => {
+        const rows0 = res.map(q => {
             const T = parseFloat(fcZoneTime(q.l)), use = T >= 0, r = { l: q.l, T, use, runs: q.runs }; let best = null;
             q.runs.forEach(u => { const held = x.ms(u.b) - x.ms(u.a) + st * x.dt; if (held >= hold) { const te = x.ms(u.a) + T + top, done = held >= Math.max(hold, T); if (!best || (done && !best.done) || (done === best.done && te < best.te)) best = { te, done, u, held }; } });
             return Object.assign(r, best || { te: NaN, done: false, u: null });
         });
         // the relay's own pickup of each zone, when it has a signal for it
-        rows.forEach(r => { const d = (/^\D*(\d)(?![\dA-Za-z])/.exec(r.l.trim()) || [])[1]; if (!d) return; const re = new RegExp('(^|[^A-Za-z0-9])Z(ONE)?[ ._-]*' + d + '([^A-Za-z0-9]|$)', 'i'); (cfgData.digitals || []).forEach((q, ch) => { const a = digitalData[ch]; if (!a || !re.test(q.name || '') || /trip|trp|block|blk|send|recv/i.test(q.name)) return; for (let k = Math.max(1, x.tm.kInc); k <= k1; k++) if (a[k] === 1 && a[k - 1] === 0) { if (!(r.rk <= k)) r.rk = k; break; } }); });
-        const anyRk = rows.some(r => r.rk >= 0);
-        const act = rows.filter(r => r.use), due = act.filter(r => r.done).sort((a, b) => a.te - b.te), ent = act.filter(r => r.u).sort((a, b) => a.te - b.te), tT = kT >= 0 ? x.ms(kT) : NaN;
-        let st0, line, why = '';
-        if (kT >= 0) {
-            // zones that could have given this trip: entered before it, with the time run out at about the trip
-            // (from the zone entry worked out here, or from the relay's own pickup of the zone; a zone the relay picks up only after the trip did not give it)
-            const off = (r) => r.rk > kT ? Infinity : Math.min(Math.abs(tT - r.te), r.rk >= 0 ? Math.abs(tT - (x.ms(r.rk) + r.T + top)) : Infinity), near = ent.filter(r => off(r) <= tol).sort((a, b) => off(a) - off(b))[0], first = due.filter(r => r.te < tT - tol && r !== near)[0];
-            if (!ent.length) { st0 = 'bad'; line = `Tripped at ${tT.toFixed(0)} ms with no zone entered: unwanted trip, or another protection`; why = 'The loop impedance of the fault never stayed in a zone. Check whether another function tripped (overcurrent, differential, a received signal).'; }
-            else if (near && !first) { st0 = 'ok'; line = `Correct: tripped in ${near.l} at ${tT.toFixed(0)} ms, expected ${(Math.abs(tT - near.te) <= tol ? near.te : x.ms(near.rk) + near.T + top).toFixed(0)} ms`; }
-            else if (first) { st0 = 'bad'; line = `Late trip: ${first.l} was due at ${first.te.toFixed(0)} ms, the trip came at ${tT.toFixed(0)} ms`; why = `${near ? `The trip fits the time of ${near.l}. ` : ''}${first.l} held the impedance for its full time first. Check that it is switched on, its reach and its timer.`; }
-            else if (!ent.some(r => r.te > tT && !(r.rk > kT))) { st0 = 'warn'; line = `Tripped at ${tT.toFixed(0)} ms, but no zone held the impedance for its full time`; why = 'The impedance left the zone before the delay ran out. A fault near the edge of a zone, another protection or a wrong delay setting can do this.'; }
-            else { const nx = ent.filter(r => r.te > tT && !(r.rk > kT))[0]; st0 = 'warn'; line = `Tripped at ${tT.toFixed(0)} ms, sooner than ${nx.l} at ${nx.te.toFixed(0)} ms`; why = 'Usual with a teleprotection scheme, a switch-onto-fault trip or another fast function. Without one of these the zone reach or timer is wrong.'; }
-        } else if (due.length) { st0 = x.trip || (cfgData.digitals || []).length ? 'bad' : 'warn'; line = `No trip signal, but ${due[0].l} was due at ${due[0].te.toFixed(0)} ms`; why = 'Failure to trip, or the trip signal is not in the record. Choose the trip signal above if it has another name.'; }
-        else if (ent.length) { st0 = 'ok'; line = `No trip, correct: ${ent[0].l} was entered, and the fault was cleared before its time ran out`; }
-        else { st0 = 'ok'; line = 'No trip, correct: no zone was entered'; }
+        rows0.forEach(r => { const want = fcState.zs[r.l] || '', d = (/^\D*(\d)(?![\dA-Za-z])/.exec(r.l.trim()) || [])[1]; if (want === '-' || (!want && !d)) return; const re = d ? new RegExp('(^|[^A-Za-z0-9])Z(ONE)?[ ._-]*' + d + '([^A-Za-z0-9]|$)', 'i') : null;
+            (cfgData.digitals || []).forEach((q, ch) => { const a = digitalData[ch], nm = (q.name || '').trim(); if (!a) return; const edge = () => { for (let k = Math.max(1, x.tm.kInc); k <= Math.min(a.length - 1, k1 + 2 * x.N); k++) if (a[k] === 1 && a[k - 1] === 0) return k; return -1; };
+                if (re && re.test(nm) && /oper|trip|trp/i.test(nm) && !/block|blk|send|recv/i.test(nm)) { const k = edge(); if (k >= 0 && !(r.ro <= k)) r.ro = k; }   // the zone's own operate signal
+                if (want ? nm !== want : !re.test(nm) || /oper|trip|trp|block|blk|send|recv/i.test(nm)) return;
+                for (let k = Math.max(1, x.tm.kInc); k <= k1; k++) if (a[k] === 1 && a[k - 1] === 0) { if (!(r.rk <= k)) { let e = k; while (e < k1 && a[e + 1] === 1) e++; r.rk = k; r.rkEnd = kT >= 0 ? Math.min(e, Math.max(k, kT)) : e; r.rnm = nm; } break; } }); });
+        const anyRk = rows0.some(r => r.rk >= 0), anyRo = rows0.some(r => r.ro >= 0);
+        // the verdict, with the zone timers started by each zone's own entry, or (gen) by the first pickup of any zone, as Siemens
+        // distance relays do: then a zone trips when the impedance is in it at the first pickup + its delay
+        const judge = (gen) => {
+            const rows = rows0.map(r => Object.assign({}, r)), rsOf = (r) => gen ? r.gk : r.rk;
+            if (gen) { const t0 = Math.min(...rows.filter(r => r.u).map(r => x.ms(r.u.a))), g0 = Math.min(...rows.filter(r => r.rk >= 0).map(r => r.rk));
+                rows.forEach(r => { r.gk = isFinite(g0) ? g0 : -1; if (!r.u || !r.use) return; const tau = t0 + r.T, on = r.runs.find(u => x.ms(u.a) <= tau + 1 && x.ms(u.b) + st * x.dt >= tau - 1); r.te = tau + top; r.done = !!on; if (on) { r.u = on; r.held = x.ms(on.b) - x.ms(on.a) + st * x.dt; } }); }
+            const act = rows.filter(r => r.use), due = act.filter(r => r.done).sort((a, b) => a.te - b.te), ent = act.filter(r => r.u).sort((a, b) => a.te - b.te), tT = kT >= 0 ? x.ms(kT) : NaN;
+            let st0, line, why = '', nearZ = null, lateZ = null;
+            if (kT >= 0) {
+                // zones that could have given this trip: entered before it, with the time run out at about the trip
+                // (from the zone entry worked out here, or from the relay's own pickup of the zone; a zone the relay picks up only after the trip did not give it)
+                const off = (r) => r.rk > kT ? Infinity : Math.min(Math.abs(tT - r.te), rsOf(r) >= 0 ? Math.abs(tT - (x.ms(rsOf(r)) + r.T + top)) : Infinity), near = ent.filter(r => off(r) <= tol).sort((a, b) => off(a) - off(b))[0], first = due.filter(r => r.te < tT - tol && r !== near)[0]; nearZ = near || null; lateZ = first || null;
+                if (!ent.length) { st0 = 'bad'; line = `Tripped at ${tT.toFixed(0)} ms with no zone entered: unwanted trip, or another protection`; why = 'The loop impedance of the fault never stayed in a zone. Check whether another function tripped (overcurrent, differential, a received signal).'; }
+                else if (near && !first) { st0 = 'ok'; line = `Correct: tripped in ${near.l} at ${tT.toFixed(0)} ms, expected ${(Math.abs(tT - near.te) <= tol ? near.te : x.ms(rsOf(near)) + near.T + top).toFixed(0)} ms`; }
+                else if (first) { st0 = 'bad'; line = `Late trip: ${first.l} was due at ${first.te.toFixed(0)} ms, the trip came at ${tT.toFixed(0)} ms`; why = `${near ? `The trip fits the time of ${near.l}. ` : ''}${first.l} held the impedance for its full time first. Check that it is switched on, its reach and its timer.`; }
+                else if (!ent.some(r => r.te > tT && !(r.rk > kT))) { st0 = 'warn'; line = `Tripped at ${tT.toFixed(0)} ms, but no zone held the impedance for its full time`; why = 'The impedance left the zone before the delay ran out. A fault near the edge of a zone, another protection or a wrong delay setting can do this.'; }
+                else { const nx = ent.filter(r => r.te > tT && !(r.rk > kT))[0]; st0 = 'warn'; line = `Tripped at ${tT.toFixed(0)} ms, sooner than ${nx.l} at ${nx.te.toFixed(0)} ms`; why = 'Usual with a teleprotection scheme, a switch-onto-fault trip or another fast function. Without one of these the zone reach or timer is wrong.'; }
+            } else if (due.length) { st0 = x.trip || (cfgData.digitals || []).length ? 'bad' : 'warn'; line = `No trip signal, but ${due[0].l} was due at ${due[0].te.toFixed(0)} ms`; why = 'Failure to trip, or the trip signal is not in the record. Choose the trip signal above if it has another name.'; }
+            else if (ent.length) { st0 = 'ok'; line = `No trip, correct: ${ent[0].l} was entered, and the fault was cleared before its time ran out`; }
+            else { st0 = 'ok'; line = 'No trip, correct: no zone was entered'; }
+            return { rows, st0, line, why, nearZ, lateZ };
+        };
+        const zst = fcState.set.zst === 'gen', J = judge(zst), alt = J.st0 !== 'ok' && kT >= 0 ? judge(!zst) : null, rows = J.rows, st0 = J.st0, nearZ = J.nearZ, lateZ = J.lateZ, tT = kT >= 0 ? x.ms(kT) : NaN; let line = J.line, why = J.why;
+        if (alt && alt.st0 === 'ok') why += ` With the zone timers started ${zst ? 'at each zone entry' : 'at the first pickup of any zone'} (Zone timers start, above) the trip fits: ${alt.line}.`;
+        // the relay's own operate signal of a zone says which zone tripped
+        const relZ = kT >= 0 ? rows.filter(r => r.ro >= 0 && r.ro <= kT + Math.round(3 / x.dt)).sort((a, b) => a.ro - b.ro)[0] : null;
+        if (relZ) { if (nearZ && nearZ.l === relZ.l) line += ` (the relay's ${relZ.l} operate signal agrees)`; else why += ` The relay's own signal shows ${escapeHtml(relZ.l)} operating at ${x.ms(relZ.ro).toFixed(1)} ms.`; }
+        const resOf = (r) => { const c = (k, t) => `<b class="fc-${k}">${t}</b>`; return !r.u ? c('mut', 'not entered') : !r.use ? c('mut', 'no delay set') : r === nearZ ? c('fwd', 'tripped') : r === lateZ ? c('rev', 'time ran out, no trip') : r.done ? c('amb', 'time ran out') : c('mut', 'left before its time'); };
         const col = (l) => ZV_ZONE_COLORS[labels.indexOf(l) % ZV_ZONE_COLORS.length], marks = []; if (kT >= 0) marks.push([tT, 'Trip', '#f59e0b']); if (x.tm.cleared) marks.push([x.ms(x.tm.kClr), 'Fault cleared', '#64748b']);
         return { st: st0, line, r1: { rows, tT },
             body: (why ? `<div class="fa-warn">${why}</div>` : '') + fcBars(res.map(q => ({ label: q.l, segs: q.runs.map(u => [x.ms(u.a), x.ms(u.b), col(q.l), `${u.lp} in ${q.l} from ${x.ms(u.a).toFixed(1)} to ${x.ms(u.b).toFixed(1)} ms`]) })), 0, Math.max(x.ms(k1), isFinite(tT) ? tT : 0) * 1.04, marks)
-                + fcTable(['Zone', 'Delay (ms)', 'Entered (ms)'].concat(anyRk ? ['Relay pickup (ms)'] : [], ['Held (ms)', 'Loop', 'Expected trip (ms)', 'Trip minus expected (ms)', 'Result']), rows.map(r => [escapeHtml(r.l), r.use ? fcN(r.T, 0) : 'not used', r.u ? fcN(x.ms(r.u.a)) : '--'].concat(anyRk ? [r.rk >= 0 ? fcN(x.ms(r.rk)) : '--'] : [], [r.u ? fcN(r.held) : '--', r.u ? r.u.lp : '--', r.use && r.u ? fcN(r.te) : '--', r.use && r.u && isFinite(tT) ? fcN(tT - r.te) : '--', !r.u ? 'not entered' : !r.use ? 'no delay set' : r.done ? 'time ran out' : 'left before its time'])))
-                + `<div class="fa-hint">Trip signal: ${kT >= 0 ? escapeHtml(x.trip.nm.trim()) : 'none after the fault'}. Times are from the fault inception. Loops ${loops.join(', ')}, with the impedance method and DFT window of the Impedance Analysis. Zone delays start as 0, 400, 800, 1200 and 1600 ms for zones 1 to 5: set the relay's own values. An empty delay leaves the zone out.</div>` };
+                + fcTable(['Zone', 'Delay (ms)', 'Entered (ms)', 'Held (ms)', 'Loop'].concat(anyRk ? ['Relay pickup (ms)', 'Relay held (ms)'] : [], anyRo ? ['Relay operate (ms)'] : [], ['Expected trip (ms)', 'Trip minus expected (ms)', 'Result']), rows.map(r => [escapeHtml(r.l), r.use ? fcN(r.T, 0) : 'not used', r.u ? fcN(x.ms(r.u.a)) : '--', r.u ? fcN(r.held) : '--', r.u ? r.u.lp : '--'].concat(anyRk ? [r.rk >= 0 ? `<span title="${escapeHtml(r.rnm)}">${fcN(x.ms(r.rk))}${kT >= 0 && r.rk > kT ? ' (after the trip)' : ''}</span>` : '--', r.rk >= 0 && !(kT >= 0 && r.rk > kT) ? fcN(x.ms(r.rkEnd) - x.ms(r.rk)) : '--'] : [], anyRo ? [r.ro >= 0 ? fcN(x.ms(r.ro)) : '--'] : [], [r.use && r.u ? fcN(r.te) : '--', r.use && r.u && isFinite(tT) ? fcN(tT - r.te) : '--', resOf(r)])))
+                + `<div class="fa-hint">Trip signal: ${kT >= 0 ? escapeHtml(x.trip.nm.trim()) : 'none after the fault'}. Times are from the fault inception. Loops ${loops.join(', ')}, with the impedance method and DFT window of the Impedance Analysis. Zone delays come from the RIO file (TRIPTIME) or the zone builder; without one they start as 0, 400, 800, 1200 and 1600 ms for zones 1 to 5. A delay typed here is used instead; an empty one leaves the zone out. Entered and Held are from the zone boundary; Relay pickup and Relay held are from the relay's own zone signal (chosen above), up to the trip. A zone signal that picks up after the trip is disregarded. Zone timers start: at each zone's own entry, or at the first pickup of any zone, as Siemens distance relays do.</div>` };
     }
 
+    // a directional element as a phasor plot: the polarising voltage along 0°, the operating current against it over the fault
+    // (dots) and at the fault time (arrow), the maximum torque line (dashed) and the forward half (green)
+    function fcPolar(cv, o) {
+        const box = cv.parentNode, w = Math.max(160, box.clientWidth || 220), h = Math.max(160, box.clientHeight || 230), dpr = window.devicePixelRatio || 1; cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+        const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
+        const txt = getTextColor(), grid = getGridColor(), X = w / 2, Y = h / 2, R = Math.min(w, h) / 2 - 26, m = -o.a, mx = Math.max(1e-12, cAbs(o.tip), ...o.loc.map(cAbs)), pt = (a, r) => [X + r * Math.cos(a), Y - r * Math.sin(a)];
+        const half = (a, col) => { g.beginPath(); g.moveTo(X, Y); g.arc(X, Y, R, -a - Math.PI / 2, -a + Math.PI / 2, false); g.closePath(); g.fillStyle = col; g.fill(); };
+        half(m, 'rgba(16,185,129,0.20)'); half(m + Math.PI, 'rgba(239,68,68,0.10)');
+        g.lineWidth = 1; g.strokeStyle = grid; [1, 0.5].forEach(f => { g.beginPath(); g.arc(X, Y, R * f, 0, 2 * Math.PI); g.stroke(); });
+        const line = (p, q, col, lw, dash) => { g.beginPath(); g.setLineDash(dash || []); g.strokeStyle = col; g.lineWidth = lw; g.moveTo(p[0], p[1]); g.lineTo(q[0], q[1]); g.stroke(); g.setLineDash([]); };
+        const arrow = (a, r, col, lw) => { const e = pt(a, r); line([X, Y], e, col, lw); if (r < 6) return; g.beginPath(); g.fillStyle = col; [[a + 2.7, 8], [a - 2.7, 8]].forEach(([b, l], i) => { const q = [e[0] + l * Math.cos(b), e[1] - l * Math.sin(b)]; if (!i) { g.moveTo(e[0], e[1]); } g.lineTo(q[0], q[1]); }); g.closePath(); g.fill(); };
+        const label = (t, a, r, col) => { const p = pt(a, r); g.fillStyle = col; g.font = '11px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, Math.max(18, Math.min(w - 18, p[0])), Math.max(8, Math.min(h - 8, p[1]))); };
+        line(pt(m + Math.PI / 2, R), pt(m - Math.PI / 2, R), txt, 1); line([X, Y], pt(m, R), txt, 1, [5, 4]); label('MTA', m, R + 13, txt);
+        arrow(0, R, '#94a3b8', 2); label(o.ln, 0, R + 13, '#94a3b8');
+        g.fillStyle = 'rgba(14,165,233,0.75)'; o.loc.forEach(c => { const p = pt(cArg(c), R * cAbs(c) / mx); g.beginPath(); g.arc(p[0], p[1], 1.8, 0, 2 * Math.PI); g.fill(); });
+        const col = o.d > 0 ? '#10b981' : o.d < 0 ? '#ef4444' : '#f59e0b', ta = cArg(o.tip), tr = R * cAbs(o.tip) / mx; arrow(ta, tr, col, 2.5); label(o.lo, ta, Math.min(R - 8, tr + 12), col);
+        g.globalAlpha = 0.75; label('Forward', m + 1.15, R * 0.78, txt); label('Reverse', m + Math.PI + 1.15, R * 0.78, txt); g.globalAlpha = 1;
+        return { destroy() {} };
+    }
     // ---- R3 fault direction: sequence impedance on the line angle, and the conventional torque of directional relays
     function fcDirRelay(x) {   // what the relay's own direction signals say
         const F = /(^|[^a-z])(fwd|forw(ard)?|for)([^a-z]|$)/i, R = /(^|[^a-z])(rev(erse)?|bwd|backw(ard)?)([^a-z]|$)/i, out = [];
@@ -9259,9 +9424,9 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
             if (zOn) { const z = zs(sv[0], si[0], x.th0); out.push({ g: 'z', n: 'Zero-sequence impedance (32V)', v: `z0 = ${z.toFixed(3)} Ω`, lim: `forward below ${Z0F.toFixed(3)}, reverse above ${Z0R.toFixed(3)}`, d: pr(z, Z0F, Z0R), w: 2 }); }
             { const q = tq(pm[1], si[1], x.th1); out.push({ g: 'z', n: 'Positive sequence with memory voltage', v: `cos = ${q.c.toFixed(3)}`, lim: 'pre-fault V1 against I1 on the line angle', d: q.c > 0 ? 1 : -1, w: seqOn ? 1 : 3 }); }
             // conventional torque: T = |Vpol| |Iop| cos(angle from maximum torque), secondary VA
-            phs.forEach(p => { const b = (p + 1) % 3, c = (p + 2) % 3, pol = cScale(cSub(V[b], V[c]), sq), q = tq(pol, I[p], -rca), weak = cAbs(pol) < 0.02 * vL * Math.sqrt(3); out.push({ g: 't', n: `Phase ${'ABC'[p]} torque, 90° connection`, v: `T = ${q.t.toFixed(1)} VA, cos = ${q.c.toFixed(3)}`, lim: `I${'ABC'[p]} against V${'ABC'[b]}${'ABC'[c]}, RCA ${(rca * 180 / Math.PI).toFixed(0)}°`, d: weak ? 0 : q.c > 0 ? 1 : -1, w: 1, weak }); });
-            if (zOn) { const q = tq(cScale(sv[0], -3), cScale(si[0], 3), mta), weak = cAbs(sv[0]) * 3 < 0.01 * vL; out.push({ g: 't', n: 'Earth torque (67N)', v: `T = ${q.t.toFixed(1)} VA, cos = ${q.c.toFixed(3)}`, lim: `3I0 against −3V0, MTA −${(mta * 180 / Math.PI).toFixed(0)}°`, d: weak ? 0 : q.c > 0 ? 1 : -1, w: 1, weak }); }
-            if (seqOn) { const q = tq(cScale(sv[2], -1), si[2], x.th1), weak = cAbs(sv[2]) < 0.005 * vL; out.push({ g: 't', n: 'Negative-sequence torque (67Q)', v: `T = ${q.t.toFixed(1)} VA, cos = ${q.c.toFixed(3)}`, lim: `I2 against −V2, MTA −${(x.th1 * 180 / Math.PI).toFixed(0)}°`, d: weak ? 0 : q.c > 0 ? 1 : -1, w: 1, weak }); }
+            phs.forEach(p => { const b = (p + 1) % 3, c = (p + 2) % 3, pol = cScale(cSub(V[b], V[c]), sq), q = tq(pol, I[p], -rca), weak = cAbs(pol) < 0.02 * vL * Math.sqrt(3); out.push({ g: 't', n: `Phase ${'ABC'[p]} torque, 90° connection`, v: `T = ${q.t.toFixed(1)} VA, cos = ${q.c.toFixed(3)}`, lim: `I${'ABC'[p]} against V${'ABC'[b]}${'ABC'[c]}, RCA ${(rca * 180 / Math.PI).toFixed(0)}°`, d: weak ? 0 : q.c > 0 ? 1 : -1, w: 1, weak, pv: { pol, op: I[p], a: -rca, ln: 'V' + 'ABC'[b] + 'ABC'[c], lo: 'I' + 'ABC'[p] } }); });
+            if (zOn) { const q = tq(cScale(sv[0], -3), cScale(si[0], 3), mta), weak = cAbs(sv[0]) * 3 < 0.01 * vL; out.push({ g: 't', n: 'Earth torque (67N)', v: `T = ${q.t.toFixed(1)} VA, cos = ${q.c.toFixed(3)}`, lim: `3I0 against −3V0, MTA −${(mta * 180 / Math.PI).toFixed(0)}°`, d: weak ? 0 : q.c > 0 ? 1 : -1, w: 1, weak, pv: { pol: cScale(sv[0], -3), op: cScale(si[0], 3), a: mta, ln: '−3V0', lo: '3I0' } }); }
+            if (seqOn) { const q = tq(cScale(sv[2], -1), si[2], x.th1), weak = cAbs(sv[2]) < 0.005 * vL; out.push({ g: 't', n: 'Negative-sequence torque (67Q)', v: `T = ${q.t.toFixed(1)} VA, cos = ${q.c.toFixed(3)}`, lim: `I2 against −V2, MTA −${(x.th1 * 180 / Math.PI).toFixed(0)}°`, d: weak ? 0 : q.c > 0 ? 1 : -1, w: 1, weak, pv: { pol: cScale(sv[2], -1), op: si[2], a: x.th1, ln: '−V2', lo: 'I2' } }); }
             return out;
         };
         const E = at(x.kF), main = E.filter(e => e.d).sort((a, b) => b.w - a.w)[0]; if (!main) return { st: 'info', line: 'The direction is not clear', body: '' };
@@ -9272,17 +9437,22 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         if (usez) for (let k = x.tm.kInc + x.N - 1; k <= x.kEnd; k += st) { const sv = faSeq(x.V(k)), si = faSeq(x.I(k)), m = cAbs(si[1]); if (cAbs(si[2]) > 0.1 * m) s2.push({ x: x.ms(k), y: zs(sv[2], si[2], x.th1) }); if (/G$/.test(x.type) && cAbs(si[0]) > 0.1 * m) s0.push({ x: x.ms(k), y: zs(sv[0], si[0], x.th0) }); }
         const res = (e) => e.d ? nm(e.d) : e.weak ? 'voltage too small' : 'between the limits', mk = (g) => fcTable([g === 'z' ? 'Impedance and memory elements' : 'Conventional torque elements', 'Value', 'Compared with', 'Direction'], E.filter(e => e.g === g).map(e => [e.n, e.v, e.lim, `<b class="${e.d > 0 ? 'fc-fwd' : e.d < 0 ? 'fc-rev' : ''}">${res(e)}</b>`]));
         const bad = agree === false;
+        // the torque elements as phasor plots: the operating current against the polarising voltage, over the fault and at the fault time
+        const TQ = E.filter(e => e.pv), relP = (pv) => cAbs(pv.pol) > 0 ? cDiv(pv.op, cScale(pv.pol, 1 / cAbs(pv.pol))) : cx(0), loc = TQ.map(() => []), stp = Math.max(1, Math.round(x.N / 16)), nz = usez ? 1 : 0;
+        for (let k = x.tm.kInc + x.N - 1; k <= x.kEnd; k += stp) { const q = at(k); TQ.forEach((e, i) => { const o = q.find(v => v.n === e.n); if (o && o.pv) loc[i].push(relP(o.pv)); }); }
         return { st: bad ? 'bad' : other.length ? 'warn' : main.d > 0 ? 'ok' : 'info', dir: main.d, els: E, line: `${nm(main.d)} fault${both ? ', the relay showed both directions' : agree === null ? '' : agree ? ', and the relay agrees' : `, but the relay said ${r0.fwd ? 'forward' : 'reverse'}`}${other.length ? ` (${other.length} of ${E.length} elements differ)` : ''}`,
             body: (bad ? `<div class="fa-warn">The relay picked up ${escapeHtml(r0.nm)} at ${x.ms(r0.k).toFixed(1)} ms. Check the CT and VT polarity and the directional settings.</div>` : '') + (other.length ? `<div class="fa-warn">Different: ${other.map(e => e.n).join(', ')}. ${other.some(e => /Zero|Earth/.test(e.n)) ? 'A parallel line can turn the zero-sequence elements the wrong way. ' : ''}${other.some(e => /Positive/.test(e.n)) ? 'Load current can turn the memory element.' : ''}</div>` : '')
                 + `<div class="fa-cols">${mk('z')}${mk('t')}</div>` + (usez ? '<div class="fc-chart" data-n="0"><canvas></canvas></div>' : '')
+                + (TQ.length ? `<div class="fc-polars">${TQ.map((e, i) => `<figure><div class="fc-chart fc-pol" data-n="${nz + i}"><canvas role="img" aria-label="${escapeHtml(e.n)}: ${res(e)}"></canvas></div><figcaption><b>${e.n}</b><br>${e.pv.lo} against ${e.pv.ln}: ${res(e)}</figcaption></figure>`).join('')}</div><div class="fa-hint">Torque plots: the polarising voltage lies along 0°. The dots are the operating current over the fault and the arrow is its value at the fault time, both against that voltage. The dashed line is the maximum torque angle and the green half is forward.</div>` : '')
+                + '<div class="fa-hint">Settings: Z2F and Z2R are the limits of the sequence-impedance elements (32Q on Z2; 32V uses half the line Z0 with the same margin). RCA is the angle of the phase torque elements (90° connection) and MTA that of the earth torque element (67N). The negative-sequence torque (67Q) and the memory element use the line angle of the line parameters.</div>'
                 + (rel.length ? `<div class="fa-hint">Relay direction signals: ${rel.slice(0, 6).map(q => `${escapeHtml(q.nm)} from ${x.ms(q.k).toFixed(1)} ms${q.last ? '' : ` for ${q.on.toFixed(0)} ms`}`).join(', ')}.</div>` : '<div class="fa-hint">No forward or reverse signal of the relay picks up in this record, so its decision cannot be compared.</div>')
                 + `<div class="fa-hint">At ${x.ms(x.kF).toFixed(1)} ms after the inception. A forward fault gives minus the source impedance behind the relay, a reverse fault plus the line and the far source. Torque is positive forward, in secondary VA. The weightiest element decides: negative sequence, then zero sequence, then positive sequence.</div>`,
-            charts: usez ? [(cv) => fcChart(cv, [{ label: 'z2', data: s2, borderColor: '#0ea5e9' }].concat(s0.length ? [{ label: 'z0', data: s0, borderColor: '#f97316' }] : []), { x: 'Time after inception (ms)', y: 'z (Ω)', zero: true, hl: [[Z2F, 'Z2F'], [Z2R, 'Z2R']], vl: [[x.ms(x.kF), '#dc2626']] })] : [] };
+            charts: (usez ? [(cv) => fcChart(cv, [{ label: 'z2', data: s2, borderColor: '#0ea5e9' }].concat(s0.length ? [{ label: 'z0', data: s0, borderColor: '#f97316' }] : []), { x: 'Time after inception (ms)', y: 'z (Ω)', zero: true, hl: [[Z2F, 'Z2F'], [Z2R, 'Z2R']], vl: [[x.ms(x.kF), '#dc2626']] })] : []).concat(TQ.map((e, i) => (cv) => fcPolar(cv, { a: e.pv.a, loc: loc[i], tip: relP(e.pv), d: e.d, ln: e.pv.ln, lo: e.pv.lo }))) };
     }
 
     // ---- D2 superimposed waveforms: the samples minus those n cycles earlier, and the direction from their signs
     function fcDelta(x) {
-        if (!x.tm) return fcNA(FC_NOF); const nc = Math.max(1, Math.min(10, Math.round(fcSet('dn', 2)))), N = x.N, k0 = x.tm.kInc, D = nc * N; if (k0 < D) return fcNA(`The record has less than ${nc} cycles before the fault: choose fewer cycles back`);
+        if (!x.tm) return fcNA(FC_NOF); const N = x.N, k0 = x.tm.kInc, dn = fcSet('dn', NaN), nc = Math.max(1, Math.min(10, isFinite(dn) ? Math.round(dn) : Math.min(5, Math.floor(k0 / N)))), D = nc * N;   // 5 cycles unless set, fewer when the record is short if (k0 < D) return fcNA(`The record has less than ${nc} cycles before the fault: choose fewer cycles back`);
         const a = Math.max(D, k0 - N), b = Math.min(x.n - 1, k0 + D), dl = (s, m) => s.map(q => { const o = new Float64Array(b - a + 1); for (let k = a; k <= b; k++) o[k - a] = (q[k] - q[k - D]) * m; return o; });
         const dI = dl(x.si, x.mi), dV = x.sv ? dl(x.sv, x.mv) : null;
         // the loop of the fault: phase-ground with the zero-sequence current taken out, or phase-phase
@@ -9390,8 +9560,10 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
             body: fcTable(['Phase', 'Fault current (rms)', 'First peak', 'at (ms)', 'Peak / (√2 I)', 'DC at inception (%)', 'τ (ms)', 'X/R', 'DC at contact parting (%)'], R.map(r => ['ABC'[r.q.p], fcI(r.I * ki), fcI(r.ip * ki), fcN(x.ms(r.kp)), fcN(r.k, 2), fcN(r.dc0, 0), r.ok ? fcN(r.t) : '--', r.ok ? fcN(r.xr) : '--', r.ok ? fcN(r.dcs, 0) : '--']))
                 + (T.length ? fcTable(['Breaker rating', 'This fault', 'Rated', 'Result'], T.map(t => [t[0], t[1], t[2], t[3] ? '<b class="fc-fwd">within</b>' : '<b class="fc-rev">above</b>'])) : '<div class="fa-hint">Enter the breaking current of the breaker to compare it with this fault.</div>') + '<div class="fc-chart" data-n="0"><canvas></canvas></div>'
                 + (odd ? '<div class="fa-warn">The current does not follow a sine wave with one DC part (evolving fault, CT saturation or a filtered record), so these values are approximate.</div>' : '') + (F.some(q => q.sat) ? '<div class="fa-warn">The CT saturated: the values are those of the reconstructed current.</div>' : '')
-                + `<div class="fa-hint">Primary values. The fault current is fitted as a sine wave plus one decaying DC part over up to 8 cycles.${isFinite(kap) ? ` With this X/R a fault at the worst instant would peak at κ = ${kap.toFixed(2)} times √2 I (IEC 60909).` : ''}${isFinite(tcs) ? ` Contacts part ${tcs.toFixed(0)} ms after the inception${auto ? ` (${auto})` : ''}.` : ''} The measured current is this line's share only: the breaker rating should be checked against the full fault level of the bus.</div>`,
-            charts: [(cv) => { const q = (best && R.find(r => r.q === best) || top).q, sc = q.pk * ki >= 1e3 ? 1e3 : 1, m = ki / sc, ln = (f) => Array.from({ length: q.n }, (_, j) => ({ x: j * q.s * x.dt, y: f(j) * m })), u = sc === 1 ? 'A' : 'kA'; return fcChart(cv, [{ label: `I${'ABC'[q.p]} measured`, data: ln(j => q.y[j]), borderColor: FC_COL[q.p] }, { label: 'Fitted', data: ln(j => q.fit.f(j)), borderColor: '#94a3b8', borderDash: [5, 4] }, { label: 'DC part', data: ln(j => q.fit.C * Math.exp(-j / q.fit.tau)), borderColor: '#a855f7' }], { x: 'Time after inception (ms)', y: `I${'ABC'[q.p]} (${u})`, zero: true, x0: 0 }); }] };
+                + `<div class="fa-hint">Primary values. The fault current is fitted as a sine wave plus one decaying DC part over up to 8 cycles.${isFinite(kap) ? ` With this X/R a fault at the worst instant would peak at κ = ${kap.toFixed(2)} times √2 I (IEC 60909).` : ''}${isFinite(tcs) ? ` Contacts part ${tcs.toFixed(0)} ms after the inception${auto ? ` (${auto})` : ''}.` : ''} For a phase-phase fault each faulted phase current is fitted on its own (the phase currents, not the loop current). The measured current is this line's share only: the breaker rating should be checked against the full fault level of the bus.</div>`,
+            charts: [(cv) => { const want = fcState.set.pph || '', one = R.find(r => 'ABC'[r.q.p] === want) || (best && R.find(r => r.q === best)) || top, L = want === 'all' ? R : [one], solo = L.length === 1, sc = Math.max(...L.map(r => r.q.pk)) * ki >= 1e3 ? 1e3 : 1, m = ki / sc, u = sc === 1 ? 'A' : 'kA', ln = (q, f) => Array.from({ length: q.n }, (_, j) => ({ x: x.ms(q.k0 + j * q.s), y: f(j) * m })), ds = [];
+                L.forEach(r => { const q = r.q, nm = 'I' + 'ABC'[q.p]; ds.push({ label: `${nm} measured`, data: ln(q, j => q.y[j]), borderColor: FC_COL[q.p] }); if (solo) ds.push({ label: 'Fitted', data: ln(q, j => q.fit.f(j)), borderColor: '#94a3b8', borderDash: [5, 4] }); ds.push(Object.assign({ label: solo ? 'DC part' : `${nm} DC part`, data: ln(q, j => q.fit.C * Math.exp(-j / q.fit.tau)), borderColor: solo ? '#a855f7' : FC_COL[q.p] }, solo ? {} : { borderDash: [7, 3], borderWidth: 2 })); });
+                return fcChart(cv, ds, { x: 'Time after inception (ms)', y: solo ? `I${'ABC'[one.q.p]} (${u})` : `Current (${u})`, zero: true }); }] };
     }
 
     // ---- S4 healthy-phase overvoltage
@@ -9412,6 +9584,15 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
     }
 
     // ---- S2 power swing and out-of-step: the path of V1 / I1 between two blinders, and the angle between the two systems
+    // how the positive-sequence voltage and current move over a stretch of points: the largest change of I1 within a cycle over
+    // its peak, the match of |V1| with |I1| (−1: the voltage falls as the current rises, as on a swing), the largest voltage unbalance
+    function fcCoh(seg, per) {
+        if (seg.length < 3) return { step: NaN, cor: NaN, vun: NaN, rng: NaN, lo: NaN, hi: NaN };
+        let lo = Infinity, hi = 0, step = 0, vun = 0, si = 0, sv = 0; seg.forEach(q => { lo = Math.min(lo, q.i1); hi = Math.max(hi, q.i1); vun = Math.max(vun, q.vun); si += q.i1; sv += q.v1; });
+        for (let i = per; i < seg.length; i++) step = Math.max(step, Math.abs(seg[i].i1 - seg[i - per].i1));
+        const mi = si / seg.length, mv = sv / seg.length; let a = 0, b = 0, c = 0; seg.forEach(q => { a += (q.i1 - mi) * (q.v1 - mv); b += (q.i1 - mi) ** 2; c += (q.v1 - mv) ** 2; });
+        return { step: hi > 0 ? step / hi : NaN, cor: b > 0 && c > 0 ? a / Math.sqrt(b * c) : NaN, vun, rng: hi > 0 ? (hi - lo) / hi : NaN, lo, hi };
+    }
     function fcSwing(x) {
         if (!x.vg) return fcNA(FC_NOV); const N = x.N, n = x.n, pk = x.pk, src = faSources(x.r, x.viewS, x.zr, pk), ZL = x.ZL1, secs = n / cfgData.sampleRate;
         const ZT = ZL ? cAdd(cAdd(ZL, src.A || cx(0)), src.B || cx(0)) : null, half = ZT ? cAbs(ZT) / 2 : NaN, rin = fcSet('rin', half / Math.tan(Math.PI / 3)), rout = fcSet('rout', half), tsw = fcSet('tsw', 30);
@@ -9420,10 +9601,11 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         const full = ZL && src.A && src.B, lenA = ZT ? cAbs(ZT) : 4 * rout, P = []; let v0 = 0; for (let k = N - 1; k < Math.min(n, 3 * N); k += st) v0 = Math.max(v0, cAbs(faSeq(x.V(k))[1]));
         for (let k = N - 1; k < n; k += st) {
             const V = faSeq(x.V(k)), I = faSeq(x.I(k)), m = cAbs(I[1]), q = { k, t: timeData[k] * x.msF, ok: m > Math.max(0.03 * rI, 0.02 * im) && cAbs(V[1]) > 0 };
-            if (q.ok) { q.Z = cDiv(V[1], I[1]); const u = fcRot(q.Z, -th); q.p = -u.i; q.w = u.r; q.un = cAbs(I[2]) / m; q.scv = cAbs(V[1]) * Math.cos(cArg(q.Z)); q.near = q.w > -1.5 * lenA && q.w < 1.5 * lenA;
+            if (q.ok) { q.Z = cDiv(V[1], I[1]); const u = fcRot(q.Z, -th); q.p = -u.i; q.w = u.r; q.un = cAbs(I[2]) / m; q.i1 = m; q.v1 = cAbs(V[1]); q.vun = Math.max(cAbs(V[2]), cAbs(V[0])) / q.v1; q.scv = cAbs(V[1]) * Math.cos(cArg(q.Z)); q.near = q.w > -1.5 * lenA && q.w < 1.5 * lenA;
                 q.d = full ? cArg(cDiv(cAdd(V[1], cMul(src.A, I[1])), cSub(V[1], cMul(cAdd(ZL, src.B), I[1])))) : 2 * Math.acos(Math.max(-1, Math.min(1, Math.abs(q.scv) / v0))) * (q.scv < 0 ? -1 : 1); }
             P.push(q);
         }
+        const per = Math.max(1, Math.round(N / st));   // points in a cycle
         // crossings: outer in, inner in, and where it leaves
         const ev = []; let e = null, pr = null; const cross = (a, b, r) => { const f = (Math.abs(a.p) - r) / (Math.abs(a.p) - Math.abs(b.p) || 1); return a.t + (b.t - a.t) * Math.max(0, Math.min(1, f)); };
         P.forEach(q => {
@@ -9436,22 +9618,27 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
             pr = q;
         });
         if (e) { e.out = P[P.length - 1].t; e.kOut = P[P.length - 1].k; e.how = 'end'; ev.push(e); }
-        ev.forEach(q => { const dtc = q.tI - q.tO, inTo = q.out - q.tO; q.dt = dtc; q.kind = isFinite(dtc) ? (dtc >= tsw && q.un < 0.3 ? 'swing' : 'fault') : inTo >= tsw && q.un < 0.3 && q.how !== 'lost' ? 'swing' : 'edge'; q.slip = q.kind === 'swing' && q.how === 'other' && isFinite(dtc) && !!q.passed; const seg = P.filter(s => s.ok && s.k >= q.kO && s.k <= q.kOut && isFinite(s.d)); let sum = 0; for (let i = 1; i < seg.length; i++) { let d = seg[i].d - seg[i - 1].d; if (d > Math.PI) d -= 2 * Math.PI; if (d < -Math.PI) d += 2 * Math.PI; sum += d; } q.f = seg.length > 2 ? Math.abs(sum) / (2 * Math.PI) / ((seg[seg.length - 1].t - seg[0].t) / 1000) : NaN; q.dmax = seg.length ? Math.max(...seg.map(s => Math.abs(s.d))) * 180 / Math.PI : NaN; if (q.slip) q.dmax = 180; });
+        ev.forEach(q => { const dtc = q.tI - q.tO, inTo = q.out - q.tO; q.dt = dtc; q.kind = isFinite(dtc) ? (dtc >= tsw && q.un < 0.3 ? 'swing' : 'fault') : inTo >= tsw && q.un < 0.3 && q.how !== 'lost' ? 'swing' : 'edge'; q.slip = q.kind === 'swing' && q.how === 'other' && isFinite(dtc) && !!q.passed; const seg = P.filter(s => s.ok && s.k >= q.kO && s.k <= q.kOut && isFinite(s.d)); let sum = 0; for (let i = 1; i < seg.length; i++) { let d = seg[i].d - seg[i - 1].d; if (d > Math.PI) d -= 2 * Math.PI; if (d < -Math.PI) d += 2 * Math.PI; sum += d; } q.f = seg.length > 2 ? Math.abs(sum) / (2 * Math.PI) / ((seg[seg.length - 1].t - seg[0].t) / 1000) : NaN; q.dmax = seg.length ? Math.max(...seg.map(s => Math.abs(s.d))) * 180 / Math.PI : NaN; if (q.slip) q.dmax = 180;
+            const co = fcCoh(P.filter(s => s.ok && s.k >= q.kO && s.k <= q.kOut), per); q.step = co.step; q.cor = co.cor; q.vu = co.vun; if (q.kind === 'swing' && co.step > 0.6) { q.kind = 'fault'; q.slip = false; q.abrupt = true; } });
         const sw = ev.filter(q => q.kind === 'swing'), slips = sw.filter(q => q.slip), fl = ev.filter(q => q.kind === 'fault'), trips = []; (cfgData.digitals || []).forEach((d, ch) => { const nm = d.name || '', a = digitalData[ch]; if (!a || !/trip|trp/i.test(nm) || /block|blk|recv|rx\b|fail/i.test(nm)) return; for (let k = 1; k < a.length; k++) if (a[k] === 1 && a[k - 1] === 0) { trips.push({ k, nm: nm.trim() }); break; } });
         const onSw = trips.filter(t => sw.some(q => t.k >= q.kO && t.k <= q.kOut + N)).sort((a, b) => a.k - b.k)[0], slipF = slips.map(q => q.f).filter(isFinite);
+        // no blinder passed: a swing still shows in V and I when all three phases move together, smoothly, and V1 falls as I1 rises
+        let free = null; if (!sw.length && !fl.length) { const all = P.filter(q => q.ok); if (all.length > 10 * per) { const co = fcCoh(all, per), un = Math.max(...all.map(q => q.un)); let cr = 0, ta = NaN, tb = NaN; const mid = (co.lo + co.hi) / 2; for (let i = 1; i < all.length; i++) if ((all[i].i1 - mid) * (all[i - 1].i1 - mid) < 0) { cr++; if (isNaN(ta)) ta = all[i].t; tb = all[i].t; }
+            if (co.rng > 0.25 && co.step < 0.5 * co.rng && un < 0.15 && co.vun < 0.1 && co.cor < -0.5 && cr >= 2) free = { rng: co.rng, f: (cr - 1) / 2 / ((tb - ta) / 1000) }; } }
         let s0, line;
         if (slips.length) { s0 = 'bad'; line = `Out of step: ${slips.length} pole ${slips.length === 1 ? 'slip' : 'slips'}${slipF.length ? `, slip about ${(slipF.reduce((a, b) => a + b, 0) / slipF.length).toFixed(2)} Hz` : ''}`; }
         else if (sw.length) { s0 = 'warn'; const open = sw.some(q => q.how === 'end'); line = `${open ? 'Power swing, still going on when the record ends' : 'Stable power swing'}: the angle reached about ${Math.max(...sw.map(q => q.dmax)).toFixed(0)}°`; }
-        else if (fl.length) { s0 = 'ok'; line = `Fault, not a swing: ${fl[0].dt < tsw ? `the blinders were passed in ${fl[0].dt.toFixed(0)} ms` : 'the currents are unbalanced'}`; }
+        else if (fl.length) { s0 = 'ok'; line = `Fault, not a swing: ${fl[0].dt < tsw ? `the blinders were passed in ${fl[0].dt.toFixed(0)} ms` : fl[0].abrupt ? 'the current changed in one step' : 'the currents are unbalanced'}`; }
+        else if (free) { s0 = 'info'; line = `Power swing seen in V and I, outside the blinders: I1 swings by ${(100 * free.rng).toFixed(0)} % and V1 falls as I1 rises${isFinite(free.f) ? `, about ${free.f.toFixed(2)} Hz` : ''}`; }
         else { s0 = 'ok'; line = 'No power swing: the impedance stayed outside the blinders'; }
         if (onSw) { s0 = 'bad'; line += '. The relay tripped on the swing'; }
         const kind = { swing: 'Swing', fault: 'Fault', edge: 'Outer blinder only' }, how = { same: 'came back on the same side', other: 'crossed to the other side', lost: 'current stopped', end: 'record ends' };
         const zPts = P.filter(q => q.ok).map(q => ({ x: Math.abs(q.Z.r) < 20 * rout && Math.abs(q.Z.i) < 20 * lenA ? q.Z.r : NaN, y: Math.abs(q.Z.i) < 20 * lenA ? q.Z.i : NaN })), u = cx(Math.cos(th), Math.sin(th)), nr = cx(Math.sin(th), -Math.cos(th)), bl = (r) => [-1, 1].map(s => [-1, 1].map(e => { const c = cAdd(cScale(nr, s * r), cScale(u, e * lenA * 1.1)); return { x: c.r, y: c.i }; })), dPts = P.filter(q => q.ok && isFinite(q.d)).map(q => ({ x: q.t, y: Math.abs(q.d) * 180 / Math.PI }));
         const Rm = Math.max(rout * 2.2, lenA * 0.9);
-        return { st: s0, line, ev, body: (ev.length ? fcTable(['Event', 'Outer blinder (ms)', 'Inner blinder (ms)', 'Between them (ms)', 'I2 / I1 (%)', 'Largest angle (°)', 'Slip (Hz)', 'Then'], ev.slice(0, 12).map(q => [kind[q.kind], fcN(q.tO), fcN(q.tI), fcN(q.dt), fcN(100 * q.un, 0), q.kind === 'swing' ? fcN(q.dmax, 0) : '--', q.kind === 'swing' ? fcN(q.f, 2) : '--', how[q.how]])) : '')
+        return { st: s0, line, ev, body: (ev.length ? fcTable(['Event', 'Outer blinder (ms)', 'Inner blinder (ms)', 'Between them (ms)', 'I2 / I1 (%)', 'V2, V0 / V1 (%)', 'I1 change in a cycle (%)', 'V1 against I1', 'Largest angle (°)', 'Slip (Hz)', 'Then'], ev.slice(0, 12).map(q => [kind[q.kind], fcN(q.tO), fcN(q.tI), fcN(q.dt), fcN(100 * q.un, 0), fcN(100 * q.vu, 0), fcN(100 * q.step, 0), !isFinite(q.cor) ? '--' : q.cor < -0.5 ? 'falls as I rises' : q.cor > 0.5 ? 'rises with I' : 'no clear link', q.kind === 'swing' ? fcN(q.dmax, 0) : '--', q.kind === 'swing' ? fcN(q.f, 2) : '--', how[q.how]])) : '')
                 + (onSw ? `<div class="fa-warn">${escapeHtml(onSw.nm)} came at ${(timeData[onSw.k] * x.msF).toFixed(1)} ms, during the swing. Check the power swing blocking of the relay, or whether an out-of-step trip was intended here.</div>` : '') + (secs < 0.5 ? `<div class="fa-hint">The record is only ${secs.toFixed(2)} s long. A swing takes about 0.3 to 3 s, so a slow one may not show.</div>` : '')
                 + '<div class="fc-two"><div class="fc-chart fc-sq" data-n="0"><canvas></canvas></div><div class="fc-chart fc-sq" data-n="1"><canvas></canvas></div></div>'
-                + `<div class="fa-hint">Left: V1 / I1 with the inner (${rin.toFixed(2)} Ω) and outer (${rout.toFixed(2)} Ω) blinders. Right: the angle between the two systems, ${full ? `from the source impedances (behind the relay ${src.how.A}, far end ${src.how.B})` : 'estimated from the swing centre voltage V1 cos φ. Enter both source impedances in Fault Analysis for the exact angle'}. Times are on the record's own axis.</div>`,
+                + `<div class="fa-hint">Left: V1 / I1 with the inner (${rin.toFixed(2)} Ω) and outer (${rout.toFixed(2)} Ω) blinders. Right: the angle between the two systems, ${full ? `from the source impedances (behind the relay ${src.how.A}, far end ${src.how.B})` : 'estimated from the swing centre voltage V1 cos φ. Enter both source impedances in Fault Analysis for the exact angle'}. Times are on the record's own axis. V and I coherency: on a swing all three phases move together (small I2, V2 and V0), I1 changes smoothly and V1 falls as I1 rises. A change of more than 60 % of the peak current within one cycle is taken as a fault.</div>`,
             charts: [(cv) => fcChart(cv, [{ label: 'Z1', data: zPts, borderColor: '#0ea5e9', borderWidth: 1.8 }].concat(bl(rin).map((d, i) => ({ label: 'Inner' + (i ? ' ' : ''), data: d, borderColor: '#ef4444' })), bl(rout).map((d, i) => ({ label: 'Outer' + (i ? ' ' : ''), data: d, borderColor: '#f59e0b', borderDash: [6, 4] })), ZL ? [{ label: 'Line', data: [{ x: 0, y: 0 }, { x: ZL.r, y: ZL.i }], borderColor: '#10b981', borderWidth: 3 }] : []), { x: 'R (Ω)', y: 'X (Ω)', zero: true, x0: -Rm, x1: Rm, y0: -Rm, y1: Rm }),
                 (cv) => fcChart(cv, [{ label: 'Angle', data: dPts, borderColor: '#a855f7' }], { x: `Time (${x.msF === 1 || timeUnit === 'ms' ? 'ms' : 'ms'})`, y: 'Angle between the systems (°)', y0: 0, y1: 185, hl: [[90, '90°'], [120, '120°'], [180, '180° (out of step)']] })] };
     }
@@ -9475,7 +9662,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
             charts: [(cv) => { const q = q0, sc = q.pk * x.ki >= 1e3 ? 1e3 : 1, m = x.ki / sc, ln = (f) => Array.from({ length: q.n }, (_, j) => ({ x: j * q.s * x.dt, y: f(j) * m })); return fcChart(cv, [{ label: `I${'ABC'[q.p]} measured`, data: ln(j => q.y[j]), borderColor: FC_COL[q.p] }].concat(q.fit && !q.odd ? [{ label: q.sat ? 'True current (rebuilt)' : 'Fitted', data: ln(j => q.fit.f(j)), borderColor: '#94a3b8', borderDash: [5, 4] }] : []), { x: 'Time after inception (ms)', y: `I${'ABC'[q.p]} (${sc === 1 ? 'A' : 'kA'})`, zero: true, x0: 0, shade: q.sat ? q.sat.segs.map(s => [x.ms(s[0]), x.ms(s[1])]) : [] }); }] };
     }
 
-    const FC_RUN = { quality: fcQuality, stages: fcEvolve, source: fcSource, dist: fcDistance, dir: fcDirection, delta: fcDelta, peak: fcPeak, ov: fcOvervoltage, swing: fcSwing, ctsat: fcCtSat };
+    const FC_RUN = { quality: fcQuality, stages: fcEvolve, sig: fcSignature, source: fcSource, dist: fcDistance, dir: fcDirection, delta: fcDelta, peak: fcPeak, ov: fcOvervoltage, swing: fcSwing, ctsat: fcCtSat };
     // on a power swing the fault checks have nothing to say (the currents rise, but there is no fault)
     function fcRun(id, x) {
         if (!['quality', 'swing'].includes(id) && x.vg && x.tm) { if (x.swing === undefined) { try { x.swing = fcSwing(x); } catch (e) { x.swing = null; } const ev = (x.swing && x.swing.ev) || []; x.onSwing = ev.some(q => q.kind === 'swing' && q.kO <= x.kEnd && q.kOut >= x.tm.kInc) && !ev.some(q => q.kind === 'fault') && !fcStages(x).some(s => s.t && s.t !== 'ABC'); } if (x.onSwing) return fcNA('A power swing, not a fault (see Power swing)'); }
@@ -9490,14 +9677,16 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         const old = document.getElementById('row-FaultChecks'); if (old) old.remove(); fcCharts.forEach(c => c.ch.destroy()); fcCharts = []; fcKey = '';
         if (!cfgData || !faChannels().A.length) return; const row = document.createElement('div'); row.className = 'chart-row print-new-page analysis-section'; row.id = 'row-FaultChecks'; row.style.flexDirection = 'column';
         const inp = (id) => (FC_INPUTS[id] || []).map(([k, l, u, d, t]) => `<label class="bw-f" title="${escapeHtml(t)}"><span>${l}</span><span class="bw-num"><input type="number" step="any" data-fc="${k}" placeholder="${d}"><em>${u}</em></span></label>`).join('');
-        row.innerHTML = `<div class="chart-header"><h3 style="margin:0; color:var(--primary-text);">Fault Checks</h3><div class="section-tools"><button type="button" class="pv-chip fc-all" title="Open or close the details of every check">Open all</button><button type="button" class="pv-chip chip-icon fc-gear" title="Signals, fault timing, line parameters and source impedances (Fault Analysis)">${ICON_GEAR}</button><button type="button" class="section-toggle section-toggle-icon fc-tog"></button></div></div>
-<div class="fc-list">${FC_LIST.map(([id, t]) => `<div class="fc-item" data-c="${id}"><button type="button" class="fc-head" aria-expanded="false" aria-controls="fc-b-${id}"><span class="fc-arrow" aria-hidden="true"></span><span class="fc-name">${t}</span><span class="fc-pill"></span><span class="fc-line"></span></button><div class="fc-body" id="fc-b-${id}" hidden><div class="bw-set fc-in">${id === 'dist' ? '<label class="bw-f" title="The relay output that shows the trip"><span>Trip signal</span><select data-fc="trip"></select></label>' : ''}${inp(id)}${id === 'dist' ? '<div class="fc-zt"></div>' : ''}</div><div class="fc-out"></div></div></div>`).join('')}</div>`;
+        const pick = (id) => (FC_SELECTS[id] || []).map(([k, l, t, opts]) => `<label class="bw-f" title="${escapeHtml(t)}"><span>${l}</span><select data-fc="${k}">${opts.map(([v, n]) => `<option value="${v}">${n}</option>`).join('')}</select></label>`).join('');
+        row.innerHTML = `<div class="chart-header"><h3 style="margin:0; color:var(--primary-text);">Fault Checks</h3><div class="section-tools"><button type="button" class="pv-chip chip-icon fc-all"></button><button type="button" class="pv-chip chip-icon fc-gear" title="Signals, fault timing, line parameters and source impedances (Fault Analysis)">${ICON_GEAR}</button><button type="button" class="section-toggle section-toggle-icon fc-tog"></button></div></div>
+<div class="fc-list">${FC_LIST.map(([id, t]) => `<div class="fc-item" data-c="${id}"><button type="button" class="fc-head" aria-expanded="false" aria-controls="fc-b-${id}"><span class="fc-arrow" aria-hidden="true"></span><span class="fc-name">${t}</span><span class="fc-pill"></span><span class="fc-line"></span></button><div class="fc-body" id="fc-b-${id}" hidden><div class="bw-set fc-in">${id === 'dist' ? '<label class="bw-f" title="The relay output that shows the trip"><span>Trip signal</span><select data-fc="trip"></select></label>' : ''}${pick(id)}${inp(id)}${id === 'dist' ? `<div class="fc-zt"></div><button type="button" class="pv-chip chip-icon fc-zb" title="Zone builder: reach, shape and delay of each zone (used when no RIO file is imported)" aria-label="Zone builder">${ICON_ZONES}</button>` : ''}</div><div class="fc-out"></div></div></div>`).join('')}</div>`;
         const zone = document.getElementById('analysisZone') || document.getElementById('workspaceContainer'); zone.appendChild(row);
         const sel = row.querySelector('select[data-fc="trip"]'), names = [...new Set((cfgData.digitals || []).map(d => (d.name || '').trim()).filter(Boolean))]; sel.innerHTML = '<option value="">Auto (first trip signal)</option>' + names.map(s => `<option>${escapeHtml(s)}</option>`).join('');
         row.querySelectorAll('[data-fc]').forEach(el => { const v = fcState.set[el.dataset.fc]; el.value = v === undefined ? '' : v; if (el.tagName === 'SELECT' && el.selectedIndex < 0) el.value = ''; });
-        row.addEventListener('change', (e) => { const el = e.target; if (el.dataset.fc) { if (el.value === '') delete fcState.set[el.dataset.fc]; else fcState.set[el.dataset.fc] = el.value; } else if (el.dataset.zt !== undefined) fcState.zt[el.dataset.zt] = el.value; else return; saveViewState(); drawFaultChecks(); });
-        const paint = () => { row.querySelectorAll('.fc-item').forEach(it => { const on = !!fcState.open[it.dataset.c]; it.classList.toggle('open', on); it.querySelector('.fc-head').setAttribute('aria-expanded', on); it.querySelector('.fc-body').hidden = !on; }); row.querySelector('.fc-all').textContent = FC_LIST.every(([id]) => fcState.open[id]) ? 'Close all' : 'Open all'; };
+        row.addEventListener('change', (e) => { const el = e.target; if (el.dataset.fc) { if (el.value === '') delete fcState.set[el.dataset.fc]; else fcState.set[el.dataset.fc] = el.value; } else if (el.dataset.zt !== undefined) fcState.zt[el.dataset.zt] = el.value; else if (el.dataset.zs !== undefined) fcState.zs[el.dataset.zs] = el.value; else return; saveViewState(); drawFaultChecks(); });
+        const paint = () => { row.querySelectorAll('.fc-item').forEach(it => { const on = !!fcState.open[it.dataset.c]; it.classList.toggle('open', on); it.querySelector('.fc-head').setAttribute('aria-expanded', on); it.querySelector('.fc-body').hidden = !on; }); const all = FC_LIST.every(([id]) => fcState.open[id]), b = row.querySelector('.fc-all'); b.innerHTML = all ? FC_ICON_CLOSE : FC_ICON_OPEN; b.title = all ? 'Close all: fold the details of every check' : 'Open all: unfold the details of every check'; b.setAttribute('aria-label', all ? 'Close all' : 'Open all'); };
         row.addEventListener('click', (e) => {
+            if (e.target.closest('.fc-zb')) { openZoneBuilder(); return; }
             const h = e.target.closest('.fc-head'); if (h) { const id = h.parentNode.dataset.c; fcState.open[id] = !fcState.open[id]; paint(); saveViewState(); fcKey = ''; drawFaultChecks(); return; }
             if (e.target.closest('.fc-all')) { const on = !FC_LIST.every(([id]) => fcState.open[id]); FC_LIST.forEach(([id]) => { fcState.open[id] = on; }); paint(); saveViewState(); fcKey = ''; drawFaultChecks(); }
         });
@@ -9515,7 +9704,9 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         const same = key === fcKey && row.fcSig && row.fcSig.length === sig.length && sig.every((i, j) => signalData[i] === row.fcSig[j]); if (same) return; fcKey = key; row.fcSig = sig.map(i => signalData[i]);
         fcCharts.forEach(q => q.ch.destroy()); fcCharts = []; let x = null; try { x = fcContext(r && !r.err ? r : null); } catch (e) { console.warn('Fault Checks:', e); }
         // zone delays: one box for each zone found
-        const zl = x && x.vg ? fcZoneLabels() : [], zt = row.querySelector('.fc-zt'), zk = zl.join('|'); if (zt.dataset.k !== zk) { zt.dataset.k = zk; zt.innerHTML = zl.map(l => `<label class="bw-f" title="Delay of ${escapeHtml(l)}. Empty: the zone is not used"><span>${escapeHtml(l)} delay</span><span class="bw-num"><input type="number" step="any" min="0" data-zt="${escapeHtml(l)}" value="${fcZoneTime(l)}" placeholder="not used"><em>ms</em></span></label>`).join(''); }
+        const zl = x && x.vg ? fcZoneLabels() : [], zt = row.querySelector('.fc-zt'), dn = [...new Set((cfgData.digitals || []).map(d => (d.name || '').trim()).filter(Boolean))], zk = zl.map(l => l + '=' + fcZoneTime(l) + '=' + (fcState.zs[l] || '')).join('|');
+        if (zt.dataset.k !== zk) { zt.dataset.k = zk; zt.innerHTML = zl.map(l => `<label class="bw-f" title="Delay of ${escapeHtml(l)}: from the RIO file or the zone builder, or typed here. Empty: the zone is not used"><span>${escapeHtml(l)} delay</span><span class="bw-num"><input type="number" step="any" min="0" data-zt="${escapeHtml(l)}" value="${fcZoneTime(l)}" placeholder="not used"><em>ms</em></span></label>`).join('')
+            + (dn.length ? zl.map(l => `<label class="bw-f" title="The relay signal that shows ${escapeHtml(l)} picked up, for the relay's own pickup and held time. Auto: a signal named after the zone"><span>${escapeHtml(l)} signal</span><select data-zs="${escapeHtml(l)}">${[['', 'Auto'], ['-', 'None']].concat(dn.map(n => [n, n])).map(([v, t]) => `<option value="${escapeHtml(v)}"${(fcState.zs[l] || '') === v ? ' selected' : ''}>${escapeHtml(t)}</option>`).join('')}</select></label>`).join('') : ''); }
         FC_LIST.forEach(([id]) => {
             const it = row.querySelector(`.fc-item[data-c="${id}"]`); let q; try { q = x ? fcRun(id, x) : fcNA('Needs a three-phase current group'); } catch (e) { console.warn('Fault Checks, ' + id + ':', e); q = fcNA('Could not be worked out for this record'); }
             const p = it.querySelector('.fc-pill'); p.className = 'fc-pill fc-' + q.st; p.textContent = FC_PILL[q.st]; it.querySelector('.fc-line').textContent = q.line;

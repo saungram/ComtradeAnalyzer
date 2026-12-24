@@ -124,6 +124,10 @@ The harmonic spectrum at C1 for each signal, in % of the fundamental (each bar s
 Two R-X plots: **Phase-Phase** (AB, BC, CA) and **Phase-Ground** (AG, BG, CG). Each shows the impedance locus over the zoomed time range, with points at C1 and C2, and a table of Z, angle, R and X.
 
 - **Mouse:** left-drag zooms to a box, right-drag pans, drag an axis to zoom, and double-click or **Fit** sets the standard range: X over 120 % of the largest reactance of the load cut-out edge and zones shown, R along the whole width at the same scale (±100 Ω with no zones). The view never follows the locus or C1 and C2; what lies outside is not shown. R and X always share a scale, so angles are true.
+- **R, X, Z and θ at the mouse** are shown at the bottom right corner of the plot under the mouse, with three decimals.
+- **Side by side** (two-page button in the section header): shows the two plots next to each other; click again for one below the other.
+- **Hand** (hand button on each plot): while it is on, the cursor over that plot is a hand and a left-drag pans the plot. Click it again for the normal cursor.
+- **Keys:** after a click on an R-X plot, hold **Ctrl** to pan and **Shift** to lock the aspect ratio while zooming. A click on any other chart switches these keys off.
 - **Import RIO** (or drop a `.rio`): draws relay zones from an Omicron RIO test file (LINE, ARC, CIRCLE, MHO, LENS…). Phase-ground zones (FAULTLOOP LN) go on the Phase-Ground plot only and phase-phase zones (LL) on the Phase-Phase plot only. Secondary zones are converted with the RIO's ratios.
 - **Zones:** the zone builder makes quadrilateral zones (reach %, R reach PP/PG, angle, tilt, forward/reverse, load encroachment) from the line parameters, and can export them as RIO.
 - The impedance method (Traditional k0, Classical kr-kx, Reactance RMD, Separate RF/SARC), k0 and mutual compensation come from Fault Analysis.
@@ -148,16 +152,19 @@ Open with the toolbar button or **F2**. It needs a three-phase voltage group and
 
 | Check | What it tells |
 | --- | --- |
-| Record quality | Dead or swapped phases, reversed polarity, clipping, offset |
+| Record quality | Dead or swapped phases, reversed polarity, VT / CT circuit supervision, clipping, offset |
 | Fault timeline | Stages of an evolving fault |
+| Fault signature | Sequence components of each stage against its fault type |
 | Source impedance and SIR | Zs behind the relay, fault level, line length class |
-| Distance relay operation | Zone entry, expected and actual trip time (set the zone delays) |
-| Fault direction | Sequence impedance and conventional torque elements against the relay |
+| Distance relay operation | Zone entry, expected and actual trip time; delays from the RIO file or the zone builder; relay zone signals |
+| Fault direction | Sequence impedance and conventional torque elements (with phasor plots) against the relay |
 | Superimposed (delta) waveforms | Δv and Δi of the fault alone |
 | Peak current, DC offset and X/R | First peak, time constant, breaker rating |
 | Healthy-phase overvoltage | Rise of the healthy phases, effective earthing |
-| Power swing and out-of-step | Swing or fault, pole slips, trips on a swing |
+| Power swing and out-of-step | Swing or fault by blinders and V / I coherency, pole slips, trips on a swing |
 | CT saturation | Saturated parts and the rebuilt true current |
+
+Test records for the checks, their generator and the expected results are in `examples/fault-checks`.
 
 ### 11. Two-ended analysis (L / R tabs)
 
@@ -202,6 +209,8 @@ Set **Record type → Transformer** at the top of Fault Analysis (it is guessed 
 | Ctrl+S | Save configuration |
 | Ctrl+P | Print |
 | Ctrl+I | Record information |
+| Hold Ctrl | Pan the R-X plots (after a click on one) |
+| Hold Shift | Lock the aspect ratio of the R-X plots (after a click on one) |
 | F1 | User guide |
 | F2 | Fault Analysis |
 | F4 | Events headsup |

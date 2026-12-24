@@ -2,7 +2,7 @@
 
 All notable changes to Comtrade Analyzer. Versions follow `MAJOR.MINOR.PATCH`: a new minor number for new features, a new patch number for fixes only.
 
-## [1.60.0] - 2026-12-23
+## [1.65.0] - 2026-12-24
 
 ### Added
 - **Fault Checks**, a new section (View menu, off until switched on): one line for each check with its result, opened for the settings, tables and charts. Printed with the report, kept through a refresh.
@@ -16,9 +16,73 @@ All notable changes to Comtrade Analyzer. Versions follow `MAJOR.MINOR.PATCH`: a
   - **Healthy-phase overvoltage** (S4) and whether the network is effectively earthed.
   - **Power swing and out-of-step** (S2): blinders, angle between the systems, pole slips, trips during a swing.
   - **CT saturation** (E2): the saturated parts and the current the CT should have given, and a knee voltage check.
+  - **Fault signature** (D7): the sequence components of each stage of the fault against its fault type (ΔI2/ΔI1, ΔI0/ΔI1, angle of I2 against I0 and I1, V2, V0, lowest voltage).
+- After the first review (RKS, 2026-12-24):
+  - Distance relay operation: zone delays are read from the RIO file (TRIPTIME) or the zone builder (new **Delay** column, also written to the exported RIO); a zone builder button in the check; **Zone timers start** at each zone entry or at the first pickup (Siemens); a relay signal can be chosen for each zone, with the relay's own pickup, held and operate times; a zone signal after the trip is disregarded; coloured result column; tables fit without a horizontal scroll bar.
+  - Fault direction: the settings say which element they belong to, and each torque element has a phasor plot of the operating current against the polarising voltage.
+  - Peak current: **Chart shows** a chosen phase or all fault phases with their DC parts.
+  - Record quality: hidden groups are not tested, a measured IN is no longer compared with 3I0, and VT / CT circuit supervision by sequence components is added.
+  - Superimposed waveforms: 5 cycles back by default. Fault timeline: the neutral current is always the calculated 3I0.
+  - Power swing: V and I coherency (three phases together, smooth I1, V1 falling as I1 rises), which also finds a swing that stays outside the blinders.
+  - Source impedance: the nominal voltage is **Vnom** in the Source impedance panel of Fault Analysis.
+  - Fault Checks header: an icon for Open all / Close all.
+- `examples/fault-checks`: the simulated test records of the Fault Checks with their generator and the expected results.
 - Fault Analysis: **Eriksson** location method (L1), beside the existing ones, for phase-phase and phase-ground loops, and a **Source impedance** panel for it. The local end is measured from the record and the far end is taken from the other tab's record when they are left empty.
 
 The existing location methods, impedance methods and results are unchanged.
+## [1.64.3] - 2026-12-23
+
+### Changed
+- Impedance Analysis: the **Zones** (zone builder) button stays in the section header while a RIO file is imported (it was hidden then since 1.53.0, sheet SN 30.25) (MAA).
+
+## [1.64.2] - 2026-12-23
+
+### Changed
+- Impedance Analysis: the side by side button is to the right of the Zones (zone builder) button (MAA).
+
+## [1.64.1] - 2026-12-23
+
+### Changed
+- Impedance Analysis: R, X, Z and θ at the mouse are spaced apart and each has a fixed place, wide enough for the largest value the plot can show, so they no longer move with the mouse (MAA).
+
+## [1.64.0] - 2026-12-23
+
+### Added
+- Impedance Analysis: the values at the mouse also give Z and θ, as R, X, Z, θ separated by commas, with three decimals (MAA).
+
+### Changed
+- Impedance Analysis: on a narrow R-X plot (side by side) the R axis title is at the left end of the axis, clear of the values at the mouse.
+
+## [1.63.1] - 2026-12-23
+
+### Changed
+- Impedance Analysis: the R and X values at the mouse are in the regular text size of the plot (MAA).
+
+## [1.63.0] - 2026-12-23
+
+### Added
+- Impedance Analysis: with the mouse over an R-X plot, the R and X values at the mouse are shown at its bottom right corner, in small figures with three decimals (MAA).
+
+## [1.62.0] - 2026-12-23
+
+### Added
+- Impedance Analysis: a **side by side** button in the section header shows the Phase-Phase and Phase-Ground plots next to each other. The choice is kept with the view (MAA).
+
+## [1.61.0] - 2026-12-23
+
+### Added
+- Impedance Analysis, **keys**: hold **Ctrl** for the hand tool and **Shift** for the aspect lock; both go off when the key is released. They work after a click on an R-X plot, until another chart is clicked (MAA).
+
+### Changed
+- Impedance Analysis: the hand button, when on, looks like the table button (no glow) (MAA).
+
+## [1.60.0] - 2026-12-23
+
+### Added
+- Impedance Analysis: a **hand button** on each R-X plot, left of the padlock. While it is on it glows, the cursor over that plot is a hand, and a left-drag pans the plot. Click it again for the normal cursor and box zoom (MAA).
+
+### Changed
+- Impedance Analysis: an R-X plot that is zoomed right out can now be panned (by the hand, a right-drag or a finger); before, its edges stopped at the zoom-out limit, so with no zones it could not move at all.
 
 ## [1.59.0] - 2026-12-23
 
