@@ -26,6 +26,11 @@ All notable changes to Comtrade Analyzer. Versions follow `MAJOR.MINOR.PATCH`: a
   - Power swing: V and I coherency (three phases together, smooth I1, V1 falling as I1 rises), which also finds a swing that stays outside the blinders.
   - Source impedance: the nominal voltage is **Vnom** in the Source impedance panel of Fault Analysis.
   - Fault Checks header: an icon for Open all / Close all.
+- After the second review (RKS, 2026-12-24):
+  - Times of the Fault Checks are on the record's own time axis, as the other charts, and the cursors C1 and C2 are drawn on the time bars and charts (they follow without the checks being run again).
+  - Distance relay operation: the delay boxes are gone; zones and delays come from the RIO file or the zone builder, whichever was chosen last, with a RIO import button beside the zone builder button and a question before the source changes. The bars show for each zone the time inside it, the timer, the expected trip and the relay's own zone signal. The zone timers are counted from each zone entry, or from the first pickup when only that fits (no setting).
+  - Fault direction: settings on two lines (sequence impedance method, torque method), operating angles (± ROA) for the phase and earth torque elements, and the red line named as the fault time.
+  - Peak current: any of the three phases, or all three, can be drawn.
 - `examples/fault-checks`: the simulated test records of the Fault Checks with their generator and the expected results.
 - Fault Analysis: **Eriksson** location method (L1), beside the existing ones, for phase-phase and phase-ground loops, and a **Source impedance** panel for it. The local end is measured from the record and the far end is taken from the other tab's record when they are left empty.
 
