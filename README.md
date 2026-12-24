@@ -213,6 +213,7 @@ Set **Record type → Transformer** at the top of Fault Analysis (it is guessed 
 | Hold Shift | Lock the aspect ratio of the R-X plots (after a click on one) |
 | F1 | User guide |
 | F2 | Fault Analysis |
+| Shift+F2 | Fault Checks (shows or hides the section) |
 | F4 | Events headsup |
 | F8 | Fault headsup |
 | F9 | Event report |

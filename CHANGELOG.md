@@ -31,6 +31,7 @@ All notable changes to Comtrade Analyzer. Versions follow `MAJOR.MINOR.PATCH`: a
   - Distance relay operation: the delay boxes are gone; zones and delays come from the RIO file or the zone builder, whichever was chosen last, with a RIO import button beside the zone builder button and a question before the source changes. The bars show for each zone the time inside it, the timer, the expected trip and the relay's own zone signal. The zone timers are counted from each zone entry, or from the first pickup when only that fits (no setting).
   - Fault direction: settings on two lines (sequence impedance method, torque method), operating angles (± ROA) for the phase and earth torque elements, and the red line named as the fault time.
   - Peak current: any of the three phases, or all three, can be drawn.
+- Shortcut key Shift+F2 shows or hides the Fault Checks section and scrolls to it (F2 stays Fault Analysis); shown in the View menu, the Help guide and the README.
 - `examples/fault-checks`: the simulated test records of the Fault Checks with their generator and the expected results.
 - Fault Analysis: **Eriksson** location method (L1), beside the existing ones, for phase-phase and phase-ground loops, and a **Source impedance** panel for it. The local end is measured from the record and the far end is taken from the other tab's record when they are left empty.
 
