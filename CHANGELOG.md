@@ -32,6 +32,12 @@ All notable changes to Comtrade Analyzer. Versions follow `MAJOR.MINOR.PATCH`: a
   - Fault direction: settings on two lines (sequence impedance method, torque method), operating angles (± ROA) for the phase and earth torque elements, and the red line named as the fault time.
   - Peak current: any of the three phases, or all three, can be drawn.
 - Shortcut key Shift+F2 shows or hides the Fault Checks section and scrolls to it (F2 stays Fault Analysis); shown in the View menu, the Help guide and the README.
+- After the third review (RKS, 2026-12-25):
+  - Labels, setting names and table headers of the Fault Checks have a capital on each word; table rows are higher.
+  - Charts of the Fault Checks: the cursors C1 and C2 are dots on the traces (also on the impedance path of the power swing check), and the legend names them and the fault time line.
+  - Distance Relay Operation: new column order with a ΔT beside each pair of times, a short source line ("Imported RIO" or "Zone Builder" with the zone times), the line legend removed (every line carries its flag), and the question before the source changes in the design of the app's other pop-ups.
+  - Fault Direction: Z0F and Z0R limits, three phasor plots of the phase elements at the cursors, notes under the plots removed.
+  - Peak Current: the DC part at inception also as a current. Fault Signature: shorter table headers and note.
 - `examples/fault-checks`: the simulated test records of the Fault Checks with their generator and the expected results.
 - Fault Analysis: **Eriksson** location method (L1), beside the existing ones, for phase-phase and phase-ground loops, and a **Source impedance** panel for it. The local end is measured from the record and the far end is taken from the other tab's record when they are left empty.
 
