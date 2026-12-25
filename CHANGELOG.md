@@ -38,6 +38,7 @@ All notable changes to Comtrade Analyzer. Versions follow `MAJOR.MINOR.PATCH`: a
   - Distance Relay Operation: new column order with a ΔT beside each pair of times, a short source line ("Imported RIO" or "Zone Builder" with the zone times), the line legend removed (every line carries its flag), and the question before the source changes in the design of the app's other pop-ups.
   - Fault Direction: Z0F and Z0R limits, three phasor plots of the phase elements at the cursors, notes under the plots removed.
   - Peak Current: the DC part at inception also as a current. Fault Signature: shorter table headers and note.
+- Impedance Analysis (sheet SN 30.30, RKS): only one zone source is active and drawn on the R-X plots, the imported RIO file or the zone builder, whichever was loaded or chosen last. A pop-up asks before the source changes (importing a RIO file while zone builder zones are in use, or opening the zone builder while RIO zones are loaded). The Fault Checks use the same source.
 - `examples/fault-checks`: the simulated test records of the Fault Checks with their generator and the expected results.
 - Fault Analysis: **Eriksson** location method (L1), beside the existing ones, for phase-phase and phase-ground loops, and a **Source impedance** panel for it. The local end is measured from the record and the far end is taken from the other tab's record when they are left empty.
 
