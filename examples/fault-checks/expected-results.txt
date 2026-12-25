@@ -37,7 +37,7 @@
 ## bus2
    quality  ok | No problem found in the channels
    stages   ok | One type throughout: BCG 149 ms
-   sig      ok | BCG signature: all 7 tests fit
+   sig      ok | BCG signature: all 8 tests fit
    source   ok | Fault level 1600 MVA (7.0 kA), SIR 0.36, long line
    dist     warn | No trip signal, but Z1 was due at 15 ms
    dir      ok | Forward fault
@@ -61,7 +61,7 @@
 ## ct1
    quality  ok | No problem found in the channels
    stages   info | Evolving fault: ABC 45 ms, then CAG 60 ms, then ABC 55 ms
-   sig      warn | 2 of 5 tests do not fit CAG
+   sig      warn | 3 of 6 tests do not fit CAG
    source   ok | Fault level 1661 MVA (7.3 kA), SIR 0.35, long line
    dist     warn | No trip signal, but Z1 was due at 14 ms
    dir      ok | Forward fault
@@ -85,7 +85,7 @@
 ## ct3
    quality  ok | No problem found in the channels
    stages   ok | One type throughout: BC 159 ms
-   sig      ok | BC signature: all 6 tests fit
+   sig      ok | BC signature: all 7 tests fit
    source   ok | Fault level 1702 MVA (7.4 kA), SIR 0.34, long line
    dist     warn | No trip signal, but Z1 was due at 17 ms
    dir      ok | Forward fault
@@ -109,7 +109,7 @@
 ## ct5
    quality  ok | No problem found in the channels
    stages   info | Evolving fault: AG 85 ms, then CAG 75 ms
-   sig      warn | 2 of 5 tests do not fit CAG
+   sig      warn | 3 of 6 tests do not fit CAG
    source   ok | Fault level 1568 MVA (6.9 kA), SIR 0.14, long line
    dist     warn | No trip signal, but Z1 was due at 16 ms
    dir      ok | Forward fault
@@ -133,7 +133,7 @@
 ## ct7
    quality  ok | No problem found in the channels
    stages   ok | One type throughout: BC 12 ms
-   sig      ok | BC signature: all 6 tests fit
+   sig      ok | BC signature: all 7 tests fit
    source   ok | Fault level 1830 MVA (8.0 kA), SIR 0.32, long line
    dist     ok | No trip, correct: no zone was entered
    dir      ok | Forward fault
@@ -145,7 +145,7 @@
 ## ct8
    quality  ok | No problem found in the channels
    stages   info | Evolving fault: AG 65 ms, then CAG 45 ms, then ABC 50 ms
-   sig      warn | 2 of 5 tests do not fit CAG
+   sig      warn | 3 of 6 tests do not fit CAG
    source   ok | Fault level 1488 MVA (6.5 kA), SIR 0.15, long line
    dist     warn | No trip signal, but Z1 was due at 16 ms
    dir      ok | Forward fault
@@ -157,7 +157,7 @@
 ## ev1
    quality  ok | No problem found in the channels
    stages   info | Evolving fault: AG 61 ms, then ABG 89 ms
-   sig      ok | AG, then ABG signature: all 14 tests fit
+   sig      ok | AG, then ABG signature: all 15 tests fit
    source   ok | Fault level 1735 MVA (7.6 kA), SIR 0.25, long line
    dist     ok | Correct: tripped in Z1 at 25 ms, expected 23 ms
    dir      ok | Forward fault, and the relay agrees
@@ -169,7 +169,7 @@
 ## ev2
    quality  ok | No problem found in the channels
    stages   info | Evolving fault: BC 30 ms, then BCG 70 ms, then ABC 80 ms
-   sig      ok | BC, then BCG, then ABC signature: all 18 tests fit
+   sig      ok | BC, then BCG, then ABC signature: all 20 tests fit
    source   ok | Fault level 1736 MVA (7.6 kA), SIR 0.33, long line
    dist     warn | No trip signal, but Z1 was due at 18 ms
    dir      ok | Forward fault
@@ -181,7 +181,7 @@
 ## ev3
    quality  ok | No problem found in the channels
    stages   info | Evolving fault: CG 200 ms, then CAG 300 ms
-   sig      ok | CG, then CAG signature: all 14 tests fit
+   sig      ok | CG, then CAG signature: all 15 tests fit
    source   ok | Fault level 1734 MVA (7.6 kA), SIR 0.25, long line
    dist     ok | Correct: tripped in Z2 at 420 ms, expected 418 ms
    dir      ok | Forward fault, and the relay agrees
@@ -193,7 +193,7 @@
 ## f_AB
    quality  ok | No problem found in the channels
    stages   ok | One type throughout: AB 150 ms
-   sig      ok | AB signature: all 6 tests fit
+   sig      ok | AB signature: all 7 tests fit
    source   ok | Fault level 1728 MVA (7.6 kA), SIR 0.33, long line
    dist     ok | Correct: tripped in Z1 at 30 ms, expected 22 ms
    dir      ok | Forward fault, and the relay agrees
@@ -217,7 +217,7 @@
 ## f_ABG
    quality  ok | No problem found in the channels
    stages   ok | One type throughout: ABG 150 ms
-   sig      ok | ABG signature: all 7 tests fit
+   sig      ok | ABG signature: all 8 tests fit
    source   ok | Fault level 1728 MVA (7.6 kA), SIR 0.33, long line
    dist     ok | Correct: tripped in Z1 at 30 ms, expected 20 ms
    dir      ok | Forward fault, and the relay agrees
@@ -241,7 +241,7 @@
 ## f_BC
    quality  ok | No problem found in the channels
    stages   ok | One type throughout: BC 149 ms
-   sig      ok | BC signature: all 6 tests fit
+   sig      ok | BC signature: all 7 tests fit
    source   ok | Fault level 1724 MVA (7.5 kA), SIR 0.34, long line
    dist     ok | Correct: tripped in Z1 at 30 ms, expected 19 ms
    dir      ok | Forward fault, and the relay agrees
@@ -253,7 +253,7 @@
 ## f_BCG
    quality  ok | No problem found in the channels
    stages   ok | One type throughout: BCG 150 ms
-   sig      ok | BCG signature: all 7 tests fit
+   sig      ok | BCG signature: all 8 tests fit
    source   ok | Fault level 1726 MVA (7.5 kA), SIR 0.33, long line
    dist     ok | Correct: tripped in Z1 at 30 ms, expected 17 ms
    dir      ok | Forward fault, and the relay agrees
@@ -277,7 +277,7 @@
 ## f_CA
    quality  ok | No problem found in the channels
    stages   ok | One type throughout: CA 150 ms
-   sig      ok | CA signature: all 6 tests fit
+   sig      ok | CA signature: all 7 tests fit
    source   ok | Fault level 1734 MVA (7.6 kA), SIR 0.33, long line
    dist     ok | Correct: tripped in Z1 at 30 ms, expected 16 ms
    dir      ok | Forward fault, and the relay agrees
@@ -289,7 +289,7 @@
 ## f_CAG
    quality  ok | No problem found in the channels
    stages   ok | One type throughout: CAG 150 ms
-   sig      ok | CAG signature: all 7 tests fit
+   sig      ok | CAG signature: all 8 tests fit
    source   ok | Fault level 1733 MVA (7.6 kA), SIR 0.33, long line
    dist     ok | Correct: tripped in Z1 at 30 ms, expected 16 ms
    dir      ok | Forward fault, and the relay agrees
@@ -349,7 +349,7 @@
 ## loadab
    quality  ok | No problem found in the channels
    stages   ok | One type throughout: AB 150 ms
-   sig      ok | AB signature: all 6 tests fit
+   sig      ok | AB signature: all 7 tests fit
    source   ok | Fault level 1728 MVA (7.6 kA), SIR 0.33, long line
    dist     warn | No trip signal, but Z1 was due at 23 ms
    dir      ok | Forward fault
@@ -481,7 +481,7 @@
 ## r_AB
    quality  ok | No problem found in the channels
    stages   ok | One type throughout: AB 150 ms
-   sig      ok | AB signature: all 6 tests fit
+   sig      ok | AB signature: all 7 tests fit
    source   ok | Fault level 1725 MVA (7.5 kA), SIR 0.34, long line
    dist     ok | Correct: tripped in Z1 at 30 ms, expected 23 ms
    dir      ok | Forward fault, and the relay agrees
@@ -505,7 +505,7 @@
 ## r_ABG
    quality  ok | No problem found in the channels
    stages   ok | One type throughout: ABG 150 ms
-   sig      ok | ABG signature: all 7 tests fit
+   sig      ok | ABG signature: all 8 tests fit
    source   ok | Fault level 1729 MVA (7.6 kA), SIR 0.33, long line
    dist     ok | Correct: tripped in Z1 at 30 ms, expected 23 ms
    dir      ok | Forward fault, and the relay agrees
@@ -529,7 +529,7 @@
 ## r_BC
    quality  ok | No problem found in the channels
    stages   ok | One type throughout: BC 150 ms
-   sig      ok | BC signature: all 6 tests fit
+   sig      ok | BC signature: all 7 tests fit
    source   ok | Fault level 1728 MVA (7.6 kA), SIR 0.33, long line
    dist     ok | Correct: tripped in Z1 at 30 ms, expected 20 ms
    dir      ok | Forward fault, and the relay agrees
@@ -541,7 +541,7 @@
 ## r_BCG
    quality  ok | No problem found in the channels
    stages   ok | One type throughout: BCG 149 ms
-   sig      ok | BCG signature: all 7 tests fit
+   sig      ok | BCG signature: all 8 tests fit
    source   ok | Fault level 1725 MVA (7.5 kA), SIR 0.34, long line
    dist     ok | Correct: tripped in Z1 at 30 ms, expected 20 ms
    dir      ok | Forward fault, and the relay agrees
@@ -565,7 +565,7 @@
 ## r_CA
    quality  ok | No problem found in the channels
    stages   ok | One type throughout: CA 150 ms
-   sig      ok | CA signature: all 6 tests fit
+   sig      ok | CA signature: all 7 tests fit
    source   ok | Fault level 1735 MVA (7.6 kA), SIR 0.33, long line
    dist     ok | Correct: tripped in Z1 at 30 ms, expected 24 ms
    dir      ok | Forward fault, and the relay agrees
@@ -577,7 +577,7 @@
 ## r_CAG
    quality  ok | No problem found in the channels
    stages   ok | One type throughout: CAG 150 ms
-   sig      ok | CAG signature: all 7 tests fit
+   sig      ok | CAG signature: all 8 tests fit
    source   ok | Fault level 1733 MVA (7.6 kA), SIR 0.33, long line
    dist     ok | Correct: tripped in Z1 at 30 ms, expected 18 ms
    dir      ok | Forward fault, and the relay agrees
@@ -685,7 +685,7 @@
 ## v_AB
    quality  ok | No problem found in the channels
    stages   ok | One type throughout: AB 150 ms
-   sig      ok | AB signature: all 6 tests fit
+   sig      ok | AB signature: all 7 tests fit
    source   info | Reverse fault: the record gives the impedance ahead of the relay, not the source
    dist     ok | No trip, correct: Z4 was entered, and the fault was cleared before its time ran out
    dir      info | Reverse fault, and the relay agrees
@@ -709,7 +709,7 @@
 ## v_ABG
    quality  ok | No problem found in the channels
    stages   ok | One type throughout: ABG 150 ms
-   sig      ok | ABG signature: all 7 tests fit
+   sig      ok | ABG signature: all 8 tests fit
    source   info | Reverse fault: the record gives the impedance ahead of the relay, not the source
    dist     ok | No trip, correct: Z4 was entered, and the fault was cleared before its time ran out
    dir      info | Reverse fault, and the relay agrees
@@ -733,7 +733,7 @@
 ## v_BC
    quality  ok | No problem found in the channels
    stages   ok | One type throughout: BC 149 ms
-   sig      ok | BC signature: all 6 tests fit
+   sig      ok | BC signature: all 7 tests fit
    source   info | Reverse fault: the record gives the impedance ahead of the relay, not the source
    dist     ok | No trip, correct: Z4 was entered, and the fault was cleared before its time ran out
    dir      info | Reverse fault, and the relay agrees
@@ -745,7 +745,7 @@
 ## v_BCG
    quality  ok | No problem found in the channels
    stages   ok | One type throughout: BCG 150 ms
-   sig      ok | BCG signature: all 7 tests fit
+   sig      ok | BCG signature: all 8 tests fit
    source   info | Reverse fault: the record gives the impedance ahead of the relay, not the source
    dist     ok | No trip, correct: Z4 was entered, and the fault was cleared before its time ran out
    dir      info | Reverse fault, and the relay agrees
@@ -769,7 +769,7 @@
 ## v_CA
    quality  ok | No problem found in the channels
    stages   ok | One type throughout: CA 150 ms
-   sig      ok | CA signature: all 6 tests fit
+   sig      ok | CA signature: all 7 tests fit
    source   info | Reverse fault: the record gives the impedance ahead of the relay, not the source
    dist     ok | No trip, correct: Z4 was entered, and the fault was cleared before its time ran out
    dir      info | Reverse fault, and the relay agrees
@@ -781,7 +781,7 @@
 ## v_CAG
    quality  ok | No problem found in the channels
    stages   ok | One type throughout: CAG 150 ms
-   sig      ok | CAG signature: all 7 tests fit
+   sig      ok | CAG signature: all 8 tests fit
    source   info | Reverse fault: the record gives the impedance ahead of the relay, not the source
    dist     ok | No trip, correct: Z4 was entered, and the fault was cleared before its time ran out
    dir      info | Reverse fault, and the relay agrees
