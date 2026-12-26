@@ -167,9 +167,9 @@ The **Time Line** is a small chart pinned under the header while you scroll thro
 
 A phasor diagram for each group, with one circle at C1, one at C2 and one for C1 − C2 (vector difference). Use **Show** to choose the diagrams, the eye icon to hide one, and the handle to resize. Move the cursors to watch the phasors through the fault. In the faulted phase, current grows and lags the voltage by about the line angle while the voltage collapses. 3I0 appears for ground faults, and I2 for all unbalanced faults.
 
-![Three phasor circles of the voltage group](docs/manual/phasor.webp)
+![Phasor circles of the voltage and the current group](docs/manual/phasor.webp)
 
-Phase A voltage before the fault (C1), its drop during the fault (C2), and the change that the fault made (C1 − C2).
+An A-G fault: before it (C1), during it (C2), and the change that it made (C1 − C2). The phase A voltage drops and the phase A current grows and swings.
 
 ### 8. Harmonic View
 
