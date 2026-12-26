@@ -2,6 +2,35 @@
 
 All notable changes to Comtrade Analyzer. Versions follow `MAJOR.MINOR.PATCH`: a new minor number for new features, a new patch number for fixes only.
 
+## [1.65.1] - 2026-12-26
+
+Fixes from the bug check of 1.64.3 (the rest of C1 to C31, numbered as in the sheet tab "Bug Check Comments").
+
+### Fixed
+- Correct trigger time: a second correction no longer moves the time axis away from the trigger (C1), and the L / R synchronisation uses the new trigger at once (C16).
+- Analog tables: per-unit, ohm and other values without a smaller unit are no longer multiplied by 1000 when they are below 1 (C2).
+- Two-ended fault location: the negative-sequence methods give no result for a three-phase fault; they were chosen as the best result and were up to 18 km off (C3).
+- Fault Analysis: the chosen voltage and current groups are kept when a group is renamed or its signals are shown as phasors (C). When a chosen group is no longer there, a message asks to choose again; another group was used without notice. The groups used are shown with the results when the record has more than one (C4).
+- Opening files: two records dropped together are refused with a message, a CFG and DAT with different names are opened only after a question, and a JSON beside a single CFG or DAT no longer hides the missing file (C5). A configuration dropped together with a record is applied after the record is open, also for large records (C13).
+- COMTRADE export: commas in channel names and units no longer shift the fields of the CFG (C6). A channel skew in the CFG is kept on export, and a note says that it is not corrected (C11).
+- Channel names: "CH" and a number are removed only at the start of a name, so BRANCH1 IA and BRANCH2 IA stay apart in lists; the reference signal and the parallel line IN are kept by their full names (C7).
+- Records without a sampling rate in the CFG: the highest rate in the time stamps is used, so a short fast part is no longer thinned out (C9).
+- Blank, zero or unreadable start or trigger times in the CFG: time 0 is the first sample, with a note (C10).
+- Spaces around channel names in the CFG no longer stop the automatic 3-phase groups (C12).
+- Save Configuration also keeps the signal edits (names, units, factors) and the chart order (C14).
+- 2013 records with nanosecond times are read in nanoseconds (C15).
+- Zone builder: the direction boundaries no longer let the zone reach into the reverse direction (C18).
+- Mutual compensation in secondary values uses the CT ratio of the parallel line as well as that of the line (C19).
+- RMD impedance: a three-phase fault, with hardly any negative-sequence current, gives the plain loop impedance with a warning (C20).
+- 3-phase power traces are not drawn from other signals after one of their groups is removed (C23), and their angle no longer depends on the reference angle (C24).
+- L / R synchronisation by time stamps takes different UTC offsets of the two records into account (C25).
+- CFG files with another revision year from 1999 on (for example 2001) are read as the 1999 layout, not as 1991 (C26).
+- Binary CFF files whose data begins with a byte that looks like a line end are read correctly (C27).
+- Samples left out of the DAT leave a gap that is bridged and reported as missing samples; everything after them was shown too early (C28).
+- Phasor channels (C): Real and Imag follow the reference angle, as the angle does (C29).
+- Auto-reclose in the fault summary: a "definite time" signal is no longer read as a lockout, nor a trip coil supervision signal as a second trip (C30).
+- The message "No fault found" says that the automatic timing needs at least two cycles before the fault (C31).
+
 ## [1.65.0] - 2026-12-24
 
 ### Added
