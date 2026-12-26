@@ -2,6 +2,17 @@
 
 All notable changes to Comtrade Analyzer. Versions follow `MAJOR.MINOR.PATCH`: a new minor number for new features, a new patch number for fixes only.
 
+## [1.66.0] - 2026-12-26
+
+### Added
+- **User manual with pictures**: 31 pictures of the current screens in the Help guide (F1) and in the README, the main ones with numbered parts. In the guide, a click on a picture enlarges it. The pictures load with the guide, not with the app, and are then kept for offline use.
+- Help guide: a tour of the screen, a five-minute practice, one page with all keyboard, mouse and touch shortcuts (also the ones that were not listed: arrow keys for the cursors, Enter and Esc in T1 / T2, arrow keys in Canvas Order and in the L / R offset), and a page with tips and troubleshooting.
+- Practice records in `examples/getting-started`: a made-up A-G fault seen from both ends of a line, with their generator.
+
+### Fixed
+- Phasor View: the arrows of one diagram are drawn to one scale. When one phase was shown in kA and the others in A (or V and kV, A and mA), its arrow was 1000 times too short, so the faulted phase seemed to be missing. The numbers were right.
+- Event report: the fault analysis results have space between label and value, and the chart captions give the group name and its signals.
+
 ## [1.65.1] - 2026-12-26
 
 Fixes from the bug check of 1.64.3 (the rest of C1 to C31, numbered as in the sheet tab "Bug Check Comments").

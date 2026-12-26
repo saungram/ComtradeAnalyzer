@@ -6,6 +6,8 @@ A free, browser-based viewer and analyzer for COMTRADE fault records (IEEE C37.1
 
 Nothing to install. Records are read inside your browser and are never uploaded. It works on desktop and on Android and iPhone / iPad, and can be added to the home screen as an app that also works offline (see [Phones and tablets](#16-phones-and-tablets-android-iphone-ipad)). The full guide is also built into the app: press **F1**, or click the **?** on any panel.
 
+![The analyzer with a record open, with ten numbered parts](docs/manual/overview.webp)
+
 ---
 
 ## User manual
@@ -24,13 +26,23 @@ Nothing to install. Records are read inside your browser and are never uploaded.
 12. [Transformer Analysis](#12-transformer-analysis)
 13. [Digital chart, Signal Timing and Sequence of Events](#13-digital-chart-signal-timing-and-sequence-of-events)
 14. [Print, reports and export](#14-print-reports-and-export)
-15. [Keyboard shortcuts](#15-keyboard-shortcuts)
+15. [Shortcuts: keyboard, mouse and touch](#15-shortcuts-keyboard-mouse-and-touch)
 16. [Phones and tablets (Android, iPhone, iPad)](#16-phones-and-tablets-android-iphone-ipad)
 17. [Tips and troubleshooting](#17-tips-and-troubleshooting)
 
 ---
 
 ### 1. Quick start
+
+The numbers in the picture above:
+
+| | Part | | Part |
+|---|---|---|---|
+| **1** | Menu bar: every action in words, with its shortcut | **6** | T1, T2 and ΔT: the cursor times |
+| **2** | Settings: how values are calculated | **7** | Help guide |
+| **3** | Toolbar: the everyday buttons | **8** | Charts with cursors C1 (pink) and C2 (blue); the dashed line is the trigger |
+| **4** | Primary / secondary values, and the phase sequence | **9** | Value table: values at C1, at C2 and their difference |
+| **5** | Local and remote record | **10** | Fault headsup: what happened, at a glance |
 
 1. Open https://saungram.github.io/ComtradeAnalyzer/.
 2. Drop the record's **.cfg and .dat** files together (or a single **.cff**) on the page, or click the drop area to browse.
@@ -39,13 +51,25 @@ Nothing to install. Records are read inside your browser and are never uploaded.
 5. Put cursor **C1** before the fault (left click) and **C2** in the fault (right click), then read the value tables and the Phasor View.
 6. Open **Fault Analysis** (F2), enter the line parameters, and read the fault type, the distance to fault and the R-X locus against the zones.
 
+**Five-minute practice.** The folder [examples/getting-started](examples/getting-started) has a made-up A-G fault at 40 km on a 100 km, 132 kV line, seen from both ends:
+
+1. Drop `demo_local.cfg` and `demo_local.dat` on the page together. The headsup shows **AG**, a relay trip after 20.7 ms and a successful autoreclose.
+2. Type `-30` in T1 and `50` in T2, with <kbd>Enter</kbd> after each. C1 is now before the fault and C2 in it.
+3. Press <kbd>F2</kbd> and enter length 100, R1 0.03, X1 0.3, R0 0.1, X0 1.0 (P, primary). The distance reads 38.75 km. The true value is 40 km: the 10 Ω fault resistance gives the small error.
+4. Choose **View → Fault Study** to see the phasors, the R-X plot and the fault location.
+5. Click **R**, open the `demo_remote` pair, and go back to **L**. The two-ended result in Fault Location reads 40.00 km.
+
 ### 2. Opening records
+
+<img src="docs/manual/start.webp" alt="The start page with the drop area" width="640">
 
 - **Formats:** ASCII, BINARY, BINARY32 and FLOAT32 data, multi-rate records, and records timed by timestamps (resampled to an even grid at the highest rate).
 - **Saved configuration:** drop a `.json` made with *Save Configuration* together with or after the record to restore groups, math traces, colours, cursors and views.
 - **Refresh keeps your work:** a page refresh brings back the same record and view. **Home** closes the record.
 - **Recent records:** *File → Recent records* reopens one of the last 8 records with one click.
 - **Record information** (Ctrl+I): station, device, COMTRADE version, trigger and start time, duration, sampling, channels, CT/VT ratios and the channel list.
+
+<img src="docs/manual/record-information.webp" alt="The Record Information pop-up" width="460">
 
 ### 3. Header settings
 
@@ -63,6 +87,18 @@ These change how every value in the app is calculated.
 
 ### 4. Menu bar and toolbar
 
+![The toolbar with its buttons numbered 1 to 9 and lettered A to E](docs/manual/toolbar.webp)
+
+| | Button | | Button |
+|---|---|---|---|
+| **1** | Home (close the record) | **8** | Load configuration |
+| **2** | Fault Analysis | **9** | Reset zoom |
+| **3** | Views & Visibility | **A** | Primary / secondary |
+| **4** | Canvas order | **B** | Phase sequence ABC / ACB |
+| **5** | Print to PDF | **C** | Local / remote record, and synchronisation (⇄) |
+| **6** | Export COMTRADE | **D** | Cursor times T1 and T2 |
+| **7** | Save configuration | **E** | Time between the cursors |
+
 The menu bar holds every toolbar action in words, with the same icons. View → Canvas order… (also a header button) sets the order of the sections: select a section and move it with ▲ / ▼, or drag it (print follows it) (on phones the toolbar icons are hidden and the menu bar is used; the settings open from the settings icon at its right end):
 
 - **File:** open, recent records, record information, save/load configuration, export, print, close.
@@ -74,9 +110,24 @@ The menu bar holds every toolbar action in words, with the same icons. View → 
 
 **T1 / T2 / ΔT** in the top bar show the cursor times in ms with one decimal. Type a time in ms and press Enter to move a cursor there.
 
+<img src="docs/manual/view-menu.webp" alt="The View menu, with ticks beside the sections that are on" width="420">
+
+A tick in the View menu means that the section is on the page and in the print.
+
+**Fault headsup** (F8) and **events headsup** (F4):
+
+<img src="docs/manual/fault-headsup.webp" alt="The fault headsup card" width="360">
+
+![The events headsup at the right of the charts](docs/manual/events-headsup.webp)
+
 ### 5. Charts, cursors and value tables
 
+![A current chart with both cursors, the hover values and the value table](docs/manual/cursors.webp)
+
 **Mouse (desktop)**
+
+![Eight mouse actions on a chart](docs/manual/mouse.webp)
+
 - Left click sets **C1**, right click sets **C2**. Drag a cursor line to move it.
 - Left-drag draws a zoom box, right-drag pans.
 - Drag the time axis right to zoom in and left to zoom out (all charts follow). Drag a value axis to zoom that chart only. Double-click an axis to reset it.
@@ -109,19 +160,36 @@ The **Time Line** is a small chart pinned under the header while you scroll thro
 - **Parallel line IN from another record** (Fault Analysis, Parallel Line Effect): read a current from another record's CFG/DAT or CFF without opening it, lined up by fault inception, and add it as a new channel.
 - **Adjust trigger time:** correct a wrong relay clock (DD/MM/YYYY,HH:mm:ss.ffffff).
 
+<img src="docs/manual/group-signals.webp" alt="The pop-up that creates a three-phase group" width="380">
+<img src="docs/manual/math-trace.webp" alt="The math trace pop-up set to power" width="380">
+
 ### 7. Phasor View
 
 A phasor diagram for each group, with one circle at C1, one at C2 and one for C1 − C2 (vector difference). Use **Show** to choose the diagrams, the eye icon to hide one, and the handle to resize. Move the cursors to watch the phasors through the fault. In the faulted phase, current grows and lags the voltage by about the line angle while the voltage collapses. 3I0 appears for ground faults, and I2 for all unbalanced faults.
+
+![Phasor circles of the voltage and the current group](docs/manual/phasor.webp)
+
+An A-G fault: before it (C1), during it (C2), and the change that it made (C1 − C2). The phase A voltage drops and the phase A current grows and swings.
 
 ### 8. Harmonic View
 
 The harmonic spectrum at C1 for each signal, in % of the fundamental (each bar shows its value on top), with THD. The **Table** button lists the fundamental, DC, THD, I2/I1 and each harmonic (one row per signal, harmonics in columns). The window is 1, 2, 4 or 10 cycles. Use it for inrush (high 2nd harmonic), over-excitation (5th), CT saturation (DC and even harmonics) and arcing faults.
 
+![Harmonic bars of three transformer currents](docs/manual/harmonic.webp)
+
+Transformer inrush: a high 2nd harmonic in all three phases.
+
 **Transform View (αβγ / dq0)** (first version): for each three-phase voltage or current group, the Clarke (α, β, γ) or Park (d, q, 0) components over time, the αβ or dq locus over the zoomed time range with the C1 / C2 points, and their values at C1 and C2. Amplitude-invariant; γ is the zero-sequence part. Park turns with the absolute reference angle, so in steady state d and q are the real and imaginary parts of the positive-sequence phasor (peak). With phase sequence ACB, b and c are swapped. With a signal chosen as Ref Angle, d and q turn with that signal at every instant.
+
+![Clarke components of the fault current with their locus](docs/manual/transform.webp)
 
 ### 9. Impedance Analysis (R-X)
 
 Two R-X plots: **Phase-Phase** (AB, BC, CA) and **Phase-Ground** (AG, BG, CG). Each shows the impedance locus over the zoomed time range, with points at C1 and C2, and a table of Z, angle, R and X.
+
+![The phase-ground R-X plot with four zones and the AG locus](docs/manual/impedance.webp)
+
+The AG loop moves into zone 1 during the fault. The boundary of a zone is drawn thick while C1 is inside it.
 
 - **Mouse:** left-drag zooms to a box, right-drag pans, drag an axis to zoom, and double-click or **Fit** sets the standard range: X over 120 % of the largest reactance of the load cut-out edge and zones shown, R along the whole width at the same scale (±100 Ω with no zones). The view never follows the locus or C1 and C2; what lies outside is not shown. R and X always share a scale, so angles are true.
 - **R, X, Z and θ at the mouse** are shown at the bottom right corner of the plot under the mouse, with three decimals.
@@ -132,9 +200,15 @@ Two R-X plots: **Phase-Phase** (AB, BC, CA) and **Phase-Ground** (AG, BG, CG). E
 - **Zones:** the zone builder makes quadrilateral zones (reach %, R reach PP/PG, angle, tilt, forward/reverse, load encroachment) from the line parameters, and can export them as RIO.
 - The impedance method (Traditional k0, Classical kr-kx, Reactance RMD, Separate RF/SARC), k0 and mutual compensation come from Fault Analysis.
 
+![The zone builder with four zones](docs/manual/zone-builder.webp)
+
 ### 10. Fault Analysis and Fault Location
 
 Open with the toolbar button or **F2**. It needs a three-phase voltage group and a three-phase current group. Results update live.
+
+<img src="docs/manual/fault-analysis.webp" alt="The Fault Analysis pop-up with its six panels numbered" width="760">
+
+Panels: **1** line signals, **2** fault timing and type, **3** parallel line effect, **4** algorithms, **5** line parameters, **6** source impedance. The results are below them.
 
 1. **Line signals:** choose the line voltage and current groups.
 2. **Line parameters** (per km, primary or secondary): length, R1, X1, B1, R0, X0, B0, and R0M/X0M for a parallel line. Export/import them as JSON.
@@ -147,6 +221,8 @@ Open with the toolbar button or **F2**. It needs a three-phase voltage group and
 **Results:** fault type, distance (km and %), distance range (p10–p90), loop impedance, inception/clearing/duration, and a per-loop table with an Rf estimate. These depend only on the Location algorithms; the impedance method changes only the impedance shown on its own line and in the R-X diagram.
 
 **Fault Location section** (on the page, printed with the report): distance-versus-time chart (a flat line means a trustworthy result), line parameter and residual compensation tables, pre-fault and fault phasor tables, and **C1/C2** buttons to tie the pre-fault/fault times to the cursors.
+
+![The Fault Location section with a level distance line](docs/manual/fault-location.webp)
 
 **Fault Checks section** (View → Fault Checks): one line per check, opened for its settings, tables and charts.
 
@@ -166,6 +242,8 @@ Open with the toolbar button or **F2**. It needs a three-phase voltage group and
 
 Test records for the checks, their generator and the expected results are in `examples/fault-checks`.
 
+![The Fault Checks list with the distance relay check open](docs/manual/fault-checks.webp)
+
 ### 11. Two-ended analysis (L / R tabs)
 
 1. Open the local record in tab **L**.
@@ -175,7 +253,13 @@ Test records for the checks, their generator and the expected results are in `ex
 
 Each tab keeps its own signals and settings. Cursors, zoom, line parameters and the method choice are shared.
 
+![The Fault Location section with a two-ended result](docs/manual/two-ended.webp)
+
+The practice records: 38.75 km from one end, 40.00 km with both. The true distance is 40 km.
+
 **Travelling Wave (Bewley lattice)** sits after the Fault Location, for records sampled at 20 kHz or more. The waves measured at the local bus, the Bewley lattice and the waves measured at the remote bus share one time axis, so a wave in a record and its arrival on the lattice are on the same line. Four cards give the *double-ended* distance, d = (L + v (tL − tR)) / 2, only when both records are on absolute (GPS) time; the *single-ended* distance from each bus, v Δt / 2 (fault reflection) or L − v Δt / 2 (far-bus reflection); and a *reference* (the impedance result, or a known location you type in, which also shows each method's error). All distances are from the local bus. Signal, mode, extraction, sensitivity, wave speed and time window can be set; left empty, the speed comes from X1 and B1.
+
+![The Bewley lattice between the waves of both ends](docs/manual/travelling-wave.webp)
 
 ### 12. Transformer Analysis
 
@@ -187,6 +271,8 @@ Set **Record type → Transformer** at the top of Fault Analysis (it is guessed 
 - **Fault and possible CT saturation:** distortion (harmonics 2–7) above its level (default 20 %) after inception. This check also runs for line records.
 - **C1 here** puts C1 at a verdict and opens the Harmonic View. Differential and restraint values are not recalculated, because they come with the relay record.
 
+![The transformer analysis section with an inrush verdict](docs/manual/transformer.webp)
+
 ### 13. Digital chart, Signal Timing and Sequence of Events
 
 - **Digital Event Chart:** all status channels against the same time axis. Click a signal to select it. Filters: **A** active only, **I** inactive only, **Δ** changing only.
@@ -194,32 +280,62 @@ Set **Record type → Transformer** at the top of Fault Analysis (it is guessed 
 - **Sequence of Events:** all changes in time order with absolute time and time to trigger. Click a row to select the signal. **Export** to Excel (XLSX).
 - The **fault headsup** also gives relay trip, CB opening, fault clearing and autoreclose (dead time, successful/unsuccessful) from the digital signals.
 
+![The digital chart with relay and breaker signals](docs/manual/digital.webp)
+
+![The Signal Timing table](docs/manual/signal-timing.webp)
+
+![The Sequence of Events table](docs/manual/sequence-of-events.webp)
+
 ### 14. Print, reports and export
 
-- **Print to PDF** (Ctrl+P): choose the parts (analog, digital, Signal Timing, SOE, Phasor, Harmonic, Impedance, Fault Location) and use the browser's *Save as PDF*. A summary page of the record and settings is added.
+- **Print to PDF** (Ctrl+P): choose the parts (analog, digital, Signal Timing, SOE, and each analysis section that the record has) and use the browser's *Save as PDF*. A summary page of the record and settings is added.
 - **Event report** (F9): a single HTML file with record information, headsup, fault analysis, chart pictures and SOE.
 - **Export COMTRADE:** write a new record (1991, 1999, 2013 CFG+DAT, or 2013 CFF; ASCII or BINARY) with the chosen channels, including math traces.
 - **Save configuration** (Ctrl+S): groups, math traces, colours and views as JSON, to reuse on this or a similar record.
 
-### 15. Keyboard shortcuts
+<img src="docs/manual/print.webp" alt="The print pop-up with a tick for each part" width="380">
+<img src="docs/manual/export.webp" alt="The export pop-up" width="380">
+
+<img src="docs/manual/event-report.webp" alt="The first page of an event report" width="640">
+
+### 15. Shortcuts: keyboard, mouse and touch
 
 | Keys | Action |
 |---|---|
-| Ctrl+O | Open record |
-| Ctrl+S | Save configuration |
-| Ctrl+P | Print |
-| Ctrl+I | Record information |
-| Hold Ctrl | Pan the R-X plots (after a click on one) |
-| Hold Shift | Lock the aspect ratio of the R-X plots (after a click on one) |
-| F1 | User guide |
-| F2 | Fault Analysis |
-| Shift+F2 | Fault Checks (shows or hides the section) |
-| F4 | Events headsup |
-| F8 | Fault headsup |
-| F9 | Event report |
-| Esc | Close the top pop-up / cancel box zoom |
+| <kbd>Ctrl</kbd>+<kbd>O</kbd> | Open a record or a saved configuration |
+| <kbd>Ctrl</kbd>+<kbd>S</kbd> | Save configuration |
+| <kbd>Ctrl</kbd>+<kbd>P</kbd> | Print to PDF |
+| <kbd>Ctrl</kbd>+<kbd>I</kbd> | Record information |
+| <kbd>F1</kbd> | Help guide |
+| <kbd>F2</kbd> | Fault Analysis |
+| <kbd>Shift</kbd>+<kbd>F2</kbd> | Show or hide the Fault Checks section |
+| <kbd>F4</kbd> | Events headsup |
+| <kbd>F8</kbd> | Fault headsup |
+| <kbd>F9</kbd> | Event report |
+| <kbd>←</kbd> <kbd>→</kbd> | Move the cursor you used last by one sample |
+| <kbd>Enter</kbd> in T1 or T2 | Move the cursor to the time you typed (<kbd>Esc</kbd> puts the old time back) |
+| <kbd>Esc</kbd> | Close the top pop-up or menu, or cancel box zoom |
+| Hold <kbd>Ctrl</kbd> | Pan the R-X plots (after a click on one) |
+| Hold <kbd>Shift</kbd> | Lock the aspect ratio of the R-X plots (after a click on one) |
+| <kbd>↑</kbd> <kbd>↓</kbd> in Canvas Order | Move the selected section |
+| <kbd>↑</kbd> <kbd>↓</kbd> in Manual Offset (L / R synchronisation) | Change the offset by 0.1 ms, or by 1 ms with <kbd>Shift</kbd> |
+
+On a Mac, use <kbd>Cmd</kbd> for <kbd>Ctrl</kbd> with O, S, P and I. On many laptops the F keys need <kbd>Fn</kbd> as well. The F keys do nothing while you type in a box: click a chart first.
+
+| Mouse on a chart | Action | Touch | Action |
+|---|---|---|---|
+| Left click | Set C1 | Tap | Move the cursor chosen with C1 / C2 |
+| Right click | Set C2 | Pinch | Zoom |
+| Drag a cursor line | Move that cursor | Swipe sideways | Pan |
+| Left-drag | Zoom to a box | Swipe up / down | Scroll the page |
+| Right-drag | Pan | Drag the grey grip | Change the chart height |
+| Drag an axis | Zoom that axis | Swipe on an open menu | Next menu |
+| Double-click an axis | Reset it | | |
+| Hover | Read every value | | |
 
 ### 16. Phones and tablets (Android, iPhone, iPad)
+
+![Three phone screens: the fault headsup, the charts and the View menu](docs/manual/phone.webp)
 
 - **Install as an app:** *Help → Install as app*. On Android (Chrome, Edge, Samsung Internet) the browser asks to install straight away, or use the browser menu **⋮ → Install app** / *Add to Home screen*. On iPhone / iPad open the page in **Safari**, tap **Share → Add to Home Screen**. The app opens full screen from its own icon.
 - **Back button:** while a record is open, the phone's Back closes a menu or pop-up, or asks to go Home, instead of leaving the app.
@@ -230,12 +346,39 @@ Set **Record type → Transformer** at the top of Fault Analysis (it is guessed 
 
 ### 17. Tips and troubleshooting
 
-- **Wrong fault type or odd sequence values:** check the phase order (A, B, C) and CT polarity in the groups.
-- **Distance jumps around:** look at the distance-versus-time chart and move the fault time (C2) to a steady part of the fault.
-- **Phase-ground impedance looks uncompensated:** enter the line parameters in Fault Analysis (k0 is derived from them).
-- **A section is missing:** switch it on again in the **View** menu.
-- **Start over:** **Home** closes the record and returns to the start page.
-- A recent Chrome or Edge is recommended. There, the save dialog opens in the record's folder.
+**Quicker work**
+
+- **Presets:** *View → Fault Study* or *Timing* switches on the right sections in one click. The print follows the View menu.
+- **Enter line data once:** export the line parameters from Fault Analysis as JSON and import them for the next record of that line.
+- **Same relay, same layout:** save the configuration (<kbd>Ctrl</kbd>+<kbd>S</kbd>), then drop the JSON together with the next record.
+- **Share the result:** *Copy* on the headsup gives plain text for a mail, and <kbd>F9</kbd> gives a full report in one file.
+- **Many binary signals?** Use **Δ** on the Digital Event Chart to list only those that change, and pin the important ones in the events headsup.
+
+**More accurate values**
+
+- **C2 at least one cycle into the fault:** with the Relay method and a 1-cycle window, an earlier value still holds pre-fault samples.
+- **C1 before the fault, C2 in it:** the C1 − C2 column is then the change that the fault made.
+- **Easier angles:** choose the phase A voltage as Ref Angle.
+- **Noisy record:** try an FFT window of 2 cycles, when the fault lasts long enough.
+- **Phasors turn slowly?** The frequency is off nominal: choose a voltage as AFC Source.
+- **Trust a flat line:** the distance is good where the distance-versus-time chart is level. If it slopes, move the fault time.
+- **Both ends are better than one:** with a remote record, fault resistance and load hardly affect the two-ended result.
+- **Check the record first:** *Fault Checks → Record Quality* finds swapped phases, reversed CTs and clipped channels.
+
+**If something looks wrong**
+
+| What you see | What to do |
+|---|---|
+| Wrong fault type or odd sequence values | Check the phase order (A, B, C) and CT polarity in the groups, and the phase sequence (ABC / ACB) |
+| Values too large or too small | Check P / S, and the ratios in Record Information (<kbd>Ctrl</kbd>+<kbd>I</kbd>) |
+| No distance | Enter the line parameters in Fault Analysis (<kbd>F2</kbd>) |
+| Phase-ground impedance too high | R0 and X0 are missing, so there is no residual compensation |
+| A section is missing | Switch it on in the **View** menu. Travelling Wave needs 20 kHz sampling or more |
+| A chart is missing | *View → Signals and Groups* |
+| The files are not accepted | Open the CFG and the DAT together, unzipped |
+| Start over | **Home** closes the record |
+
+A recent Chrome or Edge is recommended. There, the save dialog opens in the record's folder.
 
 ---
 
