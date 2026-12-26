@@ -7501,7 +7501,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
             // RIO import (icon), and remove (icon) once zones are shown; a RIO file dropped on the page is imported too
             const rio = document.createElement('div'); rio.className = 'pv-pick hv-cur zv-rio';
             const rb = document.createElement('button'); rb.type = 'button'; rb.className = 'section-toggle section-toggle-icon zv-rio-btn'; rb.innerHTML = ICON_DOWNLOAD;
-            rb.title = zvState.rio ? `Relay zones from ${zvState.rio.name}. Click to import another OMICRON RIO file (or drop one on the page).` : 'Import an OMICRON RIO file to show the relay zones on the R-X plots (or drop one on the page)';
+            rb.title = zvState.rio ? `Relay zones from ${zvState.rio.name}${zvState.rio.ratio > 0 ? '' : ' (no primary ratings in the file: scaled with the VT / CT ratio of the record)'}. Click to import another OMICRON RIO file (or drop one on the page).` : 'Import an OMICRON RIO file to show the relay zones on the R-X plots (or drop one on the page)';
             rb.addEventListener('click', () => pickRioFile()); rio.appendChild(rb);
             // export (icon) and remove (icon) while zones are shown: manual zones from the zone builder and / or imported ones
             {
@@ -7533,6 +7533,9 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
     // RIO file: read, keep its zones, redraw
     // manual zones are shown (zone builder on, a zone with a shape)
     const zoneSrcRio = () => !!zvState.rio && fcState.src !== 'zb';   // the imported RIO zones are the active ones
+    // RIO zones to the ohms shown. A file without primary ratings is scaled with the VT / CT ratio of the record itself (1.65.0, bug C22)
+    const rioK = (card, viewS) => { const r = zvState.rio; if (!r) return 1; const rr = r.ratio > 0 ? r.ratio : (card ? faZRatio(card.vIdx[0], card.indices[0]) : 1) || 1; return r.primary ? (viewS ? 1 / rr : 1) : (viewS ? 1 : rr); };
+    const rioNoRatio = () => zoneSrcRio() && !(zvState.rio.ratio > 0);
     const zbInUse = () => !zoneSrcRio() && zbHasZones();   // zone builder zones are the active ones, also those it made by itself from the line parameters
     function zbHasZones() {
         const zb = zbState(), c = zvState.cards && zvState.cards[0]; if (!zb.show || !c || !zb.zones.some(z => z.on)) return false;
@@ -8098,8 +8101,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
             // only one source is active and drawn: the RIO file or the zone builder, whichever was loaded or chosen last (1.65.0, RKS SN 30.30)
             const useRio = zoneSrcRio(), rioZones = useRio ? zvState.rio.zones.filter(z => z.loop === 'ALL' || z.loop === (card.loop === 'PP' ? 'LL' : 'LN')) : [];
             // the RIO zones are in secondary ohms (or primary with IMPPRIM YES): convert them to the ohms shown (P/S switch)
-            const viewS = document.querySelector('input[name="scalingMode"]:checked').value === 'S', rr = zvState.rio && zvState.rio.ratio > 0 ? zvState.rio.ratio : 1;
-            const zk0 = !zvState.rio ? 1 : zvState.rio.primary ? (viewS ? 1 / rr : 1) : (viewS ? 1 : rr);
+            const viewS = document.querySelector('input[name="scalingMode"]:checked').value === 'S', zk0 = rioK(card, viewS);
             const zones = rioZones.map(z => Object.assign({ k: zk0 }, z)).concat(useRio ? [] : zbPlotZones(card).map(z => Object.assign({ k: 1 }, z)));
             const zoneCol = {}; let nCol = 0;
             // 1.50.0: a trip zone is drawn with a thicker boundary while the locus is inside it at cursor C1 (the impedance
@@ -8290,6 +8292,17 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
             for (let k = kInc; k < n; k++) if (rms[k] >= thrC) { kPeak = k; break; }
             for (let k = kPeak + 1; k < n; k++) if (rms[k] < thrC) { kClr = k; break; }
             // back to where the one-cycle change of the clearing starts (within the cycle before)
+            // 1.65.0 (bug C32): with load flowing in, the fault current is hardly above the load, so the rms rule ends the fault as soon as the
+            // DC part is gone. The fault also lasts while the current phasors differ from the pre-fault ones by more than an open line
+            // would give, and while the sample peaks of the fault keep coming (a saturated CT gives little rms but still peaks).
+            { const kp = Math.max(N - 1, kInc - 1 - Math.max(1, Math.round(N / 8))), w = 2 * Math.PI / N, ph = (a, k) => { let re = 0, im = 0; for (let j = 0; j < N; j++) { const v = a[k - N + 1 + j], t = w * (k - N + 1 + j - kp); re += v * Math.cos(t); im -= v * Math.sin(t); } return [2 * re / N, 2 * im / N]; };
+                const P0 = src.map(a => ph(a, kp)), L = Math.max(...P0.map(q => Math.hypot(q[0], q[1])));
+                let dr = 0; if (kp - N >= N - 1 && L > 0) { const j = P0.map(q => Math.hypot(q[0], q[1])).indexOf(L), q1 = ph(src[j], kp - N); dr = Math.atan2(P0[j][1] * q1[0] - P0[j][0] * q1[1], P0[j][0] * q1[0] + P0[j][1] * q1[1]) / N; if (Math.abs(dr) > 0.02) dr = 0; }   // the pre-fault phasor turns on with the measured frequency
+                const dl = (k) => { const t = dr * (k - kp), c = Math.cos(t), sn = Math.sin(t); let m = 0; src.forEach((a, p) => { const q = ph(a, k), x = q[0] - (P0[p][0] * c - P0[p][1] * sn), y = q[1] - (P0[p][0] * sn + P0[p][1] * c); m = Math.max(m, Math.hypot(x, y)); }); return m; };
+                const stp = Math.max(1, Math.round(N / 8)), lv = []; for (let k = kInc + N; k <= Math.min(n - 1, kInc + 3 * N); k += stp) lv.push(dl(k)); lv.sort((a, b) => a - b); const Dh = lv.length ? lv[lv.length >> 1] : 0;
+                let kNew = -1; if (lv.length >= 8 && Dh > 1.3 * L) { const thr2 = L + 0.4 * (Dh - L); kNew = n - 1; for (let k = kInc + N; k < n; k += stp) if (dl(k) <= thr2 && (k + stp >= n || dl(k + stp) <= thr2)) { kNew = k; break; } }
+                let kPk = -1; { const m = (k) => { let v = 0; for (const a of src) v = Math.max(v, Math.abs(a[k])); return v; }; let hi = 0, pr = 0; for (let k = kInc; k < Math.min(n, kInc + 2 * N); k++) hi = Math.max(hi, m(k)); for (let k = Math.max(0, kInc - N); k < kInc; k++) pr = Math.max(pr, m(k)); if (pr <= 0.2 * hi) { let e = kInc; for (let k = kInc; k < n && k - e < N; k++) if (m(k) > 0.3 * hi) e = k; kPk = e + 1 >= n - 1 ? n - 1 : e + 1; } }
+                if (kNew > kClr + N / 2) kClr = kNew; if (kPk > kClr + N / 2) kClr = kPk; }
             if (kClr < n - 1) { const w0 = Math.max(kPeak, kClr - N), w1 = Math.min(n - 1, kClr + Math.round(N / 2)); let mx = 0; for (let k = w0; k <= w1; k++) mx = Math.max(mx, d[k]); for (let k = w0; k <= w1; k++) if (d[k] > 0.3 * mx) { kClr = k; break; } }
             res = { kInc, kClr, N, cleared: kClr < n - 1 };
         }
@@ -9022,6 +9035,17 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
     const FC_SELECTS = { dist: [['zst', 'Zone timers start', 'When the delay of a zone starts to run: at the entry into that zone, or at the first pickup of any zone (Siemens distance relays start all zone timers with the distance pickup). Auto: each zone entry, or the first pickup when only that fits the trip', [['', 'Auto'], ['each', 'At each zone entry'], ['gen', 'At the first pickup']]]], peak: [['pph', 'Chart shows', 'The phase current drawn with its DC part', [['', 'Most DC offset'], ['A', 'Phase A'], ['B', 'Phase B'], ['C', 'Phase C'], ['all', 'All three phases']]]] };
     const FC_ICON_OPEN = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="7 8 12 3 17 8"/><polyline points="7 16 12 21 17 16"/><line x1="5" y1="12" x2="19" y2="12" stroke-dasharray="2 3"/></svg>';
     const FC_ICON_CLOSE = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="7 3 12 8 17 3"/><polyline points="7 21 12 16 17 21"/><line x1="5" y1="12" x2="19" y2="12"/></svg>';
+    // ohm settings typed by the user are in the ohms shown when typed; a P / S switch converts them, and the box says which (1.65.0, bug C36)
+    const FC_OHM = ['z2f', 'z2r', 'z0f', 'z0r', 'rin', 'rout'];
+    function fcOhmSync(row) {
+        const c = faChannels(), vg = c.V.find(q => q.g.name === faState.v) || c.V[0], ig = c.A.find(q => q.g.name === faState.i) || c.A[0]; if (!vg || !ig) return;
+        const zr = faZRatio(vg.g.indices[0], ig.g.indices[0]), cur = document.querySelector('input[name="scalingMode"]:checked').value === 'S' ? 'S' : 'P'; let ch = false;
+        FC_OHM.forEach(k => { const v = parseFloat(fcState.set[k]), uk = 'u_' + k, el = row.querySelector(`[data-fc="${k}"]`), em = el && el.parentNode.querySelector('em'); if (em) em.textContent = cur === 'S' ? 'Ω sec' : 'Ω pri';
+            if (!isFinite(v)) { if (fcState.set[uk]) { delete fcState.set[uk]; ch = true; } return; } const u = fcState.set[uk] || cur;
+            if (u !== cur && zr > 0) { fcState.set[k] = String(+(v * (cur === 'S' ? 1 / zr : zr)).toPrecision(6)); if (el && document.activeElement !== el) el.value = fcState.set[k]; }
+            if (fcState.set[uk] !== cur) { fcState.set[uk] = cur; ch = true; } });
+        if (ch) saveViewState();
+    }
     const fcSet = (k, d) => { const x = parseFloat(fcState.set[k]); return isFinite(x) ? x : d; };
     const fcI = (x) => !isFinite(x) ? '--' : x >= 1e3 ? (x / 1e3).toFixed(2) + ' kA' : x.toFixed(x >= 100 ? 0 : 2) + ' A';
     const fcV = (x) => !isFinite(x) ? '--' : x >= 1e3 ? (x / 1e3).toFixed(2) + ' kV' : x.toFixed(x >= 100 ? 1 : 2) + ' V';
@@ -9093,18 +9117,35 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         const num = (k) => parseFloat(faState[k]), len = num('len'), pk = faState.units === 'S' ? (viewS ? 1 : zr) : (viewS ? 1 / zr : 1); x.pk = pk;
         if (len > 0 && isFinite(num('R1')) && num('X1') > 0) { x.len = len; x.z1 = cx(num('R1') * pk, num('X1') * pk); x.ZL1 = cScale(x.z1, len); if (isFinite(num('R0')) && num('X0') > 0) { x.z0 = cx(num('R0') * pk, num('X0') * pk); x.ZL0 = cScale(x.z0, len); x.k0 = cDiv(cSub(x.z0, x.z1), cScale(x.z1, 3)); } }
         x.th1 = x.ZL1 ? cArg(x.ZL1) : 80 * Math.PI / 180; x.th0 = x.ZL0 ? cArg(x.ZL0) : 75 * Math.PI / 180;
+        if (!tm) {   // 1.65.0 (bug C33): no fault found. A current that rises within the first cycles, or a trip, must not end as a green result
+            const rm = (k) => { let m = 0; for (const a of x.si) { let q = 0; for (let j = k - N + 1; j <= k; j++) q += a[j] * a[j]; m = Math.max(m, Math.sqrt(q / N)); } return m; }; let first = n >= N ? rm(N - 1) : 0, mx = 0; for (let k = N; k < Math.min(n, 3 * N + 1); k += Math.max(1, Math.round(N / 4))) mx = Math.max(mx, rm(k));
+            x.short = n >= 2 * N && mx > 1.5 * first; x.tripNoTm = fcTripPick(1);
+        }
         if (tm) {
+            x.fm = cfgData.nominalFreq;
             x.kPre = Math.max(N - 1, tm.kInc - 1 - Math.max(1, Math.round(N / 8)));
-            const src = vg ? x.V : x.I; x.rate = faRotRate(k => faSeq(src(k))[1], N - 1, x.kPre, N);
+            const src = vg ? x.V : x.I; x.rate = faRotRate(k => faSeq(src(k))[1], N - 1, x.kPre, N); x.fm = cfgData.nominalFreq * (1 + x.rate * N / (2 * Math.PI));   // the frequency before the fault
             const Vp = x.V(x.kPre), Ip = x.I(x.kPre); x.pre = (k) => { const a = x.rate * (k - x.kPre); return { V: Vp.map(c => fcRot(c, a)), I: Ip.map(c => fcRot(c, a)) }; };
             x.kEnd = Math.max(tm.kInc + N, tm.cleared ? tm.kClr - 1 : n - 1); if (x.kEnd > n - 1) x.kEnd = n - 1;
             x.kF = x.ok ? Math.min(n - 1, r.kF + (globalIsCentered ? Math.round(N / 2) : 0)) : Math.min(x.kEnd, tm.kInc + 2 * N);
             const P = x.pre(x.kF); x.type = x.ok ? r.type : faDetectType(x.I(x.kF), P.I, x.V(x.kF), P.V);
-            const o = {}; try { fsProtTimes(tm, () => {}, o); } catch (e) {} x.trip = o.fsTrip || null; x.cb = o.fsCb || null; x.tripAuto = x.trip;
+            // the load is switched off, no fault: no current rises above its value before, all currents end near zero and the voltage stays normal
+            { const kb = Math.min(n - 1, tm.kInc + 2 * N), P0 = x.pre(tm.kInc), ip = P0.I.map(cAbs), im = Math.max(...ip), v1 = (V) => cAbs(faSeq(V)[1]); let rise = false; for (let k = tm.kInc; k <= kb; k += Math.max(1, Math.round(N / 8))) if (x.I(k).some((c, j) => cAbs(c) > 1.05 * ip[j] + 0.02 * im)) { rise = true; break; }
+                x.loadOff = !rise && im > 0 && x.I(kb).every(c => cAbs(c) < 0.05 * im) && kb >= tm.kInc + 1.5 * N && (!vg || Math.abs(v1(x.V(kb)) / Math.max(v1(P0.V), 1e-12) - 1) < 0.1); }
+            const o = {}; try { fsProtTimes(tm, () => {}, o); } catch (e) {} x.trip = fcTripPick(Math.max(1, tm.kInc - 1)); x.cb = o.fsCb || null; x.tripAuto = x.trip;
             const want = fcState.set.trip, di = want ? (cfgData.digitals || []).findIndex(d => (d.name || '').trim() === want) : -1;
             if (di >= 0 && digitalData[di]) { const a = digitalData[di]; x.trip = null; for (let k = Math.max(1, tm.kInc - 1); k < a.length; k++) if (a[k] === 1 && a[k - 1] === 0) { x.trip = { k, nm: want }; break; } }
         }
         return x;
+    }
+    // the trip the distance check uses (1.65.0, bugs C39 and C46): the first trip signal of the distance protection (a zone, 21, Dis);
+    // without one the first trip signal of any kind; with no trip signal at all the first operate signal. Only here, not in the fault summary
+    function fcTripPick(k0) {
+        const ed = (re, not) => { const o = []; (cfgData.digitals || []).forEach((d, ch) => { const nm = d.name || '', a = digitalData[ch]; if (!a || !re.test(nm) || (not && not.test(nm))) return; for (let k = Math.max(1, k0); k < a.length; k++) if (a[k] === 1 && a[k - 1] === 0) { o.push({ k, nm }); break; } }); return o.sort((p, q) => p.k - q.k); };
+        const T = ed(/trip|trp/i, /block|blk|recv|rx\b|fail/i), dz = /(^|[^a-z0-9])(21[a-z]?|z(one)?[ ._-]*\d|dis(t(ance)?)?)([^a-z0-9]|$)/i, D = T.filter(q => dz.test(q.nm));
+        if (D.length) return T[0].k < D[0].k ? Object.assign({}, D[0], { how: 'dist', other: T[0] }) : D[0];
+        if (T.length) return T[0];
+        const O = ed(/oper/i, /block|blk|recv|rx\b|fail|send/i), o = O.find(q => dz.test(q.nm) || /gen/i.test(q.nm)) || O[0]; return o ? Object.assign({}, o, { how: 'oper' }) : null;
     }
     const fcPhs = (type) => (type || '').replace('G', '').split('').map(p => 'ABC'.indexOf(p));
     const fcLoops = (type) => { const p = fcPhs(type), out = []; if (/G$/.test(type || '')) p.forEach(a => out.push('ABC'[a] + 'G')); [[0, 1], [1, 2], [2, 0]].forEach(([a, b]) => { if (p.includes(a) && p.includes(b)) out.push('ABC'[a] + 'ABC'[b]); }); return out; };
@@ -9188,6 +9229,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         const out = [], add = (st, what, text) => out.push({ st, what, text }), N = x.N, n = x.n;
         const nm = (i) => escapeHtml(cleanChName(i)), k2 = x.tm ? x.kPre : Math.min(n - 1, 2 * N), rms = (a, k1, kk) => { let s = 0, m = 0, c = 0; for (let k = Math.max(0, k1); k <= kk; k++) { s += a[k] * a[k]; m += a[k]; c++; } return { r: Math.sqrt(s / c), m: m / c }; };
         const preLen = (x.tm ? x.tm.kInc : n) / N;
+        if (!x.tm && x.short) add('warn', 'Time before the fault', 'less than two cycles: the current rises right at the start of the record, so the fault cannot be timed');
         if (x.tm) add(preLen < 2 ? 'warn' : 'ok', 'Time before the fault', `${preLen.toFixed(1)} cycles${preLen < 2 ? ': too short for good pre-fault values (two cycles or more are best)' : ''}`);
         const miss = missingSamplesList(); if (miss.length) add('warn', 'Missing samples', escapeHtml(miss.join(', ')));
         if (cfgData.sampleRate / cfgData.nominalFreq < 16) add('warn', 'Sampling rate', `${(cfgData.sampleRate / cfgData.nominalFreq).toFixed(1)} samples per cycle: too few for harmonics and exact times`);
@@ -9385,13 +9427,15 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
 
     // ---- R1 distance relay operation: which zone held the loop impedance for its delay, and did the trip come at that time
     const FC_ZT = { 1: '0', 2: '400', 3: '800', 4: '1200', 5: '1600' };
-    const fcZoneSrc = (label) => { for (const c of zvState.cards) for (const z of fcZones(c)) if (z.label === label && z.t >= 0) return z.t; return NaN; };   // the delay the RIO file or the zone builder gives
-    const fcZoneTime = (label) => { const zs = fcZoneSrc(label); if (zs >= 0) return String(+zs.toFixed(1)); const m = /^\D*(\d)(?![\dA-Za-z])/.exec(label.trim()); return m ? FC_ZT[m[1]] || '' : ''; };
+    // the delay the RIO file or the zone builder gives; kind 'PP' or 'PG' asks for the zone of that loop (phase and earth zones can share a label, bug C35)
+    const fcZoneSrc = (label, kind) => { for (const c of zvState.cards) if (!kind || c.loop === kind) for (const z of fcZones(c)) if (z.label === label && z.t >= 0) return z.t; if (kind) { for (const c of zvState.cards) if (c.loop === kind && fcZones(c).some(z => z.label === label)) return NaN; return fcZoneSrc(label); } return NaN; };
+    const fcZoneAssumed = (label, kind) => !(fcZoneSrc(label, kind) >= 0) && fcZoneTime(label, kind) !== '';   // not in the file: the usual grading time is assumed (bug C40)
+    const fcZoneTime = (label, kind) => { const zs = fcZoneSrc(label, kind); if (zs >= 0) return String(+zs.toFixed(1)); const m = /^\D*(\d)(?![\dA-Za-z])/.exec(label.trim()); return m ? FC_ZT[m[1]] || '' : ''; };
     // trip zones of the R-X plots (the RIO file, or else the zone builder) for the PP or PG loops, as polygons in the ohms shown
     function fcZones(card) {
         const viewS = document.querySelector('input[name="scalingMode"]:checked').value === 'S', out = [];
-        if (zoneSrcRio()) { const rr = zvState.rio.ratio > 0 ? zvState.rio.ratio : 1, k = zvState.rio.primary ? (viewS ? 1 / rr : 1) : (viewS ? 1 : rr); zvState.rio.zones.filter(z => z.trip !== false && (z.loop === 'ALL' || z.loop === (card.loop === 'PP' ? 'LL' : 'LN'))).forEach(z => out.push({ label: z.label, P: z.pts.map(p => [p[0] * k, p[1] * k]), t: z.t })); }
-        else zbPlotZones(card).filter(z => z.trip !== false && !z.dash).forEach(z => out.push({ label: z.label, P: z.pts, t: z.t }));
+        if (zoneSrcRio()) { const k = rioK(card, viewS); zvState.rio.zones.filter(z => z.trip !== false && (z.loop === 'ALL' || z.loop === (card.loop === 'PP' ? 'LL' : 'LN'))).forEach(z => out.push({ label: z.label, P: z.pts.map(p => [p[0] * k, p[1] * k]), t: z.t, kind: card.loop })); }
+        else zbPlotZones(card).filter(z => z.trip !== false && !z.dash).forEach(z => out.push({ label: z.label, P: z.pts, t: z.t, kind: card.loop }));
         return out.filter(z => z.P.length >= 3);
     }
     const fcInPoly = (x, y, P) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const a = P[i], b = P[j]; if ((a[1] > y) !== (b[1] > y) && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
@@ -9412,14 +9456,16 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
                 const end = (l) => { const c = cur[l]; if (c) { res.find(q => q.l === l).runs.push(c); delete cur[l]; } };
                 for (let k = x.tm.kInc; k <= k1; k += st) {
                     const z = zvLoopZ(P, lp, Math.max(0, k - h)), inn = new Set(); if (z && live[lp[0]].some(q => k >= q[0] && k <= q[1])) Z.forEach(q => { if (!inn.has(q.label) && fcInPoly(z[0], z[1], q.P)) inn.add(q.label); });
-                    labels.forEach(l => { const c = cur[l]; if (inn.has(l)) { if (c) c.b = k; else cur[l] = { a: k, b: k, lp: lp[0] }; } else if (c && k - c.b > gap) end(l); });
+                    labels.forEach(l => { const c = cur[l]; if (inn.has(l)) { if (c) c.b = k; else cur[l] = { a: k, b: k, lp: lp[0], kind: card.loop }; } else if (c && k - c.b > gap) end(l); });
                 }
                 labels.forEach(end);
             });
         });
+        const Tk = (l, u) => parseFloat(fcZoneTime(l, u && u.kind));   // the delay of the zone of the loop that entered it
         const rows0 = res.map(q => {
-            const T = parseFloat(fcZoneTime(q.l)), use = T >= 0, r = { l: q.l, T, use, runs: q.runs }; let best = null;
-            q.runs.forEach(u => { const held = x.ms(u.b) - x.ms(u.a) + st * x.dt; if (held >= hold) { const te = x.ms(u.a) + T + top, done = held >= Math.max(hold, T); if (!best || (done && !best.done) || (done === best.done && te < best.te)) best = { te, done, u, held }; } });
+            const T0 = parseFloat(fcZoneTime(q.l)), r = { l: q.l, T: T0, use: T0 >= 0, runs: q.runs }; let best = null;
+            q.runs.forEach(u => { const held = x.ms(u.b) - x.ms(u.a) + st * x.dt, T = Tk(q.l, u); if (held >= hold && T >= 0) { const te = x.ms(u.a) + T + top, done = held >= Math.max(hold, T); if (!best || (done && !best.done) || (done === best.done && te < best.te)) best = { te, done, u, held, T }; } });
+            if (best) { r.use = true; r.assumed = fcZoneAssumed(q.l, best.u.kind); } else r.assumed = fcZoneAssumed(q.l);
             return Object.assign(r, best || { te: NaN, done: false, u: null });
         });
         // the relay's own pickup of each zone, when it has a signal for it
@@ -9434,7 +9480,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         const judge = (gen) => {
             const rows = rows0.map(r => Object.assign({}, r)), rsOf = (r) => gen ? r.gk : r.rk;
             if (gen) { const t0 = Math.min(...rows.filter(r => r.u).map(r => x.ms(r.u.a))), g0 = Math.min(...rows.filter(r => r.rk >= 0).map(r => r.rk));
-                rows.forEach(r => { r.gk = isFinite(g0) ? g0 : -1; if (!r.u || !r.use) return; const tau = t0 + r.T, on = r.runs.filter(u => x.ms(u.b) + st * x.dt >= tau - 1 && x.ms(u.b) - Math.max(tau, x.ms(u.a)) + st * x.dt >= Math.min(hold, 2 * st * x.dt)).sort((a, b) => a.a - b.a)[0]; r.te = (on ? Math.max(tau, x.ms(on.a)) : tau) + top; r.ts = t0; r.done = !!on; if (on) { r.u = on; r.held = x.ms(on.b) - x.ms(on.a) + st * x.dt; } }); }
+                rows.forEach(r => { r.gk = isFinite(g0) ? g0 : -1; if (!r.u || !r.use) return; const tu = (u) => t0 + Tk(r.l, u), on = r.runs.filter(u => { const tau = tu(u); return tau >= t0 && x.ms(u.b) + st * x.dt >= tau - 1 && x.ms(u.b) - Math.max(tau, x.ms(u.a)) + st * x.dt >= Math.min(hold, 2 * st * x.dt); }).sort((a, b) => Math.max(tu(a), x.ms(a.a)) - Math.max(tu(b), x.ms(b.a)))[0]; if (on) { r.T = Tk(r.l, on); r.assumed = fcZoneAssumed(r.l, on.kind); } const tau = t0 + r.T; r.te = (on ? Math.max(tau, x.ms(on.a)) : tau) + top; r.ts = t0; r.done = !!on; if (on) { r.u = on; r.held = x.ms(on.b) - x.ms(on.a) + st * x.dt; } }); }
             const act = rows.filter(r => r.use), due = act.filter(r => r.done).sort((a, b) => a.te - b.te), ent = act.filter(r => r.u).sort((a, b) => a.te - b.te), tT = kT >= 0 ? x.ms(kT) : NaN;
             let st0, line, why = '', nearZ = null, lateZ = null;
             if (kT >= 0) {
@@ -9453,6 +9499,10 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         };
         // each zone's own entry first; when the trip fits no zone that way but does with all timers started at the first pickup, that is used
         const zst = fcState.set.zst || '', J0 = zst === 'gen' ? null : judge(false), J1 = zst === 'gen' || (!zst && J0.st0 !== 'ok' && kT >= 0) ? judge(true) : null, gen = zst === 'gen' || (!!J1 && J1.st0 === 'ok'), J = gen ? J1 : J0, rows = J.rows, st0 = J.st0, nearZ = J.nearZ, lateZ = J.lateZ, tT = kT >= 0 ? x.ms(kT) : NaN; let line = J.line + (gen ? ', zone timers started at the first pickup' : ''), why = J.why;
+        let st1 = J.st0; { const again = fcStages(x).find(q => q.t && q.start > x.kEnd + x.N);
+            if (kT < 0 && x.trip && st1 === 'ok') { st1 = 'warn'; line = `Not judged: the trip (${x.trip.nm.trim()}) at ${x.ms(x.trip.k).toFixed(0)} ms comes after the fault current ended at ${x.ms(x.kEnd).toFixed(0)} ms`; }
+            if (again) { if (st1 === 'ok') st1 = 'warn'; line += `; a second fault at ${x.ms(again.start).toFixed(0)} ms is not checked`; } }   // 1.65.0 (bugs C32, C44)
+        if (kT >= 0 && x.trip.how === 'oper') line += ` (no trip signal: the operate signal ${x.trip.nm.trim()} is used)`; else if (kT >= 0 && x.trip.how === 'dist') line += ` (trip signal ${x.trip.nm.trim()}; ${x.trip.other.nm.trim()} came first at ${x.ms(x.trip.other.k).toFixed(0)} ms)`;
         rows.forEach(r => { if (r.u && !(r.ts >= 0)) r.ts = r.te - r.T - top; });
         // the relay's own operate signal of a zone says which zone tripped
         const relZ = kT >= 0 ? rows.filter(r => r.ro >= 0 && r.ro <= kT + Math.round(3 / x.dt)).sort((a, b) => a.ro - b.ro)[0] : null;
@@ -9464,7 +9514,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         // the event lines: inception, the relay's first pickup, the pickup of every other zone (in the zone's colour), the trip and the breaker opening
         if (isFinite(rk0)) marks.push([x.ms(rk0), 'Relay pickup (first zone signal)', '#eab308', 'Relay pickup']); rows.forEach(r => { if (r.rk >= 0 && r.rk !== rk0) marks.push([x.ms(r.rk), `${r.l} pickup`, col(r.l)]); });
         if (kT >= 0) marks.push([tT, `Relay trip (${x.trip.nm.trim()})`, '#3b82f6', 'Relay trip']); if (isFinite(tCb)) marks.push([tCb, kCb >= 0 ? `CB open (${(x.cb.nm || 'breaker signal').trim()})` : 'CB open (fault current gone)', '#94a3b8', 'CB open']);
-        return { st: st0, line, r1: { rows, tT },
+        return { st: st1, line, r1: { rows, tT },
             body: (why ? `<div class="fa-warn">${why}</div>` : '')
                 + fcBars(rows.flatMap(r => (showDv ? [{ label: r.l, segs: r.runs.map(u => [x.ms(u.a), x.ms(u.b), col(r.l), `${u.lp} inside ${r.l} (calculated) from ${x.ms(u.a).toFixed(1)} to ${x.ms(u.b).toFixed(1)} ms`]), ticks: r.use && r.u ? [[r.te, `${r.l}: trip expected at ${r.te.toFixed(1)} ms (timer start ${r.ts.toFixed(1)} + delay ${r.T.toFixed(0)} + relay output time ${top.toFixed(0)} ms)`]] : [] }] : [])
                     .concat(showRb && r.rk >= 0 ? [{ label: r.l + ' relay', segs: [[x.ms(r.rk), x.ms(r.rkOff), col(r.l), `${r.rnm}: on from ${x.ms(r.rk).toFixed(1)} to ${x.ms(r.rkOff).toFixed(1)} ms`, '', 'o']], ticks: r.ro >= 0 ? [[x.ms(r.ro), `${r.l} operate signal of the relay at ${x.ms(r.ro).toFixed(1)} ms`]] : [] }] : [])), x.t0 - 0.04 * (tEnd - x.t0), tEnd, marks, true)
@@ -9473,7 +9523,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
                     const n0 = (v) => fcN(v, 0), ent = (r) => r.u ? x.ms(r.u.a) : NaN, pk = (r) => r.rk >= 0 ? x.ms(r.rk) : NaN, late = (r) => kT >= 0 && r.rk > kT, rh = (r) => r.rk >= 0 && !late(r) ? x.ms(r.rkEnd) - x.ms(r.rk) : NaN, rt = (r) => r.use && r.u && kT >= 0 ? (r.ro >= 0 ? x.ms(r.ro) : tT) : NaN, ex = (r) => r.use && r.u ? r.te : NaN;
                     const pkC = (r) => r.rk >= 0 ? `<span title="${escapeHtml(r.rnm)}">${n0(pk(r))}${late(r) ? '<small class="fc-nt">after trip</small>' : ''}</span>` : '--', both = showDv && showRb;
                     return fcTable(['Zone', 'Delay (ms)', 'Loop'].concat(both ? ['Zone entered (ms)', 'Zone pickup (ms)', 'ΔT (ms)', 'Zone held (ms)', 'Relay held (ms)'] : showRb ? ['Zone pickup (ms)', 'Relay held (ms)'] : ['Entered (ms)', 'Held (ms)'], ['Expected trip time (ms)', 'Relay trip time (ms)', 'ΔT (ms)', 'Result']),
-                        rows.map(r => [escapeHtml(r.l), r.use ? n0(r.T) : 'not used', r.u ? r.u.lp : '--'].concat(both ? [n0(ent(r)), pkC(r), late(r) ? '--' : n0(pk(r) - ent(r)), r.u ? n0(r.held) : '--', n0(rh(r))] : showRb ? [pkC(r), n0(rh(r))] : [n0(ent(r)), r.u ? n0(r.held) : '--'], [n0(ex(r)), n0(rt(r)), byZ(r) ? '--' : n0(rt(r) - ex(r)), resOf(r)]))); })() };
+                        rows.map(r => [escapeHtml(r.l), r.use ? n0(r.T) + (r.assumed ? '<small class="fc-nt">assumed</small>' : '') : 'not used', r.u ? r.u.lp : '--'].concat(both ? [n0(ent(r)), pkC(r), late(r) ? '--' : n0(pk(r) - ent(r)), r.u ? n0(r.held) : '--', n0(rh(r))] : showRb ? [pkC(r), n0(rh(r))] : [n0(ent(r)), r.u ? n0(r.held) : '--'], [n0(ex(r)), n0(rt(r)), byZ(r) ? '--' : n0(rt(r) - ex(r)), resOf(r)]))); })() };
     }
 
     // a directional element as a phasor plot: the polarising voltage along 0°, the operating current against it over the fault
@@ -9558,7 +9608,9 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
 
     // ---- D2 superimposed waveforms: the samples minus those n cycles earlier, and the direction from their signs
     function fcDelta(x) {
-        if (!x.tm) return fcNA(FC_NOF); const N = x.N, k0 = x.tm.kInc, dn = fcSet('dn', NaN), nc = Math.max(1, Math.min(10, isFinite(dn) ? Math.round(dn) : Math.min(5, Math.floor(k0 / N)))), D = nc * N;   // 5 cycles unless set, fewer when the record is short if (k0 < D) return fcNA(`The record has less than ${nc} cycles before the fault: choose fewer cycles back`);
+        // 5 cycles unless set, fewer when the record is short; a cycle is that of the measured frequency (1.65.0, bugs C41 and C42)
+        if (!x.tm) return fcNA(FC_NOF); const N = x.N, Nm = cfgData.sampleRate / (x.fm || cfgData.nominalFreq), k0 = x.tm.kInc, dn = fcSet('dn', NaN), nc = Math.max(1, Math.min(10, isFinite(dn) ? Math.round(dn) : Math.min(5, Math.floor(k0 / Nm)))), D = Math.round(nc * Nm);
+        if (k0 < D) return fcNA(`The record has less than ${nc} cycles before the fault: choose fewer cycles back`);
         const a = Math.max(D, k0 - N), b = Math.min(x.n - 1, k0 + D), dl = (s, m) => s.map(q => { const o = new Float64Array(b - a + 1); for (let k = a; k <= b; k++) o[k - a] = (q[k] - q[k - D]) * m; return o; });
         const dI = dl(x.si, x.mi), dV = x.sv ? dl(x.sv, x.mv) : null;
         // the loop of the fault: phase-ground with the zero-sequence current taken out, or phase-phase
@@ -9612,7 +9664,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         if (pre > 0.2 * hi) return x.kEnd; let e = k0; for (let k = k0; k < x.n && k - e < N; k++) if (m(k) > 0.3 * hi) e = k; return e > x.kEnd + N / 2 ? e : x.kEnd;
     }
     function fcFitPhases(x, stage, only) {
-        const N = x.N, s = Math.max(1, Math.round(N / 80)), M = N / s, one = stage || { start: x.tm.kInc, end: x.kEnd, t: x.type }, k0 = x.tm.kInc, k1 = Math.min(k0 + 8 * N, (stage ? Math.min(one.end, x.kEnd) : fcLiveEnd(x)) - Math.round(N / 16)), w = 2 * Math.PI * cfgData.nominalFreq / cfgData.sampleRate * s;
+        const N = x.N, s = Math.max(1, Math.round(N / 80)), fm = x.fm || cfgData.nominalFreq, M = cfgData.sampleRate / fm / s, one = stage || { start: x.tm.kInc, end: x.kEnd, t: x.type }, k0 = x.tm.kInc, k1 = Math.min(k0 + 8 * N, (stage ? Math.min(one.end, x.kEnd) : fcLiveEnd(x)) - Math.round(N / 16)), w = 2 * Math.PI * fm / cfgData.sampleRate * s;   // fitted at the measured frequency (bug C42)
         // the phases that carry fault current (not only those of the fault type: a phase whose CT saturates badly may be missing in it)
         const top = (p, a, b) => { let m = 0; for (let k = Math.max(0, a); k <= b; k++) m = Math.max(m, Math.abs(x.si[p][k])); return m; }, pks = [0, 1, 2].map(p => top(p, k0, k1)), hi = Math.max(...pks), own = fcPhs(one.t || x.type), phs = only || [0, 1, 2].filter(p => own.includes(p) || (pks[p] > 0.3 * hi && pks[p] > 2 * top(p, k0 - N, k0 - 1))); if (!phs.length || k1 - k0 < 0.9 * N) return [];
         return phs.map(p => {
@@ -9653,7 +9705,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
     const fcDcOk = (f) => f && Math.abs(f.C) > 0.1 * Math.SQRT2 * f.I;
     function fcPeak(x) {
         if (!x.tm) return fcNA(FC_NOF); const F = fcPhaseFits(x).filter(q => q.fit); if (!F.length) return fcNA('The fault is shorter than a cycle');
-        const wC = 2 * Math.PI * cfgData.nominalFreq, ki = x.ki, ibr = fcSet('ibr', NaN) * 1e3, imk = isFinite(fcSet('imk', NaN)) ? fcSet('imk', NaN) * 1e3 : ibr * (cfgData.nominalFreq > 55 ? 2.6 : 2.5), tdc = fcSet('tdc', 45);
+        const wC = 2 * Math.PI * (x.fm || cfgData.nominalFreq), ki = x.ki, ibr = fcSet('ibr', NaN) * 1e3, imk = isFinite(fcSet('imk', NaN)) ? fcSet('imk', NaN) * 1e3 : ibr * (cfgData.nominalFreq > 55 ? 2.6 : 2.5), tdc = fcSet('tdc', 45);
         const auto = isFinite(fcSet('tcs', NaN)) ? null : x.cb && x.cb.k > x.tm.kInc && x.cb.k <= x.kEnd + 2 * x.N ? 'breaker open signal' : x.tm.cleared ? 'end of the fault current' : '', tcs = auto === null ? fcSet('tcs', NaN) : auto === 'breaker open signal' ? x.ms(x.cb.k) - x.t0 : auto ? x.ms(x.tm.kClr) - x.t0 : NaN;
         const best = F.filter(q => fcDcOk(q.fit)).sort((a, b) => Math.abs(b.fit.C) / b.fit.I - Math.abs(a.fit.C) / a.fit.I)[0], tauMs = best ? best.fit.tau * best.s * x.dt : NaN, XR = tauMs * wC / 1e3, kap = 1.02 + 0.98 * Math.exp(-3 / XR);
         const R = F.map(q => { let ip = 0, kp = q.k0; const src = q.sat ? (j) => q.fit.f(j) : (j) => q.y[j], nn = Math.min(q.n, Math.round(x.N / q.s)); for (let j = 0; j < nn; j++) { const v = Math.abs(src(j)); if (v > ip) { ip = v; kp = q.k0 + j * q.s; } } const amp = Math.SQRT2 * q.fit.I, dc0 = 100 * Math.abs(q.fit.C) / amp, t = q.fit.tau * q.s * x.dt; return { q, ip, kp, I: q.fit.I, k: ip / amp, dc0, t, xr: t * wC / 1e3, dcs: isFinite(tcs) ? dc0 * Math.exp(-tcs / t) : NaN, ok: fcDcOk(q.fit) }; });
@@ -9684,8 +9736,10 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         const R = Hv.map(p => { const vp = P0[p]; let m = 0, km = ka; for (let k = Math.min(ka, k1); k <= k1; k++) { const v = cAbs(x.V(k)[p]); if (v > m) { m = v; km = k; } } let pk = 0; for (let k = x.tm.kInc; k <= k1; k++) pk = Math.max(pk, Math.abs(x.sv[p][k]) * x.mv); return { p, m, km, pk, vp, k: m / vp }; }).filter(r => r.k > 0.5); if (!R.length) return fcNA('The voltages of all phases are low: no healthy phase to test'); const top = R.reduce((a, b) => b.k > a.k ? b : a), lim = fcSet('ke', 1.4);
         const s = x.ok && x.r.src && x.r.src.fwd ? x.r.src : null, K = s && s.z0 && (s.z1 || s.z2) ? cDiv(s.z0, s.z1 || s.z2) : null; let ex = NaN;
         if (K) { const two = phs.length === 2, a = cx(-0.5, Math.sqrt(3) / 2), a2 = cx(-0.5, -Math.sqrt(3) / 2), t = cDiv(cSub(K, cx(1)), cAdd(K, cx(2))); ex = two ? cAbs(cDiv(cScale(K, 3), cAdd(cScale(K, 2), cx(1)))) : Math.max(cAbs(cSub(a2, t)), cAbs(cSub(a, t))); }
-        const bad = top.k > lim;
-        return { st: bad ? 'bad' : 'ok', k: top.k, ex, line: `Healthy phase ${'ABC'[top.p]} rose to ${(100 * top.k).toFixed(0)} % of normal: ${bad ? 'not effectively earthed' : 'effectively earthed'}`,
+        // 1.65.0 (bug C37): a fault away from the bus raises the healthy phases less, so one fault alone cannot show effective earthing.
+        // With the source impedances known the factor expected for a fault at the bus decides; without them only a high value is judged
+        const bad = top.k > lim || ex > lim, how = top.k > lim ? '' : ex > lim ? `; a fault at this bus would give ${(100 * ex).toFixed(0)} %` : '';
+        return { st: bad ? 'bad' : K ? 'ok' : 'info', k: top.k, ex, line: `Healthy phase ${'ABC'[top.p]} rose to ${(100 * top.k).toFixed(0)} % of normal${how}: ${bad ? 'not effectively earthed' : K ? 'effectively earthed' : `below ${(100 * lim).toFixed(0)} % for this fault, but the earthing cannot be judged without the source impedances`}`,
             body: fcTable(['Healthy phase', 'Highest voltage (rms)', 'Before the fault', 'Factor', 'Highest peak', 'at (ms)'], R.map(r => ['ABC'[r.p], fcV(r.m * x.kv), fcV(r.vp * x.kv), `<b>${r.k.toFixed(3)}</b>`, fcV(r.pk * x.kv), fcN(x.ms(r.km))]))
                 + fcTable(['Earthing', 'Value'], [['Z0 / Z1 behind the relay', K ? faPol(K, 2) : '--'], ['Factor expected for a solid fault at this bus', fcN(ex, 3)], ['Effectively earthed up to', lim.toFixed(2)]])
                 + (bad ? '<div class="fa-warn">Check that all transformer neutrals of this part of the network were earthed, and the arrester ratings (continuous and temporary overvoltage).</div>' : '')
@@ -9755,7 +9809,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
     // ---- E2 CT saturation: the saturated parts and the current the CT should have given
     function fcCtSat(x) {
         if (!x.tm) return fcNA(FC_NOF); const F = fcPhaseFits(x); if (!F.length) return fcNA('The fault is shorter than a cycle'); let old = null; try { old = txAnalyse(x.ig.g); } catch (e) {} fcQuality(x); const cl = x.clip || [], S = F.filter(q => q.sat), Sc = S.filter(q => cl.includes(x.ig.g.indices[q.p])), osat = old && old.sat ? old.sat : null;
-        const wC = 2 * Math.PI * cfgData.nominalFreq, dcq = F.filter(q => q.fit && fcDcOk(q.fit)).sort((a, b) => Math.abs(b.fit.C) / b.fit.I - Math.abs(a.fit.C) / a.fit.I)[0], tau = dcq ? dcq.fit.tau * dcq.s * x.dt / 1e3 : NaN, XR = wC * tau, Imax = Math.max(...F.filter(q => q.fit).map(q => q.fit.I)), Is = x.viewS ? Imax : Imax / x.ir;
+        const wC = 2 * Math.PI * (x.fm || cfgData.nominalFreq), dcq = F.filter(q => q.fit && fcDcOk(q.fit)).sort((a, b) => Math.abs(b.fit.C) / b.fit.I - Math.abs(a.fit.C) / a.fit.I)[0], tau = dcq ? dcq.fit.tau * dcq.s * x.dt / 1e3 : NaN, XR = wC * tau, Imax = Math.max(...F.filter(q => q.fit).map(q => q.fit.I)), Is = x.viewS ? Imax : Imax / x.ir;
         // knee voltage check
         const vk = fcSet('vk', NaN), Rs = fcSet('rct', 0) + fcSet('rl', 0) + fcSet('rb', 0); let siz = ''; const need = (1 + XR) * Is * Rs;
         if (vk > 0 && Rs > 0) siz = isFinite(XR) ? fcTable(['Knee voltage', 'Value'], [['Needed for no saturation, (1 + X/R) I R', need.toFixed(0) + ' V'], ['Needed without DC offset, I R', (Is * Rs).toFixed(0) + ' V'], ['CT knee voltage', vk.toFixed(0) + ' V'], ['Result', vk >= need ? '<b class="fc-fwd">large enough for this fault</b>' : vk >= Is * Rs ? '<b class="fc-rev">saturates while the DC part lasts</b>' : '<b class="fc-rev">saturates even without DC offset</b>']]) : '<div class="fa-hint">Too little DC offset to find X/R, so the knee voltage cannot be checked.</div>';
@@ -9765,7 +9819,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         const st = S.length ? 'bad' : osat ? 'warn' : 'ok', first = S.length ? S.reduce((a, b) => b.sat.k < a.sat.k ? b : a) : null;
         const line = S.length && Sc.length === S.length ? `Phase ${S.map(q => 'ABC'[q.p]).join(', ')} is clipped by the recorder, not saturated: up to ${Math.max(...S.map(err)).toFixed(0)} % of the current missing` : S.length ? `Phase${S.length > 1 ? 's' : ''} ${S.map(q => 'ABC'[q.p]).join(', ')} saturate${S.length > 1 ? '' : 's'} from ${x.ms(first.sat.k).toFixed(1)} ms, up to ${Math.max(...S.map(err)).toFixed(0)} % of the current missing` : osat ? `Possible saturation on phase ${osat.phases.map(p => 'ABC'[p]).join(', ')}, but the true current could not be rebuilt` : 'No saturation found';
         const q0 = S.length ? S.reduce((a, b) => b.sat.share > a.sat.share ? b : a) : F.reduce((a, b) => b.pk > a.pk ? b : a);
-        return { st, line, S, body: fcTable(['Phase', 'Saturation', 'First after (ms)', 'Share of the time (%)', 'True current (rms)', 'Largest error of the measured current (%)', 'Jumps found', 'Fit error (%)'], F.map(q => ['ABC'[q.p], q.sat ? '<b class="fc-rev">yes</b>' : q.odd ? 'not clear' : 'no', q.sat ? fcN(x.ms(q.sat.k)) : '--', q.sat ? fcN(100 * q.sat.share, 0) : '--', q.fit && !q.odd ? fcI(q.fit.I * x.ki) : '--', q.sat ? fcN(err(q), 0) : '--', String(q.jumps.length), fcN(100 * q.err, 1)]))
+        return { st, line, S, maxErr: S.length && Sc.length !== S.length ? Math.max(...S.filter(q => !Sc.includes(q)).map(err)) : 0, body: fcTable(['Phase', 'Saturation', 'First after (ms)', 'Share of the time (%)', 'True current (rms)', 'Largest error of the measured current (%)', 'Jumps found', 'Fit error (%)'], F.map(q => ['ABC'[q.p], q.sat ? '<b class="fc-rev">yes</b>' : q.odd ? 'not clear' : 'no', q.sat ? fcN(x.ms(q.sat.k)) : '--', q.sat ? fcN(100 * q.sat.share, 0) : '--', q.fit && !q.odd ? fcI(q.fit.I * x.ki) : '--', q.sat ? fcN(err(q), 0) : '--', String(q.jumps.length), fcN(100 * q.err, 1)]))
                 + '<div class="fc-chart" data-n="0"><canvas></canvas></div>' + siz + (S.length ? '<div class="fa-warn">Distance, impedance and differential values are wrong while the CT is saturated. Take the fault time before the first saturated part, or late in the fault when the DC part is gone.</div>' : '')
                 + `<div class="fa-hint">Phase ${'ABC'[q0.p]}, up to 8 cycles. ${S.length ? 'Shaded: saturated. Dashed: the current the CT should have given, fitted to the healthy samples as a sine wave with one decaying DC part.' : 'The measured current follows a sine wave with one decaying DC part.'} True current in primary amperes.${vk > 0 ? '' : ' Enter the knee voltage and resistances to check the size of the CT.'}</div>`,
             charts: [(cv) => { const q = q0, sc = q.pk * x.ki >= 1e3 ? 1e3 : 1, m = x.ki / sc, ln = (f) => Array.from({ length: q.n }, (_, j) => ({ x: x.ms(q.k0 + j * q.s), y: f(j) * m })); return fcChart(cv, [{ label: `I${'ABC'[q.p]} measured`, data: ln(j => q.y[j]), borderColor: FC_COL[q.p] }].concat(q.fit && !q.odd ? [{ label: q.sat ? 'True current (rebuilt)' : 'Fitted', data: ln(j => q.fit.f(j)), borderColor: '#94a3b8', borderDash: [5, 4] }] : []), { x: 'Time (ms)', y: `I${'ABC'[q.p]} (${sc === 1 ? 'A' : 'kA'})`, zero: true, cur: true, shade: q.sat ? q.sat.segs.map(s => [x.ms(s[0]), x.ms(s[1])]) : [] }); }] };
@@ -9774,11 +9828,16 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
     const FC_RUN = { quality: fcQuality, stages: fcEvolve, sig: fcSignature, source: fcSource, dist: fcDistance, dir: fcDirection, delta: fcDelta, peak: fcPeak, ov: fcOvervoltage, swing: fcSwing, ctsat: fcCtSat };
     // on a power swing the fault checks have nothing to say (the currents rise, but there is no fault)
     function fcRun(id, x) {
+        if (x.loadOff && id !== 'quality') return { st: 'info', line: 'The load was switched off, no fault', body: '' };   // 1.65.0 (bug C43)
+        if (!x.tm && id !== 'quality') { if (x.short) return { st: 'warn', line: 'Not clear: too little time before the fault (two cycles are needed)', body: '' }; if (x.tripNoTm && id === 'dist') return { st: 'warn', line: `A trip signal (${x.tripNoTm.nm.trim()}) at ${x.ms(x.tripNoTm.k).toFixed(0)} ms, but no fault was found in the currents`, body: '' }; }
         if (!['quality', 'swing'].includes(id) && x.vg && x.tm) { if (x.swing === undefined) { try { x.swing = fcSwing(x); } catch (e) { x.swing = null; } const ev = (x.swing && x.swing.ev) || []; x.onSwing = ev.some(q => q.kind === 'swing' && q.kO <= x.kEnd && q.kOut >= x.tm.kInc) && !ev.some(q => q.kind === 'fault') && !fcStages(x).some(s => s.t && s.t !== 'ABC'); } if (x.onSwing) return fcNA('A power swing, not a fault (see Power swing)'); }
         if (!['quality', 'delta', 'peak', 'ctsat'].includes(id) && faRecType() === 'xfmr') return fcNA('For line records (Record type in Fault Analysis)');
         // with the phases in the wrong order nothing that uses sequence components is right
-        if (!['quality', 'stages', 'delta', 'peak', 'ctsat'].includes(id) && x.vg && x.tm && x.pre) { const s = faSeq(x.pre(x.kPre).V).map(cAbs); if (s[2] > 1.5 * s[1]) return fcNA('The phase order is wrong (see Record quality)'); }
-        return id === 'swing' && x.swing ? x.swing : FC_RUN[id](x);
+        if (!['quality', 'stages', 'delta', 'peak', 'ctsat'].includes(id) && x.vg && x.tm && x.pre) { const s = faSeq(x.pre(x.kPre).V).map(cAbs); if (s[2] > 4 * s[1] && s[0] < 0.25 * s[2]) return fcNA('The phase order is wrong (see Record quality)'); if (s[2] > 1.5 * s[1]) return fcNA('The voltages cannot be used: a phase is reversed or missing (see Record quality)'); }   // 1.65.0 (bug C45): one reversed phase is not a wrong phase order
+        if (id === 'swing' && x.swing) return x.swing; const q = FC_RUN[id](x);
+        // 1.65.0 (bug C38): with a saturated CT (more than 10 % of the current missing) the values of these checks can be wrong: 'Check' at most
+        if (['dist', 'source', 'ov'].includes(id) && x.tm && q.st === 'ok') { if (x.satErr === undefined) { try { x.satErr = fcCtSat(x).maxErr || 0; } catch (e) { x.satErr = 0; } } if (x.satErr > 10) { q.st = 'warn'; q.line += ' (CT saturated: the values can be wrong, see CT saturation)'; } }
+        return q;
     }
     const FC_PILL = { ok: 'OK', info: 'Note', warn: 'Check', bad: 'Problem', na: 'No result' };
     let fcCharts = [], fcKey = '', fcResize = 0;
@@ -9792,7 +9851,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         row.innerHTML = `<div class="chart-header"><h3 style="margin:0; color:var(--primary-text);">Fault Checks</h3><div class="section-tools"><button type="button" class="pv-chip chip-icon fc-all"></button><button type="button" class="pv-chip chip-icon fc-gear" title="Signals, fault timing, line parameters and source impedances (Fault Analysis)">${ICON_GEAR}</button><button type="button" class="section-toggle section-toggle-icon fc-tog"></button></div></div>
 <div class="fc-list">${FC_LIST.map(([id, t]) => `<div class="fc-item" data-c="${id}"><button type="button" class="fc-head" aria-expanded="false" aria-controls="fc-b-${id}"><span class="fc-arrow" aria-hidden="true"></span><span class="fc-name">${t}</span><span class="fc-pill"></span><span class="fc-line"></span></button><div class="fc-body" id="fc-b-${id}" hidden><div class="bw-set fc-in">${id === 'dist' ? '<label class="bw-f" title="The relay output that shows the trip"><span>Trip Signal</span><select data-fc="trip"></select></label>' : ''}${pick(id)}${inp(id)}${id === 'dist' ? `<div class="fc-zt"></div><button type="button" class="pv-chip chip-icon fc-zb" title="Zone builder: reach, shape and delay of each zone" aria-label="Zone builder">${ICON_ZONES}<span>Zone Builder</span></button><button type="button" class="pv-chip chip-icon fc-rio" title="Import a RIO file: zones and their delays" aria-label="Import a RIO file">${ICON_UPLOAD}<span>Import RIO File</span></button><span class="bw-f fc-rb"><span>Bars and Times</span><span class="fc-seg"><button type="button" class="pv-chip" data-b="hideDv" title="Derived: the times worked out from V and I against the zone boundaries">Derived</button><button type="button" class="pv-chip" data-b="hideRb" title="Relay: the relay's own zone signals of the record">Relay</button></span></span>` : ''}</div><div class="fc-out"></div></div></div>`).join('')}</div>`;
         const zone = document.getElementById('analysisZone') || document.getElementById('workspaceContainer'); zone.appendChild(row);
-        const sel = row.querySelector('select[data-fc="trip"]'), names = [...new Set((cfgData.digitals || []).map(d => (d.name || '').trim()).filter(Boolean))]; sel.innerHTML = '<option value="">Auto (first trip signal)</option>' + names.map(s => `<option>${escapeHtml(s)}</option>`).join('');
+        const sel = row.querySelector('select[data-fc="trip"]'), names = [...new Set((cfgData.digitals || []).map(d => (d.name || '').trim()).filter(Boolean))]; sel.innerHTML = '<option value="">Auto (distance trip first)</option>' + names.map(s => `<option>${escapeHtml(s)}</option>`).join('');
         row.querySelectorAll('[data-fc]').forEach(el => { const v = fcState.set[el.dataset.fc]; el.value = v === undefined ? '' : v; if (el.tagName === 'SELECT' && el.selectedIndex < 0) el.value = ''; });
         row.addEventListener('change', (e) => { const el = e.target; if (el.dataset.fc) { if (el.value === '') delete fcState.set[el.dataset.fc]; else fcState.set[el.dataset.fc] = el.value; } else if (el.dataset.zs !== undefined) fcState.zs[el.dataset.zs] = el.value; else return; saveViewState(); drawFaultChecks(); });
         const paint = () => { row.querySelectorAll('.fc-item').forEach(it => { const on = !!fcState.open[it.dataset.c]; it.classList.toggle('open', on); it.querySelector('.fc-head').setAttribute('aria-expanded', on); it.querySelector('.fc-body').hidden = !on; }); const all = FC_LIST.every(([id]) => fcState.open[id]), b = row.querySelector('.fc-all'); b.innerHTML = all ? FC_ICON_CLOSE : FC_ICON_OPEN; b.title = all ? 'Close all: fold the details of every check' : 'Open all: unfold the details of every check'; b.setAttribute('aria-label', all ? 'Close all' : 'Open all'); };
@@ -9813,17 +9872,17 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
     const fcShown = () => { const row = document.getElementById('row-FaultChecks'); return !!row && !fcState.collapsed && viewSecOn(row); };
     // run again only when something the checks depend on has changed (not on every cursor move)
     function drawFaultChecks(r) {
-        const row = document.getElementById('row-FaultChecks'); if (!fcShown()) return;
+        const row = document.getElementById('row-FaultChecks'); if (!fcShown()) return; fcOhmSync(row);
         const c = faChannels(), sig = c.V.concat(c.A).flatMap(q => q.g.indices), vis = (id) => document.getElementById(id).value, oth = recEnd(recTab === 'L' ? 'R' : 'L');
         const fs = Object.assign({}, faState); BW_KEYS.concat(['bwCollapsed', 'txCollapsed', 'collapsed']).forEach(k => delete fs[k]);
-        const key = JSON.stringify([fs, fcState.set, fcState.zs, fcState.src, fcState.hideRb, fcState.hideDv, fcState.open, faState.at === 'auto' ? 0 : [cursor1, cursor2], ['auto', 'start'].includes(faState.pre) ? 0 : [cursor1, cursor2], document.querySelector('input[name="scalingMode"]:checked').value, vis('fftWindowSelect'), vis('calcMethodSelect'), vis('afcSourceSelect'), SEQ.acb, document.body.classList.contains('light-theme'), zvState.zb, zvState.rio ? [zvState.rio.name, zvState.rio.zones.length] : 0, oth ? [oth.name, oth.zs, oth.tF] : 0, customGroups.map(g => g.indices), timeUnit]);
+        const key = JSON.stringify([fs, fcState.set, fcState.zs, fcState.src, fcState.hideRb, fcState.hideDv, fcState.open, faState.at === 'auto' ? 0 : [cursor1, cursor2], ['auto', 'start'].includes(faState.pre) ? 0 : [cursor1, cursor2], document.querySelector('input[name="scalingMode"]:checked').value, vis('fftWindowSelect'), vis('calcMethodSelect'), vis('afcSourceSelect'), SEQ.acb, document.body.classList.contains('light-theme'), zvState.zb, zvState.rio ? [zvState.rio.name, zvState.rio.primary, zvState.rio.ratio, zvState.rio.zones.map(z => [z.label, z.loop, z.t, z.trip, z.pts])] : 0, oth ? [oth.name, oth.zs, oth.tF] : 0, customGroups.map(g => g.indices), timeUnit]);
         const same = key === fcKey && row.fcSig && row.fcSig.length === sig.length && sig.every((i, j) => signalData[i] === row.fcSig[j]); if (same) { fcCursors(); return; } fcKey = key; row.fcSig = sig.map(i => signalData[i]);
         fcCharts.forEach(q => q.ch.destroy()); fcCharts = []; let x = null; try { x = fcContext(r && !r.err ? r : null); } catch (e) { console.warn('Fault Checks:', e); }
         // zone delays: one box for each zone found
         row.querySelectorAll('.fc-seg .pv-chip').forEach(b => { const on = !fcState[b.dataset.b]; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
         { const c = row.querySelector('.fc-dyn'); if (c) c.checked = !!fcState.set.dyn; const g = row.querySelector('.fc-hgrid'); if (g) g.checked = !fcState.set.nogrid; }
-        const zl = x && x.vg ? fcZoneLabels() : [], zt = row.querySelector('.fc-zt'), dn = [...new Set((cfgData.digitals || []).map(d => (d.name || '').trim()).filter(Boolean))], srcT = zvState.rio && fcState.src !== 'zb' ? `RIO file ${zvState.rio.name}` : 'zone builder', zk = srcT + '|' + zl.map(l => l + '=' + fcZoneTime(l) + '=' + (fcState.zs[l] || '')).join('|');
-        if (zt.dataset.k !== zk) { zt.dataset.k = zk; zt.innerHTML = `<div class="fc-src"><b>${zvState.rio && fcState.src !== 'zb' ? 'Imported RIO' : 'Zone Builder'}</b>${zl.length ? ' &nbsp;·&nbsp; Zone Times (ms): ' + zl.map(l => `${escapeHtml(l)} <b>${fcZoneTime(l) === '' ? '--' : fcZoneTime(l)}</b>`).join(', ') : ''}</div>`
+        const zl = x && x.vg ? fcZoneLabels() : [], zt = row.querySelector('.fc-zt'), dn = [...new Set((cfgData.digitals || []).map(d => (d.name || '').trim()).filter(Boolean))], srcT = zvState.rio && fcState.src !== 'zb' ? `RIO file ${zvState.rio.name}` : 'zone builder', ztx = (l) => { const one = (k) => { const v = fcZoneTime(l, k); return v === '' ? '--' : `<b>${v}</b>${fcZoneAssumed(l, k) ? ' (assumed, not in the file)' : ''}`; }, a = one('PP'), b = one('PG'); return a === b ? a : `phase ${a} / earth ${b}`; }, zk = srcT + '|' + rioNoRatio() + '|' + zl.map(l => l + '=' + ztx(l) + '=' + (fcState.zs[l] || '')).join('|');
+        if (zt.dataset.k !== zk) { zt.dataset.k = zk; zt.innerHTML = `<div class="fc-src"><b>${zvState.rio && fcState.src !== 'zb' ? 'Imported RIO' : 'Zone Builder'}</b>${zl.length ? ' &nbsp;·&nbsp; Zone Times (ms): ' + zl.map(l => `${escapeHtml(l)} ${ztx(l)}`).join(', ') : ''}${rioNoRatio() ? ' &nbsp;·&nbsp; No primary ratings in the file: zones scaled with the VT / CT ratio of the record' : ''}</div>`
             + (dn.length ? zl.map(l => `<label class="bw-f" title="The relay signal that shows ${escapeHtml(l)} picked up, for the relay's own pickup and held time. Auto: a signal named after the zone"><span>${escapeHtml(l)} Signal</span><select data-zs="${escapeHtml(l)}">${[['', 'Auto'], ['-', 'None']].concat(dn.map(n => [n, n])).map(([v, t]) => `<option value="${escapeHtml(v)}"${(fcState.zs[l] || '') === v ? ' selected' : ''}>${escapeHtml(t)}</option>`).join('')}</select></label>`).join('') : ''); }
         FC_LIST.forEach(([id]) => {
             const it = row.querySelector(`.fc-item[data-c="${id}"]`); let q; try { q = x ? fcRun(id, x) : fcNA('Needs a three-phase current group'); } catch (e) { console.warn('Fault Checks, ' + id + ':', e); q = fcNA('Could not be worked out for this record'); }
