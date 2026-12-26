@@ -2,9 +2,9 @@
 
 All notable changes to Comtrade Analyzer. Versions follow `MAJOR.MINOR.PATCH`: a new minor number for new features, a new patch number for fixes only.
 
-## [1.64.4] - 2026-12-26
+## [1.65.1] - 2026-12-26
 
-Fixes from the bug check of 1.64.3 (numbers C1 to C31 as in the sheet tab "Bug Check Comments").
+Fixes from the bug check of 1.64.3 (the rest of C1 to C31, numbered as in the sheet tab "Bug Check Comments").
 
 ### Fixed
 - Correct trigger time: a second correction no longer moves the time axis away from the trigger (C1), and the L / R synchronisation uses the new trigger at once (C16).
@@ -31,6 +31,55 @@ Fixes from the bug check of 1.64.3 (numbers C1 to C31 as in the sheet tab "Bug C
 - Auto-reclose in the fault summary: a "definite time" signal is no longer read as a lockout, nor a trip coil supervision signal as a second trip (C30).
 - The message "No fault found" says that the automatic timing needs at least two cycles before the fault (C31).
 
+## [1.65.0] - 2026-12-24
+
+### Added
+- **Fault Checks**, a new section (View menu, off until switched on): one line for each check with its result, opened for the settings, tables and charts. Printed with the report, kept through a refresh.
+  - **Record quality** (W1): dead phases, phase order, reversed polarity, power direction, neutral against the sum of the phases, clipping, offset, missing samples. The fault headsup says so when something is found.
+  - **Fault timeline** (D1): the stages of an evolving fault, with the duration, current and distance of each.
+  - **Source impedance and SIR** (S1): Zs of each sequence from the change the fault makes, fault level, SIR.
+  - **Distance relay operation** (R1): when the impedance entered each zone (RIO file or zone builder), the expected trip time with the zone delays, and the actual trip: correct, late, too early, unwanted or missing.
+  - **Fault direction** (R3): negative- and zero-sequence impedance, memory voltage, and the conventional torque elements (90° connection, 67N, 67Q), compared with the relay's own direction signals.
+  - **Superimposed (delta) waveforms** (D2): Δv and Δi, with the direction from their signs.
+  - **Peak current, DC offset and X/R** (E3), with a check against the breaker rating.
+  - **Healthy-phase overvoltage** (S4) and whether the network is effectively earthed.
+  - **Power swing and out-of-step** (S2): blinders, angle between the systems, pole slips, trips during a swing.
+  - **CT saturation** (E2): the saturated parts and the current the CT should have given, and a knee voltage check.
+  - **Fault signature** (D7): the sequence components of each stage of the fault against its fault type (ΔI2/ΔI1, ΔI0/ΔI1, angle of I2 against I0 and I1, V2, V0, lowest voltage).
+- After the first review (RKS, 2026-12-24):
+  - Distance relay operation: zone delays are read from the RIO file (TRIPTIME) or the zone builder (new **Delay** column, also written to the exported RIO); a zone builder button in the check; **Zone timers start** at each zone entry or at the first pickup (Siemens); a relay signal can be chosen for each zone, with the relay's own pickup, held and operate times; a zone signal after the trip is disregarded; coloured result column; tables fit without a horizontal scroll bar.
+  - Fault direction: the settings say which element they belong to, and each torque element has a phasor plot of the operating current against the polarising voltage.
+  - Peak current: **Chart shows** a chosen phase or all fault phases with their DC parts.
+  - Record quality: hidden groups are not tested, a measured IN is no longer compared with 3I0, and VT / CT circuit supervision by sequence components is added.
+  - Superimposed waveforms: 5 cycles back by default. Fault timeline: the neutral current is always the calculated 3I0.
+  - Power swing: V and I coherency (three phases together, smooth I1, V1 falling as I1 rises), which also finds a swing that stays outside the blinders.
+  - Source impedance: the nominal voltage is **Vnom** in the Source impedance panel of Fault Analysis.
+  - Fault Checks header: an icon for Open all / Close all.
+- After the second review (RKS, 2026-12-24):
+  - Times of the Fault Checks are on the record's own time axis, as the other charts, and the cursors C1 and C2 are drawn on the time bars and charts (they follow without the checks being run again).
+  - Distance relay operation: the delay boxes are gone; zones and delays come from the RIO file or the zone builder, whichever was chosen last, with a RIO import button beside the zone builder button and a question before the source changes. The bars show for each zone the time inside it, the expected trip and the relay's own zone signal (a Relay bars switch shows or hides the relay rows). Dashed lines with a coloured name flag and a legend mark the fault inception, the relay's first pickup, each further zone pickup, the relay trip and the breaker opening. The table uses the full width and cannot get a scroll bar. The Zone builder and Import RIO file buttons carry their names. Zone timers start: Auto (each zone entry, or the first pickup when only that fits), At each zone entry, or At the first pickup. C1 and C2 have their own flags in the diagram, the relay rows are switched with a slider, times are in whole milliseconds and the explanatory notes are removed from the check (they are in the Help guide).
+  - Fault direction: settings on two lines (sequence impedance method, torque method), operating angles (± ROA) for the phase and earth torque elements, and the red line named as the fault time.
+  - Peak current: any of the three phases, or all three, can be drawn.
+- Shortcut key Shift+F2 shows or hides the Fault Checks section and scrolls to it (F2 stays Fault Analysis); shown in the View menu, the Help guide and the README.
+- After the third review (RKS, 2026-12-25):
+  - Labels, setting names and table headers of the Fault Checks have a capital on each word; table rows are higher.
+  - Charts of the Fault Checks: the cursors C1 and C2 are dots on the traces (also on the impedance path of the power swing check), and the legend names them and the fault time line.
+  - Distance Relay Operation: new column order with a ΔT beside each pair of times, a short source line ("Imported RIO" or "Zone Builder" with the zone times), the line legend removed (every line carries its flag), and the question before the source changes in the design of the app's other pop-ups.
+  - Fault Direction: Z0F and Z0R limits, three phasor plots of the phase elements at the cursors, notes under the plots removed.
+  - Peak Current: the DC part at inception also as a current. Fault Signature: shorter table headers and note.
+- After the fourth review (RKS, 2026-12-25): the zone-source question comes right at the click on Import RIO File (not after the file is chosen, and not when no zones were built); Derived and Relay buttons in place of the Relay Bars switch; no ΔT after Relay Held; a zone that did not trip because another tripped first shows "tripped by" that zone; Fault Direction has static or dynamic limits (SEL form), 67N and 67Q plots at the cursors and more room above the traces; the cursor dots on the charts carry no text (the legend names them); Fault Signature compares the phase-phase and the phase voltages of a two-phase fault with their pre-fault values.
+- After the fifth review (RKS, 2026-12-26): sheet SN 56.14 the View menu stays open while canvases are ticked or unticked; 56.15 the "Two-ended location: open the remote (R) record" hint is removed; 56.16 T1, T2 and ΔT are shown and typed in ms with one decimal (three for records sampled faster than 20 kHz), also when the time axis is in seconds; 56.17 the 44 browser message boxes are now pop-ups in the app's own design. Fault Checks: the RIO question also comes when the zones on the plots were made automatically from the line parameters; the distance table fits its texts on narrow windows; Fault Direction names Z2F, Z2R, Z0F and Z0R on the chart, has a Horizontal Grid switch, and the automatic Z2R is Z2F + 1 / (2 In) Ω secondary; Fault Signature tests that the two faulted phase voltages of a two-phase fault fall alike.
+- Labels, headers, buttons, menu items and list entries of the whole app are in Title Case (RKS); small words (and, of, with, at ...) and units (ms, pu, km ...) stay small, and sentences, hints and signal names are left as they are.
+- Fixes from the bug check (sheet tab Bug Check Comments, C22 and C32 to C46):
+  - C32 the fault end is found from the pre-fault phasor difference and the sample peaks, so a larger load after clearing no longer stretches the fault (this also corrects the fault summary and Fault Analysis timing). C33 less than two cycles before the fault gives Check. C43 a load that was switched off is not called a fault.
+  - C22 RIO zones without CT / VT ratios are taken as secondary ohms on the R-X plots and in the distance check, with a note. C34 the settings memory of the distance check follows the zone content. C35 phase and earth zones of the same name keep their own delays. C40 delays that are not in the file are marked assumed. C36 ohm settings follow the P / S switch.
+  - C39, C46 the Auto trip signal is the distance trip first, then the first trip, and the result names it. C44 a second fault in the record is named and not checked; a trip after the fault current ended is not judged.
+  - C41, C42 the measured frequency is used for the delta waveforms, the DC fit, X/R and CT saturation. C37 the overvoltage verdict also uses the highest healthy-phase voltage. C38 with more than 10 % CT saturation the current-based checks show Check. C45 a reversed or missing voltage is no longer called a wrong phase order.
+- Impedance Analysis (sheet SN 30.30, RKS): only one zone source is active and drawn on the R-X plots, the imported RIO file or the zone builder, whichever was loaded or chosen last. A pop-up asks before the source changes (importing a RIO file while zone builder zones are in use, or opening the zone builder while RIO zones are loaded). The Fault Checks use the same source.
+- `examples/fault-checks`: the simulated test records of the Fault Checks with their generator and the expected results.
+- Fault Analysis: **Eriksson** location method (L1), beside the existing ones, for phase-phase and phase-ground loops, and a **Source impedance** panel for it. The local end is measured from the record and the far end is taken from the other tab's record when they are left empty.
+
+The existing location methods, impedance methods and results are unchanged.
 ## [1.64.3] - 2026-12-23
 
 ### Changed

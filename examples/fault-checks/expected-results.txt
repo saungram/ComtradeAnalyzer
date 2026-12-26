@@ -1,0 +1,829 @@
+## acb
+   quality  warn | 2 to check: Voltage, Current
+   stages   ok | One type throughout: AG 150 ms
+   sig      na | The phase order is wrong (see Record quality)
+   source   na | The phase order is wrong (see Record quality)
+   dist     na | The phase order is wrong (see Record quality)
+   dir      na | The phase order is wrong (see Record quality)
+   delta    ok | The change starts at 0.00 ms, forward fault seen after 1.0 ms
+   peak     ok | 2.20 kA rms, first peak 3.17 kA, too little DC offset for the X/R
+   ov       na | The phase order is wrong (see Record quality)
+   swing    na | The phase order is wrong (see Record quality)
+   ctsat    ok | No saturation found
+## acbv
+   quality  warn | 2 to check: Voltage, Current
+   stages   ok | One type throughout: BC 149 ms
+   sig      na | The phase order is wrong (see Record quality)
+   source   na | The phase order is wrong (see Record quality)
+   dist     na | The phase order is wrong (see Record quality)
+   dir      na | The phase order is wrong (see Record quality)
+   delta    info | The change starts at 0.00 ms, reverse fault seen after 1.0 ms
+   peak     ok | 1.53 kA rms, first peak 3.70 kA, X/R 12.6
+   ov       na | The phase order is wrong (see Record quality)
+   swing    na | The phase order is wrong (see Record quality)
+   ctsat    ok | No saturation found
+## bus
+   quality  ok | No problem found in the channels
+   stages   ok | One type throughout: AG 150 ms
+   sig      ok | AG signature: all 7 tests fit
+   source   ok | Fault level 1734 MVA (7.6 kA), SIR 0.69, medium line
+   dist     warn | No trip signal, but Z1 was due at 19 ms
+   dir      ok | Forward fault
+   delta    ok | The change starts at 0.00 ms, forward fault seen after 1.0 ms
+   peak     ok | 2.45 kA rms, first peak 3.61 kA, too little DC offset for the X/R
+   ov       bad | Healthy phase B rose to 144 % of normal: not effectively earthed
+   swing    ok | No power swing: the impedance stayed outside the blinders
+   ctsat    ok | No saturation found
+## bus2
+   quality  ok | No problem found in the channels
+   stages   ok | One type throughout: BCG 149 ms
+   sig      ok | BCG signature: all 9 tests fit
+   source   ok | Fault level 1600 MVA (7.0 kA), SIR 0.36, long line
+   dist     warn | No trip signal, but Z1 was due at 15 ms
+   dir      ok | Forward fault
+   delta    ok | The change starts at 0.00 ms, forward fault seen after 1.0 ms
+   peak     ok | 6.69 kA rms, first peak 16.73 kA, X/R 12.6
+   ov       bad | Healthy phase A rose to 139 % of normal; a fault at this bus would give 141 %: not effectively earthed
+   swing    ok | Fault, not a swing: the blinders were passed in 2 ms
+   ctsat    ok | No saturation found
+## ct0
+   quality  ok | No problem found in the channels
+   stages   ok | One type throughout: ABC 160 ms
+   sig      ok | ABC signature: all 5 tests fit
+   source   ok | Fault level 1746 MVA (7.6 kA), SIR 0.33, long line
+   dist     warn | No trip signal, but Z1 was due at 14 ms
+   dir      ok | Forward fault
+   delta    ok | The change starts at 0.00 ms, forward fault seen after 1.0 ms
+   peak     ok | 6.59 kA rms, first peak 16.56 kA, X/R 25.1
+   ov       na | Only for earth faults with a healthy phase (this is ABC)
+   swing    ok | Fault, not a swing: the blinders were passed in 2 ms
+   ctsat    ok | No saturation found
+## ct1
+   quality  ok | No problem found in the channels
+   stages   info | Evolving fault: ABC 45 ms, then CAG 60 ms, then ABC 55 ms
+   sig      warn | 3 of 7 tests do not fit CAG
+   source   warn | Fault level 1661 MVA (7.3 kA), SIR 0.35, long line (CT saturated: the values can be wrong, see CT saturation)
+   dist     warn | No trip signal, but Z1 was due at 14 ms
+   dir      ok | Forward fault
+   delta    ok | The change starts at 0.00 ms, forward fault seen after 1.0 ms
+   peak     ok | 6.60 kA rms, first peak 16.61 kA, X/R 23.3
+   ov       na | Only for earth faults with a healthy phase (this is ABC)
+   swing    ok | Fault, not a swing: the blinders were passed in 2 ms
+   ctsat    bad | Phases B, C saturate from 48.2 ms, up to 21 % of the current missing
+## ct2
+   quality  ok | No problem found in the channels
+   stages   ok | One type throughout: AG 160 ms
+   sig      ok | AG signature: all 7 tests fit
+   source   ok | Fault level 1734 MVA (7.6 kA), SIR 0.25, long line
+   dist     warn | No trip signal, but Z1 was due at 14 ms
+   dir      ok | Forward fault
+   delta    ok | The change starts at 0.00 ms, forward fault seen after 1.0 ms
+   peak     ok | 5.22 kA rms, first peak 7.76 kA, too little DC offset for the X/R
+   ov       ok | Healthy phase B rose to 115 % of normal: effectively earthed
+   swing    ok | Fault, not a swing: the blinders were passed in 2 ms
+   ctsat    ok | No saturation found
+## ct3
+   quality  ok | No problem found in the channels
+   stages   ok | One type throughout: BC 159 ms
+   sig      ok | BC signature: all 8 tests fit
+   source   warn | Fault level 1702 MVA (7.4 kA), SIR 0.34, long line (CT saturated: the values can be wrong, see CT saturation)
+   dist     warn | No trip signal, but Z1 was due at 17 ms
+   dir      ok | Forward fault
+   delta    ok | The change starts at 0.00 ms, forward fault seen after 1.0 ms
+   peak     ok | 4.65 kA rms, first peak 11.86 kA, X/R 14.8
+   ov       na | Only for earth faults with a healthy phase (this is BC)
+   swing    ok | Fault, not a swing: the blinders were passed in 2 ms
+   ctsat    bad | Phases B, C saturate from 49.0 ms, up to 17 % of the current missing
+## ct4
+   quality  ok | No problem found in the channels
+   stages   info | Evolving fault: AG 45 ms, then ABC 115 ms
+   sig      warn | 2 of 5 tests do not fit AG (the sequence currents fit BCG better)
+   source   warn | Fault level 1731 MVA (7.6 kA), SIR 0.33, long line (CT saturated: the values can be wrong, see CT saturation)
+   dist     warn | No trip signal, but Z1 was due at 16 ms
+   dir      ok | Forward fault
+   delta    ok | The change starts at 0.00 ms, forward fault seen after 1.0 ms
+   peak     ok | 6.60 kA rms, first peak 15.22 kA, X/R 9.2
+   ov       na | The voltages of all phases are low: no healthy phase to test
+   swing    ok | Fault, not a swing: the blinders were passed in 2 ms
+   ctsat    bad | Phases B, C saturate from 6.7 ms, up to 50 % of the current missing
+## ct5
+   quality  ok | No problem found in the channels
+   stages   info | Evolving fault: AG 85 ms, then CAG 75 ms
+   sig      warn | 3 of 7 tests do not fit CAG
+   source   warn | Fault level 1568 MVA (6.9 kA), SIR 0.14, long line (CT saturated: the values can be wrong, see CT saturation)
+   dist     warn | No trip signal, but Z1 was due at 16 ms
+   dir      ok | Forward fault
+   delta    ok | The change starts at 0.00 ms, forward fault seen after 1.0 ms
+   peak     ok | 6.59 kA rms, first peak 16.40 kA, X/R 24.1
+   ov       na | The voltages of all phases are low: no healthy phase to test
+   swing    ok | Fault, not a swing: the blinders were passed in 2 ms
+   ctsat    bad | Phases B, C saturate from 9.5 ms, up to 63 % of the current missing
+## ct6
+   quality  ok | No problem found in the channels
+   stages   ok | One type throughout: AG 160 ms
+   sig      ok | AG signature: all 7 tests fit
+   source   ok | Fault level 1734 MVA (7.6 kA), SIR 0.25, long line
+   dist     warn | No trip signal, but Z1 was due at 14 ms
+   dir      ok | Forward fault
+   delta    ok | The change starts at 0.00 ms, forward fault seen after 1.0 ms
+   peak     ok | 5.22 kA rms, first peak 7.79 kA, too little DC offset for the X/R
+   ov       ok | Healthy phase B rose to 115 % of normal: effectively earthed
+   swing    ok | Fault, not a swing: the blinders were passed in 2 ms
+   ctsat    bad | Phase A saturates from 7.5 ms, up to 1 % of the current missing
+## ct7
+   quality  ok | No problem found in the channels
+   stages   ok | One type throughout: BC 159 ms
+   sig      ok | BC signature: all 8 tests fit
+   source   warn | Fault level 1429 MVA (6.2 kA), SIR 0.40, long line (CT saturated: the values can be wrong, see CT saturation)
+   dist     warn | No trip signal, but Z1 was due at 16 ms
+   dir      ok | Forward fault
+   delta    ok | The change starts at 0.00 ms, forward fault seen after 1.0 ms
+   peak     ok | 5.85 kA rms, first peak 15.53 kA, X/R 29.5
+   ov       na | Only for earth faults with a healthy phase (this is BC)
+   swing    ok | Fault, not a swing: the blinders were passed in 2 ms
+   ctsat    bad | Phases B, C saturate from 25.2 ms, up to 72 % of the current missing
+## ct8
+   quality  ok | No problem found in the channels
+   stages   info | Evolving fault: AG 65 ms, then CAG 45 ms, then ABC 50 ms
+   sig      warn | 3 of 7 tests do not fit CAG
+   source   warn | Fault level 1488 MVA (6.5 kA), SIR 0.15, long line (CT saturated: the values can be wrong, see CT saturation)
+   dist     warn | No trip signal, but Z1 was due at 16 ms
+   dir      ok | Forward fault
+   delta    info | The change starts at 0.00 ms, direction not clear
+   peak     ok | 6.59 kA rms, first peak 16.49 kA, X/R 24.9
+   ov       na | The voltages of all phases are low: no healthy phase to test
+   swing    ok | Fault, not a swing: the blinders were passed in 4 ms
+   ctsat    bad | Phases A, B, C saturate from 4.7 ms, up to 79 % of the current missing
+## ev1
+   quality  ok | No problem found in the channels
+   stages   info | Evolving fault: AG 61 ms, then ABG 89 ms
+   sig      ok | AG, then ABG signature: all 16 tests fit
+   source   ok | Fault level 1735 MVA (7.6 kA), SIR 0.25, long line
+   dist     ok | Correct: tripped in Z1 at 25 ms, expected 23 ms
+   dir      ok | Forward fault, and the relay agrees
+   delta    ok | The change starts at 0.00 ms, forward fault seen after 1.0 ms
+   peak     ok | 2.20 kA rms (3.27 kA after the fault evolved), first peak 3.17 kA, too little DC offset for the X/R
+   ov       ok | Healthy phase C rose to 105 % of normal: effectively earthed
+   swing    ok | Fault, not a swing: the blinders were passed in 2 ms
+   ctsat    ok | No saturation found
+## ev2
+   quality  ok | No problem found in the channels
+   stages   info | Evolving fault: BC 30 ms, then BCG 70 ms, then ABC 80 ms
+   sig      ok | BC, then BCG, then ABC signature: all 22 tests fit
+   source   ok | Fault level 1736 MVA (7.6 kA), SIR 0.33, long line
+   dist     warn | No trip signal, but Z1 was due at 18 ms
+   dir      ok | Forward fault
+   delta    ok | The change starts at 0.00 ms, forward fault seen after 1.0 ms
+   peak     ok | 3.58 kA rms (4.02 kA after the fault evolved), first peak 8.89 kA, X/R 12.6
+   ov       na | Only for earth faults with a healthy phase (this is BC)
+   swing    ok | Fault, not a swing: the blinders were passed in 2 ms
+   ctsat    ok | No saturation found
+## ev3
+   quality  ok | No problem found in the channels
+   stages   info | Evolving fault: CG 200 ms, then CAG 300 ms
+   sig      ok | CG, then CAG signature: all 16 tests fit
+   source   ok | Fault level 1734 MVA (7.6 kA), SIR 0.25, long line
+   dist     ok | Correct: tripped in Z2 at 420 ms, expected 418 ms
+   dir      ok | Forward fault, and the relay agrees
+   delta    ok | The change starts at 0.00 ms, forward fault seen after 1.0 ms
+   peak     ok | 1.31 kA rms (1.92 kA after the fault evolved), first peak 3.19 kA, X/R 12.6
+   ov       ok | Healthy phase B rose to 102 % of normal: effectively earthed
+   swing    ok | No power swing: the impedance stayed outside the blinders
+   ctsat    ok | No saturation found
+## f_AB
+   quality  ok | No problem found in the channels
+   stages   ok | One type throughout: AB 150 ms
+   sig      ok | AB signature: all 8 tests fit
+   source   ok | Fault level 1728 MVA (7.6 kA), SIR 0.33, long line
+   dist     ok | Correct: tripped in Z1 at 30 ms, expected 22 ms
+   dir      ok | Forward fault, and the relay agrees
+   delta    ok | The change starts at 0.00 ms, forward fault seen after 1.0 ms
+   peak     ok | 3.10 kA rms, first peak 5.99 kA, X/R 12.6
+   ov       na | Only for earth faults with a healthy phase (this is AB)
+   swing    ok | Fault, not a swing: the blinders were passed in 2 ms
+   ctsat    ok | No saturation found
+## f_ABC
+   quality  ok | No problem found in the channels
+   stages   ok | One type throughout: ABC 150 ms
+   sig      ok | ABC signature: all 5 tests fit
+   source   ok | Fault level 1729 MVA (7.6 kA), SIR 0.33, long line
+   dist     ok | Correct: tripped in Z1 at 30 ms, expected 16 ms
+   dir      ok | Forward fault, and the relay agrees
+   delta    ok | The change starts at 0.00 ms, forward fault seen after 1.0 ms
+   peak     ok | 3.45 kA rms, first peak 8.26 kA, X/R 12.6
+   ov       na | Only for earth faults with a healthy phase (this is ABC)
+   swing    ok | Fault, not a swing: the blinders were passed in 2 ms
+   ctsat    ok | No saturation found
+## f_ABG
+   quality  ok | No problem found in the channels
+   stages   ok | One type throughout: ABG 150 ms
+   sig      ok | ABG signature: all 9 tests fit
+   source   ok | Fault level 1728 MVA (7.6 kA), SIR 0.33, long line
+   dist     ok | Correct: tripped in Z1 at 30 ms, expected 20 ms
+   dir      ok | Forward fault, and the relay agrees
+   delta    ok | The change starts at 0.00 ms, forward fault seen after 1.0 ms
+   peak     ok | 3.15 kA rms, first peak 6.63 kA, X/R 12.6
+   ov       ok | Healthy phase C rose to 107 % of normal: effectively earthed
+   swing    ok | Fault, not a swing: the blinders were passed in 2 ms
+   ctsat    ok | No saturation found
+## f_AG
+   quality  ok | No problem found in the channels
+   stages   ok | One type throughout: AG 150 ms
+   sig      ok | AG signature: all 7 tests fit
+   source   ok | Fault level 1733 MVA (7.6 kA), SIR 0.25, long line
+   dist     ok | Correct: tripped in Z1 at 30 ms, expected 23 ms
+   dir      ok | Forward fault, and the relay agrees
+   delta    ok | The change starts at 0.00 ms, forward fault seen after 1.0 ms
+   peak     ok | 2.20 kA rms, first peak 3.17 kA, too little DC offset for the X/R
+   ov       ok | Healthy phase C rose to 105 % of normal: effectively earthed
+   swing    ok | No power swing: the impedance stayed outside the blinders
+   ctsat    ok | No saturation found
+## f_BC
+   quality  ok | No problem found in the channels
+   stages   ok | One type throughout: BC 149 ms
+   sig      ok | BC signature: all 8 tests fit
+   source   ok | Fault level 1724 MVA (7.5 kA), SIR 0.34, long line
+   dist     ok | Correct: tripped in Z1 at 30 ms, expected 19 ms
+   dir      ok | Forward fault, and the relay agrees
+   delta    ok | The change starts at 0.00 ms, forward fault seen after 1.0 ms
+   peak     ok | 3.10 kA rms, first peak 7.70 kA, X/R 12.6
+   ov       na | Only for earth faults with a healthy phase (this is BC)
+   swing    ok | Fault, not a swing: the blinders were passed in 2 ms
+   ctsat    ok | No saturation found
+## f_BCG
+   quality  ok | No problem found in the channels
+   stages   ok | One type throughout: BCG 150 ms
+   sig      ok | BCG signature: all 9 tests fit
+   source   ok | Fault level 1726 MVA (7.5 kA), SIR 0.33, long line
+   dist     ok | Correct: tripped in Z1 at 30 ms, expected 17 ms
+   dir      ok | Forward fault, and the relay agrees
+   delta    ok | The change starts at 0.00 ms, forward fault seen after 1.0 ms
+   peak     ok | 3.15 kA rms, first peak 7.73 kA, X/R 12.6
+   ov       ok | Healthy phase A rose to 107 % of normal: effectively earthed
+   swing    ok | Fault, not a swing: the blinders were passed in 2 ms
+   ctsat    ok | No saturation found
+## f_BG
+   quality  ok | No problem found in the channels
+   stages   ok | One type throughout: BG 150 ms
+   sig      ok | BG signature: all 7 tests fit
+   source   ok | Fault level 1724 MVA (7.5 kA), SIR 0.25, long line
+   dist     ok | Correct: tripped in Z1 at 30 ms, expected 20 ms
+   dir      ok | Forward fault, and the relay agrees
+   delta    ok | The change starts at 0.00 ms, forward fault seen after 1.0 ms
+   peak     ok | 2.20 kA rms, first peak 5.16 kA, X/R 12.6
+   ov       ok | Healthy phase A rose to 105 % of normal: effectively earthed
+   swing    ok | No power swing: the impedance stayed outside the blinders
+   ctsat    ok | No saturation found
+## f_CA
+   quality  ok | No problem found in the channels
+   stages   ok | One type throughout: CA 150 ms
+   sig      ok | CA signature: all 8 tests fit
+   source   ok | Fault level 1734 MVA (7.6 kA), SIR 0.33, long line
+   dist     ok | Correct: tripped in Z1 at 30 ms, expected 16 ms
+   dir      ok | Forward fault, and the relay agrees
+   delta    ok | The change starts at 0.00 ms, forward fault seen after 1.0 ms
+   peak     ok | 3.10 kA rms, first peak 6.09 kA, X/R 12.6
+   ov       na | Only for earth faults with a healthy phase (this is CA)
+   swing    ok | Fault, not a swing: the blinders were passed in 2 ms
+   ctsat    ok | No saturation found
+## f_CAG
+   quality  ok | No problem found in the channels
+   stages   ok | One type throughout: CAG 150 ms
+   sig      ok | CAG signature: all 9 tests fit
+   source   ok | Fault level 1733 MVA (7.6 kA), SIR 0.33, long line
+   dist     ok | Correct: tripped in Z1 at 30 ms, expected 16 ms
+   dir      ok | Forward fault, and the relay agrees
+   delta    ok | The change starts at 0.00 ms, forward fault seen after 1.0 ms
+   peak     ok | 3.15 kA rms, first peak 6.96 kA, X/R 12.6
+   ov       ok | Healthy phase B rose to 107 % of normal: effectively earthed
+   swing    ok | Fault, not a swing: the blinders were passed in 2 ms
+   ctsat    ok | No saturation found
+## f_CG
+   quality  ok | No problem found in the channels
+   stages   ok | One type throughout: CG 150 ms
+   sig      ok | CG signature: all 7 tests fit
+   source   ok | Fault level 1729 MVA (7.6 kA), SIR 0.25, long line
+   dist     ok | Correct: tripped in Z1 at 30 ms, expected 17 ms
+   dir      ok | Forward fault, and the relay agrees
+   delta    ok | The change starts at 0.00 ms, forward fault seen after 1.0 ms
+   peak     ok | 2.20 kA rms, first peak 5.27 kA, X/R 12.6
+   ov       ok | Healthy phase B rose to 105 % of normal: effectively earthed
+   swing    ok | Fault, not a swing: the blinders were passed in 1 ms
+   ctsat    ok | No saturation found
+## fast2
+   quality  ok | No problem found in the channels
+   stages   ok | One type throughout: AG 150 ms
+   sig      ok | AG signature: all 7 tests fit
+   source   ok | Fault level 1734 MVA (7.6 kA), SIR 0.25, long line
+   dist     warn | Tripped at 60 ms, sooner than Z2 at 425 ms
+   dir      ok | Forward fault, and the relay agrees
+   delta    ok | The change starts at 0.00 ms, forward fault seen after 1.0 ms
+   peak     ok | 1.31 kA rms, first peak 1.89 kA, too little DC offset for the X/R
+   ov       ok | Healthy phase C rose to 102 % of normal: effectively earthed
+   swing    ok | No power swing: the impedance stayed outside the blinders
+   ctsat    ok | No saturation found
+## late
+   quality  ok | No problem found in the channels
+   stages   ok | One type throughout: AG 450 ms
+   sig      ok | AG signature: all 7 tests fit
+   source   ok | Fault level 1734 MVA (7.6 kA), SIR 0.25, long line
+   dist     bad | Late trip: Z1 was due at 23 ms, the trip came at 430 ms
+   dir      ok | Forward fault, and the relay agrees
+   delta    ok | The change starts at 0.00 ms, forward fault seen after 1.0 ms
+   peak     ok | 2.20 kA rms, first peak 3.17 kA, too little DC offset for the X/R
+   ov       ok | Healthy phase C rose to 105 % of normal: effectively earthed
+   swing    ok | No power swing: the impedance stayed outside the blinders
+   ctsat    ok | No saturation found
+## load
+   quality  ok | No problem found in the channels
+   stages   ok | One type throughout: AG 150 ms
+   sig      ok | AG signature: all 7 tests fit
+   source   ok | Fault level 1729 MVA (7.6 kA), SIR 0.25, long line
+   dist     warn | No trip signal, but Z1 was due at 27 ms
+   dir      ok | Forward fault
+   delta    ok | The change starts at 0.00 ms, forward fault seen after 1.0 ms
+   peak     ok | 1.57 kA rms, first peak 2.74 kA, X/R 12.6
+   ov       ok | Healthy phase B rose to 103 % of normal: effectively earthed
+   swing    ok | No power swing: the impedance stayed outside the blinders
+   ctsat    ok | No saturation found
+## loadab
+   quality  ok | No problem found in the channels
+   stages   ok | One type throughout: AB 150 ms
+   sig      ok | AB signature: all 8 tests fit
+   source   ok | Fault level 1728 MVA (7.6 kA), SIR 0.33, long line
+   dist     warn | No trip signal, but Z1 was due at 23 ms
+   dir      ok | Forward fault
+   delta    ok | The change starts at 0.00 ms, forward fault seen after 1.0 ms
+   peak     ok | 2.46 kA rms, first peak 4.60 kA, X/R 12.6
+   ov       na | Only for earth faults with a healthy phase (this is AB)
+   swing    ok | No power swing: the impedance stayed outside the blinders
+   ctsat    ok | No saturation found
+## loadin
+   quality  ok | No problem found in the channels
+   stages   ok | One type throughout: AG 150 ms
+   sig      ok | AG signature: all 7 tests fit
+   source   ok | Fault level 1724 MVA (7.5 kA), SIR 0.25, long line
+   dist     ok | No trip, correct: Z2 was entered, and the fault was cleared before its time ran out
+   dir      ok | Forward fault
+   delta    ok | The change starts at 0.00 ms, forward fault seen after 1.0 ms
+   peak     ok | 777 A rms, first peak 2.00 kA, X/R 12.6
+   ov       ok | Healthy phase B rose to 104 % of normal: effectively earthed
+   swing    ok | No power swing: the impedance stayed outside the blinders
+   ctsat    ok | No saturation found
+## long_tau
+   quality  ok | No problem found in the channels
+   stages   ok | One type throughout: ABC 200 ms
+   sig      ok | ABC signature: all 5 tests fit
+   source   ok | Fault level 1739 MVA (7.6 kA), SIR 0.33, long line
+   dist     warn | No trip signal, but Z1 was due at 16 ms
+   dir      ok | Forward fault
+   delta    ok | The change starts at 0.00 ms, forward fault seen after 1.0 ms
+   peak     ok | 3.99 kA rms, first peak 10.04 kA, X/R 28.3
+   ov       na | Only for earth faults with a healthy phase (this is ABC)
+   swing    ok | Fault, not a swing: the blinders were passed in 2 ms
+   ctsat    ok | No saturation found
+## nofail
+   quality  ok | No problem found in the channels
+   stages   ok | One type throughout: AG 800 ms
+   sig      ok | AG signature: all 7 tests fit
+   source   ok | Fault level 1734 MVA (7.6 kA), SIR 0.25, long line
+   dist     bad | No trip signal, but Z1 was due at 23 ms
+   dir      ok | Forward fault
+   delta    ok | The change starts at 0.00 ms, forward fault seen after 1.0 ms
+   peak     ok | 2.20 kA rms, first peak 3.17 kA, too little DC offset for the X/R
+   ov       ok | Healthy phase C rose to 105 % of normal: effectively earthed
+   swing    ok | No power swing: the impedance stayed outside the blinders
+   ctsat    ok | No saturation found
+## q_clip
+   quality  bad | 1 to check: Clipping
+   stages   ok | One type throughout: AG 150 ms
+   sig      ok | AG signature: all 7 tests fit
+   source   ok | Fault level 1257 MVA (5.5 kA), SIR 0.34, long line
+   dist     warn | No trip signal, but Z1 was due at 17 ms
+   dir      ok | Forward fault
+   delta    ok | The change starts at 0.00 ms, forward fault seen after 1.0 ms
+   peak     ok | 4.02 kA rms, first peak 5.92 kA, too little DC offset for the X/R
+   ov       ok | Healthy phase C rose to 111 % of normal: effectively earthed
+   swing    ok | Fault, not a swing: the currents are unbalanced
+   ctsat    bad | Phase A is clipped by the recorder, not saturated: up to 27 % of the current missing
+## q_dead
+   quality  warn | 2 to check: Voltage, VT Circuit Supervision
+   stages   ok | One type throughout: AG 150 ms
+   sig      warn | 1 of 7 tests do not fit AG
+   source   ok | Fault level 640 MVA (4.2 kA), SIR 0.25, long line
+   dist     warn | No trip signal, but Z1 was due at 23 ms
+   dir      warn | Forward fault (2 of 6 elements differ)
+   delta    ok | The change starts at 0.00 ms, forward fault seen after 1.0 ms
+   peak     ok | 2.20 kA rms, first peak 3.17 kA, too little DC offset for the X/R
+   ov       ok | Healthy phase B rose to 105 % of normal: effectively earthed
+   swing    ok | Fault, not a swing: the currents are unbalanced
+   ctsat    ok | No saturation found
+## q_in
+   quality  ok | No problem found in the channels
+   stages   ok | One type throughout: AG 150 ms
+   sig      ok | AG signature: all 7 tests fit
+   source   ok | Fault level 1733 MVA (7.6 kA), SIR 0.25, long line
+   dist     warn | No trip signal, but Z1 was due at 23 ms
+   dir      ok | Forward fault
+   delta    ok | The change starts at 0.00 ms, forward fault seen after 1.0 ms
+   peak     ok | 2.20 kA rms, first peak 3.17 kA, too little DC offset for the X/R
+   ov       ok | Healthy phase C rose to 105 % of normal: effectively earthed
+   swing    ok | No power swing: the impedance stayed outside the blinders
+   ctsat    ok | No saturation found
+## q_off
+   quality  warn | 1 to check: Constant Offset
+   stages   ok | One type throughout: AG 150 ms
+   sig      ok | AG signature: all 7 tests fit
+   source   ok | Fault level 1733 MVA (7.6 kA), SIR 0.25, long line
+   dist     warn | No trip signal, but Z1 was due at 23 ms
+   dir      ok | Forward fault
+   delta    ok | The change starts at 0.00 ms, forward fault seen after 1.0 ms
+   peak     ok | 2.20 kA rms, first peak 3.11 kA, too little DC offset for the X/R
+   ov       ok | Healthy phase C rose to 105 % of normal: effectively earthed
+   swing    ok | No power swing: the impedance stayed outside the blinders
+   ctsat    ok | No saturation found
+## q_pol
+   quality  warn | 3 to check: Current, Power per Phase …
+   stages   ok | One type throughout: AG 150 ms
+   sig      ok | AG signature: all 7 tests fit
+   source   ok | Fault level 1739 MVA (7.6 kA), SIR 0.25, long line
+   dist     warn | No trip signal, but Z1 was due at 23 ms
+   dir      ok | Forward fault
+   delta    ok | The change starts at 0.00 ms, forward fault seen after 1.0 ms
+   peak     ok | 2.20 kA rms, first peak 3.17 kA, too little DC offset for the X/R
+   ov       ok | Healthy phase C rose to 105 % of normal: effectively earthed
+   swing    ok | No power swing: the impedance stayed outside the blinders
+   ctsat    ok | No saturation found
+## q_swap
+   quality  warn | 2 to check: Voltage, Current
+   stages   ok | One type throughout: AG 150 ms
+   sig      na | The phase order is wrong (see Record quality)
+   source   na | The phase order is wrong (see Record quality)
+   dist     na | The phase order is wrong (see Record quality)
+   dir      na | The phase order is wrong (see Record quality)
+   delta    ok | The change starts at 0.00 ms, forward fault seen after 1.0 ms
+   peak     ok | 2.20 kA rms, first peak 3.17 kA, too little DC offset for the X/R
+   ov       na | The phase order is wrong (see Record quality)
+   swing    na | The phase order is wrong (see Record quality)
+   ctsat    ok | No saturation found
+## q_vt
+   quality  warn | 3 to check: Voltage, Power per Phase …
+   stages   ok | One type throughout: AG 150 ms
+   sig      na | The voltages cannot be used: a phase is reversed or missing (see Record quality)
+   source   na | The voltages cannot be used: a phase is reversed or missing (see Record quality)
+   dist     na | The voltages cannot be used: a phase is reversed or missing (see Record quality)
+   dir      na | The voltages cannot be used: a phase is reversed or missing (see Record quality)
+   delta    info | The change starts at 0.00 ms, reverse fault seen after 1.0 ms
+   peak     ok | 2.20 kA rms, first peak 3.17 kA, too little DC offset for the X/R
+   ov       na | The voltages cannot be used: a phase is reversed or missing (see Record quality)
+   swing    na | The voltages cannot be used: a phase is reversed or missing (see Record quality)
+   ctsat    ok | No saturation found
+## r_AB
+   quality  ok | No problem found in the channels
+   stages   ok | One type throughout: AB 150 ms
+   sig      ok | AB signature: all 8 tests fit
+   source   ok | Fault level 1725 MVA (7.5 kA), SIR 0.34, long line
+   dist     ok | Correct: tripped in Z1 at 30 ms, expected 23 ms
+   dir      ok | Forward fault, and the relay agrees
+   delta    ok | The change starts at 0.00 ms, forward fault seen after 1.0 ms
+   peak     ok | 2.31 kA rms, first peak 4.97 kA, X/R 12.6
+   ov       na | Only for earth faults with a healthy phase (this is AB)
+   swing    ok | No power swing: the impedance stayed outside the blinders
+   ctsat    ok | No saturation found
+## r_ABC
+   quality  ok | No problem found in the channels
+   stages   ok | One type throughout: ABC 150 ms
+   sig      ok | ABC signature: all 5 tests fit
+   source   ok | Fault level 1729 MVA (7.6 kA), SIR 0.33, long line
+   dist     ok | Correct: tripped in Z1 at 30 ms, expected 20 ms
+   dir      ok | Forward fault, and the relay agrees
+   delta    ok | The change starts at 0.00 ms, forward fault seen after 1.0 ms
+   peak     ok | 2.62 kA rms, first peak 6.38 kA, X/R 12.6
+   ov       na | Only for earth faults with a healthy phase (this is ABC)
+   swing    ok | Fault, not a swing: the blinders were passed in 3 ms
+   ctsat    ok | No saturation found
+## r_ABG
+   quality  ok | No problem found in the channels
+   stages   ok | One type throughout: ABG 150 ms
+   sig      ok | ABG signature: all 9 tests fit
+   source   ok | Fault level 1729 MVA (7.6 kA), SIR 0.33, long line
+   dist     ok | Correct: tripped in Z1 at 30 ms, expected 23 ms
+   dir      ok | Forward fault, and the relay agrees
+   delta    ok | The change starts at 0.00 ms, forward fault seen after 1.0 ms
+   peak     ok | 2.72 kA rms, first peak 4.82 kA, X/R 12.6
+   ov       ok | Healthy phase C rose to 103 % of normal: effectively earthed
+   swing    ok | Fault, not a swing: the blinders were passed in 2 ms
+   ctsat    ok | No saturation found
+## r_AG
+   quality  ok | No problem found in the channels
+   stages   ok | One type throughout: AG 150 ms
+   sig      ok | AG signature: all 7 tests fit
+   source   ok | Fault level 1730 MVA (7.6 kA), SIR 0.25, long line
+   dist     ok | Correct: tripped in Z1 at 30 ms, expected 24 ms
+   dir      ok | Forward fault, and the relay agrees
+   delta    ok | The change starts at 0.00 ms, forward fault seen after 1.0 ms
+   peak     ok | 1.59 kA rms, first peak 2.86 kA, X/R 12.6
+   ov       ok | Healthy phase B rose to 105 % of normal: effectively earthed
+   swing    ok | No power swing: the impedance stayed outside the blinders
+   ctsat    ok | No saturation found
+## r_BC
+   quality  ok | No problem found in the channels
+   stages   ok | One type throughout: BC 150 ms
+   sig      ok | BC signature: all 8 tests fit
+   source   ok | Fault level 1728 MVA (7.6 kA), SIR 0.33, long line
+   dist     ok | Correct: tripped in Z1 at 30 ms, expected 20 ms
+   dir      ok | Forward fault, and the relay agrees
+   delta    ok | The change starts at 0.00 ms, forward fault seen after 1.0 ms
+   peak     ok | 2.31 kA rms, first peak 5.55 kA, X/R 12.6
+   ov       na | Only for earth faults with a healthy phase (this is BC)
+   swing    ok | Fault, not a swing: the blinders were passed in 2 ms
+   ctsat    ok | No saturation found
+## r_BCG
+   quality  ok | No problem found in the channels
+   stages   ok | One type throughout: BCG 149 ms
+   sig      ok | BCG signature: all 9 tests fit
+   source   ok | Fault level 1725 MVA (7.5 kA), SIR 0.34, long line
+   dist     ok | Correct: tripped in Z1 at 30 ms, expected 20 ms
+   dir      ok | Forward fault, and the relay agrees
+   delta    ok | The change starts at 0.00 ms, forward fault seen after 1.0 ms
+   peak     ok | 2.72 kA rms, first peak 6.70 kA, X/R 12.6
+   ov       ok | Healthy phase A rose to 103 % of normal: effectively earthed
+   swing    ok | Fault, not a swing: the blinders were passed in 5 ms
+   ctsat    ok | No saturation found
+## r_BG
+   quality  ok | No problem found in the channels
+   stages   ok | One type throughout: BG 148 ms
+   sig      ok | BG signature: all 7 tests fit
+   source   ok | Fault level 1725 MVA (7.5 kA), SIR 0.25, long line
+   dist     ok | Correct: tripped in Z1 at 30 ms, expected 22 ms
+   dir      ok | Forward fault, and the relay agrees
+   delta    ok | The change starts at 0.00 ms, forward fault seen after 1.0 ms
+   peak     ok | 1.59 kA rms, first peak 3.87 kA, X/R 12.6
+   ov       ok | Healthy phase C rose to 105 % of normal: effectively earthed
+   swing    ok | No power swing: the impedance stayed outside the blinders
+   ctsat    ok | No saturation found
+## r_CA
+   quality  ok | No problem found in the channels
+   stages   ok | One type throughout: CA 150 ms
+   sig      ok | CA signature: all 8 tests fit
+   source   ok | Fault level 1735 MVA (7.6 kA), SIR 0.33, long line
+   dist     ok | Correct: tripped in Z1 at 30 ms, expected 24 ms
+   dir      ok | Forward fault, and the relay agrees
+   delta    ok | The change starts at 0.00 ms, forward fault seen after 1.0 ms
+   peak     ok | 2.31 kA rms, first peak 3.74 kA, X/R 12.6
+   ov       na | Only for earth faults with a healthy phase (this is CA)
+   swing    ok | Fault, not a swing: the blinders were passed in 2 ms
+   ctsat    ok | No saturation found
+## r_CAG
+   quality  ok | No problem found in the channels
+   stages   ok | One type throughout: CAG 150 ms
+   sig      ok | CAG signature: all 9 tests fit
+   source   ok | Fault level 1733 MVA (7.6 kA), SIR 0.33, long line
+   dist     ok | Correct: tripped in Z1 at 30 ms, expected 18 ms
+   dir      ok | Forward fault, and the relay agrees
+   delta    ok | The change starts at 0.00 ms, forward fault seen after 1.0 ms
+   peak     ok | 2.72 kA rms, first peak 5.79 kA, X/R 12.6
+   ov       ok | Healthy phase B rose to 103 % of normal: effectively earthed
+   swing    ok | Fault, not a swing: the blinders were passed in 5 ms
+   ctsat    ok | No saturation found
+## r_CG
+   quality  ok | No problem found in the channels
+   stages   ok | One type throughout: CG 150 ms
+   sig      ok | CG signature: all 7 tests fit
+   source   ok | Fault level 1733 MVA (7.6 kA), SIR 0.25, long line
+   dist     ok | Correct: tripped in Z1 at 30 ms, expected 19 ms
+   dir      ok | Forward fault, and the relay agrees
+   delta    ok | The change starts at 0.00 ms, forward fault seen after 1.0 ms
+   peak     ok | 1.59 kA rms, first peak 3.29 kA, X/R 12.6
+   ov       ok | Healthy phase A rose to 105 % of normal: effectively earthed
+   swing    ok | No power swing: the impedance stayed outside the blinders
+   ctsat    ok | No saturation found
+## sir
+   quality  ok | No problem found in the channels
+   stages   ok | One type throughout: BG 150 ms
+   sig      ok | BG signature: all 7 tests fit
+   source   ok | Fault level 287 MVA (1.3 kA), SIR 1.07, medium line
+   dist     warn | No trip signal, but Z1 was due at 26 ms
+   dir      ok | Forward fault
+   delta    ok | The change starts at 0.00 ms, forward fault seen after 1.0 ms
+   peak     ok | 884 A rms, first peak 2.06 kA, X/R 12.6
+   ov       ok | Healthy phase A rose to 104 % of normal: effectively earthed
+   swing    ok | No power swing: the impedance stayed outside the blinders
+   ctsat    ok | No saturation found
+## sw_end
+   quality  ok | No problem found in the channels
+   stages   na | A power swing, not a fault (see Power swing)
+   sig      na | A power swing, not a fault (see Power swing)
+   source   na | A power swing, not a fault (see Power swing)
+   dist     na | A power swing, not a fault (see Power swing)
+   dir      na | A power swing, not a fault (see Power swing)
+   delta    na | A power swing, not a fault (see Power swing)
+   peak     na | A power swing, not a fault (see Power swing)
+   ov       na | A power swing, not a fault (see Power swing)
+   swing    warn | Power swing, still going on when the record ends: the angle reached about 106°
+   ctsat    na | A power swing, not a fault (see Power swing)
+## sw_fault
+   quality  ok | No problem found in the channels
+   stages   ok | One type throughout: ABC 150 ms
+   sig      ok | ABC signature: all 5 tests fit
+   source   ok | Fault level 1734 MVA (7.6 kA), SIR 0.33, long line
+   dist     warn | No trip signal, but Z1 was due at 920 ms
+   dir      ok | Forward fault
+   delta    ok | The change starts at 900.00 ms, forward fault seen after 1.0 ms
+   peak     ok | 3.99 kA rms, first peak 5.64 kA, too little DC offset for the X/R
+   ov       na | Only for earth faults with a healthy phase (this is ABC)
+   swing    ok | Fault, not a swing: the blinders were passed in 2 ms
+   ctsat    ok | No saturation found
+## sw_load
+   quality  ok | No problem found in the channels
+   stages   na | No fault found in the currents
+   sig      na | No fault found in the currents
+   source   na | No fault found in the currents
+   dist     ok | No fault and no trip
+   dir      na | No fault found in the currents
+   delta    na | No fault found in the currents
+   peak     na | No fault found in the currents
+   ov       na | No fault found in the currents
+   swing    info | Power swing seen in V and I, outside the blinders: I1 swings by 40 % and V1 falls as I1 rises, about 1.00 Hz
+   ctsat    na | No fault found in the currents
+## sw_slip
+   quality  ok | No problem found in the channels
+   stages   na | A power swing, not a fault (see Power swing)
+   sig      na | A power swing, not a fault (see Power swing)
+   source   na | A power swing, not a fault (see Power swing)
+   dist     na | A power swing, not a fault (see Power swing)
+   dir      na | A power swing, not a fault (see Power swing)
+   delta    na | A power swing, not a fault (see Power swing)
+   peak     na | A power swing, not a fault (see Power swing)
+   ov       na | A power swing, not a fault (see Power swing)
+   swing    bad | Out of step: 2 pole slips, slip about 0.96 Hz. The relay tripped on the swing
+   ctsat    na | A power swing, not a fault (see Power swing)
+## sw_stable
+   quality  ok | No problem found in the channels
+   stages   na | A power swing, not a fault (see Power swing)
+   sig      na | A power swing, not a fault (see Power swing)
+   source   na | A power swing, not a fault (see Power swing)
+   dist     na | A power swing, not a fault (see Power swing)
+   dir      na | A power swing, not a fault (see Power swing)
+   delta    na | A power swing, not a fault (see Power swing)
+   peak     na | A power swing, not a fault (see Power swing)
+   ov       na | A power swing, not a fault (see Power swing)
+   swing    warn | Stable power swing: the angle reached about 127°
+   ctsat    na | A power swing, not a fault (see Power swing)
+## unw
+   quality  ok | No problem found in the channels
+   stages   ok | One type throughout: AG 147 ms
+   sig      ok | AG signature: all 6 tests fit
+   source   ok | Fault level 1737 MVA (7.6 kA), SIR 0.25, long line
+   dist     bad | Tripped at 100 ms with no zone entered: unwanted trip, or another protection
+   dir      ok | Forward fault, and the relay agrees
+   delta    ok | The change starts at 0.00 ms, forward fault seen after 1.0 ms
+   peak     ok | 461 A rms, first peak 886 A, X/R 12.6
+   ov       ok | Healthy phase B rose to 100 % of normal: effectively earthed
+   swing    ok | No power swing: the impedance stayed outside the blinders
+   ctsat    ok | No saturation found
+## v_AB
+   quality  ok | No problem found in the channels
+   stages   ok | One type throughout: AB 150 ms
+   sig      ok | AB signature: all 8 tests fit
+   source   info | Reverse fault: the record gives the impedance ahead of the relay, not the source
+   dist     ok | No trip, correct: Z4 was entered, and the fault was cleared before its time ran out
+   dir      info | Reverse fault, and the relay agrees
+   delta    info | The change starts at 0.00 ms, reverse fault seen after 1.0 ms
+   peak     ok | 1.53 kA rms, first peak 2.97 kA, X/R 12.6
+   ov       na | Only for earth faults with a healthy phase (this is AB)
+   swing    ok | No power swing: the impedance stayed outside the blinders
+   ctsat    ok | No saturation found
+## v_ABC
+   quality  ok | No problem found in the channels
+   stages   ok | One type throughout: ABC 150 ms
+   sig      ok | ABC signature: all 5 tests fit
+   source   info | Reverse fault: the record gives the impedance ahead of the relay, not the source
+   dist     ok | No trip, correct: Z4 was entered, and the fault was cleared before its time ran out
+   dir      info | Reverse fault, and the relay agrees
+   delta    info | The change starts at 0.00 ms, reverse fault seen after 1.0 ms
+   peak     ok | 1.63 kA rms, first peak 3.85 kA, X/R 12.6
+   ov       na | Only for earth faults with a healthy phase (this is ABC)
+   swing    ok | Fault, not a swing: the blinders were passed in 1 ms
+   ctsat    ok | No saturation found
+## v_ABG
+   quality  ok | No problem found in the channels
+   stages   ok | One type throughout: ABG 150 ms
+   sig      ok | ABG signature: all 9 tests fit
+   source   info | Reverse fault: the record gives the impedance ahead of the relay, not the source
+   dist     ok | No trip, correct: Z4 was entered, and the fault was cleared before its time ran out
+   dir      info | Reverse fault, and the relay agrees
+   delta    info | The change starts at 0.00 ms, reverse fault seen after 1.0 ms
+   peak     ok | 1.53 kA rms, first peak 3.31 kA, X/R 12.6
+   ov       info | Healthy phase C rose to 120 % of normal: below 140 % for this fault, but the earthing cannot be judged without the source impedances
+   swing    ok | No power swing: the impedance stayed outside the blinders
+   ctsat    ok | No saturation found
+## v_AG
+   quality  ok | No problem found in the channels
+   stages   ok | One type throughout: AG 150 ms
+   sig      ok | AG signature: all 7 tests fit
+   source   info | Reverse fault: the record gives the impedance ahead of the relay, not the source
+   dist     ok | No trip, correct: Z4 was entered, and the fault was cleared before its time ran out
+   dir      info | Reverse fault, and the relay agrees
+   delta    info | The change starts at 0.00 ms, reverse fault seen after 1.0 ms
+   peak     ok | 1.09 kA rms, first peak 1.63 kA, too little DC offset for the X/R
+   ov       info | Healthy phase B rose to 115 % of normal: below 140 % for this fault, but the earthing cannot be judged without the source impedances
+   swing    ok | No power swing: the impedance stayed outside the blinders
+   ctsat    ok | No saturation found
+## v_BC
+   quality  ok | No problem found in the channels
+   stages   ok | One type throughout: BC 149 ms
+   sig      ok | BC signature: all 8 tests fit
+   source   info | Reverse fault: the record gives the impedance ahead of the relay, not the source
+   dist     ok | No trip, correct: Z4 was entered, and the fault was cleared before its time ran out
+   dir      info | Reverse fault, and the relay agrees
+   delta    info | The change starts at 0.00 ms, reverse fault seen after 1.0 ms
+   peak     ok | 1.53 kA rms, first peak 3.70 kA, X/R 12.6
+   ov       na | Only for earth faults with a healthy phase (this is BC)
+   swing    ok | No power swing: the impedance stayed outside the blinders
+   ctsat    ok | No saturation found
+## v_BCG
+   quality  ok | No problem found in the channels
+   stages   ok | One type throughout: BCG 150 ms
+   sig      ok | BCG signature: all 9 tests fit
+   source   info | Reverse fault: the record gives the impedance ahead of the relay, not the source
+   dist     ok | No trip, correct: Z4 was entered, and the fault was cleared before its time ran out
+   dir      info | Reverse fault, and the relay agrees
+   delta    info | The change starts at 0.00 ms, reverse fault seen after 1.0 ms
+   peak     ok | 1.53 kA rms, first peak 3.70 kA, X/R 12.6
+   ov       info | Healthy phase A rose to 120 % of normal: below 140 % for this fault, but the earthing cannot be judged without the source impedances
+   swing    ok | No power swing: the impedance stayed outside the blinders
+   ctsat    ok | No saturation found
+## v_BG
+   quality  ok | No problem found in the channels
+   stages   ok | One type throughout: BG 147 ms
+   sig      ok | BG signature: all 7 tests fit
+   source   info | Reverse fault: the record gives the impedance ahead of the relay, not the source
+   dist     ok | No trip, correct: Z4 was entered, and the fault was cleared before its time ran out
+   dir      info | Reverse fault, and the relay agrees
+   delta    info | The change starts at 0.00 ms, reverse fault seen after 1.0 ms
+   peak     ok | 1.09 kA rms, first peak 2.56 kA, X/R 12.5
+   ov       info | Healthy phase C rose to 116 % of normal: below 140 % for this fault, but the earthing cannot be judged without the source impedances
+   swing    ok | No power swing: the impedance stayed outside the blinders
+   ctsat    ok | No saturation found
+## v_CA
+   quality  ok | No problem found in the channels
+   stages   ok | One type throughout: CA 150 ms
+   sig      ok | CA signature: all 8 tests fit
+   source   info | Reverse fault: the record gives the impedance ahead of the relay, not the source
+   dist     ok | No trip, correct: Z4 was entered, and the fault was cleared before its time ran out
+   dir      info | Reverse fault, and the relay agrees
+   delta    info | The change starts at 0.00 ms, reverse fault seen after 1.0 ms
+   peak     ok | 1.53 kA rms, first peak 2.87 kA, X/R 12.6
+   ov       na | Only for earth faults with a healthy phase (this is CA)
+   swing    ok | No power swing: the impedance stayed outside the blinders
+   ctsat    ok | No saturation found
+## v_CAG
+   quality  ok | No problem found in the channels
+   stages   ok | One type throughout: CAG 150 ms
+   sig      ok | CAG signature: all 9 tests fit
+   source   info | Reverse fault: the record gives the impedance ahead of the relay, not the source
+   dist     ok | No trip, correct: Z4 was entered, and the fault was cleared before its time ran out
+   dir      info | Reverse fault, and the relay agrees
+   delta    info | The change starts at 0.00 ms, reverse fault seen after 1.0 ms
+   peak     ok | 1.53 kA rms, first peak 3.08 kA, X/R 12.6
+   ov       info | Healthy phase B rose to 120 % of normal: below 140 % for this fault, but the earthing cannot be judged without the source impedances
+   swing    ok | No power swing: the impedance stayed outside the blinders
+   ctsat    ok | No saturation found
+## v_CG
+   quality  ok | No problem found in the channels
+   stages   ok | One type throughout: CG 150 ms
+   sig      ok | CG signature: all 7 tests fit
+   source   info | Reverse fault: the record gives the impedance ahead of the relay, not the source
+   dist     ok | No trip, correct: Z4 was entered, and the fault was cleared before its time ran out
+   dir      info | Reverse fault, and the relay agrees
+   delta    info | The change starts at 0.00 ms, reverse fault seen after 1.0 ms
+   peak     ok | 1.09 kA rms, first peak 2.55 kA, X/R 12.6
+   ov       info | Healthy phase A rose to 115 % of normal: below 140 % for this fault, but the earthing cannot be judged without the source impedances
+   swing    ok | No power swing: the impedance stayed outside the blinders
+   ctsat    ok | No saturation found
+## weakearth
+   quality  ok | No problem found in the channels
+   stages   ok | One type throughout: AG 150 ms
+   sig      ok | AG signature: all 7 tests fit
+   source   ok | Fault level 1733 MVA (7.6 kA), SIR 0.69, medium line
+   dist     warn | No trip signal, but Z1 was due at 19 ms
+   dir      ok | Forward fault
+   delta    ok | The change starts at 0.00 ms, forward fault seen after 1.0 ms
+   peak     ok | 2.38 kA rms, first peak 3.50 kA, too little DC offset for the X/R
+   ov       bad | Healthy phase B rose to 142 % of normal: not effectively earthed
+   swing    ok | No power swing: the impedance stayed outside the blinders
+   ctsat    ok | No saturation found
+## z2ok
+   quality  ok | No problem found in the channels
+   stages   ok | One type throughout: AG 450 ms
+   sig      ok | AG signature: all 7 tests fit
+   source   ok | Fault level 1734 MVA (7.6 kA), SIR 0.25, long line
+   dist     ok | Correct: tripped in Z2 at 430 ms, expected 425 ms
+   dir      ok | Forward fault, and the relay agrees
+   delta    ok | The change starts at 0.00 ms, forward fault seen after 1.0 ms
+   peak     ok | 1.31 kA rms, first peak 1.89 kA, too little DC offset for the X/R
+   ov       ok | Healthy phase C rose to 102 % of normal: effectively earthed
+   swing    ok | No power swing: the impedance stayed outside the blinders
+   ctsat    ok | No saturation found
+errs []
