@@ -72,7 +72,7 @@ The menu bar holds every toolbar action in words, with the same icons. View → 
 - **Report:** HTML event report, print, copy the headsup.
 - **Help:** user guide, calculations, About.
 
-**T1 / T2 / ΔT** in the top bar show the cursor times. Type a time and press Enter to move a cursor there.
+**T1 / T2 / ΔT** in the top bar show the cursor times in ms with one decimal. Type a time in ms and press Enter to move a cursor there.
 
 ### 5. Charts, cursors and value tables
 
