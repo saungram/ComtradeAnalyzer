@@ -142,6 +142,64 @@ def rec_two_windings():
     return d + blank(n, 3)
 
 
+# ---- records with both sides: 132/33 kV, 50 MVA (rated 218.7 A and 874.8 A)
+KV_H, KV_L = 132e3, 33e3
+
+
+def names(prefix, unit, pri, sec, suffix=''):
+    return [(f"{prefix}{unit_letter(unit)}{p}{suffix}", p, unit, pri, sec) for p in 'ABC']
+
+
+def unit_letter(unit):
+    return 'V' if unit == 'V' else 'I'
+
+
+def rec_two_sides(clock=11, fault=None, facing=True, swap_lv=False, load_amps=150.0, angle=-0.3, lv_scale=1.0,
+                  lv_shift=0.0, t0=0.1, t1=0.2):
+    """HV and LV voltages and currents. clock: LV lags HV by 30 deg x clock (for a balanced system).
+    fault: None, 'through' (3-phase fault on the 33 kV network) or 'internal' (3-phase fault fed from the HV side only).
+    facing: both CTs point into the transformer. lv_scale and lv_shift break the relation between the sides on purpose."""
+    n = int(0.4 * FS)
+    d = blank(n, 12)
+    ratio = KV_H / KV_L * lv_scale
+    for k in range(n):
+        t = k * DT
+        on = fault is not None and t0 <= t < t1
+        for p in range(3):
+            q = {0: 0, 1: 2, 2: 1}[p] if swap_lv else p
+            a, al = ang(t, p), ang(t, q) - math.radians(30 * clock)
+            vh, vl = (1.0, 1.0) if not on else ((0.8, 0.1) if fault == 'through' else (0.3, 0.3))
+            d[p][k] = vh * KV_H / math.sqrt(3) * math.sqrt(2) * math.sin(a)
+            d[3 + p][k] = vl * KV_L / math.sqrt(3) * math.sqrt(2) * math.sin(al)
+            ih = load_amps * math.sqrt(2) * math.sin(a + angle)
+            il = ratio * load_amps * math.sqrt(2) * math.sin(al + angle + lv_shift)
+            if on:
+                amps = 1500.0 if fault == 'through' else 6000.0
+                ih = amps * math.sqrt(2) * math.sin(a - 1.4)
+                il = ratio * amps * math.sqrt(2) * math.sin(al - 1.4) if fault == 'through' else 0.0
+            d[6 + p][k] = ih
+            d[9 + p][k] = -il if facing else il
+    return d
+
+
+def two_side_records(out):
+    vh, vl = names('BUS1 ', 'V', 132000, 110), names('BUS2 ', 'V', 33000, 110)
+    ih, il = names('BAY1 ', 'A', 400, 1), names('BAY2 ', 'A', 1000, 1)
+    named = names('HV ', 'V', 132000, 110) + names('LV ', 'V', 33000, 110) + names('HV ', 'A', 400, 1) + names('LV ', 'A', 1000, 1)
+
+    def mix(d, order):
+        return [d[i * 3 + p] for i in order for p in range(3)]
+    write(out, 'two_sides_through_fault', named, rec_two_sides(11, 'through'))
+    write(out, 'two_sides_internal_fault', named, rec_two_sides(1, 'internal'))
+    # no hint in the names, and the LV groups come first
+    write(out, 'two_sides_unnamed', vl + vh + il + ih, mix(rec_two_sides(11, 'through', facing=False), (1, 0, 3, 2)))
+    # only the 33 kV voltage, no hint in the names
+    write(out, 'two_sides_one_vt', vl + il + ih, mix(rec_two_sides(11, 'through'), (1, 3, 2)))
+    write(out, 'two_sides_lv_phases_swapped', named, rec_two_sides(0, None, swap_lv=True))
+    # two feeders at two voltage levels: not a transformer
+    write(out, 'two_feeders_not_transformer', vh + vl + ih + il, rec_two_sides(0, 'internal', facing=False, lv_scale=0.5, lv_shift=0.5))
+
+
 def main(out):
     os.makedirs(out, exist_ok=True)
     write(out, 'inrush', VCH + HV, rec_inrush(0.35))
@@ -153,6 +211,7 @@ def main(out):
     write(out, 'fault_ct_saturation', VCH + HV, rec_fault(dc=True, saturate=True, t1=0.3, amps=8000.0))
     write(out, 'load', VCH + HV, rec_load())
     write(out, 'inrush_hv_lv', VCH + HV + LV, rec_two_windings())
+    two_side_records(out)
     print('records written to', out)
 
 

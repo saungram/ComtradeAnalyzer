@@ -2,6 +2,20 @@
 
 All notable changes to Comtrade Analyzer. Versions follow `MAJOR.MINOR.PATCH`: a new minor number for new features, a new patch number for fixes only.
 
+## [1.69.0] - 2026-12-27
+
+### Added
+- **Transformer Channels** (RKS, Transformer Analysis window): in Fault Analysis, the voltage and current group, rated kV, MVA and vector group of the HV, LV and TV side. Every choice is automatic until it is set by hand. Each current is judged with the voltage of its own side, and the results are named by side. With the MVA, fault currents are also given in multiples of the rated current.
+- **Channel Check**: the load before the event against the ratings and vector group (voltage level, phase order, phase shift, current ratio). A misfit is also shown in the headsup.
+- **Transformer records are recognised in more cases**: winding numbers and bay names, transformer signals among the digital names, equal power at two voltage levels, the current ratio and 30° type shift of a transformer, and an inrush current without a voltage dip. The headsup says what the record type was found from and has a button to change it.
+- `examples/transformer`: six records with both sides, one of them two feeders that must not be taken for a transformer.
+
+### Fixed
+- A record type set by hand stayed for the records opened after it, so a transformer record could be assessed as a line. It is now found again for every new record.
+- Transformer record: a side whose current only falls (LV during a fault inside the transformer) was reported as carrying fault current.
+- The event report of a transformer record held line fault results; it now holds the transformer results.
+- Transformer Checks: the setting names were cut off behind their boxes.
+
 ## [1.68.0] - 2026-12-27
 
 ### Added

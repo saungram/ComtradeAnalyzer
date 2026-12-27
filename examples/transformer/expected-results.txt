@@ -26,4 +26,34 @@
 ## sympathetic   (record type guessed: xfmr)
    group Current   [2nd 42 % 5th 10 % | 2nd 55 % 5th 24 % | 2nd 56 % 5th 26 %]
       Inrush: 2nd harmonic 56 % on phase C, current halves in 0.39 s
+## two_feeders_not_transformer   (record type guessed: line)
+   group Current   [2nd 0 % 5th 0 % | 2nd 0 % 5th 0 % | 2nd 0 % 5th 0 %]
+      Fault current from 0.0 ms, cleared after 100 ms; 2nd harmonic stays below 15 %
+   group Current 1   [2nd 0 % 5th 0 % | 2nd 0 % 5th 0 % | 2nd 0 % 5th 0 %]
+      No fault current on this side: from 0.0 ms its current does not rise above the load
+## two_sides_internal_fault   (record type guessed: xfmr)
+   group Current   [2nd 0 % 5th 0 % | 2nd 0 % 5th 0 % | 2nd 0 % 5th 0 %]
+      Fault current from 0.0 ms, cleared after 100 ms; 2nd harmonic stays below 15 %
+   group Current 1   [2nd 0 % 5th 0 % | 2nd 0 % 5th 0 % | 2nd 0 % 5th 0 %]
+      No fault current on this side: from 0.0 ms its current does not rise above the load
+## two_sides_lv_phases_swapped   (record type guessed: xfmr)
+   group Current   [2nd 0 % 5th 0 % | 2nd 0 % 5th 0 % | 2nd 0 % 5th 0 %]
+      No inrush, over-excitation or fault found
+   group Current 1   [2nd 0 % 5th 0 % | 2nd 0 % 5th 0 % | 2nd 0 % 5th 0 %]
+      No inrush, over-excitation or fault found
+## two_sides_one_vt   (record type guessed: xfmr)
+   group Current 1   [2nd 0 % 5th 0 % | 2nd 0 % 5th 0 % | 2nd 0 % 5th 0 %]
+      Fault current from 0.0 ms, cleared after 100 ms; 2nd harmonic stays below 15 %
+   group Current   [2nd 1 % 5th 0 % | 2nd 0 % 5th 0 % | 2nd 0 % 5th 0 %]
+      Fault current from 0.0 ms, cleared after 100 ms; 2nd harmonic stays below 15 %
+## two_sides_through_fault   (record type guessed: xfmr)
+   group Current   [2nd 0 % 5th 0 % | 2nd 0 % 5th 0 % | 2nd 0 % 5th 0 %]
+      Fault current from 0.0 ms, cleared after 100 ms; 2nd harmonic stays below 15 %
+   group Current 1   [2nd 1 % 5th 0 % | 2nd 0 % 5th 0 % | 2nd 0 % 5th 0 %]
+      Fault current from 0.0 ms, cleared after 100 ms; 2nd harmonic stays below 15 %
+## two_sides_unnamed   (record type guessed: xfmr)
+   group Current 1   [2nd 0 % 5th 0 % | 2nd 0 % 5th 0 % | 2nd 0 % 5th 0 %]
+      Fault current from 0.0 ms, cleared after 100 ms; 2nd harmonic stays below 15 %
+   group Current   [2nd 1 % 5th 0 % | 2nd 0 % 5th 0 % | 2nd 0 % 5th 0 %]
+      Fault current from 0.0 ms, cleared after 100 ms; 2nd harmonic stays below 15 %
 

@@ -267,7 +267,13 @@ The practice records: 38.75 km from one end, 40.00 km with both. The true distan
 
 ### 12. Transformer Analysis
 
-Set **Record type → Transformer** at the top of Fault Analysis (it is guessed when the record opens). The Fault Location section is replaced by a **Transformer Analysis** section:
+The app finds out by itself whether a record is of a transformer: from the channel and signal names, equal power at two voltage levels, the current ratio and phase shift, or an inrush current. The headsup then gives no line fault type or distance and says what the record type was found from. Change it with **Record type** at the top of Fault Analysis, or with the button on the headsup.
+
+**Transformer Channels** (Fault Analysis) assigns the voltage and current group of the HV, LV and TV side, with rated kV, MVA and vector group. Every list is automatic until you choose. The **Channel Check** compares the load before the event with the ratings and vector group, and points out a wrong group, swapped phases or a wrong vector group. It is not a differential calculation.
+
+![The Transformer Channels panel with the channel check](docs/manual/transformer-channels.webp)
+
+On a transformer record the Fault Location section is replaced by a **Transformer Analysis** section:
 
 - **Harmonic trend:** 2nd, 5th harmonic and DC offset of each phase over the whole record, with the level lines.
 - **Inrush:** 2nd harmonic above its level (default 15 %) for 3 cycles, with energisation or no voltage dip.
