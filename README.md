@@ -73,8 +73,11 @@ The numbers in the picture above:
 
 #### Station records with several bays (DFDR)
 
-A fault recorder of a whole station writes all its bays into one record. The app finds the bays from the channel names and shows one bay at a time, with every function of a relay record. A record with one bay opens as always.
+A fault recorder of a whole station writes all its bays into one record. The app finds the bays from the channel names and opens with the Station Overview. A click on a bay shows that bay alone, with every function of a relay record. A record with one bay opens as always.
 
+<img src="docs/manual/station-overview.webp" alt="The Station Overview: a table of all bays, the current and voltage of each bay, and the events" width="760">
+
+- **Station Overview:** what happened at each bay, current before and highest, highest 3I0, direction of the fault current, lowest voltage, trip and breaker times, the currents and voltages of all bays on one time axis, and the events of all bays. The direction takes the CTs as pointing into the bay.
 - **Bay bar:** click a bay to see it. Red dot: a trip or breaker signal of the bay worked, or its current rose far above the load. Orange dot: the bay saw the disturbance. Dashed: no current in the whole record. **Whole Record** shows every channel.
 - **Voltage:** a bay without its own PT takes the bus voltage of the same level. **Please Check** stands beside it when more than one would fit; any other PT can be chosen.
 - **Merge Two CTs…:** for a bay between two breakers, added or subtracted.

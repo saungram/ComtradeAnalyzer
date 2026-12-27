@@ -161,24 +161,27 @@ const STN_CORE = (() => {
         for (let i = 0; i < nD; i++) dg.push({ name: ((L[2 + nA + i] || '').split(',')[1] || '').trim() });
         const at = 2 + nA + nD, lf = parseFloat(L[at]), nr = Math.max(parseInt(L[at + 1]) || 0, 1), rate = parseFloat((L[at + 2] || '').split(',')[0]) || 0, ft = (L[at + 2 + nr + 2] || '').trim().toUpperCase();
         const h = L[0].split(','), dev = h.length > 2 ? h[h.length - 2] : h[1] || '';
-        return { L, nA, nD, an, dg, lf: lf > 0 && lf < 1000 ? lf : 50, rate: (parseInt(L[at + 1]) || 0) <= 1 ? rate : 0, ft: ['ASCII', 'BINARY', 'BINARY32', 'FLOAT32'].includes(ft) ? ft : L.some(l => l.toUpperCase() === 'BINARY') ? 'BINARY' : 'ASCII', station: h[0].trim(), device: dev.trim() };
+        const rates = []; for (let k = 0; k < nr; k++) { const p = (L[at + 2 + k] || '').split(','); rates.push([parseFloat(p[0]) || 0, parseInt(p[1]) || 0]); }
+        return { L, nA, nD, an, dg, rates, mult: parseFloat(L[at + 2 + nr + 3]) || 1, lf: lf > 0 && lf < 1000 ? lf : 50, rate: (parseInt(L[at + 1]) || 0) <= 1 ? rate : 0, ft: ['ASCII', 'BINARY', 'BINARY32', 'FLOAT32'].includes(ft) ? ft : L.some(l => l.toUpperCase() === 'BINARY') ? 'BINARY' : 'ASCII', station: h[0].trim(), device: dev.trim() };
     }
     const rowBytes = (c) => 8 + c.nA * (c.ft === 'BINARY' ? 2 : 4) + 2 * Math.ceil(c.nD / 16);
     const textRows = (dat) => new TextDecoder('utf-8').decode(dat).split('\n').filter(l => l.trim().length > 0);
     // all analog samples as typed columns (values in A, V ... as recorded, primary or secondary); digital change points on demand
     function readColumns(c, dat) {
-        const nA = c.nA; let n, col, bit, span;
+        const nA = c.nA; let n, col, bit, span, stamp;
         if (c.ft === 'ASCII') {
             const R = textRows(dat).map(l => l.split(',')).filter(p => p.length >= nA + 2); n = R.length;
-            col = c.an.map((a, i) => { const o = new Float32Array(n); for (let k = 0; k < n; k++) o[k] = parseFloat(R[k][2 + i]) * a.a + a.b; return o; }); bit = (d, k) => parseInt(R[k][2 + nA + d]) || 0; span = n > 1 ? parseFloat(R[n - 1][1]) - parseFloat(R[0][1]) : 0;
+            col = c.an.map((a, i) => { const o = new Float32Array(n); for (let k = 0; k < n; k++) o[k] = parseFloat(R[k][2 + i]) * a.a + a.b; return o; }); bit = (d, k) => parseInt(R[k][2 + nA + d]) || 0; stamp = (k) => parseFloat(R[k][1]); span = n > 1 ? stamp(n - 1) - stamp(0) : 0;
         } else {
             const dv = new DataView(dat), rb = rowBytes(c), w = c.ft === 'BINARY' ? 2 : 4; n = Math.floor(dv.byteLength / rb);
             col = c.an.map((a, i) => { const o = new Float32Array(n); for (let k = 0, p = 8 + i * w; k < n; k++, p += rb) { const v = c.ft === 'BINARY' ? dv.getInt16(p, true) : c.ft === 'BINARY32' ? dv.getInt32(p, true) : dv.getFloat32(p, true); o[k] = (c.ft === 'BINARY' && v === -32768) || (c.ft === 'BINARY32' && v === -2147483648) ? NaN : v * a.a + a.b; } return o; });
-            const dp = 8 + nA * w; bit = (d, k) => (dv.getUint16(k * rb + dp + 2 * (d >> 4), true) >> (d & 15)) & 1; span = n > 1 ? dv.getUint32((n - 1) * rb + 4, true) - dv.getUint32(4, true) : 0;
+            const dp = 8 + nA * w; bit = (d, k) => (dv.getUint16(k * rb + dp + 2 * (d >> 4), true) >> (d & 15)) & 1; stamp = (k) => dv.getUint32(k * rb + 4, true); span = n > 1 ? stamp(n - 1) - stamp(0) : 0;
         }
         // the digital channels that change in the record: the sample of the first change, or -1 (the last samples are left out, recorders fill them)
         const changed = () => c.dg.map((x, d) => { const v = bit(d, 0); for (let k = 1; k < n - 3; k++) if (bit(d, k) !== v) return k; return -1; });
-        return { n, col, changed, rate: c.rate || (span > 0 ? (n - 1) / span * 1e6 : 0) };
+        // seconds from the first sample
+        const time = (k) => { if (c.rates.some(x => !(x[0] > 0))) return (stamp(k) - stamp(0)) * c.mult / 1e6; let t = 0, from = 0; for (let i = 0; i < c.rates.length; i++) { const [f, e] = c.rates[i]; if (k < e || i === c.rates.length - 1) return t + (k - from) / f; t += (e - from) / f; from = e; } return t; };
+        return { n, col, bit, time, changed, rate: c.rate || (span > 0 ? (n - 1) / span * 1e6 : 0) };
     }
     // a record of its own with the analog channels ai and the digital channels di of the full record, in that order: lines and samples are copied as they are
     function cut(c, dat, ai, di, title) {
@@ -232,15 +235,16 @@ const STN_CORE = (() => {
     const TRIP = /trip|trp/i, NOTRIP = /block|blk|recv|rx\b|fail|coil|superv|health|\btcs\b|circuit/i, CB = /(cb|52|brk|breaker|bkr).*(open|opn|off|clos|cls)|(open|clos).*(cb|breaker|bkr)/i, NOCB = /cmd|command|spring|ready|fail|mcb|not/i;
     // one entry per bay: currents and voltages in primary values, the bay's own trip and breaker signals; and the voltage sets of the record
     function survey(c, k, map, slow) {
-        const N = slow ? 1 : Math.max(4, Math.round((k.rate || 1000) / c.lf)), chg = k.changed(), vsets = [], ang = {};
+        const N = slow ? 1 : Math.max(4, Math.round((k.rate || 1000) / c.lf)), chg = k.changed(), kStart = slow ? -1 : findStart(c, k, map, N), tStart = kStart > 0 ? k.time(kStart) : 0, vsets = [], ang = {};
         const bays = map.bays.map((b, n) => {
-            const o = { load: 0, max: 0, rated: 0, vPre: 0, vMin: 0, iLive: false, trip: [], cb: [], nTrip: 0, nCb: 0, nChg: 0, cores: false, score: 0, change: 0 }, iPh = []; let ratio = 1, dip = 0;
+            const o = { inMax: 0, dir: '', tTrip: null, tCb: null, load: 0, max: 0, rated: 0, vPre: 0, vMin: 0, iLive: false, trip: [], cb: [], nTrip: 0, nCb: 0, nChg: 0, cores: false, score: 0, change: 0 }, iPh = []; let ratio = 1, dip = 0;
             baySets(map, c.an, n).forEach((s, q) => {
                 const a = c.an[s.ix[0]], f = a.ps === 'P' ? 1 : a.pri / a.sec; if (k.n < 2 * N) return; const t = setTrend(k.col, s.ix, N, slow); if (!t.mx.length) return;
                 const m = Math.min(t.mx.length, slow ? 10 : 1), pre = t.mx.slice(0, m).sort((x, y) => x - y)[m >> 1] * f, preMin = t.mn.slice(0, m).sort((x, y) => x - y)[m >> 1] * f, hi = t.mx.reduce((x, y) => y > x ? y : x, 0) * f, lo = t.mn.reduce((x, y) => y < x ? y : x, Infinity) * f;
                 if (s.unit === 'A') {
                     const rated = a.pri > 1 ? a.pri : 0; o.rated = Math.max(o.rated, rated); if (hi > o.max) { o.max = hi; o.load = pre; } if (hi > (rated ? 0.01 * rated : 1)) o.iLive = true;
                     ratio = Math.max(ratio, hi / Math.max(pre, 0.05 * rated, 1e-6)); if (hi > (rated ? 0.02 * rated : 1)) o.change = Math.max(o.change, Math.abs(hi - pre) / Math.max(pre, 0.05 * rated, 1e-6), pre > 0.05 * rated ? (pre - lo) / pre - (pre - preMin) / pre : 0);
+                    if (!slow) { let q2 = 0; const st = Math.max(1, N >> 2); for (let e = N - 1; e < k.n - 4; e += st) { let a2 = 0; for (let j = e - N + 1; j <= e; j++) { const v = k.col[s.ix[0]][j] + k.col[s.ix[1]][j] + k.col[s.ix[2]][j]; a2 += v * v; } if (a2 > q2) q2 = a2; } o.inMax = Math.max(o.inMax, Math.sqrt(q2 / N) * f); }
                     if (!slow) iPh.push(s.ix.map(i => phasor0(k.col[i], N).map(x => x * f)));
                 } else {
                     // the voltage level: from the name, else the nearest usual level to the measured voltage (within 20 %), phase to earth
@@ -250,12 +254,45 @@ const STN_CORE = (() => {
                 }
             });
             if (iPh.length > 1) { const [x, y] = iPh, mg = Math.hypot(...x[0]); o.cores = mg > 0.03 * (o.rated || 1) && x.every((p, j) => Math.hypot(p[0] - y[j][0], p[1] - y[j][1]) < 0.03 * Math.hypot(...p)); o.nCt = iPh.length; }
-            c.dg.forEach((d, i) => { if (map.dg[i].bay !== n) return; const t = TRIP.test(d.name) && !NOTRIP.test(d.name), b = CB.test(d.name) && !NOCB.test(d.name); if (t) o.nTrip++; if (b) o.nCb++; if (chg[i] < 0) return; o.nChg++; if (t) o.trip.push(d.name); else if (b) o.cb.push(d.name); });
+            c.dg.forEach((d, i) => { if (map.dg[i].bay !== n) return; const t = TRIP.test(d.name) && !NOTRIP.test(d.name), b = CB.test(d.name) && !NOCB.test(d.name); if (t) o.nTrip++; if (b) o.nCb++; if (chg[i] < 0) return; o.nChg++; const at = (k.time(chg[i]) - tStart) * 1000; if (t) { o.trip.push(d.name); o.tTrip = o.tTrip === null ? at : Math.min(o.tTrip, at); } else if (b) { o.cb.push(d.name); o.tCb = o.tCb === null ? at : Math.min(o.tCb, at); } });
             o.ratio = +ratio.toPrecision(4); o.dip = +Math.max(0, dip).toPrecision(4);
-            // a fault of this bay: its own trip or breaker signal worked, or its current rose far above the load (more is asked when the trip signals of the bay are recorded and none worked)
-            o.fault = o.trip.length > 0 || (o.cb.length > 0 && o.iLive) || ratio >= (o.nTrip ? 5 : 2); o.disturbed = o.change > 0.1 || o.trip.length + o.cb.length > 0; o.score = (o.trip.length ? 20 : 0) + (o.cb.length && o.iLive ? 5 : 0) + Math.min(ratio - 1, 15) + dip; return o;
+            // a fault of this bay: its own trip or breaker signal worked, or its current rose far above the load (more is asked when the trip signals of the bay are recorded and none worked, and in a slow record, which has no direction)
+            o.fault = o.trip.length > 0 || (o.cb.length > 0 && o.iLive) || ratio >= (o.nTrip || slow ? 5 : 2); o.disturbed = o.change > 0.1 || o.trip.length + o.cb.length > 0; o.score = (o.trip.length ? 20 : 0) + (o.cb.length && o.iLive ? 5 : 0) + Math.min(ratio - 1, 15) + dip; return o;
         });
-        return { bays, vsets };
+        const sv = { bays, vsets, start: kStart }; if (kStart > 0) map.bays.forEach((b, n) => { bays[n].dir = direction(c, k, map, sv, n, N); });
+        // current alone does not make the bay the faulted one when it came out of the bay (it fed the fault) or when the bay only joins two buses
+        bays.forEach((o, n) => { if (o.fault && !o.trip.length && !(o.cb.length && o.iLive) && (o.dir === 'reverse' || /Coupler|Section/.test(map.bays[n].type))) o.fault = false; });
+        return sv;
+    }
+    // the sample where the disturbance starts: the first change against the cycle before, in the voltages (else in the currents); -1: none found
+    function findStart(c, k, map, N) {
+        const first = (u) => {
+            let best = -1; map.bays.forEach((b, n) => baySets(map, c.an, n).forEach(s => { if (s.unit !== u) return; s.ix.forEach(i => {
+                const x = k.col[i], a = c.an[i]; let pk = 0; for (let j = 0; j < N && j < k.n; j++) pk = Math.max(pk, Math.abs(x[j]));
+                const df = []; for (let j = N; j < 2 * N && j < k.n; j++) df.push(Math.abs(x[j] - x[j - N])); const noise = df.sort((p, q) => p - q)[Math.floor(df.length * 0.9)] || 0;   // not the largest: the first samples of a record can be wrong
+                const rated = (a.ps === 'P' ? a.pri : a.sec) * (u === 'V' ? 1 / Math.sqrt(3) : 1); if (u === 'V' ? pk < (rated > 1 ? 0.2 * rated : 1) : !(pk > 0)) return; const thr = u === 'V' ? Math.max(4 * noise, 0.04 * pk) : Math.max(4 * noise, 0.3 * pk, 0.05 * rated);
+                for (let j = 2 * N, run = 0; j < k.n - 3 && (best < 0 || j < best + 3); j++) { run = Math.abs(x[j] - x[j - N]) > thr ? run + 1 : 0; if (run === 3) { best = best < 0 ? j - 2 : Math.min(best, j - 2); break; } }
+            }); })); return best;
+        };
+        const v = first('V'); return v >= 0 ? v : first('A');
+    }
+    // the direction of the fault seen from a bay: the change of the positive-sequence voltage against that of the current. A fault ahead (into
+    // the bay) gives minus the source impedance, a fault behind gives plus the impedance of the bay. CTs count as pointing into the bay.
+    function direction(c, k, map, sv, bay, N) {
+        const I = baySets(map, c.an, bay).filter(s => s.unit === 'A'), v = pickVoltage(sv, map, bay, 'auto').sets[0]; if (!I.length || !v || !v.live || !sv.bays[bay].iLive || /Coupler|Section/.test(map.bays[bay].type) || (I.length > 1 && !sv.bays[bay].cores)) return '';
+        const ka = sv.start - N - 2, kb = ka + 2 * N; if (ka < 0 || kb + N > k.n) return ''; const w = Math.sqrt(3) / 2, mul = (a, b) => [a[0] * b[0] - a[1] * b[1], a[0] * b[1] + a[1] * b[0]], arg = (a) => Math.atan2(a[1], a[0]);
+        const seq = (ix, at, q) => { const p = ix.map(i => phasor0(k.col[i].subarray(at, at + N), N)), b = mul(p[1], [-0.5, q * w]), d = mul(p[2], [-0.5, -q * w]); return [(p[0][0] + b[0] + d[0]) / 3, (p[0][1] + b[1] + d[1]) / 3]; };
+        const q = Math.hypot(...seq(v.ix, ka, 1)) >= Math.hypot(...seq(v.ix, ka, -1)) ? 1 : -1, V0 = seq(v.ix, ka, q), I0 = seq(I[0].ix, ka, q), turn = ka >= N ? arg(mul(V0, seq(v.ix, ka - N, q).map((x, i) => i ? -x : x))) : 0, back = [Math.cos(2 * turn), -Math.sin(2 * turn)];
+        const dV = mul(seq(v.ix, kb, q), back).map((x, i) => x - V0[i]), dI = mul(seq(I[0].ix, kb, q), back).map((x, i) => x - I0[i]), a = c.an[I[0].ix[0]], rated = a.ps === 'P' ? a.pri : a.sec;
+        if (Math.hypot(...dV) < 0.01 * Math.hypot(...V0) || Math.hypot(...dI) < Math.max(rated > 1 ? 0.02 * rated : 0, 0.03 * Math.hypot(...I0))) return '';
+        let g = (arg(dV) - arg(dI)) * 180 / Math.PI; while (g > 180) g -= 360; while (g <= -180) g += 360; return g > 10 && g < 150 ? 'reverse' : g > -170 && g < -30 ? 'forward' : '';
+    }
+    // for the overview: the highest phase current and the lowest phase voltage of each bay over time, and every change of the digital signals
+    function overview(c, k, map, sv, slow) {
+        const N = slow ? 1 : Math.max(4, Math.round((k.rate || 1000) / c.lf)), curves = map.bays.map((b, n) => {
+            const o = { I: null, V: null }, l = baySets(map, c.an, n); ['A', 'V'].forEach(u => { const s = l.find(x => x.unit === u); if (!s || k.n < 2 * N) return; const a = c.an[s.ix[0]], f = a.ps === 'P' ? 1 : a.pri / a.sec, t = setTrend(k.col, s.ix, N, slow), m = u === 'A' ? t.mx : t.mn; o[u === 'A' ? 'I' : 'V'] = m.map((v, i) => [k.time(t.first + i * t.st), v * f]); }); return o; });
+        const ev = []; for (let d = 0; d < c.nD; d++) { let v = k.bit(d, 0), m = 0; for (let j = 1; j < k.n - 3 && m < 200; j++) { const w = k.bit(d, j); if (w !== v) { v = w; m++; const nm = c.dg[d].name; ev.push({ t: k.time(j), d, to: v, key: TRIP.test(nm) && !NOTRIP.test(nm) ? 'trip' : CB.test(nm) && !NOCB.test(nm) ? 'cb' : '' }); } } }
+        ev.sort((a, b) => a.t - b.t || a.d - b.d); return { curves, ev, start: sv.start > 0 ? k.time(sv.start) : null };
     }
     // the voltage of a bay: its own PT, else a bus PT of the same level, else another bay's. want: 'auto', 'own', 'none' or the place in vsets.
     // Result: { sets: [vsets], how, chk: true when the user should check it }
@@ -272,7 +309,7 @@ const STN_CORE = (() => {
         const same = pool.filter(x => x.lv === v.lv).every(x => Math.abs(x.pre - v.pre) < 0.02 * v.pre && (v.ang === null || turn(x.ang, v.ang) < 2));   // coupled buses: the choice makes no difference
         return { sets: [v], how: 'auto', chk: !((lvN || one) && same) };
     }
-    return { survey, pickVoltage, norm, level, core, detect, baySets, readCfg, readColumns, cut, isMeasured, isSlow, setCheck, setTrend, phasor0, guessType, isBusName, tokens };
+    return { survey, overview, pickVoltage, norm, level, core, detect, baySets, readCfg, readColumns, cut, isMeasured, isSlow, setCheck, setTrend, phasor0, guessType, isBusName, tokens };
 })();
 
 // ---- Part 2: the links to the app ----
@@ -281,6 +318,7 @@ const STN = typeof document === 'undefined' ? null : (() => {
     const C = STN_CORE, KEY = 'comtradeAnalyzer.station', MAPS = 'comtradeAnalyzer.channelMaps', OFF = 'comtradeAnalyzer.bayDetection';
     const TYPES = ['Line', 'Transformer', 'Bus Coupler', 'Bus Section', 'Bus', 'Reactor', 'Capacitor', 'Generator', 'Voltage Only', 'Other'], PH = [['0', 'A'], ['1', 'B'], ['2', 'C'], ['N', 'N'], ['', 'Other']];
     let S = null;        // the station record that is open: { full: { cfg, dat, baseName }, c, map, sv, slow, cur (bay, -1 = whole record), want: { bay name: voltage }, piece }
+    let over = false, OV = null, ovCharts = [], ovSet = { rel: false, key: false };   // over: the station overview is shown in place of the bay; OV: its curves and events, worked out when first needed
     let prev = null, offer = null, once = false, switching = false, defaults = null, seen = new Set();
     const $ = (id) => document.getElementById(id), esc = (v) => escapeHtml(v), lsGet = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k) || 'null'); return v === null ? d : v; } catch (e) { return d; } }, lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } };
     const enabled = () => lsGet(OFF, true) !== false, viewKey = (b) => b < 0 ? '*' : S.map.bays[b].name;
@@ -330,10 +368,10 @@ const STN = typeof document === 'undefined' ? null : (() => {
 
     // ---- Opening, refresh, closing ----
     const clearViews = () => { try { Object.keys(sessionStorage).filter(k => k.startsWith(STATE_KEY + '.bay.')).forEach(k => sessionStorage.removeItem(k)); } catch (e) {} };
-    const save = () => { if (!S) return; sessSet(KEY, { savedAt: S.full.savedAt, map: S.map, sv: S.sv, slow: S.slow, cur: S.cur, want: S.want, seen: [...seen] }); };
+    const save = () => { if (!S) return; sessSet(KEY, { savedAt: S.full.savedAt, map: S.map, sv: S.sv, slow: S.slow, cur: S.cur, want: S.want, over, seen: [...seen] }); };
     // a record is about to be opened by the user: a station record is replaced by its first bay here, any other is left as it is
     function opening() {
-        prev = { S, seen, views: {} }; try { Object.keys(sessionStorage).filter(k => k.startsWith(STATE_KEY + '.bay.')).forEach(k => { prev.views[k] = sessionStorage.getItem(k); }); } catch (e) {}
+        prev = { S, seen, over, views: {} }; OV = null; over = false; try { Object.keys(sessionStorage).filter(k => k.startsWith(STATE_KEY + '.bay.')).forEach(k => { prev.views[k] = sessionStorage.getItem(k); }); } catch (e) {}
         if (!defaults) defaults = JSON.stringify(faState);
         S = null; offer = null; seen = new Set(); clearViews(); try { sessionStorage.removeItem(KEY); } catch (e) {}
         const whole = once; once = false; if (whole || !enabled() || recTab === 'R' || recHomeTab || (pendingRecTab && Date.now() - pendingRecTab.at < 6e5) || cfgProblem(filesLoaded.cfg.split('\n').map(l => l.trim()))) return;
@@ -341,18 +379,20 @@ const STN = typeof document === 'undefined' ? null : (() => {
         if (T.level === 'offer') { offer = T; return; }
         start(T);
     }
-    function start(T, bay) { S = T; S.cur = bay ?? worst(); seen.add(viewKey(S.cur)); filesLoaded = cutBay(S.cur); presetType(); }
-    function rollback() { if (!prev) return; S = prev.S; seen = prev.seen; offer = null; clearViews(); try { Object.entries(prev.views).forEach(([k, v]) => sessionStorage.setItem(k, v)); } catch (e) {} save(); prev = null; }
+    function start(T, bay) { S = T; over = true; S.cur = bay ?? worst(); seen.add(viewKey(S.cur)); filesLoaded = cutBay(S.cur); presetType(); }
+    function rollback() { if (!prev) return; S = prev.S; seen = prev.seen; over = prev.over; OV = null; offer = null; clearViews(); try { Object.entries(prev.views).forEach(([k, v]) => sessionStorage.setItem(k, v)); } catch (e) {} save(); prev = null; }
     // a bay opened for the first time starts with the settings of a new record, and with the record type of its kind
     function presetType() { const t = S.cur < 0 ? '' : S.map.bays[S.cur].type; faState.recType = t === 'Transformer' ? 'xfmr' : t === 'Line' ? 'line' : 'auto'; }
     function restore(record) {
         const o = sessGet(KEY, null); if (!o || !o.map || o.savedAt !== record.savedAt) return null; const c = C.readCfg(record.cfg); if (!c || c.nA !== o.map.ch.length) return null;
         if (!defaults) defaults = JSON.stringify(faState);
-        S = { full: { cfg: record.cfg, dat: record.dat, baseName: record.baseName || 'analyzer_export', savedAt: record.savedAt }, c, map: o.map, sv: o.sv, slow: o.slow, cur: o.cur, want: o.want || {} }; seen = new Set(o.seen || []); return cutBay(S.cur);
+        S = { full: { cfg: record.cfg, dat: record.dat, baseName: record.baseName || 'analyzer_export', savedAt: record.savedAt }, c, map: o.map, sv: o.sv, slow: o.slow, cur: o.cur, want: o.want || {} }; seen = new Set(o.seen || []); over = !!o.over; OV = null;
+        if (S.sv.start === undefined) S.sv = C.survey(c, C.readColumns(c, record.dat), S.map, S.slow);   // kept by an earlier build
+        return cutBay(S.cur);
     }
     // show another bay (or the whole record, -1): the cursors, the zoom, the settings of the toolbar and the canvases that are on stay as they are
     function show(b, fresh) {
-        if (!S || (b === S.cur && !fresh)) return; const from = S.cur, was = filesLoaded, back = getWorkspaceState(), carry = recCarry(), on = [...document.querySelectorAll('#analysisZone > *')].map(r => r.id).filter(id => id && SECTION_NAMES[id] && !viewRemoved.has(id)), card = !!$('faultSummary');
+        if (!S) return; if (!fresh && over) { over = false; document.body.classList.remove('stn-over'); if (b === S.cur) { save(); paint(); charts.forEach(c => c.resize()); window.scrollTo(0, 0); return; } } if (b === S.cur && !fresh) return; const from = S.cur, was = filesLoaded, back = getWorkspaceState(), carry = recCarry(), on = [...document.querySelectorAll('#analysisZone > *')].map(r => r.id).filter(id => id && SECTION_NAMES[id] && !viewRemoved.has(id)), card = !!$('faultSummary');
         const line = {}; FA_PARAMS.concat(FA_SRC, ['units', 'lpNote', 'vn']).forEach(k => { line[k] = faState[k]; });
         if (!fresh) saveViewState(); else try { sessionStorage.removeItem(recStateKey('L')); } catch (e) {}
         const trig = cfgData.triggerTimeStr !== cfgData.trigCfgStr ? { triggerTimeStr: cfgData.triggerTimeStr, startTimeSec: cfgData.startTimeSec } : null;
@@ -376,7 +416,7 @@ const STN = typeof document === 'undefined' ? null : (() => {
     // a changed Channel Map, or a record split for the first time: everything is worked out again
     function applyMap(T, map, name) {
         const N = analyse(T.full, map); if (!N) return; N.want = T.want || {}; const names = new Set(map.bays.map(b => b.name)); Object.keys(N.want).forEach(k => { if (!names.has(k)) delete N.want[k]; });
-        clearViews(); seen = new Set(); offer = null; const was = !!S; S = N; let b = map.bays.findIndex(x => x.name === name); if (b < 0) b = worst();
+        clearViews(); seen = new Set(); offer = null; const was = !!S; S = N; OV = null; if (!was) over = true; let b = map.bays.findIndex(x => x.name === name); if (b < 0) b = worst();
         if (!was) { try { sessionStorage.removeItem(recStateKey('L')); } catch (e) {} } S.cur = -2; show(b, true); if (!was) persistRecord();
     }
 
@@ -420,24 +460,78 @@ const STN = typeof document === 'undefined' ? null : (() => {
     // ---- The bay bar ----
     const BTN = (id, text, tip) => `<button type="button" class="btn-default btn-small" data-s="${id}" title="${esc(tip)}">${text}</button>`;
     function paint() {
-        let bar = $('stnBar'); if (!S && !offer) { if (bar) { bar.remove(); size(); } return; }
+        let bar = $('stnBar'); overview(); if (!S && !offer) { if (bar) { bar.remove(); size(); } return; }
         if (!bar) { bar = document.createElement('div'); bar.id = 'stnBar'; document.querySelector('.control-panel').after(bar); bar.addEventListener('click', click); bar.addEventListener('change', change); if (window.ResizeObserver) new ResizeObserver(size).observe(bar); }
         if (!S) { const n = offer.map.bays.filter(b => b.hasI).length; bar.innerHTML = `<span class="stn-note">${n > 1 ? `This record may hold ${n} bays.` : 'This record may hold several bays.'} It is shown whole.</span><div class="stn-tools">${BTN('split', 'Open Bay by Bay…', 'Check the bays in the Channel Map, then see one bay at a time')}${BTN('no', 'Keep Whole', 'Leave the record as it is')}</div>`; size(); return; }
-        const cur = S.cur, chip = (b) => { const x = S.map.bays[b], o = S.sv.bays[b], off = idle(b), t = [x.type, o.fault ? 'fault current, trip or breaker signal of this bay' : o.disturbed ? 'saw the disturbance' : 'no disturbance', off ? (x.hasI ? 'no current in the whole record' : 'no voltage in the whole record') : ''].filter(Boolean).join(' · ');
+        const cur = over ? -2 : S.cur, chip = (b) => { const x = S.map.bays[b], o = S.sv.bays[b], off = idle(b), t = [x.type, o.fault ? 'fault current, trip or breaker signal of this bay' : o.disturbed ? 'saw the disturbance' : 'no disturbance', off ? (x.hasI ? 'no current in the whole record' : 'no voltage in the whole record') : ''].filter(Boolean).join(' · ');
             return `<button type="button" class="stn-bay${b === cur ? ' active' : ''}${off ? ' off' : ''}" data-b="${b}" aria-pressed="${b === cur}" title="${esc(x.name + ': ' + t)}">${o.fault ? '<i class="stn-dot red"></i>' : o.disturbed ? '<i class="stn-dot"></i>' : ''}${esc(x.name)}</button>`; };
         let v = ''; if (cur >= 0) {
             const p = volt(cur), w = S.want[S.map.bays[cur].name] ?? 'auto', name = (s) => S.map.bays[s.bay].name + (s.sub ? ' ' + s.sub : ''), own = S.sv.vsets.some(s => s.bay === cur), opt = (val, t) => `<option value="${val}"${String(w) === String(val) ? ' selected' : ''}>${esc(t)}</option>`;
             v = `<label class="stn-volt${p.chk ? ' chk' : ''}" title="${p.chk ? 'Taken from another bay or bus. Please check that this bay was on that bus.' : 'The voltage used with the currents of this bay'}">Voltage <select data-s="volt" aria-label="Voltage of this bay">${opt('auto', 'Automatic: ' + ((() => { const q = w === 'auto' ? p : C.pickVoltage(S.sv, S.map, cur, 'auto'); return q.how === 'own' ? 'Own PT' : q.sets.length ? name(q.sets[0]) : 'None'; })()))}${own ? opt('own', 'Own PT') : ''}${S.sv.vsets.map((s, i) => s.bay !== cur ? opt(i, name(s) + (s.live ? '' : ' (dead)')) : '').join('')}${opt('none', 'No Voltage')}</select>${p.chk ? '<b>Please Check</b>' : ''}</label>`;
         }
         const o = cur >= 0 && S.sv.bays[cur], two = o && o.nCt > 1 && !o.cores && !(virtualSignals || []).some(x => x.type === 'math' && /^[+-]$/.test(x.op)), at = bar.querySelector('.stn-bays'), sx = at ? at.scrollLeft : null;
-        bar.innerHTML = `<div class="stn-bays" role="group" aria-label="Bays of this record">${order().map(chip).join('')}<button type="button" class="stn-bay whole${cur < 0 ? ' active' : ''}" data-b="-1" aria-pressed="${cur < 0}" title="All channels of the record on one page">Whole Record</button></div><div class="stn-tools">${v}${two ? BTN('ctsum', 'Merge Two CTs…', 'This bay has two sets of CTs (two breakers). Join them into the line current, added or subtracted') : ''}${BTN('map', 'Channel Map…', 'See and change which channel belongs to which bay')}${cur >= 0 ? BTN('normal', 'Open as Normal Record', 'Open this bay in a new browser tab as a record of its own, with the L / R tabs for the other end of the line') : ''}</div>`;
+        bar.innerHTML = `<div class="stn-bays" role="group" aria-label="Bays of this record"><button type="button" class="stn-bay whole${over ? ' active' : ''}" data-s="over" aria-pressed="${over}" title="All bays side by side: what each one saw, its trips and its breaker times">Station Overview</button>${order().map(chip).join('')}<button type="button" class="stn-bay whole${cur === -1 ? ' active' : ''}" data-b="-1" aria-pressed="${cur === -1}" title="All channels of the record on one page">Whole Record</button></div><div class="stn-tools">${v}${two ? BTN('ctsum', 'Merge Two CTs…', 'This bay has two sets of CTs (two breakers). Join them into the line current, added or subtracted') : ''}${BTN('map', 'Channel Map…', 'See and change which channel belongs to which bay')}${cur >= 0 ? BTN('normal', 'Open as Normal Record', 'Open this bay in a new browser tab as a record of its own, with the L / R tabs for the other end of the line') : ''}</div>`;
         const box = bar.querySelector('.stn-bays'), a = box.querySelector('.active'); if (sx !== null) box.scrollLeft = sx; if (a && (a.offsetLeft < box.scrollLeft || a.offsetLeft + a.offsetWidth > box.scrollLeft + box.clientWidth)) box.scrollLeft = a.offsetLeft - 20; size();
     }
+    // ---- The station overview ----
+    // what a bay did, in words: [text, colour class, explanation]
+    function verdict(b) {
+        const o = S.sv.bays[b], x = S.map.bays[b], off = idle(b);
+        if (o.trip.length) return ['Fault on This Bay', 'red', 'A trip signal of this bay worked'];
+        if (o.fault) return o.cb.length ? ['Breaker Operated', 'red', 'A breaker signal of this bay changed'] : ['Likely Fault', 'red', 'The current rose far above the load; no trip signal of this bay worked or is recorded'];
+        if (off) return [x.hasI ? 'No Current' : 'No Voltage', 'off', x.hasI ? 'No current in the whole record' : 'No voltage in the whole record'];
+        if (o.dir === 'reverse' && o.disturbed) return ['Fed the Fault', 'amber', 'The fault current came out of this bay: the fault is not on it'];
+        if (o.dir === 'forward' && o.disturbed) return ['Fault Ahead', 'amber', 'The fault current went into this bay, but nothing of this bay tripped: the fault is probably beyond its far end'];
+        return o.disturbed ? ['Saw the Disturbance', 'amber', 'The current or voltage changed by more than 10 %'] : ['No Change', '', 'The current and the voltage changed by less than 10 %'];
+    }
+    function headline() {
+        const l = order(), nm = (a) => a.map(b => S.map.bays[b].name).join(', '), tr = l.filter(b => S.sv.bays[b].trip.length), fl = l.filter(b => S.sv.bays[b].fault && !S.sv.bays[b].trip.length), fw = l.filter(b => S.sv.bays[b].dir === 'forward' && S.sv.bays[b].disturbed);
+        if (tr.length) return ['red', `Fault on ${nm(tr)}`]; if (fl.length) return ['red', `Look at ${nm(fl)} first`]; if (!l.some(b => S.sv.bays[b].disturbed)) return ['', 'No disturbance found in this record'];
+        return ['amber', fw.length ? `No bay of this record tripped. The fault current went towards ${nm(fw)}: the fault is probably beyond ${fw.length > 1 ? 'these bays' : 'this bay'}` : 'No bay of this record shows a fault of its own: the fault was elsewhere'];
+    }
+    const zero = () => (cfgData && cfgData.startTimeSec) || 0, msTxt = (t) => (t * 1000).toFixed(1).replace(/^-0\.0$/, '0.0');
+    function overview() {
+        let v = $('stnView'); document.body.classList.toggle('stn-over', !!(S && over)); ovCharts.forEach(c => c.destroy()); ovCharts = []; if (!S || !over) { if (v) v.remove(); return; }
+        if (!v) { v = document.createElement('div'); v.id = 'stnView'; document.querySelector('.main-container').before(v); v.addEventListener('click', ovClick); v.addEventListener('change', ovChange); }
+        try { if (!OV) { const k = C.readColumns(S.c, S.full.dat); OV = C.overview(S.c, k, S.map, S.sv, S.slow); } } catch (e) { console.error(e); over = false; document.body.classList.remove('stn-over'); v.remove(); return; }
+        const [hc, ht] = headline(), t0 = zero(), dirs = { forward: 'Into the Bay', reverse: 'Out of the Bay', '': '--' }, ms = (x) => x === null || OV.start === null ? '' : x.toFixed(1) + ' ms';
+        const row = (b) => { const o = S.sv.bays[b], x = S.map.bays[b], [vt, vc, why] = verdict(b), p = volt(b), sig = []; if (o.trip.length) sig.push(`<span title="${esc(o.trip.join(', '))}">Trip ${ms(o.tTrip)}</span>`); if (o.cb.length) sig.push(`<span title="${esc(o.cb.join(', '))}">Breaker ${ms(o.tCb)}</span>`);
+            return `<tr class="${vc === 'off' ? 'off' : ''}"><td><button type="button" class="stn-bay" data-b="${b}" title="Open this bay">${esc(x.name)}</button></td><td>${x.type}</td><td title="${esc(why)}"><b class="stn-v ${vc}">${vt}</b></td><td>${x.hasI && o.iLive ? `${amp(o.load)} to <b>${amp(o.max)}</b>${o.load > 0.02 * (o.rated || 1) ? ` (${(o.max / o.load).toFixed(1)} times)` : ''}` : '--'}</td>${S.slow ? '' : `<td>${o.iLive ? amp(o.inMax) : '--'}</td><td>${dirs[o.dir]}</td>`}<td>${o.vPre ? `${kv(o.vMin || o.vPre)} (${(100 * (1 - o.dip)).toFixed(0)} %)` : '--'}</td>${S.c.nD ? `<td>${sig.join(', ') || (o.nTrip + o.nCb ? 'None worked' : '<span title="No trip or breaker signal is assigned to this bay in the Channel Map">None assigned</span>')}</td>` : ''}<td>${p.sets.length ? (p.how === 'own' ? 'Own PT' : esc(S.map.bays[p.sets[0].bay].name + (p.sets[0].sub ? ' ' + p.sets[0].sub : ''))) + (p.chk ? ' <b class="stn-q" title="Please check that this bay was on that bus">?</b>' : '') : 'None'}</td></tr>`; };
+        const none = S.map.dg.filter(x => x.bay < 0).length, evs = OV.ev.filter(e => !ovSet.key || e.key), evRow = (e) => { const b = S.map.dg[e.d].bay; return `<tr class="${e.key}"><td>${msTxt(e.t + t0)}</td>${OV.start === null ? '' : `<td>${msTxt(e.t - OV.start)}</td>`}<td>${b < 0 ? 'Recorder' : esc(S.map.bays[b].name)}</td><td class="nm">${esc(S.c.dg[e.d].name)}</td><td>${e.to ? 'High' : 'Low'}</td></tr>`; };
+        v.innerHTML = `<div class="stn-card"><h2 class="${hc}">${esc(ht)}</h2><p class="stn-hint">${esc([S.c.station, S.c.device, cfgData && cfgData.triggerTimeStr !== '--' ? 'trigger ' + cfgData.triggerTimeStr : '', OV.start !== null ? `disturbance starts at ${msTxt(OV.start + t0)} ms` : '', S.slow ? 'slow record (RMS values)' : ''].filter(Boolean).join(' · '))}</p>
+<div class="stn-scroll"><table class="stn-t stn-sum"><thead><tr><th>Bay</th><th>Type</th><th>What Happened</th><th>Current, Before and Highest</th>${S.slow ? '' : '<th>Highest 3I0</th><th>Fault Current</th>'}<th>Lowest Voltage</th>${S.c.nD ? '<th>Trip and Breaker</th>' : ''}<th>Voltage Used</th></tr></thead><tbody>${order().map(row).join('')}</tbody></table></div>
+<p class="stn-hint">RMS values, primary, voltage phase to earth.${S.slow ? ' A slow record gives no direction.' : ` Trip and breaker times count from the start of the disturbance. The direction takes the CTs as pointing into the bay; a CT wired the other way turns it round.`}${none && S.c.nD ? ` ${none} digital signals are not assigned to a bay (Channel Map).` : ''}</p></div>
+<div class="stn-card"><div class="stn-ch"><h3>Highest Phase Current of Each Bay</h3><label>Show <select data-o="rel"><option value="0">Amperes</option><option value="1"${ovSet.rel ? ' selected' : ''}>Times the Load</option></select></label></div><div class="stn-cv"><canvas id="stnI"></canvas></div><h3>Lowest Phase Voltage, % of the Value Before</h3><div class="stn-cv v"><canvas id="stnV"></canvas></div></div>
+${S.c.nD ? `<div class="stn-card"><div class="stn-ch"><h3>Events of All Bays (${evs.length})</h3><label><input type="checkbox" data-o="key"${ovSet.key ? ' checked' : ''}> Only Trip and Breaker</label></div>${evs.length ? `<div class="stn-evs"><table class="stn-t"><thead><tr><th>Time (ms)</th>${OV.start === null ? '' : '<th>After the Start (ms)</th>'}<th>Bay</th><th>Signal</th><th>State</th></tr></thead><tbody>${evs.slice(0, 1000).map(evRow).join('')}</tbody></table></div>${evs.length > 1000 ? '<p class="stn-hint">The first 1000 are shown.</p>' : ''}` : '<p class="stn-hint">No digital signal changed in this record.</p>'}</div>` : ''}`;
+        ovDraw();
+    }
+    const PAL = ['#3b82f6', '#ef4444', '#10b981', '#f59e0b', '#a855f7', '#06b6d4', '#ec4899', '#84cc16', '#f97316', '#6366f1', '#14b8a6', '#d946ef'];
+    function ovDraw() {
+        const css = getComputedStyle(document.body), txt = css.getPropertyValue('--text-muted').trim(), grid = css.getPropertyValue('--grid-color').trim(), t0 = zero(), f = 1000, l = order(), col = (b) => PAL[l.indexOf(b) % PAL.length], st = OV.start === null ? null : (OV.start + t0) * f;
+        const line = { id: 'stnStart', afterDatasetsDraw: (c) => { if (st === null) return; const x = c.scales.x.getPixelForValue(st), a = c.chartArea; if (x < a.left || x > a.right) return; c.ctx.save(); c.ctx.strokeStyle = txt; c.ctx.setLineDash([5, 4]); c.ctx.beginPath(); c.ctx.moveTo(x, a.top); c.ctx.lineTo(x, a.bottom); c.ctx.stroke(); c.ctx.restore(); } };
+        const mk = (id, sets, y, dec) => { const cv = $(id); if (!cv || !sets.length) { if (cv) cv.parentNode.outerHTML = '<p class="stn-hint">No signal for this chart.</p>'; return; }
+            ovCharts.push(new Chart(cv.getContext('2d'), { type: 'line', data: { datasets: sets }, plugins: [line], options: { responsive: true, maintainAspectRatio: false, animation: false, parsing: false, normalized: true, interaction: { mode: 'nearest', axis: 'x', intersect: false }, elements: { point: { radius: 0, hitRadius: 4 }, line: { borderWidth: 1.6, tension: 0 } },
+                scales: { x: { type: 'linear', min: sets[0].data[0].x, max: sets[0].data[sets[0].data.length - 1].x, title: { display: true, text: 'Time (ms)', color: txt }, ticks: { color: txt, maxRotation: 0 }, grid: { color: grid } }, y: { beginAtZero: true, title: { display: true, text: y, color: txt }, ticks: { color: txt }, grid: { color: grid }, afterFit: (a) => { a.width = 70; } } },
+                plugins: { zoom: { pan: { enabled: false }, zoom: { wheel: { enabled: false }, pinch: { enabled: false }, drag: { enabled: false } } }, legend: { labels: { color: css.getPropertyValue('--text-main').trim(), boxWidth: 14, boxHeight: 3 } }, tooltip: { callbacks: { title: (i) => i.length ? i[0].parsed.x.toFixed(1) + ' ms' : '', label: (i) => `${i.dataset.label}: ${i.parsed.y.toFixed(dec)}${y === 'Current (A)' ? ' A' : y === 'Voltage (%)' ? ' %' : ' times'}` } } } } })); };
+        const pts = (a, k) => a.map(p => ({ x: (p[0] + t0) * f, y: p[1] * k })), live = l.filter(b => S.sv.bays[b].iLive && OV.curves[b].I);
+        mk('stnI', live.map(b => ({ label: S.map.bays[b].name, data: pts(OV.curves[b].I, ovSet.rel ? 1 / Math.max(S.sv.bays[b].load, 0.02 * S.sv.bays[b].rated, 1e-6) : 1), borderColor: col(b) })), ovSet.rel ? 'Times the Load' : 'Current (A)', ovSet.rel ? 2 : 0);
+        mk('stnV', l.filter(b => S.sv.bays[b].vPre && OV.curves[b].V && OV.curves[b].V[0][1] > 0).map(b => ({ label: S.map.bays[b].name, data: pts(OV.curves[b].V, 100 / OV.curves[b].V[0][1]), borderColor: col(b) })), 'Voltage (%)', 1);
+    }
+    function ovClick(e) { const b = e.target.closest('button[data-b]'); if (b) { b.classList.add('busy'); setTimeout(() => show(+b.dataset.b), 20); } }
+    function ovChange(e) { const o = e.target.dataset.o; if (o === 'rel') ovSet.rel = e.target.value === '1'; else if (o === 'key') ovSet.key = e.target.checked; else return; const y = window.scrollY; overview(); window.scrollTo(0, y); }
+    // a tool or an analysis works on a bay: from the overview it first goes to the bay that was open last (at the start the most affected one)
+    const FREE = new Set(['homeBtn', 'themeToggleBtn', 'loadConfigBtn', 'settingsToggle']), FREE_ACT = new Set(['open', 'recent', 'recinfo', 'help', 'helpcalc', 'about', 'install', 'chanmap', 'baydetect']);
+    document.addEventListener('click', (e) => {
+        if (!S || !over || !e.target.closest) return; const t = e.target.closest('.tool-btn'), m = e.target.closest('.mb-item'); if (e.target.closest('#themeToggleBtn')) { setTimeout(() => { if (over) overview(); }, 60); return; }
+        if (t ? !FREE.has(t.id) : m && !m.disabled && !(m.dataset.click ? FREE.has(m.dataset.click) : FREE_ACT.has(m.dataset.act))) show(S.cur);
+    }, true);
+    document.addEventListener('keydown', (e) => { if (S && over && (e.key === 'F4' || (e.key === 'F2' && e.shiftKey))) show(S.cur); }, true);
+    window.addEventListener('beforeprint', () => { if (S && over) show(S.cur); });   // the printed report is that of a bay
     // the parts of the page that stick under the toolbar leave room for the bar (on phones the bar scrolls with the page)
     function size() { const bar = $('stnBar'); document.documentElement.style.setProperty('--stn-h', bar && getComputedStyle(bar).position === 'sticky' ? bar.offsetHeight + 'px' : '0px'); }
     function click(e) {
-        const b = e.target.closest('button'); if (!b) return; if (b.dataset.b !== undefined) { const n = +b.dataset.b; if (n === S.cur) return; b.classList.add('busy'); setTimeout(() => show(n), 20); return; }
-        const s = b.dataset.s; if (s === 'map' || s === 'split') openMap(); else if (s === 'no') { offer = null; paint(); } else if (s === 'normal') openNormal(b); else if (s === 'ctsum') { openCtSum(); const n = $('ctSumName'); if (n) n.value = 'Line Current'; }
+        const b = e.target.closest('button'); if (!b) return; if (b.dataset.b !== undefined) { const n = +b.dataset.b; if (n === S.cur && !over) return; b.classList.add('busy'); setTimeout(() => show(n), 20); return; }
+        const s = b.dataset.s; if (s === 'over') { if (!over) { over = true; save(); paint(); window.scrollTo(0, 0); } } else if (s === 'map' || s === 'split') openMap(); else if (s === 'no') { offer = null; paint(); } else if (s === 'normal') openNormal(b); else if (s === 'ctsum') { openCtSum(); const n = $('ctSumName'); if (n) n.value = 'Line Current'; }
     }
     function change(e) { if (e.target.dataset.s !== 'volt') return; const v = e.target.value; S.want[S.map.bays[S.cur].name] = /^\d+$/.test(v) ? +v : v; show(S.cur, true); }
     // the bay as a record of its own in a new browser tab: it goes through the list of recent records, the files stay on this computer
@@ -506,7 +600,7 @@ const STN = typeof document === 'undefined' ? null : (() => {
     function toggle() { lsSet(OFF, !enabled()); showToast(enabled() ? '<b>Records with several bays open bay by bay.</b> It counts from the next record on.' : '<b>Every record opens whole.</b> It counts from the next record on.', 'toast-auto'); }
 
     return {
-        opening, rollback, restore, paint, groups, summary, remark, isSlow, openMap, toggle, enabled, fromLink, show,
+        opening, rollback, restore, paint, groups, summary, remark, isSlow, openMap, toggle, enabled, fromLink, show, over: () => over,
         opened: () => { prev = null; save(); }, whole: () => { once = true; }, on: () => !!S, switching: () => switching, full: () => S ? S.full : null, persisted: (at) => { if (S) { S.full.savedAt = at; save(); } },
         key: () => S ? '.bay.' + viewKey(S.cur) : '', trig: () => S && S.trig || null, bay: () => S && S.cur >= 0 ? S.map.bays[S.cur].name : '', forget: () => { clearViews(); try { sessionStorage.removeItem(KEY); } catch (e) {} S = null; }
     };
