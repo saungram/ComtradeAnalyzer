@@ -580,7 +580,8 @@
         #stnView { padding: 14px 15px 30px; display: flex; flex-direction: column; gap: 14px; } body.stn-over .main-container, body.stn-over #faultSummary, body.stn-over #eventsHeadsup { display: none !important; }
         .stn-card { background: var(--surface-color); border: 1px solid var(--border-color); border-radius: 8px; padding: 14px 16px; min-width: 0; } .stn-card h2 { margin: 0; font-size: 1.2em; } .stn-card h2.red { color: var(--hi-txt); } .stn-card h2.amber { color: var(--dt-txt); } .stn-card h3 { margin: 0 0 8px; font-size: 1em; }
         .stn-scroll, .stn-evs { overflow: auto; border: 1px solid var(--border-color); border-radius: 6px; } .stn-evs { max-height: 420px; } .stn-sum td { padding: 5px 10px; } .stn-sum tr.off td { color: var(--text-muted); } .stn-v.red { color: var(--hi-txt); } .stn-v.amber { color: var(--dt-txt); } .stn-v.off { font-weight: 400; }
-        .stn-ch { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; } .stn-ch label { font-size: 0.85em; color: var(--text-muted); } .stn-ch select { height: 28px; padding: 2px 6px; } .stn-cv { position: relative; height: 300px; margin-bottom: 14px; } .stn-cv.v { height: 220px; margin-bottom: 0; } .stn-evs tr.trip td { color: var(--hi-txt); } .stn-evs tr.cb td { color: var(--dt-txt); }
+        .stn-ch { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; } .stn-ch label { font-size: 0.85em; color: var(--text-muted); } .stn-ch select { height: 28px; padding: 2px 6px; } .stn-cv { position: relative; height: 300px; margin-bottom: 14px; } .stn-cv.v { height: 220px; margin-bottom: 0; } .stn-cv.tall { height: 420px; } .stn-rec td { background: var(--input-bg); } .stn-rec span { color: var(--text-muted); margin-left: 8px; } .stn-rn { align-self: center; color: var(--text-muted); font-size: 0.85em; white-space: nowrap; margin: 0 2px 0 10px; }
+        .stn-set td { vertical-align: top; } .stn-set small { display: block; color: var(--text-muted); } .stn-set input[type=text] { width: 170px; } .stn-set input[type=number] { width: 110px; } .stn-note2 { white-space: normal; min-width: 200px; } .stn-note2 span { color: var(--dt-txt); } .stn-evs tr.trip td { color: var(--hi-txt); } .stn-evs tr.cb td { color: var(--dt-txt); }
         @media print { #stnBar { display: none !important; } #stnView { display: none !important; } body.stn-over .main-container { display: block !important; } }
         .rec-tabs #recSyncBtn.sync-auto { background: #10b981; color: #fff; }
         .rec-tabs #recSyncBtn.sync-manual { background: #b45309; color: #fff; }
@@ -3434,7 +3435,7 @@ Swing:      Z1 = V1 / I1,  E<sub>S</sub> = V1 + Z<sub>SA</sub>&middot;I1,  E<sub
         const all = Array.from(files), ofExt = (e) => all.filter(f => f.name.split('.').pop().toLowerCase() === e), stem = (f) => f.name.replace(/\.[^.]*$/, '').toLowerCase();
         const cfgs = ofExt('cfg'), dats = ofExt('dat'), cffs = ofExt('cff');
         // 1.65.1: one record at a time, and never the CFG of one with the DAT of another without asking
-        if (cfgs.length > 1 || dats.length > 1 || cffs.length > 1 || (cffs.length && cfgs.length + dats.length)) { showFileWarning('More Than One Record', 'Open one record at a time: one CFG with its DAT, or one CFF. For the other end of the line use the R tab.'); return; }
+        if (cfgs.length > 1 || dats.length > 1 || cffs.length > 1 || (cffs.length && cfgs.length + dats.length)) { if (stnCall('several', all)) return; showFileWarning('More Than One Record', 'Open one record at a time: one CFG with its DAT, or one CFF. For the other end of the line use the R tab.'); return; }
         if (cfgs.length && dats.length && stem(cfgs[0]) !== stem(dats[0]) && !namesOk) { fcAsk('Different File Names', `${cfgs[0].name} and ${dats[0].name} have different names. Open them as one record?`, 'Open', () => handleRecordFiles(all, true)); return; }
         let hasCFG = false, hasDAT = false, cffOrJson = false;
         
@@ -4172,7 +4173,8 @@ Swing:      Z1 = V1 / I1,  E<sub>S</sub> = V1 + Z<sub>SA</sub>&middot;I1,  E<sub
         if (persistDisabled) return;
         const cleanup = pruneOldRecords();
         if (isNewSession) return;
-        cleanup.then(() => persistDbRequest('readonly', store => store.get(recKey(recTab)))).then(record => {
+        cleanup.then(() => persistDbRequest('readonly', store => store.get(recKey(recTab)))).then(async record => {
+            if (recTab === 'L') record = await (stnCall('pick', record) || record);   // several recorders: the one that was on the page
             if (!record || !record.cfg || !record.dat || cfgData) return;
             const bay = recTab === 'L' ? stnCall('restore', record) : null; let state = null;
             try { state = JSON.parse(sessionStorage.getItem(recStateKey(recTab)) || 'null'); } catch (e) { state = null; }

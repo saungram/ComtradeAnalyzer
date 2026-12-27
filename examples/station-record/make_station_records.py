@@ -9,6 +9,12 @@ The event: a phase A to earth fault on RIVERTON-2 at 0 ms, tripped after 60 ms, 
   TR-1          transformer
   HILLTOP-1     line out of service
   BC-1          bus coupler with the PT of both buses
+
+demo_station_fast_2 is a second recorder of the same station: another sampling rate, a trigger 4 ms later, and a clock that
+is 1.8 ms ahead. Opened together with demo_station_fast, the app finds a correction of -1.8 ms from the bus voltages.
+  OAKDALE-1     healthy line
+  TR-2          transformer
+  BS-1          bus section with the PT of its bus
 """
 import math, os, struct
 
@@ -44,19 +50,26 @@ BAYS = [
 ]
 EVENTS = {'RIVERTON-2:M1 TRIP': 0.030, 'RIVERTON-2:M1 Z1 TRIP': 0.028, 'RIVERTON-2:M2 TRIP': 0.034, 'RIVERTON-2:CB OPEN': 0.085}
 
-def digitals():
-    return [(f'{b}:{d}', EVENTS.get(f'{b}:{d}'), b == 'HILLTOP-1' and 'OPEN' in d) for b, _, ds in BAYS for d in ds]
+O1, T2 = three(290, -11), three(480, -19)
+BAYS_2 = [
+    ('OAKDALE-1', [('CT', 'A', 1200, 1, O1, flt(O1, ph(540, 104)), O1)], ['M1 TRIP', 'M2 TRIP', 'CB OPEN']),
+    ('TR-2', [('HV CT', 'A', 1000, 1, T2, flt(T2, ph(850, 101)), T2)], ['87T TRIP', '51 TRIP', 'CB OPEN']),
+    ('BS-1', [('CT', 'A', 2000, 1, three(160, -6), flt(three(160, -6), ph(240, 100)), three(160, -6)), ('BB1 PT', 'V', 230000, 110, V0, VF, V0)], ['CB OPEN', 'BUSBAR PROT TRIP']),
+]
 
-def write(name, analog, digital, rate, pre, rows, kind):
+def digitals(bays):
+    return [(f'{b}:{d}', EVENTS.get(f'{b}:{d}'), b == 'HILLTOP-1' and 'OPEN' in d) for b, _, ds in bays for d in ds]
+
+def write(name, analog, digital, rate, pre, rows, kind, trig=30.0):
     n = len(rows)
-    lines = [f'DEMO STATION,DFDR-1 {kind},1999', f'{len(analog) + len(digital)},{len(analog)}A,{len(digital)}D']
+    lines = [f'DEMO STATION,{kind},1999', f'{len(analog) + len(digital)},{len(analog)}A,{len(digital)}D']
     scale = [max(max(abs(r[i]) for r in rows), 1e-3) / 32000 for i in range(len(analog))]
     for i, (nm, p, u, pri, sec) in enumerate(analog):
         lines.append(f'{i + 1},{nm},{p},,{u},{scale[i]:.9g},0,0,-32767,32767,{pri},{sec},P')
     for i, (nm, _, on) in enumerate(digital):
         lines.append(f'{i + 1},{nm},,,{1 if on else 0}')
     t = lambda s: '01/03/2025,10:15:%09.6f' % s
-    lines += ['50', '1', f'{rate},{n}', t(30 - pre), t(30), 'BINARY', '1']
+    lines += ['50', '1', f'{rate},{n}', t(trig - pre), t(trig), 'BINARY', '1']
     with open(os.path.join(HERE, name + '.cfg'), 'w', newline='') as f:
         f.write('\r\n'.join(lines) + '\r\n')
     with open(os.path.join(HERE, name + '.dat'), 'wb') as f:
@@ -70,17 +83,17 @@ def write(name, analog, digital, rate, pre, rows, kind):
                     words[i // 16] |= 1 << (i % 16)
             f.write(struct.pack(f'<{len(words)}H', *words))
 
-def fast():
+def fast(name, bays, fs, kind, late=0.0, ahead=0.0):   # late: trigger after the fault, ahead: error of the clock (s)
     an, sig = [], []
-    for b, sets, _ in BAYS:
+    for b, sets, _ in bays:
         for nm, u, pri, sec, a, f, c in sets:
             for i, p in enumerate('ABC'):
                 an.append((f'{b} {nm}:{"I" if u == "A" else "V"} {p}', p, u, pri, sec)); sig.append((a[i], f[i], c[i], u))
             if u == 'A':
                 an.append((f'{b} {nm}:I N', 'N', u, pri, sec)); sig.append((sum(a), sum(f), sum(c), u))
     rows, w = [], 2 * math.pi * F
-    for k in range(int((PRE + POST) * FS)):
-        t = k / FS - PRE; r = []
+    for k in range(int((PRE + POST) * fs)):
+        t = k / fs - PRE + late; r = []
         for a, f, c, u in sig:
             x = a if t < 0 else f if t < T_CLR else c
             v = (x * complex(math.cos(w * t), math.sin(w * t))).real
@@ -88,7 +101,7 @@ def fast():
                 v += (a - f).real * math.exp(-t / 0.03)
             r.append(v * math.sqrt(2))
         rows.append(r)
-    write('demo_station_fast', an, digitals(), FS, PRE, rows, 'FAST')
+    write(name, an, digitals(bays), fs, PRE, rows, kind, 30 + late + ahead)
 
 def slow():
     rate, pre, n = 50, 2.0, 1000
@@ -105,6 +118,6 @@ def slow():
         r = [(a if t < 0 else f if t < T_CLR else c * swing) for a, f, c in sig]
         r.append(50 - (0.18 * math.exp(-t / 6) * math.sin(2 * math.pi * 0.25 * t) if t > 0 else 0))
         rows.append(r)
-    write('demo_station_slow', an, [], rate, pre, rows, 'SLOW')
+    write('demo_station_slow', an, [], rate, pre, rows, 'DFDR-1 SLOW')
 
-fast(); slow()
+fast('demo_station_fast', BAYS, FS, 'DFDR-1 FAST'); fast('demo_station_fast_2', BAYS_2, 4800, 'DFDR-2 FAST', 0.004, 0.0018); slow()
