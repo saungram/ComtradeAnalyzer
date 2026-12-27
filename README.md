@@ -277,6 +277,8 @@ Set **Record type → Transformer** at the top of Fault Analysis (it is guessed 
 
 ![The transformer analysis section with an inrush verdict](docs/manual/transformer.webp)
 
+Test records with known answers (inrush, sympathetic inrush, over-excitation, faults, CT saturation) are in `examples/transformer`.
+
 ### 13. Digital chart, Signal Timing and Sequence of Events
 
 - **Digital Event Chart:** all status channels against the same time axis. Click a signal to select it. Filters: **A** active only, **I** inactive only, **Δ** changing only.

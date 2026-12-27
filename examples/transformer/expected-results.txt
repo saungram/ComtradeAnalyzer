@@ -1,0 +1,29 @@
+## fault   (record type guessed: xfmr)
+   group Current   [2nd 0 % 5th 0 % | 2nd 0 % 5th 0 % | 2nd 0 % 5th 0 %]
+      Fault current from 0.0 ms, cleared after 100 ms; 2nd harmonic stays below 15 %
+## fault_ct_saturation   (record type guessed: xfmr)
+   group Current   [2nd 169 % 5th 61 % | 2nd 0 % 5th 0 % | 2nd 0 % 5th 0 %]
+      Fault current from 0.5 ms, cleared after 199 ms
+      Possible CT saturation: phase A from 24 ms after inception (distortion 140 %)
+## fault_dc   (record type guessed: xfmr)
+   group Current   [2nd 0 % 5th 0 % | 2nd 0 % 5th 0 % | 2nd 0 % 5th 0 %]
+      Fault current from 0.5 ms, cleared after 100 ms; 2nd harmonic stays below 15 %
+## inrush   (record type guessed: xfmr)
+   group Current   [2nd 50 % 5th 4 % | 2nd 83 % 5th 10 % | 2nd 89 % 5th 28 %]
+      Inrush (energisation): 2nd harmonic 89 % on phase C, current halves in 0.19 s
+## inrush_hv_lv   (record type guessed: xfmr)
+   group Current   [2nd 50 % 5th 4 % | 2nd 83 % 5th 10 % | 2nd 89 % 5th 28 %]
+      Inrush (energisation): 2nd harmonic 89 % on phase C, current halves in 0.19 s
+## inrush_slow   (record type guessed: xfmr)
+   group Current   [2nd 61 % 5th 9 % | 2nd 72 % 5th 9 % | 2nd 0 % 5th 0 %]
+      Inrush (energisation): 2nd harmonic 72 % on phase B, current halves in 0.43 s
+## load   (record type guessed: xfmr)
+   group Current   [2nd 0 % 5th 0 % | 2nd 0 % 5th 0 % | 2nd 0 % 5th 0 %]
+      No inrush, over-excitation or fault found
+## overexcitation   (record type guessed: xfmr)
+   group Current   [2nd 0 % 5th 45 % | 2nd 0 % 5th 45 % | 2nd 0 % 5th 45 %]
+      Over-Excitation: 5th harmonic up to 45 % on phase A for 28 cycles
+## sympathetic   (record type guessed: xfmr)
+   group Current   [2nd 42 % 5th 10 % | 2nd 55 % 5th 24 % | 2nd 56 % 5th 26 %]
+      Inrush: 2nd harmonic 56 % on phase C, current halves in 0.39 s
+

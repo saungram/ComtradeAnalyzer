@@ -16,6 +16,20 @@ All notable changes to Comtrade Analyzer. Versions follow `MAJOR.MINOR.PATCH`: a
 - Multi-rate records and records timed by time stamps are resampled with 4-point cubic interpolation, not straight lines (C8). On a 2 kHz section shown at 10 kHz the largest error falls from 0.30 % to 0.01 %.
 - RMS, phasors and harmonics use a window of exactly the chosen cycles when a cycle is not a whole number of samples (C21). For 60 Hz at 1000 samples per second the ripple of the magnitude falls from 4.0 % to 0.1 %, and the false distortion of a pure sine in the harmonic table from 12 % to 3 %. Records with a whole number of samples per cycle give the same values as before.
 
+## [1.67.0] - 2026-12-27
+
+### Changed
+- Fault Checks, Fault Direction (RKS R3.12): **Dynamic Limits** and **Horizontal Grid** are on a line of their own (Options), each switch with its name beside it.
+- Fault Checks, Fault Signature (RKS D7.4, D7.5): the rows after the lowest phase-phase voltage are removed. **Faulty Phase Voltage** compares the faulty phase with its value before the fault. **Faulty Phase-Phase Voltage** says Unlike when the two faulted phase voltages differ by more than 15 % of pre-fault, Fits when they are alike and the phase-phase voltage fell by 5 % or more, Note when they are alike but it hardly fell. The tables of every stage have the same column widths.
+- Impedance Analysis (sheet SN 30.31): the Phase-Phase and Phase-Ground plots open side by side, and each prints on a page of its own.
+- Zone builder (sheet SN 30.32): the window is wider and its table fits without a horizontal scroll bar.
+
+### Fixed
+- Transformer Analysis, found by the new test records: a sympathetic inrush on top of load was reported as a fault with CT saturation, and a fault whose CT saturates was reported as an inrush when the load before it was small. The voltage dip is now measured while the 2nd harmonic is there, against the voltage at the start of the record.
+
+### Added
+- `examples/transformer`: nine simulated transformer records (inrush, sympathetic inrush, over-excitation, faults with and without DC offset and CT saturation, load) with their generator and the expected results.
+
 ## [1.66.0] - 2026-12-26
 
 ### Added
