@@ -79,10 +79,15 @@ A fault recorder of a whole station writes all its bays into one record. The app
 
 - **Station Overview:** what happened at each bay, current before and highest, highest 3I0, direction of the fault current, lowest voltage, trip and breaker times, the currents and voltages of all bays on one time axis, and the events of all bays. The direction takes the CTs as pointing into the bay.
 - **Several recorders of one station:** choose or drop the files of all recorders together, or press **Add Record…** in the bay bar. All bays stand in one overview on one time axis. The clocks are compared by the voltages around the start of the disturbance; without a common voltage level the time stamps count and times are marked as approximate.
+- **Fast | Slow:** the slow record (RMS values) of a recorder opens together with its fast record. The choice in the bay bar shows the same bay in both, with the cursors at the same instant, and the overview shows the slow curves over their whole length.
 - **Voltage or second CT of another recorder:** a bay can use the PT or the tie CT of another recorder of the station, on its own time grid and with the clock correction. A warning shows when the clocks could not be compared.
 - **Bay bar:** click a bay to see it. Red dot: a trip or breaker signal of the bay worked, or its current rose far above the load. Orange dot: the bay saw the disturbance. Dashed: no current in the whole record. **Whole Record** shows every channel.
 - **Voltage:** a bay without its own PT takes the bus voltage of the same level. **Please Check** stands beside it when more than one would fit; any other PT can be chosen.
 - **Merge Two CTs…:** for a bay between two breakers, added or subtracted.
+- **Add Bay:** the signals of a second bay on the same page: the other side of a transformer, or the parallel line, whose IN can then be used for the mutual compensation.
+- **Station Report** (or F9 in the overview): the overview as an HTML file. F9 on a bay gives the event report of that bay.
+- **Save Station Setup / Load Station Setup…:** Channel Maps, recorder names, chosen voltages and CTs and the line data of the bays in one file, for the next records of the station.
+- **Export COMTRADE** (File menu) on a bay writes that bay as a record of its own.
 - **Channel Map…:** which channel belongs to which bay. Changes are kept for the next records of the same recorder, and can be saved to a file.
 - **Open as Normal Record:** the bay in a new browser tab as a record of its own, with the L / R tabs (they are off for a station record).
 - **Disturbance or fault:** a bay without a trip or breaker signal of its own, and with a current near the load, gets no fault type.
