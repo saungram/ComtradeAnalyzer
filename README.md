@@ -63,7 +63,7 @@ The numbers in the picture above:
 
 <img src="docs/manual/start.webp" alt="The start page with the drop area" width="640">
 
-- **Formats:** ASCII, BINARY, BINARY32 and FLOAT32 data, multi-rate records, and records timed by timestamps (resampled to an even grid at the highest rate).
+- **Formats:** ASCII, BINARY, BINARY32 and FLOAT32 data, multi-rate records, and records timed by timestamps (resampled to an even grid at the highest rate, with cubic interpolation).
 - **Saved configuration:** drop a `.json` made with *Save Configuration* together with or after the record to restore groups, math traces, colours, cursors and views.
 - **Refresh keeps your work:** a page refresh brings back the same record and view. **Home** closes the record.
 - **Recent records:** *File → Recent records* reopens one of the last 8 records with one click.
@@ -248,7 +248,11 @@ Test records for the checks, their generator and the expected results are in `ex
 
 1. Open the local record in tab **L**.
 2. Click **R** and open the remote record of the same line.
-3. Synchronise with **⇄**: *Automatic* (same-phase fault inception), *CFG trigger timestamps* (GPS-synced relays) or a *Manual offset* in ms. Green = automatic, amber = manual.
+3. Synchronise with **⇄**. Green = automatic, amber = manual.
+   - *Automatic* takes the first of these that can be trusted: GPS time stamps (both time quality codes good), the phasors over the line, the fault inception. Time stamps without a quality code are used when one of the other two confirms them.
+   - *Phasors over the line* needs the line length, R1 and X1. It works without GPS and with any trigger times: the voltage of one end, carried over the line, must have the angle measured at the other end.
+   - *CFG trigger timestamps*, *Fault inception* and *Manual offset* (ms) can also be chosen. The pop-up shows the offset of each way side by side.
+   - Test pairs with known offsets, and the results, are in [examples/synchronisation](examples/synchronisation).
 4. Fault Analysis then adds two-ended results: synchronised positive/negative sequence, unsynchronised (Novosel/Girgis), negative and zero sequence, and fault loop with both-end I2. **Best** (★) picks the steadiest result that agrees with the others.
 
 Each tab keeps its own signals and settings. Cursors, zoom, line parameters and the method choice are shared.
