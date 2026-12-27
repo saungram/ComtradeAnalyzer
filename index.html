@@ -1709,7 +1709,7 @@
 <dt>AFC Source</dt><dd>Adaptive frequency compensation. <b>Fixed (Nominal)</b> uses the line frequency given in the CFG (50 Hz if the CFG gives none, with a note). Choosing a signal (normally a voltage) tracks the real frequency from its positive-going zero crossings (one-cycle moving average, limited to 10 &ndash; 120 Hz); the RMS / DFT window length and the phasor reference then follow that frequency, so phasors don't rotate during off-nominal frequency. The tracked frequency is also shown as the <i>AFC Frequency</i> trace.</dd>
 <dt>ROCOF Window</dt><dd>When there is a frequency to work from (the AFC frequency, with AFC Source set to a signal, or a frequency (Hz) channel in the record), each gets a <i>ROCOF</i> trace (Hz/s): df/dt over the chosen number of power cycles, ending at the sample (as a relay). The window list (1 to 50 cycles) sits on the ROCOF chart itself, at the top of its value table. A longer window gives a smoother ROCOF. Frequency and ROCOF charts are taller (300 px; a height you drag stays when the ROCOF window is changed), have no C/A switch, and their table shows only the instantaneous value at C1 / C2 plus the record's maximum and minimum with their times, without units (the chart title has the unit); the table is half the chart's default height and keeps its rows when the chart is dragged taller (the chart cannot be made shorter than 300 px). In print, frequency and ROCOF charts share a page of their own. They are left out of the Phasor and Harmonic View.</dd>
 <dt>RMS Win</dt><dd>Window length (1, 2 or 5 cycles) of the true RMS shown in the value tables.</dd>
-<dt>FFT Win</dt><dd>Window length (1, 2 or 5 cycles) of the DFT used for every phasor (tables, Phasor View, sequence components, impedance, fault analysis). Longer windows filter better but respond more slowly.</dd>
+<dt>FFT Win</dt><dd>Window length (1, 2 or 5 cycles) of the DFT used for every phasor (tables, Phasor View, sequence components, impedance, fault analysis). Longer windows filter better but respond more slowly. The window is exactly this long, also when a cycle is not a whole number of samples (60 Hz at 1000 samples per second, for example).</dd>
 <dt>Ref Angle</dt><dd><b>Absolute (0&deg;)</b> shows angles against a fixed rotating reference: a sine wave at the frequency used, at 0&deg; at the trigger time (time 0), as SIGRA shows them (a sine wave crossing zero upwards at the trigger reads 0&deg;, a cosine 90&deg;). Choosing a channel shows all angles relative to that channel <b>at cursor C1</b>, for both cursors, so the C1 &rarr; C2 angle change is visible. Frequency and ROCOF traces are not offered here nor as AFC source.</dd>
 <dt>Phase Sequence</dt><dd>The two star icons between P / S and L / R: rotation <b>ABC</b> (arrow clockwise, default) or <b>ACB</b> (arrow counter-clockwise). Sequence components, fault type detection, the RMD polarising current, the negative-sequence and long-line location methods and the two-ended methods follow it (a and a&sup2; swap places for ACB). Kept with the record.</dd>
 </dl>
@@ -2052,10 +2052,13 @@ I<sub>ref</sub> = &Delta;I<sub>loop</sub> (Takagi), IN (modified Takagi), I2 of 
 <p>The <b>L</b> and <b>R</b> tabs hold a local and a remote record of the same line. Click <b>R</b> to open the remote record (its start page shows until a record is opened; click L to go back). Each tab keeps its own signals, groups and settings; the cursors and zoom are shared, and the line parameters and the two-ended method choice are shared.</p>
 <h3>Synchronisation (&#8644;)</h3>
 <ul>
-<li><b>Automatic:</b> lines the two records up on the fault inception of the same phase (the phase that changes first at the local end).</li>
-<li><b>CFG trigger timestamps:</b> uses the trigger times of both CFGs (for GPS-synchronised relays).</li>
+<li><b>Automatic:</b> takes the first of these that can be trusted: 1. the trigger time stamps, when the time quality codes of both CFGs (COMTRADE 2013) say that both clocks were on GPS time (100 &micro;s or better) and the stamps are within 5 ms of the fault inception; 2. the phasors over the line; 3. the fault inception. Without quality codes the time stamps are used when way 2 or 3 confirms them.</li>
+<li><b>Phasors over the line:</b> needs the line length, R1 and X1 (and B1 for a long line) and the voltages and currents of both ends. The voltage before the fault of one end is carried over the line with its current. It must have the angle that the other end measured, and the difference in angle is the time offset. When the line was dead before the fault, the phasors during the fault are used (not for three-phase faults). It works without GPS and with any trigger times. In the 62 calculated test pairs it was right to 0.05 ms, and to 0.2 ms with X1 entered 20 % too high; real records have measuring errors on top. Currents that look reversed at one end are named.</li>
+<li><b>Fault inception:</b> the first sample at each end where a voltage or current differs from the cycle before. Good to about one sample of the slower record.</li>
+<li><b>CFG trigger timestamps:</b> always uses the trigger times of both CFGs (for GPS-synchronised relays). When they are so far apart that the records do not overlap, the automatic way is used, with a note.</li>
 <li><b>Manual offset:</b> a time offset in ms that you type.</li>
 </ul>
+<p>The pop-up shows the offset of every way side by side, so a wrong clock is easy to see. Test pairs with known offsets and their results are in <code>examples/synchronisation</code>.</p>
 <p>The remote phasors are taken at the same (shifted) time as the local ones and turned to the local time reference.</p>
 <h3>Two-Ended Methods</h3>
 <dl>
@@ -2068,7 +2071,7 @@ I<sub>ref</sub> = &Delta;I<sub>loop</sub> (Takagi), IN (modified Takagi), I2 of 
 </dl>
 <p><b>Best</b> (&#9733;): the result that is on the line, steady over the overlap of both fault windows (small p90 &minus; p10 spread) and closest to the median of the other methods; zero sequence, and lumped methods when B1 is set, get a small handicap.</p>
 <figure class="help-fig"><button type="button" class="help-pic" title="Click to enlarge"><img src="docs/manual/two-ended.webp" width="2000" height="950" loading="lazy" alt="The Fault Location section with a two-ended result"></button><figcaption>The practice records: 38.75 km from one end, 40.00 km with both. The true distance is 40 km.</figcaption></figure>
-<figure class="help-fig help-fig-s"><button type="button" class="help-pic" title="Click to enlarge"><img src="docs/manual/sync.webp" width="1124" height="454" loading="lazy" alt="The synchronisation pop-up"></button><figcaption>Local / Remote Synchronisation.</figcaption></figure>
+<figure class="help-fig help-fig-s"><button type="button" class="help-pic" title="Click to enlarge"><img src="docs/manual/sync.webp" width="1124" height="636" loading="lazy" alt="The synchronisation pop-up"></button><figcaption>Local / Remote Synchronisation.</figcaption></figure>
 </section>
 
 <section id="help-transformview" data-toc="Transform View (αβγ / dq0)">
@@ -3589,12 +3592,18 @@ Swing:      Z1 = V1 / I1,  E<sub>S</sub> = V1 + Z<sub>SA</sub>&middot;I1,  E<sub
             // Resample onto an even grid: analog values interpolated, digital states held from the last sample
             const t0 = n ? t[0] : 0, tEnd = n ? t[n - 1] : 0, m = n ? Math.floor((tEnd - t0) * rate + 1e-9) + 1 : 0;
             const gt = new Array(m), graw = raw.map(() => new Array(m)), gdig = dig.map(() => new Array(m));
+            // 1.68.0 (bug C8): analog values with a cubic through the two samples either side (at their real times); a straight line made
+            // the slow parts of a record read low (0.8 % at 20 samples per cycle). A straight line is kept at the ends and next to a
+            // time step that is not positive
             let k = 0;
             for (let j = 0; j < m; j++) {
                 const tj = t0 + j / rate; gt[j] = tj;
                 while (k < n - 2 && t[k + 1] <= tj) k++;
                 const k1 = Math.min(k + 1, n - 1), span = t[k1] - t[k], f = span > 0 ? Math.min(Math.max((tj - t[k]) / span, 0), 1) : 0;
-                for (let ch = 0; ch < raw.length; ch++) graw[ch][j] = raw[ch][k] + (raw[ch][k1] - raw[ch][k]) * f;
+                if (f > 0 && f < 1 && k > 0 && k + 2 < n && t[k] > t[k - 1] && t[k + 2] > t[k1]) {
+                    const a = t[k - 1], b = t[k], c = t[k1], d = t[k + 2], w0 = (tj - b) * (tj - c) * (tj - d) / ((a - b) * (a - c) * (a - d)), w1 = (tj - a) * (tj - c) * (tj - d) / ((b - a) * (b - c) * (b - d)), w2 = (tj - a) * (tj - b) * (tj - d) / ((c - a) * (c - b) * (c - d)), w3 = (tj - a) * (tj - b) * (tj - c) / ((d - a) * (d - b) * (d - c));
+                    for (let ch = 0; ch < raw.length; ch++) { const x = raw[ch]; graw[ch][j] = w0 * x[k - 1] + w1 * x[k] + w2 * x[k1] + w3 * x[k + 2]; }
+                } else for (let ch = 0; ch < raw.length; ch++) graw[ch][j] = raw[ch][k] + (raw[ch][k1] - raw[ch][k]) * f;
                 const kd = (f >= 1 || tj >= t[k1]) ? k1 : k;
                 for (let ch = 0; ch < dig.length; ch++) gdig[ch][j] = dig[ch][kd];
             }
@@ -4148,25 +4157,140 @@ Swing:      Z1 = V1 / I1,  E<sub>S</sub> = V1 + Z<sub>SA</sub>&middot;I1,  E<sub
         try { recStoreEnd(faCompute()); } catch (e) {}
         try { bwStoreEnd(); } catch (e) {}
         const tq = /^([0-9a-f])\s*,\s*[0-3]$/i.exec(cfgData.tmqLine || '');   // COMTRADE 2013 time quality code (0 = clock locked)
-        info[recTab] = { name: filesLoaded.baseName, station: cfgData.stationName, trigUs: parseComtradeTime(cfgData.triggerTimeStr), trigS: comtradeSec(cfgData.triggerTimeStr), utc: utcOffset(cfgData.timeCodeLine), inc, incPh, tmq: tq ? tq[1].toUpperCase() : null };
+        let sync = null; try { sync = recSyncData(); } catch (e) { console.warn('Synchronisation:', e); }
+        const tu = timeUnit === 'ms' ? 1000 : 1, span = [timeData[0] / tu, timeData[timeData.length - 1] / tu];
+        info[recTab] = { sync, span, name: filesLoaded.baseName, station: cfgData.stationName, trigUs: parseComtradeTime(cfgData.triggerTimeStr), trigS: comtradeSec(cfgData.triggerTimeStr), utc: utcOffset(cfgData.timeCodeLine), inc, incPh, tmq: tq ? tq[1].toUpperCase() : null };
         sessSet(REC_INFO_KEY, info); paintRecTabs();
+    }
+    // ---- Synchronising the two records (1.68.0, bug C17). Three ways to the time offset, each used where it is the best:
+    //  - the CFG time stamps, when both clocks were on GPS;
+    //  - the phasors over the line: before the fault the positive-sequence voltage and current of one end, carried along the
+    //    line with its data, must give the voltage of the other end. The angle that is left is the time offset, good to some
+    //    hundredths of a ms (0.1 degree is 6 us at 50 Hz). Where a record has no usable pre-fault part (the line was dead), the
+    //    same is done with the fault: both ends must give one voltage at one point of the line. An angle leaves whole cycles
+    //    open, so the fault inception picks the cycle;
+    //  - the fault inception: the first sample at each end that differs from the cycle before.
+    // least-squares phasor (rms) of samples ka..kb at frequency f with a DC level (and its slope), angle at time tr
+    function syncFit(a, ka, kb, f, tr, slope) {
+        const fs = cfgData.sampleRate, w = 2 * Math.PI * f, tu = timeUnit === 'ms' ? 1000 : 1, st = Math.max(1, Math.floor(fs / f / 80)), n = slope ? 4 : 3, tm = (ka + kb) / 2;
+        const A = Array.from({ length: n }, () => new Float64Array(n + 1));
+        for (let k = ka; k <= kb; k += st) {
+            const t = timeData[ka] / tu + (k - ka) / fs - tr, b = [Math.cos(w * t), -Math.sin(w * t), 1, (k - tm) / (kb - ka)];
+            for (let p = 0; p < n; p++) { for (let q = 0; q < n; q++) A[p][q] += b[p] * b[q]; A[p][n] += b[p] * a[k]; }
+        }
+        for (let p = 0; p < n; p++) {
+            let m = p; for (let q = p + 1; q < n; q++) if (Math.abs(A[q][p]) > Math.abs(A[m][p])) m = q; [A[p], A[m]] = [A[m], A[p]]; if (!(Math.abs(A[p][p]) > 1e-9)) return cx(0, 0);
+            for (let q = 0; q < n; q++) if (q !== p) { const g = A[q][p] / A[p][p]; for (let c = p; c <= n; c++) A[q][c] -= g * A[p][c]; }
+        }
+        return cx(A[0][n] / A[0][0] / Math.SQRT2, A[1][n] / A[1][1] / Math.SQRT2);
+    }
+    // what one end gives to the synchronisation: fault inception, frequency, and the phasors before and during the fault
+    // (primary values, positive and negative sequence). Null without a voltage or current group or a fault inception
+    function recSyncData() {
+        const c = faChannels(), ig = faPick(c.A, faState.i), vg = faPick(c.V, faState.v); if (!ig && !vg) return null;
+        const fs = cfgData.sampleRate, f0 = cfgData.nominalFreq || 50, n = timeData.length, N = Math.max(4, Math.round(fs / f0)), tu = timeUnit === 'ms' ? 1000 : 1, sec = (k) => timeData[k] / tu;
+        const viewS = document.querySelector('input[name="scalingMode"]:checked').value === 'S', mult = (i) => zvUnitMult(zvBaseUnit(i)) * (viewS ? ctRatio(i) : 1);
+        const sv = vg ? vg.g.indices.map(i => signalData[i]) : [], si = ig ? ig.g.indices.map(i => signalData[i]) : [], tm = ig ? faTiming(ig) : null;
+        const top = (list, a, b) => { let m = 0; for (const x of list) for (let k = Math.max(0, a); k < Math.min(n, b); k++) m = Math.max(m, Math.abs(x[k])); return m; };
+        let f = f0, T = N;
+        // the change against one cycle (T samples, not always a whole number) before
+        const back = (a, k) => { const x = k - T, j = Math.floor(x), u = x - j; if (u < 1e-9 || j < 1 || j + 2 >= n) return a[Math.max(0, j)]; return -u * (u - 1) * (u - 2) / 6 * a[j - 1] + (u + 1) * (u - 1) * (u - 2) / 2 * a[j] - (u + 1) * u * (u - 2) / 2 * a[j + 1] + (u + 1) * u * (u - 1) / 6 * a[j + 2]; };
+        const ch = (list, k) => { let m = 0; for (const a of list) m = Math.max(m, Math.abs(a[k] - back(a, k))); return m; };
+        const noise = (list, a, b) => { let m = 0; for (let k = a; k < b; k++) m = Math.max(m, ch(list, k)); return m; };
+        const first = N + 2, vAmp = top(sv, 0, first + N);
+        // a rough inception: that of the fault timing, or (a weak end) the first change of the voltages
+        let kb = tm ? tm.kInc : -1;
+        if (kb < 0 && sv.length && n > 2 * N) { const lim = Math.max(4 * noise(sv, first, first + (N >> 1)), 0.03 * vAmp); for (let k = first + (N >> 1); k < n - 2; k++) if (ch(sv, k) > lim && ch(sv, k + 1) > lim) { kb = k; break; } }
+        if (kb < 1.5 * N) return null;
+        const seq1 = (list, a, b, fq, tr) => faSeq(list.map(x => syncFit(x, a, b, fq, tr)))[1];
+        // the real frequency before the fault, from the turn of the voltages (else currents) between its first and last cycle
+        { const src = sv.length ? sv : si, e = kb - (N >> 2), a = Math.max(0, e - 10 * N);
+          if (e - a >= 1.5 * N) { const d = (e - N) - a, p = seq1(src, a, a + N, f0, 0), q = seq1(src, a + d, a + d + N, f0, 0); if (cAbs(p) > 0 && cAbs(q) > 0.5 * cAbs(p)) { const df = cArg(cMul(q, cConj(p))) / (2 * Math.PI * d / fs); if (Math.abs(df) < 0.06 * f0) f = f0 + df; } } }
+        T = fs / f;
+        // the exact inception: back from the rough one to where voltages and currents are as quiet as before
+        const qa = Math.max(Math.ceil(T) + 2, kb - N), qb = Math.max(qa + 2, kb - (N >> 1)), pkI = si.length ? noise(si, kb, Math.min(n, kb + N)) : 0;
+        const limV = sv.length ? Math.max(3 * noise(sv, qa, qb), 0.01 * vAmp) : Infinity, limI = si.length ? Math.max(3 * noise(si, qa, qb), 0.02 * pkI) : Infinity;
+        const on = (k) => (sv.length && ch(sv, k) > limV) || (si.length && ch(si, k) > limI);
+        let k0 = kb; while (k0 < Math.min(n - 1, kb + (N >> 2)) && !on(k0)) k0++;
+        for (let k = k0 - 1, quiet = 0; k >= qb && quiet < Math.max(3, N >> 4); k--) if (on(k)) { k0 = k; quiet = 0; } else quiet++;
+        const out = { inc: sec(k0) - 0.5 / fs, dt: 1 / fs, f, vr: vg ? ctRatio(vg.g.indices[0]) : 1, ir: ig ? ctRatio(ig.g.indices[0]) : 1 }, arr = (z) => [z.r, z.i];
+        const both = sv.length === 3 && si.length === 3, part = (a, b, slope) => { const tr = (sec(a) + sec(b)) / 2, V = faSeq(sv.map((x, p) => cScale(syncFit(x, a, b, f, tr, slope), mult(vg.g.indices[p])))), I = faSeq(si.map((x, p) => cScale(syncFit(x, a, b, f, tr, slope), mult(ig.g.indices[p])))); return { t: tr, V1: arr(V[1]), I1: arr(I[1]), V2: arr(V[2]), I2: arr(I[2]) }; };
+        if (both) {
+            const e = k0 - 1 - Math.max(1, Math.round(N / 40)), a = Math.max(0, e - 5 * N); if (e - a >= 0.95 * N) out.pre = part(a, e, false);
+            const fa = k0 + Math.round(0.75 * N), fb = Math.min(n - 1, k0 + 4 * N, tm ? tm.kClr - Math.max(1, N >> 4) : n - 1); if (fb - fa >= N) out.flt = part(fa, fb, true);
+        }
+        return out;
+    }
+    // the offset from the phasors over the line, near a rough offset; null without line data or phasors, or when they do not fit
+    function recLineOffset(L, R, rough) {
+        const a = L && L.sync, b = R && R.sync, n = (k) => parseFloat(faState[k]), len = n('len'), R1 = n('R1'), X1 = n('X1'), B1 = n('B1');
+        if (!a || !b || rough === null || !(len > 0 && isFinite(R1) && X1 > 0)) return null;
+        const kP = faState.units === 'S' ? a.vr / a.ir : 1, z1 = cx(R1 * kP, X1 * kP), f = (a.f + b.f) / 2, w = 2 * Math.PI * f, wrap = (x) => Math.atan2(Math.sin(x), Math.cos(x));
+        const y = B1 > 0 ? cx(0, B1 * 1e-6 / kP) : null, g = y ? cSqrt(cMul(z1, y)) : null, zc = y ? cSqrt(cDiv(z1, y)) : null;
+        const carry = (V, I, d) => y ? cSub(cMul(V, cCosh(cScale(g, d))), cMul(cMul(zc, I), cSinh(cScale(g, d)))) : cSub(V, cMul(cScale(z1, d), I));
+        const near = (o) => o + Math.round((rough - o) * f) / f;
+        const p = a.pre, q = b.pre;
+        if (p && q) {
+            const VL = cArr(p.V1), IL = cArr(p.I1), VR = cArr(q.V1), IR = cArr(q.I1);
+            if (cAbs(VL) > 0 && cAbs(VR) > 0) {
+                // both ways along the line must agree, in angle and size: otherwise the line data are wrong or an end was dead,
+                // or the CTs of one end are reversed; then they fit well with the current of that end turned round
+                for (const [sL, sR, lim, end] of [[1, 1, 0.15, ''], [1, -1, 0.05, 'remote'], [-1, 1, 0.05, 'local']]) {
+                    const eR = carry(VL, cScale(IL, sL), len), eL = carry(VR, cScale(IR, sR), len), a1 = cArg(cDiv(eR, VR)), a2 = cArg(cDiv(VL, eL)), dis = wrap(a2 - a1), m1 = cAbs(eR) / cAbs(VR), m2 = cAbs(eL) / cAbs(VL), line = Math.abs(cArg(cDiv(eR, VL)));
+                    if (Math.abs(dis) < lim && [m1, m2].every(m => m > 1 - 0.8 * lim && m < 1 + 0.93 * lim)) return { off: near(q.t - p.t + (a1 + dis / 2) / w), tol: (0.3 * line + Math.abs(dis) / 2) / w + 5e-5, how: 'pre-fault phasors over the line' + (end ? `, with the ${end} currents reversed` : '') };
+                }
+                if (cAbs(VL) / cAbs(VR) > 0.7 && cAbs(VL) / cAbs(VR) < 1.4) return null;
+            }
+        }
+        const P = a.flt, Q = b.flt; if (!P || !Q) return null;
+        const S = ['1', '2'].map(s => [cArr(P['V' + s]), cArr(P['I' + s]), cArr(Q['V' + s]), cArr(Q['I' + s])]), v = cAbs(S[0][0]), hasNeg = cAbs(S[1][1]) > 0.05 * cAbs(S[0][1]) && cAbs(S[1][3]) > 0.05 * cAbs(S[0][3]);
+        if (!hasNeg) return null;   // three-phase fault: one sequence alone does not tell distance and time apart
+        // the smallest difference of the two voltages at one point d of the line, both sequences together
+        const cost = (o) => {
+            const rot = w * (P.t + o - Q.t), e = cx(Math.cos(rot), Math.sin(rot)), rs = S.map(([V, I, U, J]) => [V, I, cMul(U, e), cMul(J, e)]);
+            const at = (d) => rs.reduce((m, [V, I, U, J]) => { const x = cAbs(cSub(carry(V, I, d), carry(U, J, len - d))) / v; return m + x * x; }, 0);
+            let lo = 0, hi = len; for (let it = 0; it < 30; it++) { const c = lo + (hi - lo) * 0.382, h = lo + (hi - lo) * 0.618; if (at(c) < at(h)) hi = h; else lo = c; } return at((lo + hi) / 2);
+        };
+        let best = rough, bc = Infinity; for (let o = rough - 0.006; o <= rough + 0.006; o += 1e-4) { const c = cost(o); if (c < bc) { bc = c; best = o; } }
+        let lo = best - 1e-4, hi = best + 1e-4; for (let it = 0; it < 25; it++) { const c = lo + (hi - lo) * 0.382, h = lo + (hi - lo) * 0.618; if (cost(c) < cost(h)) hi = h; else lo = c; }
+        return Math.sqrt(bc) < 0.05 && Math.abs(best - rough) < 0.0055 ? { off: (lo + hi) / 2, tol: 3e-4, how: 'fault phasors over the line' } : null;
+    }
+    // every offset the two records can give (s), and whether the clocks and stamps can be trusted
+    let recSyncMemo = null;
+    function recSyncAll() {
+        const info = recInfo(), L = info.L, R = info.R, key = JSON.stringify([L, R, ['len', 'R1', 'X1', 'B1', 'units'].map(k => faState[k])]); if (recSyncMemo && recSyncMemo.key === key) return recSyncMemo.res;
+        const ts = L.trigUs && R.trigUs ? trigDiff(L, R) : null; let inc = null, incHow = '';
+        if (L.sync && R.sync) { inc = R.sync.inc - L.sync.inc; incHow = 'fault inception'; }
+        else {
+            const ph = L.incPh && R.incPh ? [0, 1, 2].filter(p => L.incPh[p] !== null && R.incPh[p] !== null).sort((a, b) => L.incPh[a] - L.incPh[b]) : [];
+            if (ph.length) { inc = R.incPh[ph[0]] - L.incPh[ph[0]]; incHow = `fault inception, phase ${'ABC'[ph[0]]}`; }
+            else if (isFinite(L.inc) && isFinite(R.inc) && L.inc !== null && R.inc !== null) { inc = R.inc - L.inc; incHow = 'fault inception'; }
+        }
+        // the stamps must at least let the two records overlap in time
+        const tsOver = ts !== null && (!L.span || !R.span || (L.span[0] + ts < R.span[1] && R.span[0] < L.span[1] + ts)), q = [L.tmq, R.tmq], gps = q.every(x => x && parseInt(x, 16) <= 6), noGps = q.some(x => x && parseInt(x, 16) > 6);
+        let line = null; try { line = recLineOffset(L, R, inc !== null ? inc : tsOver ? ts : null); } catch (e) { console.warn('Synchronisation:', e); }
+        const res = { ts, tsOver, inc, incHow, line, gps, noGps }; recSyncMemo = { key, res }; return res;
     }
     // the time offset in seconds: a time t on the local record is t + offset on the remote record
     function recOffset() {
         const info = recInfo(), L = info.L, R = info.R, s = recSync();
         if (s.mode === 'manual') return { off: (+s.manualMs || 0) / 1000, how: 'manual' };
         if (!L || !R) return { off: 0, how: 'none' };
-        // automatic: the fault inception of the same phase at both ends (the phase that changes first at the local end)
-        if (s.mode !== 'ts' && L.incPh && R.incPh) {
-            const ph = [0, 1, 2].filter(p => L.incPh[p] !== null && R.incPh[p] !== null).sort((a, b) => L.incPh[a] - L.incPh[b]);
-            if (ph.length) return { off: R.incPh[ph[0]] - L.incPh[ph[0]], how: `fault inception, phase ${'ABC'[ph[0]]}` };
+        const a = recSyncAll(), ms = (x) => (Math.abs(x) >= 10 ? Math.abs(x).toFixed(1) + ' s' : (Math.abs(x) * 1000).toFixed(Math.abs(x) < 0.01 ? 2 : 1) + ' ms'), ref = a.line ? a.line.off : a.inc, near = Math.max(0.001, 1.5 * Math.max(...[L, R].map(x => (x.sync && x.sync.dt) || 0)));
+        let note = '';
+        if (s.mode === 'ts') { if (a.tsOver) return { off: a.ts, how: 'time stamps' + (ref !== null && Math.abs(a.ts - ref) > (a.line ? a.line.tol : near) ? `, but the ${a.line ? a.line.how : 'fault inception'} differ${a.line ? '' : 's'} by ${ms(a.ts - ref)}` : '') }; note = a.ts === null ? 'the records have no usable time stamps' : ''; }
+        if (s.mode === 'line') { if (a.line) return { off: a.line.off, how: a.line.how }; note = 'the phasors over the line cannot be used: enter the line length, R1 and X1 in Fault Analysis, and check the voltages and current directions'; }
+        if (s.mode === 'inc') { if (a.inc !== null) return { off: a.inc, how: a.incHow }; note = 'no fault inception at one end'; }
+        const say = (off, how) => ({ off, how: how + (note ? ` (${note})` : '') });
+        // 1. GPS time stamps  2. phasors over the line (stamps that agree with them are used)  3. inception (stamps that agree with it, to 1 ms or 1.5 samples, are used)
+        if (a.tsOver && a.gps && (a.inc === null || Math.abs(a.ts - a.inc) <= 0.005)) return say(a.ts, 'GPS time stamps');
+        if (a.line) {
+            const d = a.ts === null ? null : a.ts - a.line.off; if (d !== null && !a.noGps && Math.abs(d) <= a.line.tol * (a.inc !== null && Math.abs(a.ts - a.inc) <= near / 6 ? 3 : 1)) return say(a.ts, `time stamps, confirmed by the ${a.line.how}`);
+            if (!note && d !== null) note = `the time stamps are ${ms(d)} off`; return say(a.line.off, a.line.how);
         }
-        const byTs = L.trigUs && R.trigUs ? trigDiff(L, R) : null, byInc = L.inc !== null && R.inc !== null && L.inc !== undefined && R.inc !== undefined ? R.inc - L.inc : null;
-        // timestamps first; if they put the two fault inceptions more than 5 ms apart, align on the inception
-        if (s.mode === 'ts' && byTs !== null) return { off: byTs, how: 'timestamps' };
-        if (byTs !== null && Math.abs(byTs) < 3600 && (byInc === null || Math.abs(byTs - byInc) <= 0.005)) return { off: byTs, how: 'timestamps' };
-        if (byInc !== null) return { off: byInc, how: byTs === null ? 'fault inception (no timestamps)' : 'fault inception (timestamps differ by ' + ((byTs - byInc) * 1000).toFixed(1) + ' ms)' };
-        return { off: byTs || 0, how: byTs !== null ? 'timestamps' : 'none' };
+        if (a.tsOver && !a.noGps && (a.inc === null || Math.abs(a.ts - a.inc) <= near)) return say(a.ts, a.inc === null ? 'time stamps, not checked' : 'time stamps, confirmed by the fault inception');
+        if (a.inc !== null) { if (!note && a.ts !== null) note = `the time stamps are ${ms(a.ts - a.inc)} off`; return say(a.inc, a.incHow); }
+        return say(a.tsOver ? a.ts : 0, a.tsOver ? 'time stamps, not checked' : 'none');
     }
     function paintRecTabs() {
         const box = document.getElementById('recTabs'); if (!box) return; box.style.display = cfgData ? '' : 'none';
@@ -4248,7 +4372,7 @@ Swing:      Z1 = V1 / I1,  E<sub>S</sub> = V1 + Z<sub>SA</sub>&middot;I1,  E<sub
             m = document.createElement('div'); m.className = 'modal'; m.id = 'recSyncModal';
             m.innerHTML = `<div class="modal-content" style="max-width:520px;">
   <div class="modal-header"><h3 style="margin:0;color:var(--text-main);">Local / Remote Synchronisation</h3><button class="close-btn" type="button">&times;</button></div>
-  <div class="fa-row"><span>Mode</span><select id="rs-mode"><option value="auto">Automatic (Fault Inception, Same Phase)</option><option value="ts">CFG Trigger Timestamps</option><option value="manual">Manual Offset</option></select></div>
+  <div class="fa-row"><span>Mode</span><select id="rs-mode"><option value="auto">Automatic (GPS Time, Line Phasors, Fault Inception)</option><option value="ts">CFG Trigger Timestamps</option><option value="line">Phasors Over the Line (Line Data)</option><option value="inc">Fault Inception</option><option value="manual">Manual Offset</option></select></div>
   <div class="fa-row"><span>Manual Offset</span><span class="fa-num"><input type="number" step="0.1" id="rs-ms"><em>ms (remote time = local time + offset)</em></span></div>
   <div class="fa-hint" id="rs-info"></div>
 </div>`;
@@ -4265,8 +4389,11 @@ Swing:      Z1 = V1 / I1,  E<sub>S</sub> = V1 + Z<sub>SA</sub>&middot;I1,  E<sub
     function paintRecSync() {
         const m = document.getElementById('recSyncModal'); if (!m) return; const info = recInfo(), o = recOffset(), s = recSync();
         m.querySelector('#rs-ms').disabled = s.mode !== 'manual';
-        const line = (t) => { const i = info[t]; return i ? `${t === 'L' ? 'Local' : 'Remote'}: ${escapeHtml(i.name)}${i.inc !== null && i.inc !== undefined ? `, inception ${(i.inc * 1000).toFixed(2)} ms` : ''}` : `${t === 'L' ? 'Local' : 'Remote'}: not opened`; };
-        m.querySelector('#rs-info').innerHTML = `${line('L')}<br>${line('R')}<br><b>Offset ${(o.off * 1000).toFixed(2)} ms</b> (${o.how}). Switching tabs keeps the cursors and zoom at the same instant.`;
+        const line = (t) => { const i = info[t]; return i ? `${t === 'L' ? 'Local' : 'Remote'}: ${escapeHtml(i.name)}${i.sync || (i.inc !== null && i.inc !== undefined) ? `, inception ${((i.sync ? i.sync.inc : i.inc) * 1000).toFixed(2)} ms` : ''}` : `${t === 'L' ? 'Local' : 'Remote'}: not opened`; };
+        // what each way gives, to compare
+        const a = info.L && info.R ? recSyncAll() : null, v = (x) => x === null || x === undefined ? '--' : `${(x * 1000).toFixed(2).replace(/^-(0\.00)$/, '$1')} ms`;
+        const cmp = a ? `<table class="stats-table fa-table rs-cmp" style="margin-top:10px;"><thead><tr><th style="text-align:left">Method</th><th>Offset</th></tr></thead><tbody>${[['Trigger Timestamps' + (a.gps ? ' (GPS)' : a.noGps ? ' (Clock Not on GPS)' : ''), a.ts], ['Phasors Over the Line', a.line && a.line.off], ['Fault Inception', a.inc]].map(([k, x]) => `<tr><td style="text-align:left">${k}</td><td>${v(x)}</td></tr>`).join('')}</tbody></table>` : '';
+        m.querySelector('#rs-info').innerHTML = `${line('L')}<br>${line('R')}<br><b>Offset ${(o.off * 1000).toFixed(2)} ms</b>: ${escapeHtml(o.how)}.<br>Switching tabs keeps the cursors and zoom at the same instant.${cmp}`;
     }
     // ---- Two-ended fault location (Local and Remote tabs). Each end keeps a summary of its own Fault Analysis: the
     // phase voltages and currents (primary, rms phasors) over its fault window, its fault time, pre-fault phasors and
@@ -4459,7 +4586,7 @@ Swing:      Z1 = V1 / I1,  E<sub>S</sub> = V1 + Z<sub>SA</sub>&middot;I1,  E<sub
         const pick = inSection ? `<div class="fa-row fa-two-pick"><span>Method</span><select class="fa-two-sel"><option value="best"${!faState.twoEndSel || faState.twoEndSel === 'best' ? ' selected' : ''}>Best result${t.best ? ': ' + escapeHtml((t.rows.find(r => r.id === t.best) || {}).name || '') : ''}</option>${t.rows.map(r => `<option value="${r.id}"${faState.twoEndSel === r.id ? ' selected' : ''}>${escapeHtml(r.name)} (${fmt(r.d)} km)</option>`).join('')}</select></div>` : '';
         return `<h4 class="fa-sub">Two-Ended Location</h4>${pick}
 <table class="stats-table fa-table fa-two"><thead><tr><th style="text-align:left">Method</th><th>From Local (km)</th><th>%</th><th>From Remote (km)</th><th>Range From Local (km)</th></tr></thead><tbody>${rows}</tbody></table>
-${t.warn.map(w => `<div class="fa-warn">${w}</div>`).join('')}<div class="fa-hint">Local: ${escapeHtml(L.name)}, remote: ${escapeHtml(R.name)}. Sync offset ${(t.off * 1000).toFixed(2)} ms (${t.how}). Each end uses its own Fault Analysis settings (signals, timing); the line parameters are shared. Range: 10th to 90th percentile over the overlap of both fault windows. ★ Best result: on the line, steadiest over the fault window and closest to the other methods.${fromR ? ' Shown from the remote tab: distances are still measured from the local end.' : ''}</div>`;
+${t.warn.map(w => `<div class="fa-warn">${w}</div>`).join('')}<div class="fa-hint">Local: ${escapeHtml(L.name)}, remote: ${escapeHtml(R.name)}. Sync offset ${(t.off * 1000).toFixed(2)} ms (${escapeHtml(t.how)}). Each end uses its own Fault Analysis settings (signals, timing); the line parameters are shared. Range: 10th to 90th percentile over the overlap of both fault windows. ★ Best result: on the line, steadiest over the fault window and closest to the other methods.${fromR ? ' Shown from the remote tab: distances are still measured from the local end.' : ''}</div>`;
     }
     function goHome() {
         persistDisabled = true;
@@ -4862,7 +4989,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         if (!xlsxLoading) xlsxLoading = new Promise((ok, fail) => { const sc = document.createElement('script'); sc.src = 'lib/xlsx-0.18.5.full.min.js'; sc.onload = ok; sc.onerror = () => { xlsxLoading = null; fail(); }; document.head.appendChild(sc); });
         return xlsxLoading;
     }
-    const APP_VERSION = '1.67.0', APP_RELEASE = '27 Dec 2026';
+    const APP_VERSION = '1.68.0', APP_RELEASE = '27 Dec 2026';
     document.getElementById('aboutVersion').textContent = APP_VERSION; document.getElementById('aboutDate').textContent = APP_RELEASE;
     // ---- Events headsup (1.49.0, Nahid): a panel listing the binary signals that are high (1) at cursor C1, each with
     // the time it last went high (its last 0 → 1 change at or before C1), in channel order. It follows C1 as it moves.
@@ -5305,6 +5432,16 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         return refTrigCache;
     }
 
+    // 1.68.0 (bug C21): a window of M samples where M is not a whole number (60 Hz at 1 kHz, an AFC frequency). The window ends on sample e
+    // and is exactly M steps long: the area under the samples, with a part of a step at the old end. Null when M is a whole number
+    // (then M samples are summed, as always). w: [n, newest, then the three oldest weights], weights add up to M
+    function partWindow(M) {
+        const n = Math.floor(M + 1e-6), u = M - n; if (u < 1e-6 || n < 2) return null;
+        return { n, u, o: 0.5 + u - u * u / 2, p: u * u / 2 };   // samples e: 1/2, e-1 … e-n+1: 1, e-n: o, e-n-1: p
+    }
+    const partEnd = (i, M) => globalIsCentered ? i + Math.floor(M / 2) : i;
+    // that sum over sample products g(k)
+    function partSum(W, e, g) { let s = g(e) / 2 + W.o * g(e - W.n) + W.p * g(e - W.n - 1); for (let k = e - W.n + 1; k < e; k++) s += g(k); return s; }
     function getStationaryPhasors(arr, fftCycles) {
         const len = arr.length;
         const rArr = new Float32Array(len), iArr = new Float32Array(len), magArr = new Float32Array(len);
@@ -5316,6 +5453,11 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         for (let i = 0; i < len; i++) {
             const freq = globalFTrackArr ? globalFTrackArr[i] : cfgData.nominalFreq;
             const spc = sampleRate / freq;
+            const W = partWindow(spc * fftCycles), e = W ? partEnd(i, spc * fftCycles) : 0;
+            if (W && e < len && e - W.n - 1 >= 0) {
+                const s = Math.SQRT2 / (spc * fftCycles), a = e - W.n, z = (p) => (p[e] - p[a + 1]) + (p[e + 1] - p[e]) / 2 + W.o * (p[a + 1] - p[a]) + W.p * (p[a] - p[a - 1]);
+                rArr[i] = z(pc) * s; iArr[i] = z(ps) * s; magArr[i] = Math.sqrt(rArr[i] * rArr[i] + iArr[i] * iArr[i]); continue;
+            }
             const N = Math.max(1, Math.round(spc * fftCycles));
             const extractScale = Math.SQRT2 / N;
 
@@ -6912,7 +7054,8 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
                 sumSq += val * val; countRms++;
             }
         }
-        const rms = countRms > 0 ? Math.sqrt(sumSq / countRms) : 0;
+        let rms = countRms > 0 ? Math.sqrt(sumSq / countRms) : 0; const sig = signalData[cIdx], len = timeData.length;
+        { const M = spc * rmsCycles, W = partWindow(M), e = partEnd(idx, M); if (W && e < len && e - W.n - 1 >= 0) rms = Math.sqrt(partSum(W, e, k => sig[k] * sig[k]) / M); }
         
         let real = 0, imag = 0, countFft = 0;
         const extractScale = Math.SQRT2 / N_fft;
@@ -6924,7 +7067,8 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
                 imag += val * Math.sin(angle); countFft++;
             }
         }
-        const scaleFactor = countFft > 0 ? (Math.SQRT2 / countFft) : extractScale;
+        let scaleFactor = countFft > 0 ? (Math.SQRT2 / countFft) : extractScale;
+        { const M = spc * fftCycles, W = partWindow(M), e = partEnd(idx, M); if (W && e < len && e - W.n - 1 >= 0) { real = partSum(W, e, k => sig[k] * Math.cos(globalThetaRef[k])); imag = partSum(W, e, k => -sig[k] * Math.sin(globalThetaRef[k])); scaleFactor = Math.SQRT2 / M; } }
         const magRms = Math.sqrt(real * real + imag * imag) * scaleFactor; 
         const phaRaw = Math.atan2(imag * scaleFactor, real * scaleFactor) * (180 / Math.PI);
 
@@ -7479,12 +7623,14 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         let s, e; if (globalIsCentered) { s = idx - Math.floor(N / 2); e = s + N - 1; } else { s = idx - N + 1; e = idx; }
         s = Math.max(0, s); e = Math.min(arr.length - 1, e); const cnt = e - s + 1; if (cnt < 2) return null;
         const hmax = Math.max(1, Math.min(HV_MAX_ORDER, Math.ceil(spc / 2) - 1));
-        let dc = 0; for (let k = s; k <= e; k++) dc += arr[k]; dc /= cnt;
+        const M = spc * cycles, W = partWindow(M), pe = partEnd(idx, M), part = W && pe < arr.length && pe - W.n - 1 >= 0;   // 1.68.0 (bug C21)
+        let dc = 0; if (part) dc = partSum(W, pe, k => arr[k]) / M; else { for (let k = s; k <= e; k++) dc += arr[k]; dc /= cnt; }
         const mag = [0], ang = [0];
         for (let h = 1; h <= hmax; h++) {
             let re = 0, im = 0;
-            for (let k = s; k <= e; k++) { const a = -h * globalThetaRef[k]; re += arr[k] * Math.cos(a); im += arr[k] * Math.sin(a); }
-            mag.push(Math.SQRT2 / cnt * Math.hypot(re, im)); ang.push(Math.atan2(im, re));
+            if (part) { re = partSum(W, pe, k => arr[k] * Math.cos(h * globalThetaRef[k])); im = partSum(W, pe, k => -arr[k] * Math.sin(h * globalThetaRef[k])); }
+            else for (let k = s; k <= e; k++) { const a = -h * globalThetaRef[k]; re += arr[k] * Math.cos(a); im += arr[k] * Math.sin(a); }
+            mag.push(Math.SQRT2 / (part ? M : cnt) * Math.hypot(re, im)); ang.push(Math.atan2(im, re));
         }
         let sq = 0; for (let h = 2; h <= hmax; h++) sq += mag[h] * mag[h];
         return { dc, mag, hmax, thd: mag[1] > 0 ? 100 * Math.sqrt(sq) / mag[1] : NaN };
@@ -8650,7 +8796,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         Object.assign(r, { Z1, Z0, Z0M, k0: cDiv(cSub(Z0, Z1), cScale(Z1, 3)), k0M: cDiv(Z0M, cScale(Z1, 3)), kr: (R0 - R1) / (3 * R1), kx: (X0 - X1) / (3 * X1), krM: R0M / (3 * R1), kxM: X0M / (3 * X1), hasMutual: R0M !== 0 || X0M !== 0 });
         // phasors (rms, SI units)
         const fftCycles = parseInt(document.getElementById('fftWindowSelect').value) || 1;
-        const N = Math.max(4, Math.round(cfgData.sampleRate / cfgData.nominalFreq)), nWin = Math.round(N * fftCycles), half = Math.ceil(nWin / 2), q = Math.max(1, Math.round(N / 8));
+        const N = Math.max(4, Math.round(cfgData.sampleRate / cfgData.nominalFreq)), nWin = Math.max(Math.round(N * fftCycles), Math.ceil(cfgData.sampleRate / cfgData.nominalFreq * fftCycles - 1e-6)), half = Math.ceil(nWin / 2), q = Math.max(1, Math.round(N / 8));
         const kStart = Math.min(timeData.length - 1, globalIsCentered ? half : nWin - 1), kLast = timeData.length - 1 - (globalIsCentered ? half : 0);
         const vm = zvUnitMult(zvBaseUnit(vg.g.indices[0])), im = zvUnitMult(zvBaseUnit(ig.g.indices[0]));
         const ph = (idx, mult) => { const P = faPhasors(idx, fftCycles); return (k) => cx(P.r[k] * mult, P.i[k] * mult); };
@@ -9296,11 +9442,12 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
     function fcPhasor(idx) {
         const a = signalData[idx], N = Math.max(4, Math.round(cfgData.sampleRate / cfgData.nominalFreq)), c = fcPhCache.get(idx); if (c && c.a === a && c.N === N) return c;
         const n = a.length, w = 2 * Math.PI * cfgData.nominalFreq / cfgData.sampleRate, m = zvUnitMult(zvBaseUnit(idx)) * Math.SQRT2, r = new Float64Array(n), i = new Float64Array(n), co = new Float64Array(n), si = new Float64Array(n);
-        let sr = 0, sm = 0;
+        let sr = 0, sm = 0; const M = cfgData.sampleRate / cfgData.nominalFreq, W = partWindow(M);
         for (let k = 0; k < n; k++) {
             co[k] = a[k] * Math.cos(w * k); si[k] = -a[k] * Math.sin(w * k); sr += co[k]; sm += si[k];
             if (k >= N) { sr -= co[k - N]; sm -= si[k - N]; }
             const cnt = Math.min(N, k + 1); r[k] = sr * m / cnt; i[k] = sm * m / cnt;
+            if (W && k - W.n - 1 >= 0) { const z = (p, s) => { for (let q = k - W.n; q >= k - N + 1; q--) s -= p[q]; return s - p[k] / 2 + W.o * p[k - W.n] + W.p * p[k - W.n - 1]; }; r[k] = z(co, sr) * m / M; i[k] = z(si, sm) * m / M; }   // 1.68.0 (bug C21)
         }
         const res = { a, N, r, i }; fcPhCache.set(idx, res); return res;
     }

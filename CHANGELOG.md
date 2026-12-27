@@ -2,6 +2,20 @@
 
 All notable changes to Comtrade Analyzer. Versions follow `MAJOR.MINOR.PATCH`: a new minor number for new features, a new patch number for fixes only.
 
+## [1.68.0] - 2026-12-27
+
+### Added
+- **L / R synchronisation without GPS**: a new way that finds the time offset from the line data. The voltage before the fault of one end is carried over the line with R1, X1 and B1 and compared in angle with the other end. For a line that was dead before the fault, the phasors during the fault are used. Reversed currents at one end are recognised.
+- The synchronisation pop-up has two more modes (Phasors Over the Line, Fault Inception) and shows the offset of each way side by side.
+- 62 local / remote record pairs with a known time offset in `examples/synchronisation`, with their generator and the results.
+
+### Changed
+- Automatic L / R synchronisation: GPS time stamps come first when the time quality codes of both records are good, then the phasors over the line, then the fault inception. Time stamps without a quality code are used when one of the other two confirms them (C17). In the 62 pairs the largest error is 0.05 ms with line data and 0.40 ms without (up to 2.0 ms before).
+- The fault inception for the synchronisation is found from voltages and currents against the cycle before, at the measured frequency.
+- Trigger time stamps that would leave the two records without a common time are no longer used; a note says so.
+- Multi-rate records and records timed by time stamps are resampled with 4-point cubic interpolation, not straight lines (C8). On a 2 kHz section shown at 10 kHz the largest error falls from 0.30 % to 0.01 %.
+- RMS, phasors and harmonics use a window of exactly the chosen cycles when a cycle is not a whole number of samples (C21). For 60 Hz at 1000 samples per second the ripple of the magnitude falls from 4.0 % to 0.1 %, and the false distortion of a pure sine in the harmonic table from 12 % to 3 %. Records with a whole number of samples per cycle give the same values as before.
+
 ## [1.67.0] - 2026-12-27
 
 ### Changed
