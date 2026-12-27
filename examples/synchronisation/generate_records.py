@@ -145,7 +145,7 @@ def write(folder, name, side, c):
         t = np.concatenate([start + np.arange(n1) / c['slow'], start + n1 / c['slow'] + np.arange(int((n / fs - n1 / c['slow']) * fs)) / fs])
         n = len(t); rates = [(c['slow'], n1), (fs, n)]
     v, i = waves(c, side, t)
-    kv, ki = 2e-5 * c['kv'], max(np.abs(i).max() / 30000, 1e-4)
+    kv, ki = max(np.abs(v).max() / 1e3 / 30000, 1e-6), max(np.abs(i).max() / 30000, 1e-4)
     data = np.round(np.column_stack([v / 1e3 / kv, i / ki])).astype(int)
     station = 'LOCAL SUB' if side == 'L' else 'REMOTE SUB'
     year = 2013 if c['codes'] else 1999
@@ -163,7 +163,7 @@ def write(folder, name, side, c):
     with open(os.path.join(folder, f'{name}_{side}.cfg'), 'w', newline='') as f:
         f.write('\r\n'.join(cfg) + '\r\n')
     rec = np.zeros(n, dtype=[('n', '<u4'), ('t', '<u4'), ('x', '<i2', 6)])
-    rec['n'] = np.arange(1, n + 1); rec['t'] = np.round((t - t[0]) * 1e6); rec['x'] = np.clip(data, -32767, 32767)
+    rec['n'] = np.arange(1, n + 1); rec['t'] = np.round((t - t[0]) * 1e6); rec['x'] = data
     rec.tofile(os.path.join(folder, f'{name}_{side}.dat'))
     # time 0 of the app: the trigger, or the first sample without usable times (then the start is time 0)
     if c['blank'] and side == 'R':
