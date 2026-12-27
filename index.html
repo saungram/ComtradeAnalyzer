@@ -3590,7 +3590,7 @@ Swing:      Z1 = V1 / I1,  E<sub>S</sub> = V1 + Z<sub>SA</sub>&middot;I1,  E<sub
             // Resample onto an even grid: analog values interpolated, digital states held from the last sample
             const t0 = n ? t[0] : 0, tEnd = n ? t[n - 1] : 0, m = n ? Math.floor((tEnd - t0) * rate + 1e-9) + 1 : 0;
             const gt = new Array(m), graw = raw.map(() => new Array(m)), gdig = dig.map(() => new Array(m));
-            // 1.67.0 (bug C8): analog values with a cubic through the two samples either side (at their real times); a straight line made
+            // 1.68.0 (bug C8): analog values with a cubic through the two samples either side (at their real times); a straight line made
             // the slow parts of a record read low (0.8 % at 20 samples per cycle). A straight line is kept at the ends and next to a
             // time step that is not positive
             let k = 0;
@@ -4160,7 +4160,7 @@ Swing:      Z1 = V1 / I1,  E<sub>S</sub> = V1 + Z<sub>SA</sub>&middot;I1,  E<sub
         info[recTab] = { sync, span, name: filesLoaded.baseName, station: cfgData.stationName, trigUs: parseComtradeTime(cfgData.triggerTimeStr), trigS: comtradeSec(cfgData.triggerTimeStr), utc: utcOffset(cfgData.timeCodeLine), inc, incPh, tmq: tq ? tq[1].toUpperCase() : null };
         sessSet(REC_INFO_KEY, info); paintRecTabs();
     }
-    // ---- Synchronising the two records (1.67.0, bug C17). Three ways to the time offset, each used where it is the best:
+    // ---- Synchronising the two records (1.68.0, bug C17). Three ways to the time offset, each used where it is the best:
     //  - the CFG time stamps, when both clocks were on GPS;
     //  - the phasors over the line: before the fault the positive-sequence voltage and current of one end, carried along the
     //    line with its data, must give the voltage of the other end. The angle that is left is the time offset, good to some
@@ -4987,7 +4987,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         if (!xlsxLoading) xlsxLoading = new Promise((ok, fail) => { const sc = document.createElement('script'); sc.src = 'lib/xlsx-0.18.5.full.min.js'; sc.onload = ok; sc.onerror = () => { xlsxLoading = null; fail(); }; document.head.appendChild(sc); });
         return xlsxLoading;
     }
-    const APP_VERSION = '1.67.0', APP_RELEASE = '27 Dec 2026';
+    const APP_VERSION = '1.68.0', APP_RELEASE = '27 Dec 2026';
     document.getElementById('aboutVersion').textContent = APP_VERSION; document.getElementById('aboutDate').textContent = APP_RELEASE;
     // ---- Events headsup (1.49.0, Nahid): a panel listing the binary signals that are high (1) at cursor C1, each with
     // the time it last went high (its last 0 → 1 change at or before C1), in channel order. It follows C1 as it moves.
@@ -5430,7 +5430,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         return refTrigCache;
     }
 
-    // 1.67.0 (bug C21): a window of M samples where M is not a whole number (60 Hz at 1 kHz, an AFC frequency). The window ends on sample e
+    // 1.68.0 (bug C21): a window of M samples where M is not a whole number (60 Hz at 1 kHz, an AFC frequency). The window ends on sample e
     // and is exactly M steps long: the area under the samples, with a part of a step at the old end. Null when M is a whole number
     // (then M samples are summed, as always). w: [n, newest, then the three oldest weights], weights add up to M
     function partWindow(M) {
@@ -7621,7 +7621,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         let s, e; if (globalIsCentered) { s = idx - Math.floor(N / 2); e = s + N - 1; } else { s = idx - N + 1; e = idx; }
         s = Math.max(0, s); e = Math.min(arr.length - 1, e); const cnt = e - s + 1; if (cnt < 2) return null;
         const hmax = Math.max(1, Math.min(HV_MAX_ORDER, Math.ceil(spc / 2) - 1));
-        const M = spc * cycles, W = partWindow(M), pe = partEnd(idx, M), part = W && pe < arr.length && pe - W.n - 1 >= 0;   // 1.67.0 (bug C21)
+        const M = spc * cycles, W = partWindow(M), pe = partEnd(idx, M), part = W && pe < arr.length && pe - W.n - 1 >= 0;   // 1.68.0 (bug C21)
         let dc = 0; if (part) dc = partSum(W, pe, k => arr[k]) / M; else { for (let k = s; k <= e; k++) dc += arr[k]; dc /= cnt; }
         const mag = [0], ang = [0];
         for (let h = 1; h <= hmax; h++) {
@@ -9437,7 +9437,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
             co[k] = a[k] * Math.cos(w * k); si[k] = -a[k] * Math.sin(w * k); sr += co[k]; sm += si[k];
             if (k >= N) { sr -= co[k - N]; sm -= si[k - N]; }
             const cnt = Math.min(N, k + 1); r[k] = sr * m / cnt; i[k] = sm * m / cnt;
-            if (W && k - W.n - 1 >= 0) { const z = (p, s) => { for (let q = k - W.n; q >= k - N + 1; q--) s -= p[q]; return s - p[k] / 2 + W.o * p[k - W.n] + W.p * p[k - W.n - 1]; }; r[k] = z(co, sr) * m / M; i[k] = z(si, sm) * m / M; }   // 1.67.0 (bug C21)
+            if (W && k - W.n - 1 >= 0) { const z = (p, s) => { for (let q = k - W.n; q >= k - N + 1; q--) s -= p[q]; return s - p[k] / 2 + W.o * p[k - W.n] + W.p * p[k - W.n - 1]; }; r[k] = z(co, sr) * m / M; i[k] = z(si, sm) * m / M; }   // 1.68.0 (bug C21)
         }
         const res = { a, N, r, i }; fcPhCache.set(idx, res); return res;
     }

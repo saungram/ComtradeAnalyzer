@@ -6,7 +6,7 @@
 | --- | --- |
 | `records/` | The record pairs (COMTRADE, binary) |
 | `expected-offsets.csv` | True offset, fault and line data (Ω/km and µS/km, primary) of each pair |
-| `results.csv` | Error of the automatic synchronisation for each pair, in 1.66.0 and 1.67.0 |
+| `results.csv` | Error of the automatic synchronisation for each pair, in 1.66.0 and 1.68.0 |
 | `generate_records.py` | The generator (Python with numpy): `python generate_records.py` writes the records again |
 
 An instant *t* on the local record is *t* + offset on the remote record.
@@ -15,7 +15,7 @@ An instant *t* on the local record is *t* + offset on the remote record.
 
 Largest error of the automatic synchronisation, in ms:
 
-| Scenarios | Pairs | 1.66.0 | 1.67.0 | 1.67.0, no line data | 1.67.0, X1 20 % too high |
+| Scenarios | Pairs | 1.66.0 | 1.68.0 | 1.68.0, no line data | 1.68.0, X1 20 % too high |
 | --- | --- | --- | --- | --- | --- |
 | Both clocks on GPS: different trigger times, rates, UTC offsets | 7 | 0.58 | 0.00 | 0.00 | 0.00 |
 | Remote clock wrong by 0.4 ms to 1 day, or no times at all | 12 | 0.25 | 0.00 | 0.40 | 0.05 |

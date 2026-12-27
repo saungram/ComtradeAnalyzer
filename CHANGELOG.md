@@ -2,7 +2,7 @@
 
 All notable changes to Comtrade Analyzer. Versions follow `MAJOR.MINOR.PATCH`: a new minor number for new features, a new patch number for fixes only.
 
-## [1.67.0] - 2026-12-27
+## [1.68.0] - 2026-12-27
 
 ### Added
 - **L / R synchronisation without GPS**: a new way that finds the time offset from the line data. The voltage before the fault of one end is carried over the line with R1, X1 and B1 and compared in angle with the other end. For a line that was dead before the fault, the phasors during the fault are used. Reversed currents at one end are recognised.
