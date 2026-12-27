@@ -29,7 +29,7 @@
             --table-bg: #0f172a; --table-th: #1e293b; --table-td: #0f172a;
             --input-bg: #334155; --grid-color: #334155;
             /* text versions of the cursor and accent colours: lines and swatches keep the bright colours, text uses these so it stays readable (1.48.1) */
-            --primary-text: #0ea5e9; --primary-fill: #0b7caf; --c1-txt: #f472b6; --c2-txt: #22d3ee; --dt-txt: #eab308; --hi-txt: #f87171; --lo-txt: #10b981; --cp-h: 75px;
+            --primary-text: #0ea5e9; --primary-fill: #0b7caf; --c1-txt: #f472b6; --c2-txt: #22d3ee; --dt-txt: #eab308; --hi-txt: #f87171; --lo-txt: #10b981; --cp-h: 75px; --stn-h: 0px;
         }
         body.light-theme {
             color-scheme: light;
@@ -350,7 +350,7 @@
         .zv-table-wrap[style*="display: none"] { display: none; }
         /* Analysis area: the shared Time Line stays pinned under the toolbar while Phasor, Harmonic and Impedance scroll past, up to the digital chart */
         .analysis-zone { display: flex; flex-direction: column; gap: 15px; }
-        #row-TimeLine { position: sticky; top: calc(28px + var(--cp-h)); z-index: 60; flex-direction: column; gap: 4px; box-shadow: 0 4px 8px -2px rgba(0,0,0,0.25); }
+        #row-TimeLine { position: sticky; top: calc(28px + var(--cp-h) + var(--stn-h)); z-index: 60; flex-direction: column; gap: 4px; box-shadow: 0 4px 8px -2px rgba(0,0,0,0.25); }
         #row-TimeLine .chart-header { margin-bottom: 0; }
         #row-TimeLine .tl-tools { display: flex; align-items: center; gap: 8px; min-width: 0; justify-content: flex-end; flex: 1 1 auto; }
         #row-TimeLine.tl-hidden > .pv-timeline { display: none; }
@@ -436,7 +436,7 @@
         @media screen and (max-width: 768px) { .help-wrap { flex-direction: column; } .help-toc { width: auto; max-height: 26vh; border-right: 0; border-bottom: 1px solid var(--border-color); } .help-body { padding: 4px 14px 40vh; } .modal-content.help-modal { height: 90vh; max-height: 90vh; } }
         @media print { .help-q, #helpBtn, #helpModal, #helpZoom { display: none !important; } }
         /* automatic fault summary: a card at the top right after a record is opened */
-        #faultSummary { position: fixed; top: calc(37px + var(--cp-h)); right: 16px; z-index: 950; width: 360px; max-width: calc(100vw - 32px); background: var(--surface-color); color: var(--text-main); border: 1px solid #dc2626; border-radius: 8px; box-shadow: 0 10px 30px rgba(0,0,0,0.45); font-size: 0.86em; animation: fsIn 0.25s ease-out; }
+        #faultSummary { position: fixed; top: calc(37px + var(--cp-h) + var(--stn-h)); right: 16px; z-index: 950; width: 360px; max-width: calc(100vw - 32px); background: var(--surface-color); color: var(--text-main); border: 1px solid #dc2626; border-radius: 8px; box-shadow: 0 10px 30px rgba(0,0,0,0.45); font-size: 0.86em; animation: fsIn 0.25s ease-out; }
         #faultSummary.fs-none { border-color: #10b981; }
         @keyframes fsIn { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
         #faultSummary .fs-head { display: flex; align-items: center; justify-content: space-between; padding: 8px 10px 6px 12px; border-bottom: 1px solid var(--border-color); }
@@ -453,8 +453,8 @@
         @media print { #faultSummary { display: none !important; } }
         /* Events headsup (1.49.0): binary signals high at cursor C1. Docked on the right by default; the title bar drags
            it out to float (corner grip resizes), the left edge sets the docked width, ⇥ docks it again */
-        #eventsHeadsup { box-sizing: border-box; position: fixed; top: calc(45px + var(--cp-h)); left: 16px; z-index: 949; width: 400px; height: 320px; min-width: 240px; min-height: 140px; display: flex; flex-direction: column; background: var(--surface-color); color: var(--text-main); border: 1px solid var(--border-color); border-radius: 8px; box-shadow: 0 10px 30px rgba(0,0,0,0.45); font-size: 0.86em; }
-        #eventsHeadsup.eh-docked { top: calc(37px + var(--cp-h)); right: 0; bottom: 0; left: auto !important; height: auto !important; border: 1px solid var(--border-color); border-right: 0; border-bottom: 0; border-radius: 0; box-shadow: -6px 0 20px rgba(0,0,0,0.35); }
+        #eventsHeadsup { box-sizing: border-box; position: fixed; top: calc(45px + var(--cp-h) + var(--stn-h)); left: 16px; z-index: 949; width: 400px; height: 320px; min-width: 240px; min-height: 140px; display: flex; flex-direction: column; background: var(--surface-color); color: var(--text-main); border: 1px solid var(--border-color); border-radius: 8px; box-shadow: 0 10px 30px rgba(0,0,0,0.45); font-size: 0.86em; }
+        #eventsHeadsup.eh-docked { top: calc(37px + var(--cp-h) + var(--stn-h)); right: 0; bottom: 0; left: auto !important; height: auto !important; border: 1px solid var(--border-color); border-right: 0; border-bottom: 0; border-radius: 0; box-shadow: -6px 0 20px rgba(0,0,0,0.35); }
         #eventsHeadsup .eh-head { display: flex; align-items: center; gap: 6px; padding: 6px 6px 4px 12px; cursor: move; user-select: none; -webkit-user-select: none; touch-action: none; }
         #eventsHeadsup .eh-head b { flex: 1; font-size: 1.05em; }
         #eventsHeadsup .eh-head button { background: none; border: 0; color: var(--text-muted); font-size: 1.4em; line-height: 1; padding: 0 4px; cursor: pointer; }
@@ -557,10 +557,30 @@
         .ps-toggle button:disabled { opacity: 0.5; cursor: not-allowed; }
         .rec-tabs button.active { background: var(--primary-fill); color: #fff; }
         .rec-tabs button.empty:not(.active) { opacity: 0.55; }
-        .rec-tabs #recSyncBtn:disabled { opacity: 0.4; cursor: not-allowed; }
+        .rec-tabs #recSyncBtn:disabled, .rec-tabs button:disabled { opacity: 0.4; cursor: not-allowed; }
+        /* station records (DFDR): the bay bar under the toolbar and the Channel Map window (station.js) */
+        #stnBar { position: sticky; top: calc(28px + var(--cp-h)); z-index: 90; display: flex; align-items: center; gap: 12px; padding: 5px 10px; background: var(--surface-color); border-bottom: 1px solid var(--border-color); font-size: 0.85em; box-sizing: border-box; }
+        .stn-bays { display: flex; gap: 4px; overflow-x: auto; flex: 1 1 auto; min-width: 0; scrollbar-width: thin; }
+        .stn-bay { background: var(--input-bg) !important; color: var(--text-main) !important; border: 1px solid var(--border-color) !important; border-radius: 6px !important; padding: 5px 11px !important; box-shadow: none !important; transform: none !important; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; font-size: 1em; font-weight: 600; margin: 0; flex: none; }
+        .stn-bay.active { background: var(--primary-fill) !important; color: #fff !important; border-color: var(--primary-fill) !important; }
+        .stn-bay.off:not(.active) { color: var(--text-muted) !important; font-weight: 400; border-style: dashed !important; } .stn-bay.whole { font-weight: 400; margin-left: 6px; } .stn-bay.busy { opacity: 0.5; }
+        .stn-dot { width: 8px; height: 8px; border-radius: 50%; background: #f59e0b; flex: none; } .stn-dot.red { background: #ef4444; } .stn-bay.active .stn-dot { box-shadow: 0 0 0 1.5px #fff; }
+        .stn-tools { display: flex; align-items: center; gap: 6px; flex: none; } .stn-tools button { white-space: nowrap; margin: 0; } .stn-note { flex: 1; }
+        .stn-volt { display: inline-flex; align-items: center; gap: 6px; color: var(--text-muted); white-space: nowrap; } .stn-volt select { max-width: 190px; height: 28px; padding: 2px 6px; } .stn-volt b { color: var(--dt-txt); } .stn-volt.chk select { border-color: #f59e0b; }
+        .modal-content.stn-map { max-width: 1120px; width: 95%; height: 88vh; display: flex; flex-direction: column; box-sizing: border-box; overflow: hidden; }
+        .stn-hint { color: var(--text-muted); margin: 6px 0 10px; font-size: 0.9em; line-height: 1.4; } .stn-q { color: var(--dt-txt); cursor: pointer; padding: 0 6px; }
+        .stn-cols { display: flex; gap: 16px; flex: 1; min-height: 0; } .stn-side { width: 390px; flex: none; overflow-y: auto; } .stn-side h4 { margin: 0 0 8px; } .stn-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+        .stn-b { display: flex; align-items: center; gap: 5px; margin-bottom: 5px; } .stn-b input { flex: 1; min-width: 0; height: 28px; box-sizing: border-box; padding: 2px 6px; } .stn-b select { width: 122px; height: 28px; padding: 2px 4px; } .stn-b small { width: 54px; text-align: right; color: var(--text-muted); white-space: nowrap; }
+        .stn-x { background: transparent !important; color: var(--text-muted) !important; box-shadow: none !important; border: 0 !important; padding: 2px 7px !important; font-size: 1.1em; margin: 0; } .stn-x:hover { color: var(--hi-txt) !important; }
+        .stn-filter { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; font-size: 0.9em; } .stn-filter input[type="search"] { flex: 1; min-width: 160px; height: 30px; box-sizing: border-box; padding: 2px 8px; background: var(--input-bg); color: var(--text-main); border: 1px solid var(--border-color); border-radius: 4px; }
+        .stn-tabs { display: flex; border: 1px solid var(--border-color); border-radius: 6px; overflow: hidden; } .stn-tabs button { background: var(--input-bg); color: var(--text-muted); border-radius: 0; box-shadow: none; transform: none; margin: 0; padding: 6px 12px; font-size: 0.95em; } .stn-tabs button.active { background: var(--primary-fill); color: #fff; }
+        .stn-list { flex: 1; overflow: auto; border: 1px solid var(--border-color); border-radius: 6px; } .stn-t { width: 100%; border-collapse: collapse; font-size: 0.88em; } .stn-t th { position: sticky; top: 0; background: var(--table-th); text-align: left; padding: 6px 8px; z-index: 1; } .stn-t td { padding: 3px 8px; border-top: 1px solid var(--border-color); white-space: nowrap; } .stn-t td.nm { max-width: 340px; overflow: hidden; text-overflow: ellipsis; } .stn-t select { height: 26px; padding: 1px 4px; max-width: 170px; }
+        .stn-t tr.none td.nm { color: var(--text-muted); } .stn-foot { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; align-items: center; }
+        @media screen and (max-width: 768px), screen and (hover: none) and (pointer: coarse) and (max-height: 500px) { #stnBar { position: static; flex-direction: column; align-items: stretch; gap: 6px; } .stn-tools { overflow-x: auto; padding-bottom: 2px; } .stn-bay { min-height: 34px; } .stn-cols { flex-direction: column; overflow-y: auto; } .stn-side { width: auto; overflow: visible; } .stn-main { flex: none; } .stn-list { max-height: 60vh; } }
+        @media print { #stnBar { display: none !important; } }
         .rec-tabs #recSyncBtn.sync-auto { background: #10b981; color: #fff; }
         .rec-tabs #recSyncBtn.sync-manual { background: #b45309; color: #fff; }
-        #appToast { position: fixed; top: calc(37px + var(--cp-h)); left: 50%; transform: translateX(-50%); z-index: 960; background: var(--surface-color); color: var(--text-main); border: 1px solid var(--border-color); border-left: 4px solid var(--primary-color); border-radius: 8px; padding: 8px 14px; font-size: 0.85em; box-shadow: 0 8px 24px rgba(0,0,0,0.4); cursor: pointer; max-width: 90vw; transition: opacity 0.4s; animation: fsIn 0.25s ease-out; }
+        #appToast { position: fixed; top: calc(37px + var(--cp-h) + var(--stn-h)); left: 50%; transform: translateX(-50%); z-index: 960; background: var(--surface-color); color: var(--text-main); border: 1px solid var(--border-color); border-left: 4px solid var(--primary-color); border-radius: 8px; padding: 8px 14px; font-size: 0.85em; box-shadow: 0 8px 24px rgba(0,0,0,0.4); cursor: pointer; max-width: 90vw; transition: opacity 0.4s; animation: fsIn 0.25s ease-out; }
         #appToast span { color: var(--text-muted); }
         #appToast.toast-auto { border-left-color: #10b981; } #appToast.toast-manual { border-left-color: #f59e0b; }
         #appToast.toast-out { opacity: 0; }
@@ -1098,6 +1118,7 @@
         <div class="mb-sep"></div>
         <button type="button" class="mb-item" data-click="openVisModalBtn"><span class="mb-chk"></span>Signals and Groups…</button>
         <button type="button" class="mb-item" data-click="resetZoomBtn"><span class="mb-chk"></span>Reset Zoom</button>
+        <button type="button" class="mb-item" data-act="baydetect" data-free="1" title="A record of a whole station (DFDR) opens one bay at a time. Off: every record opens whole"><span class="mb-chk"></span>Open Station Records Bay by Bay</button>
         <button type="button" class="mb-item" data-click="themeToggleBtn" data-free="1"><span class="mb-chk"></span>Light / Dark Theme</button>
     </div></div>
     <div class="mb-menu"><button type="button" class="mb-top">Tools</button><div class="mb-drop">
@@ -1108,6 +1129,7 @@
         <button type="button" class="mb-item" data-click="openSeqModalBtn"><span class="mb-chk"></span>Sequence Components…</button>
         <button type="button" class="mb-item" data-act="ctsum" title="Double breaker: add the currents of two CTs into the line current"><span class="mb-chk"></span>Sum CT Currents (Double Breaker)…</button>
         <button type="button" class="mb-item" data-act="sigedit" title="Rename analog signals, change their units and apply a scale factor (the signals themselves are changed)"><span class="mb-chk"></span>Edit Signals (Name, Unit, Scale)…</button>
+        <button type="button" class="mb-item" data-act="chanmap" title="Station records (DFDR): which channel belongs to which bay"><span class="mb-chk"></span>Channel Map (Bays)…</button>
         <div class="mb-sep"></div>
         <button type="button" class="mb-item" data-click="openTriggerModalBtn"><span class="mb-chk"></span>Adjust Trigger Time…</button>
         <button type="button" class="mb-item" data-click="boxZoomBtn"><span class="mb-chk"></span>Box Zoom<em>Esc cancels</em></button>
@@ -1460,8 +1482,10 @@
         <div class="modal-body">
             <div class="modal-field"><label>First 3-Phase Current Group (e.g. bus CB CT):</label><select id="ctSum1"></select></div>
             <div class="modal-field"><label>Second 3-Phase Current Group (e.g. tie CB CT):</label><select id="ctSum2"></select></div>
+            <div class="modal-field"><label>Direction of the Two CTs:</label><select id="ctSumOp"><option value="+">Same Direction (Add)</option><option value="-">Opposite Direction (Subtract)</option></select>
+                <small id="ctSumHint" style="color: var(--text-muted); margin-top: 5px;"></small></div>
             <div class="modal-field"><label>Line Current Name:</label><input type="text" id="ctSumName" placeholder="e.g. LINE CT">
-                <small style="color: var(--text-muted); margin-top: 5px;">Phase by phase, the two currents are added in primary amperes; the new CT ratio is the higher of the two. The result is a new 3-phase group (name A, B, C); the two input groups are hidden (Views &amp; Visibility shows them again).</small></div>
+                <small style="color: var(--text-muted); margin-top: 5px;">Phase by phase, the two currents are added (or subtracted) in primary amperes; the new CT ratio is the higher of the two. The result is a new 3-phase group (name A, B, C); the two input groups are hidden (Views &amp; Visibility shows them again).</small></div>
             <div style="display: flex; gap: 10px; margin-top: 20px;"><button id="saveCtSumBtn" class="btn-seq" style="flex: 1;">Create Line Current</button></div>
         </div>
     </div>
@@ -1698,6 +1722,22 @@
 <figure class="help-fig"><button type="button" class="help-pic" title="Click to enlarge"><img src="docs/manual/phone.webp" width="2000" height="1344" loading="lazy" alt="Three phone screens: the fault headsup, the charts and the View menu"></button><figcaption>On a phone: the headsup after opening, the charts, and the View menu. The bar at the bottom holds P / S, the C1 / C2 switch and the times.</figcaption></figure>
 </section>
 
+<section id="help-station" data-toc="Station records (DFDR)">
+<h2>Station Records with Several Bays (DFDR)</h2>
+<p>A fault recorder of a whole station writes all its bays into one record. The app finds the bays from the channel names and shows <b>one bay at a time</b>, with every function of a relay record. A record with one bay opens as always.</p>
+<ul>
+<li><b>Bay bar</b> (under the toolbar): click a bay to see it. The bay most affected opens first. A red dot: a trip or breaker signal of that bay worked, or its current rose far above the load. An orange dot: the bay saw the disturbance. Dashed bays carried no current (or had no voltage) in the whole record. <b>Whole Record</b> shows every channel on one page, and a pop-up with what each bay saw.</li>
+<li>The cursors, the zoom, the toolbar settings and the canvases that are on stay the same from bay to bay. Groups, traces, colours and line parameters belong to each bay. A refresh comes back to the same bay.</li>
+<li><b>Voltage:</b> a bay without its own PT takes the bus voltage of the same level by itself. <b>Please Check</b> stands beside it when more than one voltage would fit. The list lets you take any other PT of the record, or none.</li>
+<li><b>Merge Two CTs&hellip;</b> appears for a bay between two breakers, see <a data-go="ctsum">Sum CT currents</a>.</li>
+<li><b>Fault or disturbance:</b> a bay without a trip or breaker signal of its own, and with a current near the load, gets no fault type: the pop-up says <i>Disturbance Seen at This Bay</i>. Fault Analysis still shows the full calculation, with a remark.</li>
+<li><b>Channel Map&hellip;</b> (also Tools &rarr; Channel Map): which channel belongs to which bay and phase. A <b>?</b> marks a guess; click it when it is right, or choose another bay. Bays can be renamed, added and removed, and their type changed. A changed map is kept in this browser for the next records of the same recorder; <b>Save Map File</b> and <b>Load Map File</b> take it to another computer.</li>
+<li><b>Open as Normal Record:</b> opens the bay in a new browser tab as a record of its own. The L / R tabs, which are off for a station record, work there, for example with the relay record of the other end.</li>
+<li>When the app is not sure, the record opens whole with a line that offers <b>Open Bay by Bay&hellip;</b>. View &rarr; <b>Open Station Records Bay by Bay</b> switches the bay search off, and every record then opens whole.</li>
+</ul>
+<h3>Slow Records (RMS Values)</h3>
+<p>Many recorders also write a slow record of the same event: RMS values, frequency and power over many seconds. The app recognises it from the signals. The value tables show the RMS, and the pop-up gives the voltage dip, the highest current and the lowest and highest frequency. Phasors, fault type, impedance and distance need waveforms, so they are off for a slow record; open the fast record of the event for them.</p>
+</section>
 <section id="help-header" data-toc="Header settings">
 <h2>Header Settings</h2>
 <p>These settings change how every value in the app is calculated.</p>
@@ -1780,7 +1820,7 @@ Phasor X = (&radic;2 / N) &Sigma; x[k]&middot;e<sup>&minus;j&theta;[k]</sup>   o
 
 <section id="help-ctsum" data-toc="Sum CT currents (double breaker)" class="help-sub">
 <h3>Sum CT Currents (Double Breaker)</h3>
-<p>In a breaker-and-a-half or double-breaker bay the line current is the sum of the two breaker CTs. <b>Tools &rarr; Sum CT currents</b>: choose the two 3-phase current groups and name the line current. Phase by phase the two currents are added sample by sample in primary amperes; the new channels (name A, B, C) take the higher of the two CT ratios, so the P / S switch still works. They form a new 3-phase group, the two input groups are hidden (Views &amp; Visibility shows them again), and Fault Analysis uses the new line current. It is also in Fault Analysis, Line Signals: <b>CT summing&hellip;</b> (the new current is selected there at once). Like a math trace, it can be wiped from its chart.</p>
+<p>In a breaker-and-a-half or double-breaker bay the line current is the sum of the two breaker CTs, or their difference when the CTs face opposite ways. <b>Direction of the Two CTs</b> chooses between them; the load current both ways is shown there to compare with the known load. <b>Tools &rarr; Sum CT currents</b>: choose the two 3-phase current groups and name the line current. Phase by phase the two currents are added sample by sample in primary amperes; the new channels (name A, B, C) take the higher of the two CT ratios, so the P / S switch still works. They form a new 3-phase group, the two input groups are hidden (Views &amp; Visibility shows them again), and Fault Analysis uses the new line current. It is also in Fault Analysis, Line Signals: <b>CT summing&hellip;</b> (the new current is selected there at once). Like a math trace, it can be wiped from its chart.</p>
 </section>
 
 <section id="help-sigedit" data-toc="Edit signals" class="help-sub">
@@ -2163,6 +2203,7 @@ Swing:      Z1 = V1 / I1,  E<sub>S</sub> = V1 + Z<sub>SA</sub>&middot;I1,  E<sub
     </div>
 </div>
 
+<script src="station.js?v=1.67.0"></script>
 <script>
     // ---- Android / iPhone / iPad support (1.39.0) ----
     // iPadOS reports itself as a Mac, so it is recognised by its touch points.
@@ -2202,6 +2243,9 @@ Swing:      Z1 = V1 / I1,  E<sub>S</sub> = V1 + Z<sub>SA</sub>&middot;I1,  E<sub
         });
     }
     let filesLoaded = { cfg: null, dat: null, baseName: 'analyzer_export' };
+    // station records (DFDR, station.js): every link to them goes through here, so a missing file or an error there leaves the app as it is without them
+    const stnOk = () => typeof STN !== 'undefined' && !!STN;
+    const stnCall = (f, ...a) => { try { return stnOk() ? STN[f](...a) : null; } catch (e) { console.error('Station record:', e); return null; } };
     let cfgData = null;
     let timeData = [];
     let signalData = []; 
@@ -2423,7 +2467,7 @@ Swing:      Z1 = V1 / I1,  E<sub>S</sub> = V1 + Z<sub>SA</sub>&middot;I1,  E<sub
         }
 
         if (cfgData) {
-            document.getElementById('pc-station').textContent = cfgData.stationName || 'Unknown';
+            document.getElementById('pc-station').textContent = (cfgData.stationName || 'Unknown') + (stnCall('bay') ? ' · ' + stnCall('bay') : '');
             document.getElementById('pc-version').textContent = cfgData.version || '1991';
             document.getElementById('pc-sig-freq').textContent = cfgData.nominalFreq + ' Hz';
             document.getElementById('pc-samp-freq').textContent = cfgData.sampleRate + ' Hz';
@@ -3197,8 +3241,16 @@ Swing:      Z1 = V1 / I1,  E<sub>S</sub> = V1 + Z<sub>SA</sub>&middot;I1,  E<sub
         if (!cfgData) return; const list = ctSumGroups();
         if (list.length < 2) { appAlert('Two 3-phase current groups are needed. Group the phase currents of each CT first (Tools, Group signals).'); return; }
         ['ctSum1', 'ctSum2'].forEach((id, k) => { const s = document.getElementById(id); s.innerHTML = list.map(({ g, i }) => `<option value="${i}">${escapeHtml(g.name)}</option>`).join(''); s.value = String(list[Math.min(k, list.length - 1)].i); });
-        document.getElementById('ctSumName').value = ''; document.getElementById('ctSumModal').style.display = 'flex'; setTimeout(() => document.getElementById('ctSumName').focus(), 0);
+        document.getElementById('ctSumName').value = ''; document.getElementById('ctSumOp').value = '+'; ctSumHint(); document.getElementById('ctSumModal').style.display = 'flex'; setTimeout(() => document.getElementById('ctSumName').focus(), 0);
     }
+    // the load current before the fault both ways, so that the direction can be compared with the known load of the line
+    function ctSumHint() {
+        const g = ['ctSum1', 'ctSum2'].map(id => customGroups[parseInt(document.getElementById(id).value)]), el = document.getElementById('ctSumHint'); el.textContent = ''; if (!g[0] || !g[1] || g[0] === g[1]) return;
+        const n = Math.max(1, Math.round(cfgData.sampleRate / cfgData.nominalFreq)), sc = document.querySelector('input[name="scalingMode"]:checked').value === 'S', val = (x, k) => { const i = x.indices[0], c = cfgData.analogs[i]; return signalData[i][k] * (sc ? (c.primary || 1) / (c.secondary || 1) : 1); };
+        const rms = (q) => { let s = 0, m = Math.min(n, timeData.length); for (let k = 0; k < m; k++) { const v = val(g[0], k) + q * val(g[1], k); s += v * v; } return Math.sqrt(s / m); };
+        el.textContent = `At the start of the record, phase A: added ${rms(1).toFixed(0)} A, subtracted ${rms(-1).toFixed(0)} A (primary). Choose the one that fits the load of the line.`;
+    }
+    ['ctSum1', 'ctSum2'].forEach(id => document.getElementById(id).addEventListener('change', ctSumHint));
     document.getElementById('saveCtSumBtn').addEventListener('click', () => {
         const i1 = parseInt(document.getElementById('ctSum1').value), i2 = parseInt(document.getElementById('ctSum2').value), name = document.getElementById('ctSumName').value.trim();
         const g1 = customGroups[i1], g2 = customGroups[i2];
@@ -3209,11 +3261,11 @@ Swing:      Z1 = V1 / I1,  E<sub>S</sub> = V1 + Z<sub>SA</sub>&middot;I1,  E<sub
         names.forEach((nm, k) => {
             const c1 = cfgData.analogs[g1.indices[k]], c2 = cfgData.analogs[g2.indices[k]];
             const r1 = (c1.primary || 1) / (c1.secondary || 1), r2 = (c2.primary || 1) / (c2.secondary || 1), hi = r1 >= r2 ? c1 : c2;
-            virtualSignals.push({ type: 'math', name: nm, unit: c1.units, subType: 'A', s1: g1.indices[k], mag1: 1, ang1: 0, s2: g2.indices[k], mag2: 1, ang2: 0, op: '+', primary: hi.primary || 1, secondary: hi.secondary || 1, ps: 'P', ctSum: true });
+            virtualSignals.push({ type: 'math', name: nm, unit: c1.units, subType: 'A', s1: g1.indices[k], mag1: 1, ang1: 0, s2: g2.indices[k], mag2: 1, ang2: 0, op: document.getElementById('ctSumOp').value === '-' ? '-' : '+', primary: hi.primary || 1, secondary: hi.secondary || 1, ps: 'P', ctSum: true });
         });
         virtualSignals.push({ type: 'createGroup', id: 'vs_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5), name, count: 3, channelNames: names });
         g1.hidden = true; g2.hidden = true; faState.i = name;   // Fault Analysis takes the new line current
-        document.getElementById('ctSumModal').style.display = 'none'; processDataAndRender(true); saveViewState();
+        document.getElementById('ctSumModal').style.display = 'none'; processDataAndRender(true); saveViewState(); stnCall('paint');
         const fm = document.getElementById('faultModal'); if (fm && fm.style.display === 'flex') openFaultAnalysis();   // opened from Fault Analysis: refresh its signal lists
     });
 
@@ -3448,6 +3500,7 @@ Swing:      Z1 = V1 / I1,  E<sub>S</sub> = V1 + Z<sub>SA</sub>&middot;I1,  E<sub
 
     function autoDetectGroups() {
         customGroups = customGroups.filter(g => g.isVirtual); 
+        { const g = stnCall('groups'); if (g) { g.forEach(x => customGroups.push({ name: getUniqueName(x.name), indices: x.at, channelNames: x.at.map(i => cfgData.analogs[i].name), hidden: false })); return; } }   // a bay of a station record
         let grouped = new Set(); let analogs = cfgData.analogs;
         for (let i = 0; i <= analogs.length - 3; i++) {
             if (grouped.has(i)) continue;
@@ -3616,8 +3669,10 @@ Swing:      Z1 = V1 / I1,  E<sub>S</sub> = V1 + Z<sub>SA</sub>&middot;I1,  E<sub
     }
     function openRecordFiles() {
         const prevCfg = cfgData, prevRec = openedRecord, prevState = prevCfg && prevRec ? (() => { try { return getWorkspaceState(); } catch (e) { return null; } })() : null;
-        try { parseFiles(); return true; }
+        stnCall('opening');
+        try { parseFiles(); stnCall('opened'); return true; }
         catch (err) {
+            stnCall('rollback');
             console.error('Could not open the record:', err);
             const msg = err instanceof RecordFileError ? err.message : `The record could not be opened: ${err && err.message ? err.message : err}. The CFG or DAT file may be damaged or not a COMTRADE file.`;
             if (prevCfg && prevRec) {
@@ -3726,6 +3781,8 @@ Swing:      Z1 = V1 / I1,  E<sub>S</sub> = V1 + Z<sub>SA</sub>&middot;I1,  E<sub
             throw new RecordFileError(sz ? `The DAT file (${sz} bytes) holds no complete ${ft} sample for the channels this CFG lists. The DAT may belong to another record, or be cut short.` : 'The DAT file is empty: it holds no samples.');
         }
 
+        cfgData.slow = !!stnCall('isSlow');   // calculated values (RMS) instead of waveforms: no phasors, no fault analysis
+        { const t = stnCall('trig'); if (t) Object.assign(cfgData, t); }   // the trigger time as corrected in another bay of the record
         virtualSignals = []; colorMap = {}; globalIsComplexMap = {}; chartOrder = []; sectionOrder = []; autoDetectGroups();
         // a record opened for the other tab (the R button with no remote record yet)
         const pend = !restoreState && pendingRecTab && (recHomeTab || Date.now() - pendingRecTab.at < 10 * 60 * 1000) ? pendingRecTab : null; pendingRecTab = null;
@@ -3745,7 +3802,7 @@ Swing:      Z1 = V1 / I1,  E<sub>S</sub> = V1 + Z<sub>SA</sub>&middot;I1,  E<sub
             processDataAndRender(restoreState.cursor1 !== null && restoreState.cursor1 !== undefined);
         } else {
             processDataAndRender(false);
-            persistRecord(); addRecent();
+            if (!stnCall('switching')) { persistRecord(); addRecent(); }
         }
         updateRecInfo();
         if (pend) recApplyCarry(pend.carry, pend.t === 'R' ? 1 : -1);
@@ -3804,12 +3861,12 @@ Swing:      Z1 = V1 / I1,  E<sub>S</sub> = V1 + Z<sub>SA</sub>&middot;I1,  E<sub
 
     function persistRecord() {
         if (persistDisabled || !filesLoaded.cfg || !filesLoaded.dat) return;
-        const record = { cfg: filesLoaded.cfg, dat: filesLoaded.dat, baseName: filesLoaded.baseName, savedAt: Date.now(), fileHandle: lastFileHandle || null };
+        const src = stnCall('full') || filesLoaded, record = { cfg: src.cfg, dat: src.dat, baseName: src.baseName, savedAt: Date.now(), fileHandle: lastFileHandle || null };
         try { sessionStorage.removeItem(recStateKey(recTab)); } catch (e) {}
         const key = recKey(recTab);
         persistDbRequest('readwrite', store => store.put(record, key))
             .catch(err => { if (!record.fileHandle) throw err; record.fileHandle = null; return persistDbRequest('readwrite', store => store.put(record, key)); })
-            .then(() => { filesLoaded.savedAt = record.savedAt; if (openedRecord && openedRecord.dat === record.dat) openedRecord.savedAt = record.savedAt; saveViewState(); })
+            .then(() => { filesLoaded.savedAt = record.savedAt; stnCall('persisted', record.savedAt); if (openedRecord && (openedRecord.dat === record.dat || stnCall('on'))) openedRecord.savedAt = record.savedAt; saveViewState(); })
             .catch(err => console.warn('Could not keep the record for refresh:', err));
     }
 
@@ -4108,10 +4165,10 @@ Swing:      Z1 = V1 / I1,  E<sub>S</sub> = V1 + Z<sub>SA</sub>&middot;I1,  E<sub
         if (isNewSession) return;
         cleanup.then(() => persistDbRequest('readonly', store => store.get(recKey(recTab)))).then(record => {
             if (!record || !record.cfg || !record.dat || cfgData) return;
-            let state = null;
+            const bay = recTab === 'L' ? stnCall('restore', record) : null; let state = null;
             try { state = JSON.parse(sessionStorage.getItem(recStateKey(recTab)) || 'null'); } catch (e) { state = null; }
             if (state && state.recordSavedAt !== record.savedAt) state = null;
-            filesLoaded = { cfg: record.cfg, dat: record.dat, baseName: record.baseName || 'analyzer_export', savedAt: record.savedAt };
+            filesLoaded = bay || { cfg: record.cfg, dat: record.dat, baseName: record.baseName || 'analyzer_export', savedAt: record.savedAt };
             if (record.fileHandle) lastFileHandle = record.fileHandle;
             try { parseFiles(state); } catch (err) {
                 console.error('Could not restore the previous record:', err);
@@ -4132,7 +4189,7 @@ Swing:      Z1 = V1 / I1,  E<sub>S</sub> = V1 + Z<sub>SA</sub>&middot;I1,  E<sub
     const REC_TAB_KEY = 'comtradeAnalyzer.recTab', REC_INFO_KEY = 'comtradeAnalyzer.recInfo', REC_SYNC_KEY = 'comtradeAnalyzer.recSync';
     let recTab = (() => { try { return sessionStorage.getItem(REC_TAB_KEY) === 'R' ? 'R' : 'L'; } catch (e) { return 'L'; } })();
     let pendingRecTab = null, recHomeTab = null, lastSyncToast = null;
-    const recKey = (t) => PERSIST_KEY + (t === 'R' ? '_R' : ''), recStateKey = (t) => STATE_KEY + (t === 'R' ? '.R' : '');
+    const recKey = (t) => PERSIST_KEY + (t === 'R' ? '_R' : ''), recStateKey = (t) => STATE_KEY + (t === 'R' ? '.R' : stnCall('key') || '');
     const sessGet = (k, d) => { try { const v = JSON.parse(sessionStorage.getItem(k) || 'null'); return v === null ? d : v; } catch (e) { return d; } };
     const sessSet = (k, v) => { try { sessionStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
     function recInfo() { return sessGet(REC_INFO_KEY, {}); }
@@ -4172,9 +4229,11 @@ Swing:      Z1 = V1 / I1,  E<sub>S</sub> = V1 + Z<sub>SA</sub>&middot;I1,  E<sub
         box.querySelectorAll('button[data-tab]').forEach(b => {
             const t = b.dataset.tab, i = info[t]; b.classList.toggle('active', recHomeTab ? t === recHomeTab : t === recTab); b.classList.toggle('empty', !i);
             b.title = (t === 'L' ? 'Local end' : 'Remote end') + (i ? `: ${i.name}` : ': click to open the remote record');
+            b.disabled = !!stnCall('on'); if (b.disabled) b.title = 'Local and remote records are not for a station record. "Open as Normal Record" in the bay bar opens this bay by itself, with L and R.';
         });
+        stnCall('paint');
         // sync button: only with both records; green = automatic (inception or timestamps), amber = manual offset
-        const sb = document.getElementById('recSyncBtn'), both = !!(info.L && info.R), s = recSync();
+        const sb = document.getElementById('recSyncBtn'), both = !!(info.L && info.R) && !stnCall('on'), s = recSync();
         if (sb) {
             sb.disabled = !both; sb.classList.toggle('sync-auto', both && s.mode !== 'manual'); sb.classList.toggle('sync-manual', both && s.mode === 'manual');
             if (both) { const o = recOffset(); sb.title = `Local / remote synchronisation: ${s.mode === 'manual' ? 'manual' : 'automatic'}, offset ${(o.off * 1000).toFixed(2)} ms (${o.how}). Click to change.`; }
@@ -4281,7 +4340,7 @@ Swing:      Z1 = V1 / I1,  E<sub>S</sub> = V1 + Z<sub>SA</sub>&middot;I1,  E<sub
         if (!r || r.err || !r.endSum) return;
         try { sessionStorage.setItem(REC_END_KEY(recTab), JSON.stringify(r.endSum)); } catch (e) {}
     }
-    function recEnd(t) { return sessGet(REC_END_KEY(t), null); }
+    function recEnd(t) { if (stnCall('on')) return null; return sessGet(REC_END_KEY(t), null); }
     const cArr = (a) => cx(a[0], a[1]);
     // the other end's phasors for the Fault Location tables: at this end's fault time (and its pre-fault phasors),
     // turned into this end's time reference by the sync offset, in the ohms shown (secondary with that end's own ratios)
@@ -4460,7 +4519,7 @@ Swing:      Z1 = V1 / I1,  E<sub>S</sub> = V1 + Z<sub>SA</sub>&middot;I1,  E<sub
 ${t.warn.map(w => `<div class="fa-warn">${w}</div>`).join('')}<div class="fa-hint">Local: ${escapeHtml(L.name)}, remote: ${escapeHtml(R.name)}. Sync offset ${(t.off * 1000).toFixed(2)} ms (${t.how}). Each end uses its own Fault Analysis settings (signals, timing); the line parameters are shared. Range: 10th to 90th percentile over the overlap of both fault windows. ★ Best result: on the line, steadiest over the fault window and closest to the other methods.${fromR ? ' Shown from the remote tab: distances are still measured from the local end.' : ''}</div>`;
     }
     function goHome() {
-        persistDisabled = true;
+        persistDisabled = true; stnCall('forget');
         try { ['L', 'R'].forEach(t => sessionStorage.removeItem(recStateKey(t))); [REC_TAB_KEY, REC_INFO_KEY, REC_SYNC_KEY, REC_END_KEY('L'), REC_END_KEY('R'), 'comtradeAnalyzer.syncToast'].forEach(k => sessionStorage.removeItem(k)); } catch (e) {}
         persistDbRequest('readwrite', store => { store.delete(recKey('R')); return store.delete(PERSIST_KEY); }).catch(() => {}).finally(() => location.reload());
     }
@@ -4549,7 +4608,7 @@ ${t.warn.map(w => `<div class="fa-warn">${w}</div>`).join('')}<div class="fa-hin
     // (added below as the panels are built) opens its own part, the ? in the header the whole guide.
     const HELP_SPOTS = [
         ['#triggerModal .modal-header h3', 'trigger'], ['#groupModal .modal-header h3', 'group'], ['#transformModal .modal-header h3', 'transform'],
-        ['#scaleModal .modal-header h3', 'scale'], ['#mathModal .modal-header h3', 'math'], ['#seqModal .modal-header h3', 'seq'], ['#ctSumModal .modal-header h3', 'ctsum'], ['#sigEditModal .modal-header h3', 'sigedit'], ['#canvasOrderModal .modal-header h3', 'tools'],
+        ['#scaleModal .modal-header h3', 'scale'], ['#mathModal .modal-header h3', 'math'], ['#seqModal .modal-header h3', 'seq'], ['#ctSumModal .modal-header h3', 'ctsum'], ['#stnMapModal .modal-header h3', 'station'], ['#sigEditModal .modal-header h3', 'sigedit'], ['#canvasOrderModal .modal-header h3', 'tools'],
         ['#printModal .modal-header h3', 'print'], ['#visModal .modal-header h3', 'vis'], ['#exportModal .modal-header h3', 'export'],
         ['#faultModal .modal-header h3', 'fault'], ['#zbModal .modal-header h3', 'zones'], ['#recSyncModal .modal-header h3', 'tabs'],
         ['#row-TimeLine > .chart-header h3', 'timeline'], ['#row-PhasorView > .chart-header h3', 'phasor'], ['#row-HarmonicView > .chart-header h3', 'harmonic'],
@@ -4630,7 +4689,7 @@ ${t.warn.map(w => `<div class="fa-warn">${w}</div>`).join('')}<div class="fa-hin
         // design consistency: every item has an icon slot after the tick; an item that runs a toolbar button shows that
         // button in miniature (same icon, same colour), other actions a plain outline icon, so menu and toolbar read alike
         const SV = (b) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${b}</svg>`;
-        const ACT_ICONS = { sigedit: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>', canvasorder: '<line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><polyline points="3 8 5 5 7 8"/><polyline points="3 16 5 19 7 16"/>', ctsum: '<circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/>', open: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>', recinfo: '<circle cx="12" cy="12" r="9"/><line x1="12" y1="11" x2="12" y2="16"/><line x1="12" y1="8" x2="12" y2="8"/>', eventsheadsup: '<path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/>', summary: '<rect x="3" y="4" width="18" height="16" rx="2"/><line x1="7" y1="9" x2="17" y2="9"/><line x1="7" y1="13" x2="14" y2="13"/>',
+        const ACT_ICONS = { chanmap: '<rect x="3" y="4" width="6" height="5"/><rect x="3" y="15" width="6" height="5"/><rect x="15" y="9" width="6" height="6"/><path d="M9 6.5h3v11H9"/><line x1="12" y1="12" x2="15" y2="12"/>', baydetect: '<rect x="3" y="4" width="5" height="16"/><rect x="10" y="4" width="5" height="16"/><rect x="17" y="4" width="4" height="16"/>', sigedit: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>', canvasorder: '<line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><polyline points="3 8 5 5 7 8"/><polyline points="3 16 5 19 7 16"/>', ctsum: '<circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/>', open: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>', recinfo: '<circle cx="12" cy="12" r="9"/><line x1="12" y1="11" x2="12" y2="16"/><line x1="12" y1="8" x2="12" y2="8"/>', eventsheadsup: '<path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/>', summary: '<rect x="3" y="4" width="18" height="16" rx="2"/><line x1="7" y1="9" x2="17" y2="9"/><line x1="7" y1="13" x2="14" y2="13"/>',
             zones: '<line x1="2" y1="21" x2="23" y2="21"/><line x1="4" y1="23" x2="4" y2="1"/><polygon points="2.5 22.5 8 4 18 4 14 21"/>', remote: '<rect x="3" y="5" width="8" height="14" rx="1"/><rect x="13" y="5" width="8" height="14" rx="1"/>', report: '<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><polyline points="14 3 14 9 20 9"/><line x1="8" y1="14" x2="16" y2="14"/><line x1="8" y1="17" x2="13" y2="17"/>',
             copysum: '<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>', help: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.8.4-1 1-1 1.7"/><line x1="12" y1="17" x2="12" y2="17"/>', helpcalc: '<rect x="5" y="3" width="14" height="18" rx="2"/><line x1="8" y1="7" x2="16" y2="7"/><line x1="8" y1="12" x2="8" y2="12"/><line x1="12" y1="12" x2="12" y2="12"/><line x1="16" y1="12" x2="16" y2="12"/><line x1="8" y1="16" x2="8" y2="16"/><line x1="12" y1="16" x2="12" y2="16"/><line x1="16" y1="16" x2="16" y2="16"/>',
             about: '<circle cx="12" cy="12" r="9"/><line x1="12" y1="11" x2="12" y2="16"/><line x1="12" y1="8" x2="12" y2="8"/>', xfmr: '<circle cx="9" cy="12" r="6"/><circle cx="15" cy="12" r="6"/>', sec: '<rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/>', preset: '<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/>' };
@@ -4653,6 +4712,9 @@ ${t.warn.map(w => `<div class="fa-warn">${w}</div>`).join('')}<div class="fa-hin
                 if (it.dataset.click) { const b = document.getElementById(it.dataset.click); it.disabled = !b || b.disabled || (!has && !it.dataset.free) || (it.dataset.click === 'recSyncBtn' && b.closest('#recTabs').style.display === 'none'); return; }
                 if (it.dataset.act === 'zones') { it.disabled = !document.querySelector('.zb-open'); return; }
                 if (it.dataset.act === 'recent') { it.disabled = false; return; }
+                if (it.dataset.act === 'baydetect') { it.disabled = !stnOk(); it.querySelector('.mb-chk').textContent = stnCall('enabled') ? '✓' : ''; return; }
+                if (it.dataset.act === 'chanmap') { it.disabled = !has || !stnOk(); return; }
+                if (it.dataset.act === 'remote' && stnCall('on')) { it.disabled = true; return; }
                 if (it.dataset.act === 'xfmr') { it.disabled = !has; it.querySelector('.mb-chk').textContent = has && faRecType() === 'xfmr' ? '✓' : ''; return; }
                 if (it.dataset.preset) { it.disabled = !has; return; }
                 if (it.dataset.act === 'eventsheadsup') { it.disabled = !has; it.querySelector('.mb-chk').textContent = document.getElementById('eventsHeadsup') ? '✓' : ''; return; }
@@ -4678,6 +4740,8 @@ ${t.warn.map(w => `<div class="fa-warn">${w}</div>`).join('')}<div class="fa-hin
             else if (a === 'recinfo') openRecordInfo();
             else if (a === 'ctsum') openCtSum();
             else if (a === 'sigedit') openSignalEdit();
+            else if (a === 'chanmap') stnCall('openMap');
+            else if (a === 'baydetect') stnCall('toggle');
             else if (a === 'xfmr') { if (faRecType() !== 'xfmr') { faState.recType = 'xfmr'; saveViewState(); rebuildTypeSections(); } openFaultAnalysis(); }
             else if (a === 'recent') openRecent(it.dataset.id);
             else if (a === 'report') saveEventReport();
@@ -4719,10 +4783,11 @@ ${t.warn.map(w => `<div class="fa-warn">${w}</div>`).join('')}<div class="fa-hin
             o.onsuccess = () => { const db = o.result; let req; try { const tx = db.transaction('rec', mode); req = fn(tx.objectStore('rec')); tx.oncomplete = () => { db.close(); resolve(req ? req.result : undefined); }; tx.onerror = tx.onabort = () => { db.close(); reject(tx.error); }; } catch (e) { db.close(); reject(e); } };
         });
     }
+    let recSingle = false;   // a bay opened as a normal record stays one
     function addRecent() {
         if (!filesLoaded.cfg || !filesLoaded.dat || !cfgData) return;
-        const id = (filesLoaded.baseName || 'record') + '|' + (cfgData.triggerTimeStr || '');
-        const item = { id, name: filesLoaded.baseName || 'record', station: cfgData.stationName || '', trig: cfgData.triggerTimeStr || '', at: Date.now(), cfg: filesLoaded.cfg, dat: filesLoaded.dat };
+        const src = stnCall('full') || filesLoaded, id = (src.baseName || 'record') + '|' + (cfgData.triggerTimeStr || '');
+        const item = { id, name: src.baseName || 'record', station: cfgData.stationName || '', trig: cfgData.triggerTimeStr || '', at: Date.now(), cfg: src.cfg, dat: src.dat, single: recSingle };
         recentReq('readwrite', s => s.put(item, id))
             .then(() => recentReq('readonly', s => s.getAllKeys())).then(keys => Promise.all(keys.map(k => recentReq('readonly', s => s.get(k)).then(v => [k, v ? v.at : 0]))))
             .then(list => { list.sort((a, b) => b[1] - a[1]); const old = list.slice(RECENT_MAX).map(x => x[0]); if (old.length) return recentReq('readwrite', s => { old.forEach(k => s.delete(k)); return null; }); })
@@ -4738,7 +4803,7 @@ ${t.warn.map(w => `<div class="fa-warn">${w}</div>`).join('')}<div class="fa-hin
     function openRecent(id) {
         recentReq('readonly', s => s.get(id)).then(r => {
             if (!r || !r.cfg || !r.dat) { showToast('<b>That record is no longer stored.</b>', 'toast-manual'); return; }
-            filesLoaded = { cfg: r.cfg, dat: r.dat, baseName: r.name }; lastFileHandle = null; openRecordFiles();
+            filesLoaded = { cfg: r.cfg, dat: r.dat, baseName: r.name }; lastFileHandle = null; if (r.single) stnCall('whole'); recSingle = !!r.single; openRecordFiles(); recSingle = false;
         }).catch(e => console.warn('Recent records:', e));
     }
 
@@ -4756,7 +4821,7 @@ ${t.warn.map(w => `<div class="fa-warn">${w}</div>`).join('')}<div class="fa-hin
         const rates = (cfgData.rates || []).filter(r => r.samp > 0), n = timeData.length, msF = timeUnit === 'ms' ? 1 : 1000;
         const dur = n > 1 ? ((timeData[n - 1] - timeData[0]) * msF).toFixed(1) + ' ms' : '--';
         const rows = [
-            ['Station', escapeHtml(cfgData.stationName || '--')], ['Recording device', escapeHtml((h[1] || '').trim() || '--')],
+            ['Station', escapeHtml(cfgData.stationName || '--')], ...(stnCall('bay') ? [['Bay', escapeHtml(stnCall('bay')) + ' (one bay of a station record)']] : []), ...(cfgData.slow ? [['Kind', 'Slow record: calculated values (RMS), no waveforms']] : []), ['Recording device', escapeHtml((h[1] || '').trim() || '--')],
             ['COMTRADE', `${escapeHtml(cfgData.version || '1991')} · ${cfgData.fileType || (cfgData.isBinary ? 'BINARY' : 'ASCII')}`],
             ['Trigger time', escapeHtml(cfgData.triggerTimeStr || '--')], ['First sample', escapeHtml(cfgData.triggerTimeStr !== cfgData.trigCfgStr && getAbsoluteTimeStr(cfgData.triggerTimeStr, 0) !== '--' ? getAbsoluteTimeStr(cfgData.triggerTimeStr, cfgData.startTimeSec * 1000).replace(' ', ',') : cfgData.startTimeStr || '--')],
             ['Duration', `${dur} (${(-cfgData.startTimeSec * 1000).toFixed(1)} ms before the trigger)`],
@@ -4860,7 +4925,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         if (!xlsxLoading) xlsxLoading = new Promise((ok, fail) => { const sc = document.createElement('script'); sc.src = 'lib/xlsx-0.18.5.full.min.js'; sc.onload = ok; sc.onerror = () => { xlsxLoading = null; fail(); }; document.head.appendChild(sc); });
         return xlsxLoading;
     }
-    const APP_VERSION = '1.66.0', APP_RELEASE = '26 Dec 2026';
+    const APP_VERSION = '1.67.0', APP_RELEASE = '27 Dec 2026';
     document.getElementById('aboutVersion').textContent = APP_VERSION; document.getElementById('aboutDate').textContent = APP_RELEASE;
     // ---- Events headsup (1.49.0, Nahid): a panel listing the binary signals that are high (1) at cursor C1, each with
     // the time it last went high (its last 0 → 1 change at or before C1), in channel order. It follows C1 as it moves.
@@ -5024,6 +5089,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
 
     function hideFaultSummary() { const el = document.getElementById('faultSummary'); if (el) el.remove(); }
     function faultSummaryData() {
+        { const q = stnCall('summary'); if (q) return q; }   // a slow record, or a bay without a fault of its own
         if (faRecType() === 'xfmr') { try { return txSummaryData(); } catch (e) { return null; } }
         let r; try { r = faCompute(); } catch (e) { return null; }
         if (!r || (r.err && !r.needType && !r.gone && /group/i.test(r.err))) return null;   // no three-phase V and I groups: nothing to say
@@ -5165,9 +5231,9 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         const s = faultSummaryData(); if (!s) return;
         const el = document.createElement('div'); el.id = 'faultSummary'; if (s.none) el.className = 'fs-none';
         el.innerHTML = `<div class="fs-head"><span>${s.none ? '' : `<span class="fs-type">${s.r.type}</span>`}<b>${s.none ? s.title : s.xf ? 'Transformer Summary' : 'Fault Summary'}</b></span><button type="button" class="close-btn" title="Close the summary">&times;</button></div>`
-            + (s.rows.length ? `<table>${s.rows.map(([k, v]) => `<tr><td>${fcTc(k)}</td><td>${v}</td></tr>`).join('')}</table>` : '')
+            + (s.rows.length ? `<table>${s.rows.map(([k, v]) => `<tr><td>${s.bays ? escapeHtml(k) : fcTc(k)}</td><td>${v}</td></tr>`).join('')}</table>` : '')
             + (s.note ? `<div class="fs-note">${escapeHtml(s.note)}</div>` : '')
-            + `<div class="fs-btns"><button type="button" class="btn-fault" data-fs="fa" title="Open Fault Analysis with the full results and settings">Fault Analysis</button>${s.none ? '' : '<button type="button" class="btn-default" data-fs="copy" title="Copy this summary as text">Copy</button>'}</div>`;
+            + `<div class="fs-btns">${s.bays || s.slow ? '' : '<button type="button" class="btn-fault" data-fs="fa" title="Open Fault Analysis with the full results and settings">Fault Analysis</button>'}${s.none ? '' : '<button type="button" class="btn-default" data-fs="copy" title="Copy this summary as text">Copy</button>'}</div>`;
         el.addEventListener('click', (e) => {
             const b = e.target.closest('button'); if (!b) return;
             if (b.classList.contains('close-btn')) { hideFaultSummary(); return; }
@@ -6888,6 +6954,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
     function calculateMetrics(idx, cIdx, rmsCycles, fftCycles) {
         if (idx < 0 || !signalData[cIdx]) return { inst: 0, rms: 0, mag: 0, phaRaw: 0 };
         const inst = signalData[cIdx][idx]; 
+        if (cfgData.slow) return { inst, rms: Math.abs(inst), mag: 0, phaRaw: 0 };   // the value is the RMS already
         
         const freq = globalFTrackArr ? globalFTrackArr[idx] : cfgData.nominalFreq;
         const spc = cfgData.sampleRate / freq;
@@ -6999,6 +7066,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
             }
         }
 
+        if (cfgData.slow) document.querySelectorAll('[id^="c1-mag-"], [id^="c2-mag-"], [id^="d-mag-"], [id^="c1-pha-"], [id^="c2-pha-"], [id^="d-pha-"]').forEach(el => { el.textContent = '--'; });
         drawAnalysisViews();
         updateEventsHeadsup();
 
@@ -7210,6 +7278,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         return card.indices.map((cIdx, i) => (ch && ch.data.datasets[i] && ch.data.datasets[i].borderColor) || defaultColors[i % defaultColors.length]);
     }
     function createAnalysisSections(groupedChannels) {
+        if (cfgData.slow) return;
         const zone = document.createElement('div'); zone.className = 'analysis-zone'; zone.id = 'analysisZone';
         document.getElementById('workspaceContainer').appendChild(zone);
         createTimeLineRow(groupedChannels);
@@ -8630,13 +8699,15 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
     }
     const ctRatio = (i) => { const c = cfgData.analogs[i]; return c && c.primary > 0 && c.secondary > 0 ? c.primary / c.secondary : 1; };
     // everything the results need, or { err }
+    const SLOW_MSG = 'This is a slow record: it holds calculated values (RMS), not waveforms. Fault type, impedance and distance need the fast record of the same event.';
     function faCompute() {
         if (!cfgData || !filesLoaded.dat) return { err: 'Open a record first.' };
+        if (cfgData.slow) return { err: SLOW_MSG };
         faNormalize();
         const c = faChannels(), vg = faPick(c.V, faState.v), ig = faPick(c.A, faState.i);
         if ((!vg && faState.v && c.V.length) || (!ig && faState.i && c.A.length)) return { gone: true, err: `The ${!vg && faState.v ? 'voltage' : 'current'} group chosen in Fault Analysis (${escapeHtml(!vg && faState.v ? faState.v : faState.i)}) is no longer in the record view. Choose the group again in Fault Analysis.` };
         if (!vg || !ig) return { err: 'This needs a three-phase voltage group and a three-phase current group (Group Signals).' };
-        const r = { vg, ig, warn: [] };
+        const r = { vg, ig, warn: [] }; { const w = stnCall('remark'); if (w) r.warn.push(w); }
         const num = (k) => { const x = parseFloat(faState[k]); return isFinite(x) ? x : NaN; };
         const len = num('len'), R1 = num('R1'), X1 = num('X1'), R0 = num('R0'), X0 = num('X0');
         r.hasParams = len > 0 && isFinite(R1) && X1 > 0 && isFinite(R0) && X0 > 0; r.len = len;
@@ -8893,6 +8964,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
     // ---- pop-up with the settings; results update live
     function openFaultAnalysis() {
         if (!cfgData || !filesLoaded.dat) return;
+        if (cfgData.slow) { appAlert(SLOW_MSG, 'Slow Record'); return; }
         faNormalize();
         let m = document.getElementById('faultModal');
         if (!m) {
@@ -10610,7 +10682,7 @@ ${num('bwT', 'Time window', 'The time shown after the fault. Empty: 3.2 line tra
         }
     }
 
-    restoreSession();
+    if (!stnCall('fromLink')) restoreSession();
 </script>
 </body>
 </html>

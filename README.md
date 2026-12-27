@@ -71,6 +71,20 @@ The numbers in the picture above:
 
 <img src="docs/manual/record-information.webp" alt="The Record Information pop-up" width="460">
 
+#### Station records with several bays (DFDR)
+
+A fault recorder of a whole station writes all its bays into one record. The app finds the bays from the channel names and shows one bay at a time, with every function of a relay record. A record with one bay opens as always.
+
+- **Bay bar:** click a bay to see it. Red dot: a trip or breaker signal of the bay worked, or its current rose far above the load. Orange dot: the bay saw the disturbance. Dashed: no current in the whole record. **Whole Record** shows every channel.
+- **Voltage:** a bay without its own PT takes the bus voltage of the same level. **Please Check** stands beside it when more than one would fit; any other PT can be chosen.
+- **Merge Two CTs…:** for a bay between two breakers, added or subtracted.
+- **Channel Map…:** which channel belongs to which bay. Changes are kept for the next records of the same recorder, and can be saved to a file.
+- **Open as Normal Record:** the bay in a new browser tab as a record of its own, with the L / R tabs (they are off for a station record).
+- **Disturbance or fault:** a bay without a trip or breaker signal of its own, and with a current near the load, gets no fault type.
+- **Slow records (RMS values)** are recognised from the signals: the app shows dip, highest current and frequency, and no phasors or fault type.
+
+Practice records: [`examples/station-record`](examples/station-record).
+
 ### 3. Header settings
 
 These change how every value in the app is calculated.
@@ -156,7 +170,7 @@ The **Time Line** is a small chart pinned under the header while you scroll thro
 - **Math trace:** (A × m∠φ) op (B × m∠φ) with + − × /, Power (S = V·I\*) and 3-phase power. × and / ask for the unit of the result.
 - **Sequence components:** adds I0, I1, I2 (or V0, V1, V2) traces of a group. 3I0 = Ia + Ib + Ic is the residual current IN.
 - **Edit signals:** rename the record's analog signals, change their units (a prefix scales the values, as in a CFG) and apply a scale factor; the signals themselves change. Signals used by a calculation are locked.
-- **Sum CT currents (double breaker):** adds two 3-phase CT groups phase by phase in primary amperes into a new line-current group (higher CT ratio); the input groups are hidden and Fault Analysis uses the line current. Also a button in Fault Analysis, Line Signals.
+- **Sum CT currents (double breaker):** adds (or subtracts, when the CTs face opposite ways) two 3-phase CT groups phase by phase in primary amperes into a new line-current group (higher CT ratio); the input groups are hidden and Fault Analysis uses the line current. Also a button in Fault Analysis, Line Signals.
 - **Parallel line IN from another record** (Fault Analysis, Parallel Line Effect): read a current from another record's CFG/DAT or CFF without opening it, lined up by fault inception, and add it as a new channel.
 - **Adjust trigger time:** correct a wrong relay clock (DD/MM/YYYY,HH:mm:ss.ffffff).
 

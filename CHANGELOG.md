@@ -2,6 +2,21 @@
 
 All notable changes to Comtrade Analyzer. Versions follow `MAJOR.MINOR.PATCH`: a new minor number for new features, a new patch number for fixes only.
 
+## [1.67.0] - 2026-12-27
+
+### Added
+- **Station records (DFDR)**: a record with several bays opens one bay at a time, each with all functions of a relay record. The bays are found from the channel names, the phase and circuit fields of the CFG and a check of the signals; the bay most affected opens first. A bay bar under the toolbar switches between the bays and the whole record; cursors, zoom and settings stay the same. Records with one bay open as before.
+- Voltage of a bay: its own PT, else the bus voltage of the same level, with a mark when it should be checked; any PT of the record can be chosen.
+- Channel Map (bay bar or Tools): change which channel belongs to which bay and phase, name the bays, keep the map for the next records of the same recorder, save and load it as a file.
+- Open as Normal Record: one bay in a new browser tab as a record of its own. The L / R tabs are off for a station record and work there.
+- A bay without a trip or breaker signal of its own, and with a current near the load, is shown as "Disturbance Seen at This Bay", without a fault type or distance.
+- Sum CT Currents: the two CTs can also be subtracted, for CTs that face opposite ways. Adding is still the default.
+- View > Open Station Records Bay by Bay switches the bay search off.
+- Practice records in `examples/station-record` (made-up station), with their generator.
+
+### Fixed
+- Slow records (RMS values instead of waveforms) are recognised from their signals. They were calculated as waveforms, which gave false fault types and CT saturation. The tables now show the RMS value, and the summary gives the voltage dip, the highest current and the frequency range.
+
 ## [1.66.0] - 2026-12-26
 
 ### Added
