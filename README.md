@@ -63,7 +63,7 @@ The numbers in the picture above:
 
 <img src="docs/manual/start.webp" alt="The start page with the drop area" width="640">
 
-- **Formats:** ASCII, BINARY, BINARY32 and FLOAT32 data, multi-rate records, and records timed by timestamps (resampled to an even grid at the highest rate).
+- **Formats:** ASCII, BINARY, BINARY32 and FLOAT32 data, multi-rate records, and records timed by timestamps (resampled to an even grid at the highest rate, with cubic interpolation).
 - **Saved configuration:** drop a `.json` made with *Save Configuration* together with or after the record to restore groups, math traces, colours, cursors and views.
 - **Refresh keeps your work:** a page refresh brings back the same record and view. **Home** closes the record.
 - **Recent records:** *File → Recent records* reopens one of the last 8 records with one click.
@@ -78,6 +78,7 @@ A fault recorder of a whole station writes all its bays into one record. The app
 <img src="docs/manual/station-overview.webp" alt="The Station Overview: a table of all bays, the current and voltage of each bay, and the events" width="760">
 
 - **Station Overview:** what happened at each bay, current before and highest, highest 3I0, direction of the fault current, lowest voltage, trip and breaker times, the currents and voltages of all bays on one time axis, and the events of all bays. The direction takes the CTs as pointing into the bay.
+- **Several recorders of one station:** choose or drop the files of all recorders together, or press **Add Record…** in the bay bar. All bays stand in one overview on one time axis. The clocks are compared by the voltages around the start of the disturbance; without a common voltage level the time stamps count and times are marked as approximate.
 - **Bay bar:** click a bay to see it. Red dot: a trip or breaker signal of the bay worked, or its current rose far above the load. Orange dot: the bay saw the disturbance. Dashed: no current in the whole record. **Whole Record** shows every channel.
 - **Voltage:** a bay without its own PT takes the bus voltage of the same level. **Please Check** stands beside it when more than one would fit; any other PT can be chosen.
 - **Merge Two CTs…:** for a bay between two breakers, added or subtracted.
@@ -265,7 +266,11 @@ Test records for the checks, their generator and the expected results are in `ex
 
 1. Open the local record in tab **L**.
 2. Click **R** and open the remote record of the same line.
-3. Synchronise with **⇄**: *Automatic* (same-phase fault inception), *CFG trigger timestamps* (GPS-synced relays) or a *Manual offset* in ms. Green = automatic, amber = manual.
+3. Synchronise with **⇄**. Green = automatic, amber = manual.
+   - *Automatic* takes the first of these that can be trusted: GPS time stamps (both time quality codes good), the phasors over the line, the fault inception. Time stamps without a quality code are used when one of the other two confirms them.
+   - *Phasors over the line* needs the line length, R1 and X1. It works without GPS and with any trigger times: the voltage of one end, carried over the line, must have the angle measured at the other end.
+   - *CFG trigger timestamps*, *Fault inception* and *Manual offset* (ms) can also be chosen. The pop-up shows the offset of each way side by side.
+   - Test pairs with known offsets, and the results, are in [examples/synchronisation](examples/synchronisation).
 4. Fault Analysis then adds two-ended results: synchronised positive/negative sequence, unsynchronised (Novosel/Girgis), negative and zero sequence, and fault loop with both-end I2. **Best** (★) picks the steadiest result that agrees with the others.
 
 Each tab keeps its own signals and settings. Cursors, zoom, line parameters and the method choice are shared.
@@ -289,6 +294,8 @@ Set **Record type → Transformer** at the top of Fault Analysis (it is guessed 
 - **C1 here** puts C1 at a verdict and opens the Harmonic View. Differential and restraint values are not recalculated, because they come with the relay record.
 
 ![The transformer analysis section with an inrush verdict](docs/manual/transformer.webp)
+
+Test records with known answers (inrush, sympathetic inrush, over-excitation, faults, CT saturation) are in `examples/transformer`.
 
 ### 13. Digital chart, Signal Timing and Sequence of Events
 

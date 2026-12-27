@@ -1,10 +1,11 @@
 # Practice records of a whole station
 
-Two made-up records of one event, as a station fault recorder (DFDR) writes them. Station, bays and values are not from a real station.
+Made-up records of one event, as the fault recorders (DFDR) of a station write them. Station, bays and values are not from a real station.
 
 | File | What it is |
 | --- | --- |
 | `demo_station_fast.cfg`, `.dat` | Waveforms, 2400 samples per second, seven bays |
+| `demo_station_fast_2.cfg`, `.dat` | A second recorder of the station: 4800 samples per second, three bays, its clock 1.8 ms ahead. Open it together with `demo_station_fast` |
 | `demo_station_slow.cfg`, `.dat` | RMS values and frequency of the same event, 50 per second for 20 s |
 | `make_station_records.py` | The generator (Python, no packages needed) |
 

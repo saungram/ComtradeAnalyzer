@@ -1,0 +1,63 @@
+name,scenario,true_offset_ms,error_1.66.0_ms,error_1.68.0_ms,source_1.68.0,error_no_line_data_ms,source_no_line_data,error_X1_20pc_too_high_ms
+gps_same_trigger,"Both on GPS, same trigger",0.0000,0.250,0.000,GPS time stamps,0.000,GPS time stamps,0.000
+gps_trigger_12ms,"Both on GPS, remote triggers 12 ms later",-12.0000,0.250,0.000,GPS time stamps,0.000,GPS time stamps,0.000
+gps_trigger_-35ms,"Both on GPS, local triggers 35 ms later",35.0000,0.250,0.000,GPS time stamps,0.000,GPS time stamps,0.000
+gps_rates_4k_1200,"Both on GPS, 4000 and 1200 samples per second",-7.0000,0.583,0.000,GPS time stamps,0.000,GPS time stamps,0.000
+gps_utc_plus6,"Both on GPS, remote in local time (UTC +6)",-4.0000,0.250,0.000,GPS time stamps,0.000,GPS time stamps,0.000
+gps_no_code,"GPS, but the CFG has no quality code",-8.3000,0.250,0.000,"time stamps, confirmed by the pre-fault phasors over the line",0.000,"time stamps, confirmed by the fault inception",0.000
+gps_no_code_late_start,"As before, the remote record starts 30 ms later",-6.1000,0.250,0.000,"time stamps, confirmed by the pre-fault phasors over the line",0.000,"time stamps, confirmed by the fault inception",0.000
+clock_+0p4ms,"Remote clock +0.4 ms wrong, no quality code",-5.0000,0.250,0.000,pre-fault phasors over the line,-0.400,"time stamps, confirmed by the fault inception",-0.052
+clock_-1p7ms,"Remote clock -1.7 ms wrong, no quality code",-5.0000,0.250,0.000,pre-fault phasors over the line,0.000,fault inception,-0.052
+clock_+3p2ms,"Remote clock +3.2 ms wrong, no quality code",-5.0000,0.250,0.000,pre-fault phasors over the line,0.000,fault inception,-0.052
+clock_+7p5ms,"Remote clock +7.5 ms wrong, no quality code",-5.0000,0.250,0.000,pre-fault phasors over the line,0.000,fault inception,-0.052
+clock_-10ms,"Remote clock -10 ms wrong, no quality code",-5.0000,0.250,0.000,pre-fault phasors over the line,0.000,fault inception,-0.052
+clock_+13ms,"Remote clock +13 ms wrong, no quality code",-5.0000,0.250,0.000,pre-fault phasors over the line,0.000,fault inception,-0.052
+clock_+47ms,"Remote clock +47 ms wrong, no quality code",-5.0000,0.250,0.000,pre-fault phasors over the line,0.000,fault inception,-0.052
+clock_-380ms,"Remote clock -380 ms wrong, no quality code",-5.0000,0.250,0.000,pre-fault phasors over the line,0.000,fault inception,-0.052
+clock_code_F,"Remote clock 2.6 ms wrong, quality code F",0.0000,0.250,0.000,pre-fault phasors over the line,0.000,fault inception,-0.052
+clock_102s,"Remote clock 102 s wrong, times with 2 decimals",0.0000,0.250,0.000,pre-fault phasors over the line,0.000,fault inception,-0.052
+clock_blank,The remote record has no times,100.0000,0.250,0.000,pre-fault phasors over the line,0.000,fault inception,-0.052
+clock_1day,Remote clock 1 day and 5 h wrong,0.0000,0.250,0.000,pre-fault phasors over the line,0.000,fault inception,-0.052
+type_AG,AG fault at 10 km,-3.0000,0.250,0.000,pre-fault phasors over the line,0.250,fault inception,-0.087
+type_BG,BG fault at 19 km,-3.0000,0.000,0.000,pre-fault phasors over the line,0.250,fault inception,0.065
+type_CG,CG fault at 28 km,-3.0000,0.250,0.000,pre-fault phasors over the line,0.000,fault inception,-0.087
+type_AB,AB fault at 37 km,-3.0000,0.250,0.000,pre-fault phasors over the line,0.000,fault inception,0.065
+type_BC,BC fault at 46 km,-3.0000,0.000,0.000,pre-fault phasors over the line,0.000,fault inception,-0.087
+type_CA,CA fault at 55 km,-3.0000,-0.250,0.000,pre-fault phasors over the line,0.000,fault inception,0.065
+type_ABG,ABG fault at 64 km,-3.0000,-0.250,0.000,pre-fault phasors over the line,0.000,fault inception,-0.087
+type_BCG,BCG fault at 73 km,-3.0000,-0.250,0.000,pre-fault phasors over the line,-0.250,fault inception,0.065
+type_CAG,CAG fault at 82 km,-3.0000,-0.250,0.000,pre-fault phasors over the line,-0.250,fault inception,-0.087
+type_ABC,ABC fault at 91 km,-3.0000,-0.250,0.000,pre-fault phasors over the line,-0.250,fault inception,0.065
+place_1km,AG fault at 1 km of 100 km,0.0000,0.250,0.000,pre-fault phasors over the line,0.250,fault inception,-0.052
+place_50km,AG fault at 50 km of 100 km,0.0000,0.000,0.000,pre-fault phasors over the line,0.000,fault inception,-0.052
+place_99km,AG fault at 99 km of 100 km,0.0000,-0.250,0.000,pre-fault phasors over the line,-0.250,fault inception,-0.052
+rf_100ohm,AG fault with 100 ohm,0.0000,0.000,0.000,pre-fault phasors over the line,0.000,fault inception,-0.052
+rf_250ohm,AG fault with 250 ohm,0.0000,0.500,0.000,pre-fault phasors over the line,0.000,fault inception,-0.052
+load_none,No load before the fault,0.0000,0.250,0.000,pre-fault phasors over the line,0.000,fault inception,0.000
+load_heavy,Heavy load (35 degrees),0.0000,0.250,0.000,pre-fault phasors over the line,0.000,fault inception,-0.153
+load_import,Heavy import (30 degrees),0.0000,0.250,0.000,pre-fault phasors over the line,0.000,fault inception,0.130
+weak_remote,Weak remote end,0.0000,0.250,0.000,pre-fault phasors over the line,0.000,fault inception,-0.009
+weak_remote_ABC,"Weak remote end, three-phase fault",0.0000,0.250,0.000,pre-fault phasors over the line,0.000,fault inception,-0.009
+dead_line_BG,The line was dead: closed onto a B-G fault,0.0000,-2.000,0.001,fault phasors over the line,0.000,fault inception,-0.060
+dead_line_CA,The line was dead: closed onto a C-A fault,0.0000,0.000,0.002,fault phasors over the line,0.000,fault inception,-0.046
+freq_49Hz,System at 49 Hz,0.0000,0.250,-0.005,pre-fault phasors over the line,0.000,fault inception,-0.059
+freq_49p7Hz,System at 49.7 Hz,0.0000,0.250,-0.002,pre-fault phasors over the line,0.000,fault inception,-0.054
+freq_50p4Hz,System at 50.4 Hz,0.0000,0.250,0.002,pre-fault phasors over the line,0.000,fault inception,-0.049
+freq_51Hz,System at 51 Hz,0.0000,0.250,0.005,pre-fault phasors over the line,0.000,fault inception,-0.045
+freq_60Hz,"60 Hz system, 1000 and 1920 samples per second",0.0000,-0.479,0.000,pre-fault phasors over the line,-0.240,fault inception,-0.043
+freq_60Hz_59p8,60 Hz system at 59.8 Hz,0.0000,-0.521,-0.001,pre-fault phasors over the line,-0.391,fault inception,-0.044
+rate_600_1000,600 and 1000 samples per second,0.0000,-0.667,0.000,pre-fault phasors over the line,-0.333,fault inception,-0.052
+rate_1000_5000,1000 and 5000 samples per second,0.0000,-0.600,0.000,pre-fault phasors over the line,-0.200,fault inception,-0.052
+rate_2000_20000,2000 and 20000 samples per second,0.0000,-0.200,0.000,pre-fault phasors over the line,-0.025,fault inception,-0.052
+rate_1920_800,1920 and 800 samples per second,0.0000,0.729,0.000,pre-fault phasors over the line,0.365,fault inception,-0.052
+rate_two_in_one,"Remote record with two rates, 1000 then 4000",0.0000,0.250,0.000,pre-fault phasors over the line,0.000,fault inception,-0.052
+short_pre_50ms,50 ms before the fault at both ends,0.0000,0.250,0.000,pre-fault phasors over the line,0.000,fault inception,-0.052
+short_pre_remote_45ms,45 ms before the fault at the remote end,0.0000,0.250,0.000,pre-fault phasors over the line,0.000,fault inception,-0.052
+long_pre_300ms,300 ms before the fault,0.0000,0.250,0.000,pre-fault phasors over the line,0.000,fault inception,-0.052
+line_10km,10 km line,0.0000,0.000,0.000,pre-fault phasors over the line,0.000,fault inception,-0.002
+line_300km,300 km line,0.0000,-0.500,0.000,pre-fault phasors over the line,-0.250,fault inception,-0.174
+noise_1pc,1 % noise,0.0000,0.250,-0.002,pre-fault phasors over the line,0.000,fault inception,-0.054
+harmonics_4pc,4 % 5th harmonic in the voltages,0.0000,0.250,0.000,pre-fault phasors over the line,0.000,fault inception,-0.052
+ct_angle_1deg,Remote CTs 1 degree off,0.0000,0.000,0.000,pre-fault phasors over the line,0.000,fault inception,-0.052
+ct_saturated,Remote CTs saturate,0.0000,0.250,0.047,pre-fault phasors over the line,-0.250,fault inception,-0.014
+ct_reversed,Remote CTs connected the other way round,0.0000,0.250,0.000,"pre-fault phasors over the line, with the remote currents reversed",0.000,fault inception,-0.052

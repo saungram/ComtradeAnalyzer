@@ -1,0 +1,63 @@
+name,group,scenario,offset_ms,fault,length_km,distance_km,R1,X1,B1,R0,X0,B0
+gps_same_trigger,gps,"Both on GPS, same trigger",0.0000,AG,100,35,0.03,0.3,3.8,0.15,1.0,2.4
+gps_trigger_12ms,gps,"Both on GPS, remote triggers 12 ms later",-12.0000,AG,100,35,0.03,0.3,3.8,0.15,1.0,2.4
+gps_trigger_-35ms,gps,"Both on GPS, local triggers 35 ms later",35.0000,AG,100,35,0.03,0.3,3.8,0.15,1.0,2.4
+gps_rates_4k_1200,gps,"Both on GPS, 4000 and 1200 samples per second",-7.0000,AG,100,35,0.03,0.3,3.8,0.15,1.0,2.4
+gps_utc_plus6,gps,"Both on GPS, remote in local time (UTC +6)",-4.0000,AG,100,35,0.03,0.3,3.8,0.15,1.0,2.4
+gps_no_code,gps,"GPS, but the CFG has no quality code",-8.3000,AG,100,35,0.03,0.3,3.8,0.15,1.0,2.4
+gps_no_code_late_start,gps,"As before, the remote record starts 30 ms later",-6.1000,AG,100,35,0.03,0.3,3.8,0.15,1.0,2.4
+clock_+0p4ms,clock,"Remote clock +0.4 ms wrong, no quality code",-5.0000,AG,100,35,0.03,0.3,3.8,0.15,1.0,2.4
+clock_-1p7ms,clock,"Remote clock -1.7 ms wrong, no quality code",-5.0000,AG,100,35,0.03,0.3,3.8,0.15,1.0,2.4
+clock_+3p2ms,clock,"Remote clock +3.2 ms wrong, no quality code",-5.0000,AG,100,35,0.03,0.3,3.8,0.15,1.0,2.4
+clock_+7p5ms,clock,"Remote clock +7.5 ms wrong, no quality code",-5.0000,AG,100,35,0.03,0.3,3.8,0.15,1.0,2.4
+clock_-10ms,clock,"Remote clock -10 ms wrong, no quality code",-5.0000,AG,100,35,0.03,0.3,3.8,0.15,1.0,2.4
+clock_+13ms,clock,"Remote clock +13 ms wrong, no quality code",-5.0000,AG,100,35,0.03,0.3,3.8,0.15,1.0,2.4
+clock_+47ms,clock,"Remote clock +47 ms wrong, no quality code",-5.0000,AG,100,35,0.03,0.3,3.8,0.15,1.0,2.4
+clock_-380ms,clock,"Remote clock -380 ms wrong, no quality code",-5.0000,AG,100,35,0.03,0.3,3.8,0.15,1.0,2.4
+clock_code_F,clock,"Remote clock 2.6 ms wrong, quality code F",0.0000,AG,100,35,0.03,0.3,3.8,0.15,1.0,2.4
+clock_102s,clock,"Remote clock 102 s wrong, times with 2 decimals",0.0000,AG,100,35,0.03,0.3,3.8,0.15,1.0,2.4
+clock_blank,clock,The remote record has no times,100.0000,AG,100,35,0.03,0.3,3.8,0.15,1.0,2.4
+clock_1day,clock,Remote clock 1 day and 5 h wrong,0.0000,AG,100,35,0.03,0.3,3.8,0.15,1.0,2.4
+type_AG,type,AG fault at 10 km,-3.0000,AG,100,10,0.03,0.3,3.8,0.15,1.0,2.4
+type_BG,type,BG fault at 19 km,-3.0000,BG,100,19,0.03,0.3,3.8,0.15,1.0,2.4
+type_CG,type,CG fault at 28 km,-3.0000,CG,100,28,0.03,0.3,3.8,0.15,1.0,2.4
+type_AB,type,AB fault at 37 km,-3.0000,AB,100,37,0.03,0.3,3.8,0.15,1.0,2.4
+type_BC,type,BC fault at 46 km,-3.0000,BC,100,46,0.03,0.3,3.8,0.15,1.0,2.4
+type_CA,type,CA fault at 55 km,-3.0000,CA,100,55,0.03,0.3,3.8,0.15,1.0,2.4
+type_ABG,type,ABG fault at 64 km,-3.0000,ABG,100,64,0.03,0.3,3.8,0.15,1.0,2.4
+type_BCG,type,BCG fault at 73 km,-3.0000,BCG,100,73,0.03,0.3,3.8,0.15,1.0,2.4
+type_CAG,type,CAG fault at 82 km,-3.0000,CAG,100,82,0.03,0.3,3.8,0.15,1.0,2.4
+type_ABC,type,ABC fault at 91 km,-3.0000,ABC,100,91,0.03,0.3,3.8,0.15,1.0,2.4
+place_1km,place,AG fault at 1 km of 100 km,0.0000,AG,100,1,0.03,0.3,3.8,0.15,1.0,2.4
+place_50km,place,AG fault at 50 km of 100 km,0.0000,AG,100,50,0.03,0.3,3.8,0.15,1.0,2.4
+place_99km,place,AG fault at 99 km of 100 km,0.0000,AG,100,99,0.03,0.3,3.8,0.15,1.0,2.4
+rf_100ohm,place,AG fault with 100 ohm,0.0000,AG,100,35,0.03,0.3,3.8,0.15,1.0,2.4
+rf_250ohm,place,AG fault with 250 ohm,0.0000,AG,100,35,0.03,0.3,3.8,0.15,1.0,2.4
+load_none,load,No load before the fault,0.0000,AG,100,35,0.03,0.3,3.8,0.15,1.0,2.4
+load_heavy,load,Heavy load (35 degrees),0.0000,AG,100,35,0.03,0.3,3.8,0.15,1.0,2.4
+load_import,load,Heavy import (30 degrees),0.0000,AG,100,35,0.03,0.3,3.8,0.15,1.0,2.4
+weak_remote,weak,Weak remote end,0.0000,AG,100,35,0.03,0.3,3.8,0.15,1.0,2.4
+weak_remote_ABC,weak,"Weak remote end, three-phase fault",0.0000,ABC,100,35,0.03,0.3,3.8,0.15,1.0,2.4
+dead_line_BG,weak,The line was dead: closed onto a B-G fault,0.0000,BG,100,35,0.03,0.3,3.8,0.15,1.0,2.4
+dead_line_CA,weak,The line was dead: closed onto a C-A fault,0.0000,CA,100,35,0.03,0.3,3.8,0.15,1.0,2.4
+freq_49Hz,freq,System at 49 Hz,0.0000,AG,100,35,0.03,0.3,3.8,0.15,1.0,2.4
+freq_49p7Hz,freq,System at 49.7 Hz,0.0000,AG,100,35,0.03,0.3,3.8,0.15,1.0,2.4
+freq_50p4Hz,freq,System at 50.4 Hz,0.0000,AG,100,35,0.03,0.3,3.8,0.15,1.0,2.4
+freq_51Hz,freq,System at 51 Hz,0.0000,AG,100,35,0.03,0.3,3.8,0.15,1.0,2.4
+freq_60Hz,freq,"60 Hz system, 1000 and 1920 samples per second",0.0000,AG,100,35,0.03,0.3,3.8,0.15,1.0,2.4
+freq_60Hz_59p8,freq,60 Hz system at 59.8 Hz,0.0000,AG,100,35,0.03,0.3,3.8,0.15,1.0,2.4
+rate_600_1000,rate,600 and 1000 samples per second,0.0000,AG,100,35,0.03,0.3,3.8,0.15,1.0,2.4
+rate_1000_5000,rate,1000 and 5000 samples per second,0.0000,AG,100,35,0.03,0.3,3.8,0.15,1.0,2.4
+rate_2000_20000,rate,2000 and 20000 samples per second,0.0000,AG,100,35,0.03,0.3,3.8,0.15,1.0,2.4
+rate_1920_800,rate,1920 and 800 samples per second,0.0000,AG,100,35,0.03,0.3,3.8,0.15,1.0,2.4
+rate_two_in_one,rate,"Remote record with two rates, 1000 then 4000",0.0000,AG,100,35,0.03,0.3,3.8,0.15,1.0,2.4
+short_pre_50ms,rate,50 ms before the fault at both ends,0.0000,AG,100,35,0.03,0.3,3.8,0.15,1.0,2.4
+short_pre_remote_45ms,rate,45 ms before the fault at the remote end,0.0000,AG,100,35,0.03,0.3,3.8,0.15,1.0,2.4
+long_pre_300ms,rate,300 ms before the fault,0.0000,AG,100,35,0.03,0.3,3.8,0.15,1.0,2.4
+line_10km,line,10 km line,0.0000,AG,10,4,0.03,0.3,3.8,0.15,1.0,2.4
+line_300km,line,300 km line,0.0000,AG,300,210,0.03,0.3,3.8,0.15,1.0,2.4
+noise_1pc,error,1 % noise,0.0000,AG,100,35,0.03,0.3,3.8,0.15,1.0,2.4
+harmonics_4pc,error,4 % 5th harmonic in the voltages,0.0000,AG,100,35,0.03,0.3,3.8,0.15,1.0,2.4
+ct_angle_1deg,error,Remote CTs 1 degree off,0.0000,AG,100,35,0.03,0.3,3.8,0.15,1.0,2.4
+ct_saturated,error,Remote CTs saturate,0.0000,AG,100,80,0.03,0.3,3.8,0.15,1.0,2.4
+ct_reversed,error,Remote CTs connected the other way round,0.0000,AG,100,35,0.03,0.3,3.8,0.15,1.0,2.4

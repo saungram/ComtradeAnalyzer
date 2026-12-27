@@ -2,11 +2,12 @@
 
 All notable changes to Comtrade Analyzer. Versions follow `MAJOR.MINOR.PATCH`: a new minor number for new features, a new patch number for fixes only.
 
-## [1.67.0] - 2026-12-27
+## [1.69.0] - 2026-12-27
 
 ### Added
 - **Station records (DFDR)**: a record with several bays is opened bay by bay, each bay with all functions of a relay record. The bays are found from the channel names, the phase and circuit fields of the CFG and a check of the signals. A bay bar under the toolbar switches between the bays and the whole record; cursors, zoom and settings stay the same. Records with one bay open as before.
 - Station Overview, the first page of a station record: what happened at each bay (fault, fed the fault, fault ahead, saw the disturbance), current before and highest, 3I0, direction of the fault current, lowest voltage, trip and breaker times, all bays on one time axis, and the events of all bays.
+- Several recorders of one station: drop or choose the records of all recorders together (or Add Record in the bay bar). They open on one time axis with all bays in one overview and one event list. The clocks are compared by the voltages around the start of the disturbance, and the correction can be changed by hand. Records of other events, other time zones, the same recorder or slow records are pointed out and left out.
 - Voltage of a bay: its own PT, else the bus voltage of the same level, with a mark when it should be checked; any PT of the record can be chosen.
 - Channel Map (bay bar or Tools): change which channel belongs to which bay and phase, name the bays, keep the map for the next records of the same recorder, save and load it as a file.
 - Open as Normal Record: one bay in a new browser tab as a record of its own. The L / R tabs are off for a station record and work there.
@@ -17,6 +18,34 @@ All notable changes to Comtrade Analyzer. Versions follow `MAJOR.MINOR.PATCH`: a
 
 ### Fixed
 - Slow records (RMS values instead of waveforms) are recognised from their signals. They were calculated as waveforms, which gave false fault types and CT saturation. The tables now show the RMS value, and the summary gives the voltage dip, the highest current and the frequency range.
+
+## [1.68.0] - 2026-12-27
+
+### Added
+- **L / R synchronisation without GPS**: a new way that finds the time offset from the line data. The voltage before the fault of one end is carried over the line with R1, X1 and B1 and compared in angle with the other end. For a line that was dead before the fault, the phasors during the fault are used. Reversed currents at one end are recognised.
+- The synchronisation pop-up has two more modes (Phasors Over the Line, Fault Inception) and shows the offset of each way side by side.
+- 62 local / remote record pairs with a known time offset in `examples/synchronisation`, with their generator and the results.
+
+### Changed
+- Automatic L / R synchronisation: GPS time stamps come first when the time quality codes of both records are good, then the phasors over the line, then the fault inception. Time stamps without a quality code are used when one of the other two confirms them (C17). In the 62 pairs the largest error is 0.05 ms with line data and 0.40 ms without (up to 2.0 ms before).
+- The fault inception for the synchronisation is found from voltages and currents against the cycle before, at the measured frequency.
+- Trigger time stamps that would leave the two records without a common time are no longer used; a note says so.
+- Multi-rate records and records timed by time stamps are resampled with 4-point cubic interpolation, not straight lines (C8). On a 2 kHz section shown at 10 kHz the largest error falls from 0.30 % to 0.01 %.
+- RMS, phasors and harmonics use a window of exactly the chosen cycles when a cycle is not a whole number of samples (C21). For 60 Hz at 1000 samples per second the ripple of the magnitude falls from 4.0 % to 0.1 %, and the false distortion of a pure sine in the harmonic table from 12 % to 3 %. Records with a whole number of samples per cycle give the same values as before.
+
+## [1.67.0] - 2026-12-27
+
+### Changed
+- Fault Checks, Fault Direction (RKS R3.12): **Dynamic Limits** and **Horizontal Grid** are on a line of their own (Options), each switch with its name beside it.
+- Fault Checks, Fault Signature (RKS D7.4, D7.5): the rows after the lowest phase-phase voltage are removed. **Faulty Phase Voltage** compares the faulty phase with its value before the fault. **Faulty Phase-Phase Voltage** says Unlike when the two faulted phase voltages differ by more than 15 % of pre-fault, Fits when they are alike and the phase-phase voltage fell by 5 % or more, Note when they are alike but it hardly fell. The tables of every stage have the same column widths.
+- Impedance Analysis (sheet SN 30.31): the Phase-Phase and Phase-Ground plots open side by side, and each prints on a page of its own.
+- Zone builder (sheet SN 30.32): the window is wider and its table fits without a horizontal scroll bar.
+
+### Fixed
+- Transformer Analysis, found by the new test records: a sympathetic inrush on top of load was reported as a fault with CT saturation, and a fault whose CT saturates was reported as an inrush when the load before it was small. The voltage dip is now measured while the 2nd harmonic is there, against the voltage at the start of the record.
+
+### Added
+- `examples/transformer`: nine simulated transformer records (inrush, sympathetic inrush, over-excitation, faults with and without DC offset and CT saturation, load) with their generator and the expected results.
 
 ## [1.66.0] - 2026-12-26
 
