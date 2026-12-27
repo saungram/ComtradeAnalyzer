@@ -335,7 +335,35 @@ const STN_CORE = (() => {
         while (st > 2e-6) { const l = val(d - st), r = val(d + st); if (l > v0 && l >= r) { d -= st; v0 = l; } else if (r > v0) { d += st; v0 = r; } else st /= 2; }
         return { d, q: +q.toFixed(4), inv: best.q < 0, pair: [best.u.name, best.w.name] };
     }
-    return { snippet, matchClock, survey, overview, pickVoltage, norm, level, core, detect, baySets, readCfg, readColumns, cut, isMeasured, isSlow, setCheck, setTrend, phasor0, guessType, isBusName, tokens };
+    // ---- Channels of another recorder ----
+    // the samples of some channels with their times, to be taken over into a bay of another recorder: { rate, tm (times, when the rate changes), ch: [{ line, x }] }
+    function lend(c, k, ix) {
+        return { rate: k.rate, n: k.n, tm: c.rates.length > 1 || !(c.rates[0][0] > 0) ? Float64Array.from({ length: k.n }, (x, i) => k.time(i)) : null, ch: ix.map(i => ({ a: c.an[i], x: k.col[i].slice() })) };
+    }
+    // the value at the time t (s from the first sample), as a band-limited signal: a windowed sinc over the samples around it. With a source that is
+    // sampled faster than the bay (st > 1) it is made wider, which takes out what the slower rate cannot hold. NaN outside the source record.
+    function sampleAt(q, x, t, st) {
+        let y; if (!q.tm) y = t * q.rate; else { let a = 0, b = q.n - 1; if (!(t >= q.tm[0] && t <= q.tm[b])) return NaN; while (b - a > 1) { const m = (a + b) >> 1; if (q.tm[m] <= t) a = m; else b = m; } y = a + (t - q.tm[a]) / (q.tm[b] - q.tm[a] || 1); }
+        if (!(y >= -1e-6 && y <= q.n - 1 + 1e-6)) return NaN; const near = Math.round(y); if (st === 1 && Math.abs(y - near) < 1e-6) return x[near];
+        const W = 8, r = W * st, from = Math.max(0, Math.ceil(y - r)), to = Math.min(q.n - 1, Math.floor(y + r)); let s = 0, w = 0;
+        for (let i = from; i <= to; i++) { const d = Math.PI * (i - y) / st, h = Math.abs(d) < 1e-9 ? 1 : Math.sin(d) / d * (0.5 + 0.5 * Math.cos(d / W)), v = x[i]; if (v !== v) continue; s += h * v; w += h; } return w ? s / w : NaN;
+    }
+    // adds channels of other recorders to the record of a bay: each set brings its shift (s): time in the source = time in the bay + shift
+    function join(piece, sets, title) {
+        const c = readCfg(piece.cfg), k = readColumns(c, piece.dat), n = k.n, T = Float64Array.from({ length: n }, (x, i) => k.time(i)), add = [], fix = (t) => String(t || '').replace(/[,\r\n]/g, ' ').trim(), num = (v) => +v.toPrecision(9);
+        sets.forEach(s => { const st = Math.max(1, s.q.rate / (k.rate || s.q.rate)); s.q.ch.forEach(ch => { const y = new Float32Array(n); let mx = 0; for (let i = 0; i < n; i++) { const v = sampleAt(s.q, ch.x, T[i] + s.shift, st); y[i] = v; if (Math.abs(v) > mx) mx = Math.abs(v); } add.push({ a: ch.a, y, mx, name: s.name }); }); });
+        const int = c.ft === 'BINARY' || c.ft === 'BINARY32', top = c.ft === 'BINARY' ? 32000 : 2e9, sc = add.map(d => int ? num((d.mx || 1) / top) : 1), m = add.length;
+        const an = add.map((d, j) => [c.nA + j + 1, fix(d.name + ' ' + d.a.name), fix(d.a.ph), fix(d.a.cc), d.a.unit, sc[j], 0, 0, int ? -top - 1 : -99999, int ? top + 1 : 99999, d.a.pri, d.a.sec, d.a.ps].join(','));
+        const cfg = [c.L[0], `${c.nA + m + c.nD},${c.nA + m}A,${c.nD}D`].concat(c.L.slice(2, 2 + c.nA), an, c.L.slice(2 + c.nA)).join('\r\n'); let dat;
+        if (c.ft === 'ASCII') dat = new TextEncoder().encode(textRows(piece.dat).map(l => l.split(',').map(x => x.trim())).filter(p => p.length >= c.nA + 2).map((p, i) => p.slice(0, 2 + c.nA).concat(add.map(d => d.y[i] === d.y[i] ? num(d.y[i]) : ''), p.slice(2 + c.nA)).join(',')).join('\r\n') + '\r\n').buffer;
+        else {
+            const w = c.ft === 'BINARY' ? 2 : 4, rb = rowBytes(c), ro = rb + m * w, cutAt = 8 + c.nA * w, src = new Uint8Array(piece.dat), out = new Uint8Array(n * ro), dv = new DataView(out.buffer);
+            for (let i = 0; i < n; i++) { const p = i * rb, q = i * ro; out.set(src.subarray(p, p + cutAt), q); out.set(src.subarray(p + cutAt, p + rb), q + cutAt + m * w); for (let j = 0; j < m; j++) { const v = add[j].y[i], o = q + cutAt + j * w; if (c.ft === 'BINARY') dv.setInt16(o, v === v ? Math.round(v / sc[j]) : -32768, true); else if (c.ft === 'BINARY32') dv.setInt32(o, v === v ? Math.round(v / sc[j]) : -2147483648, true); else dv.setFloat32(o, v, true); } }
+            dat = out.buffer;
+        }
+        return { cfg, dat };
+    }
+    return { lend, sampleAt, join, snippet, matchClock, survey, overview, pickVoltage, norm, level, core, detect, baySets, readCfg, readColumns, cut, isMeasured, isSlow, setCheck, setTrend, phasor0, guessType, isBusName, tokens };
 })();
 
 // ---- Part 2: the links to the app ----
@@ -344,7 +372,7 @@ const STN = typeof document === 'undefined' ? null : (() => {
     const C = STN_CORE, KEY = 'comtradeAnalyzer.station', MAPS = 'comtradeAnalyzer.channelMaps', OFF = 'comtradeAnalyzer.bayDetection';
     const TYPES = ['Line', 'Transformer', 'Bus Coupler', 'Bus Section', 'Bus', 'Reactor', 'Capacitor', 'Generator', 'Voltage Only', 'Other'], PH = [['0', 'A'], ['1', 'B'], ['2', 'C'], ['N', 'N'], ['', 'Other']];
     let S = null;        // the station record that is open: { full: { cfg, dat, baseName }, c, map, sv, slow, cur (bay, -1 = whole record), want: { bay name: voltage }, piece }
-    let R = null, pend = null, busy = false;   // R: the recorders of one station that are open together (S is the one on the page), each like S and { id, name, file, at, trg, off, how, ov, snip }
+    let R = null, pend = null, busy = false, preset = false;   // R: the recorders of one station that are open together (S is the one on the page), each like S and { id, name, file, at, trg, off, how, ov, snip }
     let over = false, ovCharts = [], ovSet = { rel: false, key: false, all: false };   // over: the station overview is shown in place of the bay
     let prev = null, offer = null, once = false, switching = false, defaults = null, seen = new Set();
     const $ = (id) => document.getElementById(id), esc = (v) => escapeHtml(v), lsGet = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k) || 'null'); return v === null ? d : v; } catch (e) { return d; } }, lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } };
@@ -376,7 +404,30 @@ const STN = typeof document === 'undefined' ? null : (() => {
     const idle = (b) => S.map.bays[b].hasI ? !S.sv.bays[b].iLive && !S.sv.bays[b].trip.length : !S.sv.bays[b].vPre;
     const order = () => S.map.bays.map((b, i) => i).filter(i => S.map.ch.some(x => x.bay === i)).sort((a, b) => idle(a) - idle(b) || a - b);
     const worst = () => order().slice().sort((a, b) => idle(a) - idle(b) || (S.map.bays[b].hasI - S.map.bays[a].hasI) || S.sv.bays[b].score - S.sv.bays[a].score)[0];
-    const volt = (b) => C.pickVoltage(S.sv, S.map, b, S.want[S.map.bays[b].name] ?? 'auto');
+    const BOR = /^x\|/, lent = new Map();   // channels of another recorder, read once: 'x|recorder id|unit|place among the sets of the bay|bay name'
+    const grp = (x) => x.grp || (x.how === 'stamp' ? 'own ' + x.id : 'ref'), known = (a, b) => a === b || grp(a) === grp(b);   // known: the clocks of the two were compared (or set by hand)
+    const borKey = (x, unit, q, b) => ['x', x.id, unit, q, x.map.bays[b].name].join('|');
+    // the set behind such a key: { rec, bay, ix, n, name, key }; null when that recorder or bay is not there any more
+    function borrowed(key) {
+        const m = R && /^x\|([^|]*)\|([AV])\|(\d+)\|([\s\S]*)$/.exec(key || ''); if (!m) return null; const x = R.find(y => y.id === m[1]), b = x ? x.map.bays.findIndex(y => y.name === m[4]) : -1; if (b < 0 || x === S) return null;
+        const l = C.baySets(x.map, x.c.an, b).filter(s => s.unit === m[2]), s = l[+m[3]]; return s ? { rec: x, bay: b, ix: s.ix, n: s.n, sub: l.length > 1 ? s.sub : '', name: `${x.name} ${x.map.bays[b].name}${l.length > 1 && s.sub ? ' ' + s.sub : ''}`, key } : null;
+    }
+    // the voltage of a bay: from its own recorder, the chosen one of another recorder, or (without any in its own) one of the same level of a recorder whose clock was compared
+    function volt(b) {
+        const w = S.want[S.map.bays[b].name] ?? 'auto'; if (BOR.test(w)) { const f = borrowed(w); if (f) return { sets: [f], how: 'other', chk: !known(S, f.rec) }; }
+        const p = C.pickVoltage(S.sv, S.map, b, BOR.test(w) ? 'auto' : w); if (!R || w === 'none' || typeof w === 'number' || w === 'own' || p.sets.some(v => v.live) || !S.map.bays[b].hasI) return p;
+        const lv = parseInt((S.map.bays[b].key.match(/ @(\d+)/) || [])[1]) || parseInt(C.level(C.norm(S.map.bays[b].name))) || 0; let best = null;
+        R.forEach(x => { if (x === S || x.slow !== S.slow || !known(S, x)) return; x.sv.vsets.forEach(v => { if (!v.live || (lv ? v.lv !== lv : new Set(R.flatMap(y => y.sv.vsets.filter(z => z.live).map(z => z.lv))).size > 1)) return; const g = /Bus/.test(x.map.bays[v.bay].type) ? 1 : 0; if (!best || g > best.g) best = { g, key: borKey(x, 'V', v.q - C.baySets(x.map, x.c.an, v.bay).filter(s => s.unit === 'A').length, v.bay) }; }); });
+        const f = best && borrowed(best.key); return f ? { sets: [f], how: 'other', chk: true, auto: true } : p;
+    }
+    const ct2 = (b) => borrowed((S.ct || {})[S.map.bays[b].name]);
+    // what a bay takes from other recorders, and the reading of it (the list and the recorder are given, they need not be on the page yet)
+    const needs = (b) => b < 0 ? [] : [ct2(b), ...volt(b).sets].filter(f => f && f.rec), within = (list, x, f) => { const a = R, k = S; R = list; S = x; try { return f(); } finally { R = a; S = k; } };
+    async function prep(list, x, b) {
+        for (const f of within(list, x, () => needs(b))) { if (lent.has(f.key)) continue; const y = f.rec, k = C.readColumns(y.c, y.full.dat || await y.file.arrayBuffer()); lent.set(f.key, C.lend(y.c, k, f.ix.concat(f.n >= 0 ? [f.n] : []))); }
+    }
+    // times of two recorders: a time in the record of this bay + shift = the same instant in the record of x
+    const shiftTo = (x) => S.at - x.at;
 
     // the record of one bay: its currents, its voltage (or the chosen one), its other signals; whole record: everything
     function cutBay(b) {
@@ -387,16 +438,18 @@ const STN = typeof document === 'undefined' ? null : (() => {
         }
         const own = C.baySets(S.map, S.c.an, b), I = own.filter(s => s.unit === 'A'), v = volt(b), ai = [], put = (s, name) => { const at = s.ix.map(i => { let k = ai.indexOf(i); if (k < 0) k = ai.push(i) - 1; return k; }); if (s.n >= 0 && !ai.includes(s.n)) ai.push(s.n); sets.push({ name, at }); };
         I.forEach((s, k) => put(s, I.length > 1 ? `Current ${s.sub || k + 1}` : 'Current'));
-        v.sets.forEach(s => put(s, s.bay !== b ? `Voltage (${s.name})` : v.sets.length > 1 && s.sub ? `Voltage ${s.sub}` : 'Voltage'));
+        v.sets.filter(s => !s.rec).forEach(s => put(s, s.bay !== b ? `Voltage (${s.name})` : v.sets.length > 1 && s.sub ? `Voltage ${s.sub}` : 'Voltage'));
         const vOwn = new Set(own.filter(s => s.unit === 'V').flatMap(s => s.ix.concat(s.n)));
         S.map.ch.forEach((x, i) => { if (x.bay === b && !ai.includes(i) && !vOwn.has(i)) ai.push(i); });
         const di = S.map.dg.map((x, i) => x.bay === b ? i : -1).filter(i => i >= 0), p = C.cut(S.c, F.dat, ai, di);
-        S.piece = { sets }; return { cfg: p.cfg, dat: p.dat, baseName: `${F.baseName} - ${S.map.bays[b].name}`.replace(/[\\/:*?"<>|]+/g, '_'), savedAt: F.savedAt };
+        const far = needs(b).filter(f => lent.has(f.key)), q = far.length ? C.join(p, far.map(f => ({ q: lent.get(f.key), shift: shiftTo(f.rec), name: f.rec.name }))) : p; let at = ai.length; S.stale = false;
+        far.forEach(f => { sets.push({ name: `${f.key.split('|')[2] === 'A' ? 'Current' : 'Voltage'} (${f.name})`, at: [at, at + 1, at + 2] }); at += lent.get(f.key).ch.length; });
+        S.piece = { sets, far: far.flatMap(f => lent.get(f.key).ch.map(c => ' on ' + f.rec.name + ' ' + c.a.name)) }; return { cfg: q.cfg, dat: q.dat, baseName: `${F.baseName} - ${S.map.bays[b].name}`.replace(/[\\/:*?"<>|]+/g, '_'), savedAt: F.savedAt };
     }
 
     // ---- Opening, refresh, closing ----
     const clearViews = (id) => { try { Object.keys(sessionStorage).filter(k => k.startsWith(STATE_KEY + '.bay.' + (id ? id + '|' : ''))).forEach(k => sessionStorage.removeItem(k)); } catch (e) {} };
-    const save = () => { if (!S) return; const one = (x) => ({ map: x.map, sv: x.sv, slow: x.slow, cur: x.cur, want: x.want }); sessSet(KEY, Object.assign({ savedAt: S.full.savedAt, over, seen: [...seen] }, one(S), R ? { act: R.indexOf(S), recs: R.map(x => Object.assign(one(x), { id: x.id, name: x.name, at: x.at, trg: x.trg, off: x.off, how: x.how, pair: x.pair })) } : {})); };
+    const save = () => { if (!S) return; const one = (x) => ({ map: x.map, sv: x.sv, slow: x.slow, cur: x.cur, want: x.want, ct: x.ct }); sessSet(KEY, Object.assign({ savedAt: S.full.savedAt, over, seen: [...seen] }, one(S), R ? { act: R.indexOf(S), recs: R.map(x => Object.assign(one(x), { id: x.id, name: x.name, at: x.at, trg: x.trg, off: x.off, how: x.how, pair: x.pair, grp: x.grp, trigTxt: x.trigTxt })) } : {})); };
     // several recorders: their files are kept in this browser beside the record of the page, so that a refresh finds them
     const setKey = () => recKey('L') + '_set';
     function putSet() { if (R) persistDbRequest('readwrite', s => s.put({ savedAt: S.full.savedAt || Date.now(), recs: R.map(x => ({ cfg: x.full.cfg, dat: x.file, baseName: x.full.baseName, ov: x.ov, snip: x.snip })) }, setKey())).catch(e => console.warn('Could not keep the recorders for refresh:', e)); else dropSet(); }
@@ -405,21 +458,22 @@ const STN = typeof document === 'undefined' ? null : (() => {
     let kept = null;
     async function pick(record) {
         kept = null; const o = sessGet(KEY, null); if (!record || !o || !o.recs || o.savedAt !== record.savedAt) return record;
-        try { const k = await persistDbRequest('readonly', s => s.get(setKey())); if (!k || !k.recs || k.recs.length !== o.recs.length || !k.recs[o.act]) throw new Error('the kept recorders do not fit'); const a = k.recs[o.act], dat = await a.dat.arrayBuffer(); kept = k.recs; return Object.assign({}, record, { cfg: a.cfg, dat, baseName: a.baseName }); }
+        try { const k = await persistDbRequest('readonly', s => s.get(setKey())); if (!k || !k.recs || k.recs.length !== o.recs.length || !k.recs[o.act]) throw new Error('the kept recorders do not fit'); const a = k.recs[o.act], dat = await a.dat.arrayBuffer();
+            const l = o.recs.map((x, i) => Object.assign({}, x, { want: x.want || {}, full: { cfg: k.recs[i].cfg, dat: null, baseName: k.recs[i].baseName, savedAt: o.savedAt }, file: k.recs[i].dat, ov: k.recs[i].ov, snip: k.recs[i].snip, c: C.readCfg(k.recs[i].cfg) })); l[o.act].full.dat = dat; await prep(l, l[o.act], o.cur); kept = l; return Object.assign({}, record, { cfg: a.cfg, dat, baseName: a.baseName }); }
         catch (e) { console.warn('Could not read the recorders of the station:', e); try { sessionStorage.removeItem(KEY); } catch (x) {} return record; }
     }
     // a record is about to be opened by the user: a station record is replaced by its first bay here, any other is left as it is
     function opening() {
         prev = { S, R, seen, over, views: {} }; over = false; const P = pend; pend = null; try { Object.keys(sessionStorage).filter(k => k.startsWith(STATE_KEY + '.bay.')).forEach(k => { prev.views[k] = sessionStorage.getItem(k); }); } catch (e) {}
         if (!defaults) defaults = JSON.stringify(faState);
-        S = null; R = null; offer = null; seen = new Set(); clearViews(); try { sessionStorage.removeItem(KEY); } catch (e) {}
+        S = null; R = null; offer = null; seen = new Set(); clearViews(); if (!P) lent.clear(); try { sessionStorage.removeItem(KEY); } catch (e) {}
         if (P) { once = false; R = P.recs; start(R[P.act]); return; }
         const whole = once; once = false; if (whole || !enabled() || recTab === 'R' || recHomeTab || (pendingRecTab && Date.now() - pendingRecTab.at < 6e5) || cfgProblem(filesLoaded.cfg.split('\n').map(l => l.trim()))) return;
         const T = analyse({ cfg: filesLoaded.cfg, dat: filesLoaded.dat, baseName: filesLoaded.baseName }); if (!T || T.level === 'single') return;
         if (T.level === 'offer') { offer = T; return; }
         start(T);
     }
-    function start(T, bay) { S = T; over = true; S.cur = bay ?? worst(); recs().forEach(x => { if (x !== S) use(x, () => { S.cur = worst(); }); }); seen.add(viewKey(S.cur)); filesLoaded = cutBay(S.cur); presetType(); }
+    function start(T, bay) { S = T; over = true; S.cur = bay ?? worst(); recs().forEach(x => { if (x !== S) use(x, () => { S.cur = worst(); }); }); seen.add(viewKey(S.cur)); filesLoaded = cutBay(S.cur); presetType(); preset = true; }
     function rollback() { if (!prev) return; S = prev.S; R = prev.R; seen = prev.seen; over = prev.over; offer = null; clearViews(); try { Object.entries(prev.views).forEach(([k, v]) => sessionStorage.setItem(k, v)); } catch (e) {} save(); prev = null; }
     // a bay opened for the first time starts with the settings of a new record, and with the record type of its kind
     function presetType() { const t = S.cur < 0 ? '' : S.map.bays[S.cur].type; faState.recType = t === 'Transformer' ? 'xfmr' : t === 'Line' ? 'line' : 'auto'; }
@@ -427,14 +481,14 @@ const STN = typeof document === 'undefined' ? null : (() => {
         const o = sessGet(KEY, null); if (!o || !o.map || o.savedAt !== record.savedAt) return null; const c = C.readCfg(record.cfg); if (!c || c.nA !== o.map.ch.length) return null;
         if (!defaults) defaults = JSON.stringify(faState);
         const full = (x) => ({ cfg: x.cfg, dat: x.dat, baseName: x.baseName || 'analyzer_export', savedAt: record.savedAt });
-        S = { full: full(record), c, map: o.map, sv: o.sv, slow: o.slow, cur: o.cur, want: o.want || {} }; seen = new Set(o.seen || []); over = !!o.over; R = null;
-        if (o.recs && kept) { R = o.recs.map((x, i) => Object.assign({}, x, { want: x.want || {}, full: Object.assign(full(kept[i]), { dat: null }), file: kept[i].dat, ov: kept[i].ov, snip: kept[i].snip, c: C.readCfg(kept[i].cfg) })); S = R[o.act]; S.full.dat = record.dat; kept = null; }
+        S = { full: full(record), c, map: o.map, sv: o.sv, slow: o.slow, cur: o.cur, want: o.want || {}, ct: o.ct }; seen = new Set(o.seen || []); over = !!o.over; R = null;
+        if (o.recs && kept) { R = kept; S = R[o.act]; kept = null; }
         if (S.sv.start === undefined) S.sv = C.survey(c, C.readColumns(c, record.dat), S.map, S.slow);   // kept by an earlier build
         return cutBay(S.cur);
     }
     // show another bay (or the whole record, -1): the cursors, the zoom, the settings of the toolbar and the canvases that are on stay as they are
     function show(b, fresh, rec) {
-        if (!S) return; const old = S, other = rec && rec !== S; if (!fresh && over) { over = false; document.body.classList.remove('stn-over'); if (b === S.cur && !other) { save(); paint(); charts.forEach(c => c.resize()); window.scrollTo(0, 0); return; } } if (b === S.cur && !fresh && !other) return; const from = S.cur, was = filesLoaded, back = getWorkspaceState(), carry = recCarry(), on = [...document.querySelectorAll('#analysisZone > *')].map(r => r.id).filter(id => id && SECTION_NAMES[id] && !viewRemoved.has(id)), card = !!$('faultSummary');
+        if (!S) return; const old = S, other = rec && rec !== S; if (!fresh && over) { over = false; document.body.classList.remove('stn-over'); if (b === S.cur && !other && !S.stale) { save(); paint(); charts.forEach(c => c.resize()); window.scrollTo(0, 0); return; } } if (b === S.cur && !fresh && !other && !S.stale) return; const from = S.cur, was = filesLoaded, back = getWorkspaceState(), carry = recCarry(), on = [...document.querySelectorAll('#analysisZone > *')].map(r => r.id).filter(id => id && SECTION_NAMES[id] && !viewRemoved.has(id)), card = !!$('faultSummary');
         const line = {}; FA_PARAMS.concat(FA_SRC, ['units', 'lpNote', 'vn']).forEach(k => { line[k] = faState[k]; });
         if (!fresh) saveViewState(); else try { sessionStorage.removeItem(recStateKey('L')); } catch (e) {}
         const trig = cfgData.triggerTimeStr !== cfgData.trigCfgStr ? { triggerTimeStr: cfgData.triggerTimeStr, startTimeSec: cfgData.startTimeSec } : null;
@@ -446,7 +500,7 @@ const STN = typeof document === 'undefined' ? null : (() => {
                 parseFiles(state);
             } else {
                 Object.assign(faState, JSON.parse(defaults)); if (fresh) Object.assign(faState, line); presetType(); const keep = Object.assign({}, faState);
-                ['afcSourceSelect', 'refAngleSelect'].forEach(id => { $(id).value = '-1'; }); parseFiles(null);
+                ['afcSourceSelect', 'refAngleSelect'].forEach(id => { $(id).value = '-1'; }); preset = true; parseFiles(null);
                 if (fresh) Object.assign(faState, line); faState.recType = keep.recType; on.forEach(id => { if (document.getElementById(id) && viewRemoved.has(id)) setViewSection(id, true); });
             }
             seen.add(viewKey(b)); recApplyCarry(carry, 0); if (state && card) setTimeout(showFaultSummary, 200); if (other) old.full.dat = null;   // one recorder in memory, the others are read from their files when needed
@@ -457,21 +511,21 @@ const STN = typeof document === 'undefined' ? null : (() => {
     }
     // a bay of any of the recorders; the file of another recorder is read first
     async function goTo(n, b) {
-        const t = R ? R[n] : S; if (!t || t === S) { show(b); return; } if (busy) return; busy = true;
-        try { if (!t.full.dat) t.full.dat = await t.file.arrayBuffer(); show(b, false, t); } catch (e) { console.error(e); paint(); appAlert(`The file of ${t.name} could not be read again. Open the records of the station once more.`); } finally { busy = false; }
+        const t = R ? R[n] : S; if (!t || (t === S && use(t, () => needs(b)).every(f => lent.has(f.key)))) { show(b); return; } if (busy) return; busy = true;
+        try { if (!t.full.dat) t.full.dat = await t.file.arrayBuffer(); await prep(R, t, b); show(b, false, t); } catch (e) { console.error(e); paint(); appAlert(`The file of ${t.name} could not be read again. Open the records of the station once more.`); } finally { busy = false; }
     }
     // a changed Channel Map, or a record split for the first time: everything is worked out again
     function applyMap(T, map, name) {
         const N = analyse(T.full, map); if (!N) return; N.want = T.want || {}; const names = new Set(map.bays.map(b => b.name)); Object.keys(N.want).forEach(k => { if (!names.has(k)) delete N.want[k]; });
         offer = null; const was = !!S, n = R ? R.indexOf(T) : -1;
-        if (n >= 0) { ['id', 'name', 'file', 'at', 'trg', 'off', 'how', 'pair'].forEach(k => { N[k] = T[k]; }); extras(N); R[n] = N; clearViews(N.id); if (N.id) seen.forEach(k => { if (k.startsWith(N.id + '|')) seen.delete(k); }); else seen = new Set(); } else { clearViews(); seen = new Set(); }
+        if (n >= 0) { ['id', 'name', 'file', 'at', 'trg', 'off', 'how', 'pair', 'grp', 't', 'trigTxt'].forEach(k => { N[k] = T[k]; }); extras(N); R[n] = N; lent.forEach((v, k) => { if (k.startsWith(`x|${N.id}|`)) lent.delete(k); }); N.ct = T.ct || {}; clearViews(N.id); if (N.id) seen.forEach(k => { if (k.startsWith(N.id + '|')) seen.delete(k); }); else seen = new Set(); } else { clearViews(); seen = new Set(); }
         S = N; if (!was) over = true; let b = map.bays.findIndex(x => x.name === name); if (b < 0) b = worst();
         if (!was) { try { sessionStorage.removeItem(recStateKey('L')); } catch (e) {} } S.cur = -2; show(b, true); if (!was) persistRecord(); else if (R) putSet();
     }
 
     // ---- What the app asks ----
     // the three-phase groups of the bay on the page, in place of the search in the channel names
-    const groups = () => S && S.piece ? S.piece.sets.map(s => ({ name: s.name, at: s.at })) : null;
+    const groups = () => { if (S && preset) { preset = false; presetType(); } return S && S.piece ? S.piece.sets.map(s => ({ name: s.name, at: s.at })) : null; };   // asked only for a bay that opens for the first time: its record type is set here, after the app has cleared the settings of the record before
     const amp = (x) => x >= 1000 ? (x / 1000).toFixed(2) + ' kA' : x.toFixed(1) + ' A', kv = (x) => (x / 1000).toFixed(1) + ' kV';
     const isSlow = () => S ? S.slow : C.isSlow(cfgData.analogs.map(a => /^A$/i.test(a.units) ? 'A' : /^V$/i.test(a.units) ? 'V' : ''), slowCols());
     const slowCols = () => { const d = getDecodedDat(); return cfgData.analogs.map((a, i) => { const r = d.raw[i] || []; return a.b ? Float32Array.from(r, x => x * a.a + a.b) : a.a < 0 ? Float32Array.from(r, x => -x) : r; }); };
@@ -504,7 +558,12 @@ const STN = typeof document === 'undefined' ? null : (() => {
         return { none: true, slow: true, title: 'Slow Record (RMS Values)', note, rows, text: rows.map(([k, v]) => k + ': ' + v.replace(/<[^>]+>/g, '')).concat(note) };
     }
     // a remark for Fault Analysis when the bay on the page shows no fault of its own
-    const remark = () => S && S.cur >= 0 && !S.sv.bays[S.cur].fault ? 'No trip or breaker signal of this bay worked and its current stayed near the load: the fault is most likely on another bay, and the type and distance below are then not those of this bay.' : '';
+    const remark = () => [ownRemark(), S && S.cur >= 0 ? borRemark() : ''].filter(Boolean).join(' '), deg = () => 360 * S.c.lf / 1000;
+    function borRemark() {
+        const v = volt(S.cur).sets.find(f => f.rec), i = ct2(S.cur), t = []; if (v) t.push(`The voltage comes from recorder ${v.rec.name} (${v.rec.map.bays[v.bay].name}). ` + (known(S, v.rec) ? `The clocks were compared, which is good to about 0.1 ms or ${(deg() / 10).toFixed(0)}°.` : `The clocks of the two recorders were not compared: 1 ms of difference turns every angle between voltage and current by ${deg().toFixed(0)}°. Do not rely on direction, impedance and fault location.`) + ' It is right for this bay until the breaker opens.');
+        if (i) t.push(`The second CT comes from recorder ${i.rec.name}. ` + (known(S, i.rec) ? 'The merged current is least sure in the first cycle of the fault, because two recorders filter and sample differently.' : 'The clocks of the two recorders were not compared, so the merged current is not reliable.')); return t.join(' ');
+    }
+    const ownRemark = () => S && S.cur >= 0 && !S.sv.bays[S.cur].fault ? 'No trip or breaker signal of this bay worked and its current stayed near the load: the fault is most likely on another bay, and the type and distance below are then not those of this bay.' : '';
 
     // ---- The bay bar ----
     const BTN = (id, text, tip) => `<button type="button" class="btn-default btn-small" data-s="${id}" title="${esc(tip)}">${text}</button>`;
@@ -515,13 +574,16 @@ const STN = typeof document === 'undefined' ? null : (() => {
         const cur = over ? -2 : S.cur, chip = (b, n, on) => { const x = S.map.bays[b], o = S.sv.bays[b], off = idle(b), t = [x.type, o.fault ? 'fault current, trip or breaker signal of this bay' : o.disturbed ? 'saw the disturbance' : 'no disturbance', off ? (x.hasI ? 'no current in the whole record' : 'no voltage in the whole record') : ''].filter(Boolean).join(' · ');
             return `<button type="button" class="stn-bay${on && b === cur ? ' active' : ''}${off ? ' off' : ''}" data-r="${n}" data-b="${b}" aria-pressed="${on && b === cur}" title="${esc(x.name + ': ' + t)}">${o.fault ? '<i class="stn-dot red"></i>' : o.disturbed ? '<i class="stn-dot"></i>' : ''}${esc(x.name)}</button>`; };
         let v = ''; if (cur >= 0) {
-            const p = volt(cur), w = S.want[S.map.bays[cur].name] ?? 'auto', name = (s) => S.map.bays[s.bay].name + (s.sub ? ' ' + s.sub : ''), own = S.sv.vsets.some(s => s.bay === cur), opt = (val, t) => `<option value="${val}"${String(w) === String(val) ? ' selected' : ''}>${esc(t)}</option>`;
-            v = `<label class="stn-volt${p.chk ? ' chk' : ''}" title="${p.chk ? 'Taken from another bay or bus. Please check that this bay was on that bus.' : 'The voltage used with the currents of this bay'}">Voltage <select data-s="volt" aria-label="Voltage of this bay">${opt('auto', 'Automatic: ' + ((() => { const q = w === 'auto' ? p : C.pickVoltage(S.sv, S.map, cur, 'auto'); return q.how === 'own' ? 'Own PT' : q.sets.length ? name(q.sets[0]) : 'None'; })()))}${own ? opt('own', 'Own PT') : ''}${S.sv.vsets.map((s, i) => s.bay !== cur ? opt(i, name(s) + (s.live ? '' : ' (dead)')) : '').join('')}${opt('none', 'No Voltage')}</select>${p.chk ? '<b>Please Check</b>' : ''}</label>`;
+            const p = volt(cur), far = p.sets.some(f => f.rec), clock = far && !known(S, p.sets[0].rec), w = S.want[S.map.bays[cur].name] ?? 'auto', name = (s) => S.map.bays[s.bay].name + (s.sub ? ' ' + s.sub : ''), own = S.sv.vsets.some(s => s.bay === cur), opt = (val, t) => `<option value="${val}"${String(w) === String(val) ? ' selected' : ''}>${esc(t)}</option>`;
+            v = `<label class="stn-volt${p.chk ? ' chk' : ''}" title="${far ? esc(borRemark()) : p.chk ? 'Taken from another bay or bus. Please check that this bay was on that bus.' : 'The voltage used with the currents of this bay'}">Voltage <select data-s="volt" aria-label="Voltage of this bay">${opt('auto', 'Automatic: ' + ((() => { const q = w === 'auto' ? p : C.pickVoltage(S.sv, S.map, cur, 'auto'); return q.how === 'own' ? 'Own PT' : q.sets.length ? q.sets[0].rec ? q.sets[0].name : name(q.sets[0]) : 'None'; })()))}${own ? opt('own', 'Own PT') : ''}${S.sv.vsets.map((s, i) => s.bay !== cur ? opt(i, name(s) + (s.live ? '' : ' (dead)')) : '').join('')}${opt('none', 'No Voltage')}${others('V', w)}</select>${clock ? '<b>Clock Not Compared</b>' : p.chk ? '<b>Please Check</b>' : ''}</label>`;
+            if (R && S.map.bays[cur].hasI && !S.slow) { const i = ct2(cur), l = others('A', i ? i.key : ''); if (l) v += `<label class="stn-volt${i && !known(S, i.rec) ? ' chk' : ''}" title="For a bay between two breakers whose second CT is in another recorder. Choose it here, then press Merge Two CTs…">Second CT <select data-s="ct2" aria-label="Second CT of this bay"><option value="">None</option>${l}</select>${i && !known(S, i.rec) ? '<b>Clock Not Compared</b>' : ''}</label>`; }
         }
-        const o = cur >= 0 && S.sv.bays[cur], two = o && o.nCt > 1 && !o.cores && !(virtualSignals || []).some(x => x.type === 'math' && /^[+-]$/.test(x.op)), at = bar.querySelector('.stn-bays'), sx = at ? at.scrollLeft : null;
+        const o = cur >= 0 && S.sv.bays[cur], two = o && ((o.nCt > 1 && !o.cores) || ct2(cur)) && !(virtualSignals || []).some(x => x.type === 'math' && /^[+-]$/.test(x.op)), at = bar.querySelector('.stn-bays'), sx = at ? at.scrollLeft : null;
         const many = !!R; bar.innerHTML = `<div class="stn-bays" role="group" aria-label="Bays of this record"><button type="button" class="stn-bay whole${over ? ' active' : ''}" data-s="over" aria-pressed="${over}" title="All bays side by side: what each one saw, its trips and its breaker times">Station Overview</button>${recs().map((x, n) => (many ? `<span class="stn-rn" title="${esc(x.full.baseName)}">${esc(x.name)}</span>` : '') + (() => { const on = x === S; return use(x, () => order().map(b => chip(b, n, on)).join('')); })()).join('')}<button type="button" class="stn-bay whole${cur === -1 ? ' active' : ''}" data-b="-1" aria-pressed="${cur === -1}" title="All channels of the record on one page${many ? esc(' (recorder ' + S.name + ')') : ''}">Whole Record</button></div><div class="stn-tools">${v}${two ? BTN('ctsum', 'Merge Two CTs…', 'This bay has two sets of CTs (two breakers). Join them into the line current, added or subtracted') : ''}${BTN('recs', many ? 'Recorders…' : 'Add Record…', many ? 'The recorders that are open together: their names, their clocks, add or take out a record' : 'Open the record of another recorder of this station together with this one')}${BTN('map', 'Channel Map…', 'See and change which channel belongs to which bay' + (many ? ' (recorder ' + S.name + ')' : ''))}${cur >= 0 ? BTN('normal', 'Open as Normal Record', 'Open this bay in a new browser tab as a record of its own, with the L / R tabs for the other end of the line') : ''}</div>`;
         const box = bar.querySelector('.stn-bays'), a = box.querySelector('.active'); if (sx !== null) box.scrollLeft = sx; if (a && (a.offsetLeft < box.scrollLeft || a.offsetLeft + a.offsetWidth > box.scrollLeft + box.clientWidth)) box.scrollLeft = a.offsetLeft - 20; size();
     }
+    // the sets of the other recorders for a list: voltages with a signal, or currents
+    const others = (unit, w) => (R || []).filter(x => x !== S && x.slow === S.slow).map(x => { const l = []; x.map.bays.forEach((y, b) => C.baySets(x.map, x.c.an, b).filter(s => s.unit === unit).forEach((s, q, a) => { if (unit === 'V' ? !x.sv.vsets.some(v => v.bay === b && v.live && v.ix[0] === s.ix[0]) : !x.sv.bays[b].iLive) return; const k = borKey(x, unit, q, b); l.push(`<option value="${esc(k)}"${k === w ? ' selected' : ''}>${esc(x.name + ': ' + y.name + (a.length > 1 && s.sub ? ' ' + s.sub : ''))}</option>`); })); return l.length ? `<optgroup label="${esc(x.name + (known(S, x) ? '' : ' (clock not compared)'))}">${l.join('')}</optgroup>` : ''; }).join('');
     // ---- The station overview ----
     // a transformer whose two sides are in two recorders: the current goes in on one side and out on the other, so the fault is not in it
     const through = (b) => { if (!R) return ''; const me = S, x = S.map.bays[b], o = S.sv.bays[b]; if (x.type !== 'Transformer' || !o.dir || o.fault) return ''; const t = R.find(y => y !== me && y.map.bays.some((z, i) => z.type === 'Transformer' && C.norm(z.name) === C.norm(x.name) && y.sv.bays[i].dir && y.sv.bays[i].dir !== o.dir && !y.sv.bays[i].fault)); return t ? t.name : ''; };
@@ -548,16 +610,16 @@ const STN = typeof document === 'undefined' ? null : (() => {
     const msTxt = (t) => (t * 1000).toFixed(1).replace(/^-0\.0$/, '0.0');
     // the time of the first sample of a recorder on the axis of the overview (s): zero is the trigger of the record, of the first recorder when there are several
     const zero = (x) => R ? x.at - R[0].trg : (cfgData && cfgData.startTimeSec) || 0;
-    const clockText = (x) => x === R[0] ? 'its trigger is time 0' : x.how === 'voltage' ? (x.off ? `clock corrected by ${sec(x.off)}` : 'clocks agree') + (x.pair ? `, compared by the voltages ${x.pair.join(' and ')}` : '') : x.how === 'hand' ? `clock shifted by hand, ${sec(x.off)}` : 'by its time stamps only: times from other recorders are approximate';
+    const clockText = (x) => x === R[0] ? 'its trigger is time 0' : x.how === 'voltage' ? (x.off ? `clock corrected by ${sec(x.off)}` : 'clocks agree') + (x.pair ? `, compared by the voltages ${x.pair.join(' and ')}` : '') + (known(R[0], x) ? '' : `; that recorder stands by its time stamps, so times against ${R[0].name} are approximate`) : x.how === 'hand' ? `clock shifted by hand, ${sec(x.off)}` : 'by its time stamps only: times from other recorders are approximate';
     const sec = (v) => Math.abs(v) >= 1800 && Math.abs(v / 1800 - Math.round(v / 1800)) < 0.003 ? `${v > 0 ? '+' : '-'}${Math.abs(Math.round(v / 1800) / 2)} h` : Math.abs(v) >= 1 ? `${v > 0 ? '+' : ''}${v.toFixed(3)} s` : `${v > 0 ? '+' : ''}${(v * 1000).toFixed(2)} ms`;
     function overview() {
         let v = $('stnView'); document.body.classList.toggle('stn-over', !!(S && over)); ovCharts.forEach(c => c.destroy()); ovCharts = []; if (!S || !over) { if (v) v.remove(); return; }
         if (!v) { v = document.createElement('div'); v.id = 'stnView'; document.querySelector('.main-container').before(v); v.addEventListener('click', ovClick); v.addEventListener('change', ovChange); }
         try { if (!S.ov) S.ov = C.overview(S.c, C.readColumns(S.c, S.full.dat), S.map, S.sv, S.slow); } catch (e) { console.error(e); over = false; document.body.classList.remove('stn-over'); v.remove(); return; }
         const L = recs(), all = allBays(), [hc, ht] = headline(all), first = L.filter(x => x.ov.start !== null).map(x => x.ov.start + zero(x)), st = first.length ? Math.min(...first) : null, dirs = { forward: 'Into the Bay', reverse: 'Out of the Bay', '': '--' }, slow = S.slow, nD = L.some(x => x.c.nD);
-        const about = (x) => R && x !== R[0] && x.how === 'stamp' ? 'about ' : '', cols = 6 + (slow ? 0 : 2) + (nD ? 1 : 0);
+        const about = (x) => R && !known(R[0], x) ? 'about ' : '', cols = 6 + (slow ? 0 : 2) + (nD ? 1 : 0);
         const row = ({ r, x: rec, b, o }) => { const x = S.map.bays[b], [vt, vc, why] = verdict(b), p = volt(b), sig = [], ms = (t) => t === null || rec.ov.start === null ? '' : about(rec) + (t + (rec.ov.start + zero(rec) - st) * 1000).toFixed(1) + ' ms'; if (o.trip.length) sig.push(`<span title="${esc(o.trip.join(', '))}">Trip ${ms(o.tTrip)}</span>`); if (o.cb.length) sig.push(`<span title="${esc(o.cb.join(', '))}">Breaker ${ms(o.tCb)}</span>`);
-            return `<tr class="${vc === 'off' ? 'off' : ''}"><td><button type="button" class="stn-bay" data-r="${r}" data-b="${b}" title="Open this bay">${esc(x.name)}</button></td><td>${x.type}</td><td title="${esc(why)}"><b class="stn-v ${vc}">${vt}</b></td><td>${x.hasI && o.iLive ? `${amp(o.load)} to <b>${amp(o.max)}</b>${o.load > 0.02 * (o.rated || 1) ? ` (${(o.max / o.load).toFixed(1)} times)` : ''}` : '--'}</td>${slow ? '' : `<td>${o.iLive ? amp(o.inMax) : '--'}</td><td>${dirs[o.dir]}</td>`}<td>${o.vPre ? `${kv(o.vMin || o.vPre)} (${(100 * (1 - o.dip)).toFixed(0)} %)` : '--'}</td>${nD ? `<td>${sig.join(', ') || (o.nTrip + o.nCb ? 'None worked' : '<span title="No trip or breaker signal is assigned to this bay in the Channel Map">None assigned</span>')}</td>` : ''}<td>${p.sets.length ? (p.how === 'own' ? 'Own PT' : esc(S.map.bays[p.sets[0].bay].name + (p.sets[0].sub ? ' ' + p.sets[0].sub : ''))) + (p.chk ? ' <b class="stn-q" title="Please check that this bay was on that bus">?</b>' : '') : 'None'}</td></tr>`; };
+            return `<tr class="${vc === 'off' ? 'off' : ''}"><td><button type="button" class="stn-bay" data-r="${r}" data-b="${b}" title="Open this bay">${esc(x.name)}</button></td><td>${x.type}</td><td title="${esc(why)}"><b class="stn-v ${vc}">${vt}</b></td><td>${x.hasI && o.iLive ? `${amp(o.load)} to <b>${amp(o.max)}</b>${o.load > 0.02 * (o.rated || 1) ? ` (${(o.max / o.load).toFixed(1)} times)` : ''}` : '--'}</td>${slow ? '' : `<td>${o.iLive ? amp(o.inMax) : '--'}</td><td>${dirs[o.dir]}</td>`}<td>${o.vPre ? `${kv(o.vMin || o.vPre)} (${(100 * (1 - o.dip)).toFixed(0)} %)` : '--'}</td>${nD ? `<td>${sig.join(', ') || (o.nTrip + o.nCb ? 'None worked' : '<span title="No trip or breaker signal is assigned to this bay in the Channel Map">None assigned</span>')}</td>` : ''}<td>${p.sets.length ? (p.how === 'own' ? 'Own PT' : esc(p.sets[0].rec ? p.sets[0].name : S.map.bays[p.sets[0].bay].name + (p.sets[0].sub ? ' ' + p.sets[0].sub : ''))) + (p.chk ? ` <b class="stn-q" title="${p.sets[0].rec && !known(S, p.sets[0].rec) ? 'The clocks of the two recorders were not compared' : 'Please check that this bay was on that bus'}">?</b>` : '') : 'None'}</td></tr>`; };
         const table = L.map((x) => (R ? `<tr class="stn-rec"><td colspan="${cols}"><b>${esc(x.name)}</b> <span>${esc((x.full.baseName !== x.name ? x.full.baseName + ', ' : '') + clockText(x))}</span></td></tr>` : '') + use(x, () => all.filter(i => i.x === x).map(row).join(''))).join('');
         const none = L.reduce((n, x) => n + x.map.dg.filter(y => y.bay < 0).length, 0), names = new Map(all.map(i => [i.r + ':' + i.b, i.x.map.bays[i.b].name])), evs = L.flatMap((x, r) => x.ov.ev.map(e => ({ e, x, r, t: e.t + zero(x) }))).filter(i => !ovSet.key || i.e.key).sort((a, b) => a.t - b.t), evRow = ({ e, x, r, t }) => { const b = x.map.dg[e.d].bay, ab = about(x) ? '~ ' : ''; return `<tr class="${e.key}"><td>${ab}${msTxt(t)}</td>${st === null ? '' : `<td>${ab}${msTxt(t - st)}</td>`}${R ? `<td>${esc(x.name)}</td>` : ''}<td>${b < 0 ? 'Recorder' : esc(names.get(r + ':' + b) || x.map.bays[b].name)}</td><td class="nm">${esc(x.c.dg[e.d].name)}</td><td>${e.to ? 'High' : 'Low'}</td></tr>`; };
         const live = all.filter(i => i.o.iLive && i.x.ov.curves[i.b].I).length, big = R && live > PAL.length;
@@ -599,7 +661,11 @@ ${nD ? `<div class="stn-card"><div class="stn-ch"><h3>Events of All Bays (${evs.
         const b = e.target.closest('button'); if (!b) return; if (b.dataset.b !== undefined) { const n = +b.dataset.b; const rn = R && b.dataset.r !== undefined ? +b.dataset.r : R ? R.indexOf(S) : 0; if (n === S.cur && !over && (!R || R[rn] === S)) return; b.classList.add('busy'); setTimeout(() => goTo(rn, n), 20); return; }
         const s = b.dataset.s; if (s === 'over') { if (!over) { over = true; save(); paint(); window.scrollTo(0, 0); } } else if (s === 'recs') openSet(); else if (s === 'map' || s === 'split') openMap(); else if (s === 'no') { offer = null; paint(); } else if (s === 'normal') openNormal(b); else if (s === 'ctsum') { openCtSum(); const n = $('ctSumName'); if (n) n.value = 'Line Current'; }
     }
-    function change(e) { if (e.target.dataset.s !== 'volt') return; const v = e.target.value; S.want[S.map.bays[S.cur].name] = /^\d+$/.test(v) ? +v : v; show(S.cur, true); }
+    async function change(e) {
+        const k = e.target.dataset.s, v = e.target.value; if (k !== 'volt' && k !== 'ct2') return; const name = S.map.bays[S.cur].name, me = S, was = [S.want[name], (S.ct || {})[name]]; if (busy) { paint(); return; } busy = true; e.target.disabled = true;
+        if (k === 'volt') S.want[name] = /^\d+$/.test(v) ? +v : v; else { S.ct = S.ct || {}; if (v) S.ct[name] = v; else delete S.ct[name]; }
+        try { if (R) await prep(R, S, S.cur); if (S === me) show(S.cur, true); } catch (x) { console.error(x); S.want[name] = was[0]; if (was[0] === undefined) delete S.want[name]; if (S.ct) { S.ct[name] = was[1]; if (!was[1]) delete S.ct[name]; } paint(); appAlert('The file of the other recorder could not be read again. Open the records of the station once more.'); } finally { busy = false; }
+    }
     // the bay as a record of its own in a new browser tab: it goes through the list of recent records, the files stay on this computer
     function openNormal(btn) {
         const id = `${filesLoaded.baseName}|${cfgData.triggerTimeStr || ''}`, r = { id, name: filesLoaded.baseName, station: cfgData.stationName || '', trig: cfgData.triggerTimeStr || '', at: Date.now(), cfg: filesLoaded.cfg, dat: filesLoaded.dat, single: true }, a = document.createElement('a');
@@ -649,18 +715,20 @@ ${nD ? `<div class="stn-card"><div class="stn-ch"><h3>Events of All Bays (${evs.
     function compare() {
         const l = B.recs.filter(e => e.x), fresh = l.filter(e => e.x.fresh); if (!l.length) return;
         const fit = (a, b) => { if (a === b || !a.x.t || !b.x.t) return 0; const m = C.matchClock(a.x.snip, b.x.snip); return m && m.q >= 0.97 && Math.abs(dT(a.x, b.x) + m.d) < 0.1 ? 1 : 0; }, fits = new Map(fresh.length === l.length ? l.map(a => [a, l.reduce((n, b) => n + fit(a, b), 0)]) : []), meet = (a, b) => a.x.t && b.x.t && a.x.slow === b.x.slow && dT(a.x, b.x) < a.x.dur && dT(b.x, a.x) < b.x.dur, ref = l.find(e => !e.x.fresh) || l.slice().sort((a, b) => a.x.slow - b.x.slow || fits.get(b) - fits.get(a) || l.filter(y => meet(b, y)).length - l.filter(y => meet(a, y)).length)[0], R0 = ref.x;
-        B.recs.sort((a, b) => (b === ref) - (a === ref)); if (R0.fresh) { R0.at = 0; R0.off = 0; R0.how = 'ref'; ref.on = true; }
+        B.recs.sort((a, b) => (b === ref) - (a === ref)); if (R0.fresh) { R0.at = 0; R0.off = 0; R0.how = 'ref'; R0.grp = 'ref'; ref.on = true; }
         const done = l.filter(e => e === ref || !e.x.fresh), todo = fresh.filter(e => e !== ref);
         // the voltages first, over any recorder that has its place already
         for (let more = true; more;) { more = false; for (const e of todo) { if (done.includes(e) || !e.x.t) continue; let best = null; for (const p of done) { if (!p.x.t) continue; const m = C.matchClock(p.x.snip, e.x.snip); if (m && m.q >= 0.97 && (!best || m.q > best.m.q)) best = { m, p }; } if (!best) continue;
-            const off = best.p.x.off - dT(best.p.x, e.x) - best.m.d; e.x.how = 'voltage'; e.x.off = Math.abs(off) <= 1e-4 ? 0 : off; e.x.pair = best.m.pair; e.inv = best.m.inv; done.push(e); more = true; } }
+            const off = best.p.x.off - dT(best.p.x, e.x) - best.m.d; e.x.how = 'voltage'; e.x.off = Math.abs(off) <= 1e-4 ? 0 : off; e.x.pair = best.m.pair; e.inv = best.m.inv; e.x.grp = grp(best.p.x); done.push(e); more = true; }
+            // none fits those placed so far (another voltage level): the next one stands by its time stamps, and the others may fit that one
+            if (!more) { const e = todo.find(y => !done.includes(y) && y.x.t && y.x.snip && meet(ref, y)); if (e) { e.x.how = 'stamp'; e.x.off = 0; e.x.grp = 'by ' + e.base; delete e.x.pair; done.push(e); more = true; } } }
         todo.forEach(e => {
-            const x = e.x; e.on = true; e.note = ''; if (!done.includes(e)) { x.how = 'stamp'; x.off = 0; }
+            const x = e.x; e.on = true; e.note = ''; if (!done.includes(e)) { x.how = 'stamp'; x.off = 0; x.grp = 'by ' + e.base; }
             if (!x.t || !R0.t) { e.on = false; e.bad = 'The start time in the CFG cannot be read, so the record has no place on the common time axis.'; return; }
             if (x.slow !== R0.slow) { e.on = false; e.lock = true; e.note = x.slow ? 'A slow record (RMS values). It opens by itself, not together with waveforms.' : 'Waveforms. They do not open together with slow records.'; return; }
             if (Math.abs(x.c.lf - R0.c.lf) > 1) { e.on = false; e.lock = true; e.note = `${x.c.lf} Hz against ${R0.c.lf} Hz.`; return; }
             const d = dT(R0, x), a = chans(x), twin = l.find(y => y !== e && (y.on || !y.x.fresh) && y.x.t && Math.abs(dT(y.x, x)) > 0.1 && (() => { const z = chans(y.x); return z.size === a.size && [...a].filter(n => z.has(n)).length >= 0.95 * a.size; })());
-            if (twin) { e.on = false; x.how = 'stamp'; x.off = 0; e.note = `Another record of the same recorder as ${twin.x.name}, ${far(dT(twin.x, x))}.`; return; }
+            if (twin) { e.on = false; x.how = 'stamp'; x.off = 0; x.grp = 'by ' + e.base; e.note = `Another record of the same recorder as ${twin.x.name}, ${far(dT(twin.x, x))}.`; return; }
             if (x.how === 'voltage' && Math.abs(x.off) > 0.1) { e.on = false; e.note = Math.abs(x.off) >= 1790 && Math.abs(x.off / 1800 - Math.round(x.off / 1800)) < 0.003 ? `The same voltage dip, but the clock is ${sec(-x.off)} off: probably another time zone. Tick it if it is the same event.` : `The same voltage dip, but the clock is ${sec(-x.off)} off. Tick it if it is the same event.`; return; }
             if (!(d + x.off < R0.dur && -d - x.off < x.dur)) { e.on = false; e.note = `Another event: it starts ${far(d)}.`; return; }
             if (C.norm(x.c.station) !== C.norm(R0.c.station)) { if (x.how !== 'voltage') e.on = false; e.note = `Another station name in the file: ${x.c.station || 'none'}.${x.how === 'voltage' ? '' : ' If it is the other end of a line, open it in the R tab.'}`; }
@@ -670,7 +738,7 @@ ${nD ? `<div class="stn-card"><div class="stn-ch"><h3>Events of All Bays (${evs.
     const far = (d) => `${Math.abs(d) < 120 ? Math.abs(d).toFixed(1) + ' s' : Math.abs(d) < 7200 ? (Math.abs(d) / 60).toFixed(0) + ' min' : Math.abs(d) < 172800 ? (Math.abs(d) / 3600).toFixed(1) + ' h' : (Math.abs(d) / 86400).toFixed(0) + ' days'} ${d < 0 ? 'earlier' : 'later'}`;
     // from the bay bar: the recorders that are open, to add others, to change names and clocks or to take one out
     function openSet() {
-        if (!R) { S.file = new Blob([S.full.dat]); clockOf(S); extras(S); Object.assign(S, { id: '', at: 0, off: 0, how: 'ref' }); }
+        if (!R) { S.file = new Blob([S.full.dat]); clockOf(S); extras(S); Object.assign(S, { id: '', at: 0, off: 0, how: 'ref', grp: 'ref' }); }
         ++bNo; B = { recs: recs().map(x => ({ x, base: x.full.baseName, on: true, note: '', bad: '', name0: x.name })), left: [], wait: '' }; if (R) R.forEach(x => { if (!x.t) clockOf(x); if (x.dur === undefined) { const r = x.ov.curves.map(c => c.I || c.V).filter(Boolean)[0]; x.dur = r ? r[r.length - 1][0] : 0; } }); names(); setPaint(); if (!R) $('stnSetFile').click();
     }
     function closeSet() { ++bNo; B = null; const m = $('stnSetModal'); if (m) m.style.display = 'none'; }
@@ -681,7 +749,7 @@ ${nD ? `<div class="stn-card"><div class="stn-ch"><h3>Events of All Bays (${evs.
             document.body.appendChild(m); addHelpIcons(); m.addEventListener('click', setClick); m.addEventListener('change', setChange);
         }
         const l = B.recs, on = l.filter(e => e.on), ref = l.find(e => e.x);
-        const row = (e, i) => { if (!e.x) return `<tr class="none"><td></td><td class="nm">${esc(e.base)}</td><td colspan="4" class="stn-note2">${esc(e.bad)}</td></tr>`; const x = e.x, how = e === ref ? 'Time 0 of the others' : x.how === 'voltage' ? (x.off ? 'Corrected by the voltages' : 'Clocks agree') : x.how === 'hand' ? 'Set by hand' : 'Time stamps only';
+        const row = (e, i) => { if (!e.x) return `<tr class="none"><td></td><td class="nm">${esc(e.base)}</td><td colspan="4" class="stn-note2">${esc(e.bad)}</td></tr>`; const x = e.x, how = e === ref ? 'Time 0 of the others' : x.how === 'voltage' ? (x.off ? 'Corrected by the voltages' : 'Clocks agree') + (known(ref.x, x) ? '' : ', but only with ' + l.filter(y => y.x && y !== e && grp(y.x) === grp(x)).map(y => y.x.name).join(', ')) : x.how === 'hand' ? 'Set by hand' : 'Time stamps only';
             return `<tr class="${e.on ? '' : 'none'}"><td><input type="checkbox" data-on="${i}"${e.on ? ' checked' : ''}${e.lock || e.bad || e === ref ? ' disabled' : ''} aria-label="Open ${esc(x.name)}"></td><td><input type="text" data-nm="${i}" value="${esc(x.name)}" aria-label="Name of the recorder"><small>${esc(e.base)}</small></td><td>${esc(x.trigTxt || '--')}</td><td>${x.map.bays.length}${x.slow ? ', slow' : ''}</td><td>${e === ref || e.bad ? '--' : `<input type="number" step="0.01" data-off="${i}" value="${+(x.off * 1000).toFixed(3)}" aria-label="Clock correction in ms">`}</td><td class="stn-note2"${x.pair ? ` title="Compared: ${esc(x.pair.join(' and '))}"` : ''}>${esc(how)}${e.note || e.bad ? `<br><span>${esc(e.bad || e.note)}</span>` : ''}</td></tr>`; };
         $('stnSetBody').innerHTML = `<p class="stn-hint">${B.wait ? esc(B.wait) : 'The ticked records open together on one time axis. The clocks are compared by the voltages around the start of the disturbance. The correction is added to the time stamps of the record.'}</p>${l.length ? `<div class="stn-list"><table class="stn-t"><thead><tr><th></th><th>Recorder</th><th>Trigger</th><th>Bays</th><th>Correction (ms)</th><th>Clock</th></tr></thead><tbody>${l.map(row).join('')}</tbody></table></div>` : ''}${B.left.length ? `<p class="stn-hint">Not used: ${esc(B.left.join('; '))}.</p>` : ''}`;
         const ok = m.querySelector('[data-m="ok"]'); ok.textContent = on.length > 1 ? `Open ${on.length} Together` : 'Open'; ok.disabled = !!B.wait || !on.length; m.querySelector('[data-m="more"]').disabled = !!B.wait; m.style.display = 'flex';
@@ -690,18 +758,22 @@ ${nD ? `<div class="stn-card"><div class="stn-ch"><h3>Events of All Bays (${evs.
         const t = e.target, d = t.dataset; if (t.id === 'stnSetFile') { const p = pairs(t.files), have = B.recs; t.value = ''; if (p.recs.length) readSet(p, have); else if (p.left.length) appAlert('Not used: ' + p.left.join('; ') + '.'); return; }
         if (d.on !== undefined) { B.recs[+d.on].on = t.checked; setPaint(); }
         if (d.nm !== undefined) { const x = B.recs[+d.nm].x, n = t.value.trim(); if (!n || B.recs.some(y => y.x && y.x !== x && y.x.name === n)) { t.value = x.name; appAlert(n ? 'Another recorder has this name.' : 'A recorder needs a name.'); return; } x.name = n; }
-        if (d.off !== undefined) { const x = B.recs[+d.off].x, v = parseFloat(t.value); if (!isFinite(v)) { t.value = +(x.off * 1000).toFixed(3); return; } x.off = v / 1000; x.how = 'hand'; delete x.pair; setPaint(); }
+        if (d.off !== undefined) { const x = B.recs[+d.off].x, v = parseFloat(t.value); if (!isFinite(v)) { t.value = +(x.off * 1000).toFixed(3); return; } const g = grp(x), by = v / 1000 - x.off, g0 = grp(B.recs.find(y => y.x).x); x.off = v / 1000; x.how = 'hand'; delete x.pair; if (g !== g0) B.recs.forEach(y => { if (y.x && y.x !== x && grp(y.x) === g) { y.x.off += by; y.x.grp = g0; } }); x.grp = g0; setPaint(); }   // the recorders that were compared with this one move with it
     }
     function setClick(e) {
         const b = e.target.closest('button'), a = b && b.dataset.m; if (!a) return; if (a === 'close') closeSet(); else if (a === 'more') $('stnSetFile').click(); else if (a === 'ok') { b.disabled = true; setTimeout(takeSet, 20); }
     }
     async function takeSet() {
-        const L = B.recs.filter(e => e.on).map(e => e.x), was = S; closeSet(); if (!L.length) return; const zeroRec = L[0];
-        L.forEach(x => { x.at = x === zeroRec || !x.t || !zeroRec.t ? 0 : dT(zeroRec, x) + x.off - zeroRec.off; }); const o0 = zeroRec.off; L.forEach(x => { x.off -= o0; }); if (zeroRec.how !== 'ref') { zeroRec.how = 'ref'; delete zeroRec.pair; }
+        const L = B.recs.filter(e => e.on).map(e => e.x), was = S; closeSet(); if (!L.length) return; const zeroRec = L[0], sig = (list) => { const m = new Map(); if (list) list.forEach(x => within(list, x, () => x.map.bays.forEach((y, b) => m.set((x.id ? x.id + '|' : '') + y.name, needs(b).map(f => f.key).join())))); return m; }, before = R && was && L.includes(was) ? sig(R) : new Map();
+        L.forEach(x => { x.at = x === zeroRec || !x.t || !zeroRec.t ? 0 : dT(zeroRec, x) + x.off - zeroRec.off; }); const o0 = zeroRec.off; L.forEach(x => { x.off -= o0; }); if (zeroRec.how !== 'ref') { const g = grp(zeroRec); L.forEach(x => { if (grp(x) === g) x.grp = 'ref'; else if (grp(x) === 'ref') x.grp = 'by the first'; }); zeroRec.how = 'ref'; delete zeroRec.pair; }
         const ids = new Set(L.map(x => x.id).filter(x => x !== undefined)); let k = 1; L.forEach(x => { if (x.id === undefined) { while (ids.has('r' + k)) k++; x.id = 'r' + k; ids.add(x.id); } delete x.fresh; });
-        if (was && L.includes(was)) { R = L.length > 1 ? L : null; L.forEach(x => { x.full.savedAt = was.full.savedAt; if (x !== was) { x.full.dat = null; if (!(x.cur >= 0)) use(x, () => { S.cur = worst(); }); } }); over = true; save(); putSet(); paint(); window.scrollTo(0, 0); return; }
+        if (was && L.includes(was)) { R = L.length > 1 ? L : null; L.forEach(x => { x.full.savedAt = was.full.savedAt; if (x !== was) { x.full.dat = null; if (!(x.cur >= 0)) use(x, () => { S.cur = worst(); }); } }); over = true;
+            // bays that now take a voltage or CT from other places than before start afresh; the one on the page is cut again when the clocks have moved
+            const after = sig(R), here = viewKey(S.cur); new Set([...before.keys(), ...after.keys()]).forEach(k => { if ((before.get(k) || '') !== (after.get(k) || '') && k !== here) { seen.delete(k); try { sessionStorage.removeItem(STATE_KEY + '.bay.' + k); } catch (e) {} } });
+            save(); putSet(); paint(); window.scrollTo(0, 0);
+            try { await prep(recs(), S, S.cur); if ((before.get(here) || '') !== (after.get(here) || '')) show(S.cur, true); else if (after.get(here)) S.stale = true; } catch (e) { console.error(e); appAlert('The file of another recorder could not be read again. Open the records of the station once more.'); } return; }
         const act = L.map((x, i) => [i, Math.max(...x.sv.bays.map(b => b.score))]).sort((a, b) => b[1] - a[1])[0][0], x = L[act];
-        try { x.full.dat = await x.file.arrayBuffer(); } catch (e) { appAlert(`The file of ${x.name} could not be read again.`); return; }
+        try { x.full.dat = await x.file.arrayBuffer(); lent.clear(); L.forEach(y => { y.want = y.want || {}; }); if (L.length > 1) await prep(L, x, within(L, x, worst)); } catch (e) { appAlert(`The file of ${x.name} could not be read again.`); return; }
         if (L.length > 1) pend = { recs: L, act }; filesLoaded = { cfg: x.full.cfg, dat: x.full.dat, baseName: x.full.baseName }; lastFileHandle = null; openRecordFiles(); pend = null;
     }
 
@@ -763,7 +835,7 @@ ${nD ? `<div class="stn-card"><div class="stn-ch"><h3>Events of All Bays (${evs.
 
     return {
         opening, rollback, restore, paint, groups, summary, remark, isSlow, openMap, toggle, enabled, fromLink, show, over: () => over,
-        opened: () => { prev = null; save(); }, whole: () => { once = true; }, on: () => !!S, switching: () => switching, full: () => S ? S.full : null, persisted: (at) => { if (S) { recs().forEach(x => { x.full.savedAt = at; }); save(); } if (recTab === 'L') putSet(); }, several, pick, recorder: () => R && S ? S.name : '',
+        opened: () => { prev = null; save(); }, whole: () => { once = true; }, on: () => !!S, switching: () => switching, full: () => S ? S.full : null, persisted: (at) => { if (S) { recs().forEach(x => { x.full.savedAt = at; }); save(); } if (recTab === 'L') putSet(); }, several, pick, ownGaps: (l) => S && S.piece && S.piece.far && S.piece.far.length ? l.filter(t => !S.piece.far.some(n => t.endsWith(n))) : l, recorder: () => R && S ? S.name : '',
         key: () => S ? '.bay.' + viewKey(S.cur) : '', trig: () => S && S.trig || null, bay: () => S && S.cur >= 0 ? S.map.bays[S.cur].name : '', forget: () => { clearViews(); try { sessionStorage.removeItem(KEY); } catch (e) {} dropSet(); S = null; R = null; }
     };
 })();

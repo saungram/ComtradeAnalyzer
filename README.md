@@ -79,6 +79,7 @@ A fault recorder of a whole station writes all its bays into one record. The app
 
 - **Station Overview:** what happened at each bay, current before and highest, highest 3I0, direction of the fault current, lowest voltage, trip and breaker times, the currents and voltages of all bays on one time axis, and the events of all bays. The direction takes the CTs as pointing into the bay.
 - **Several recorders of one station:** choose or drop the files of all recorders together, or press **Add Record…** in the bay bar. All bays stand in one overview on one time axis. The clocks are compared by the voltages around the start of the disturbance; without a common voltage level the time stamps count and times are marked as approximate.
+- **Voltage or second CT of another recorder:** a bay can use the PT or the tie CT of another recorder of the station, on its own time grid and with the clock correction. A warning shows when the clocks could not be compared.
 - **Bay bar:** click a bay to see it. Red dot: a trip or breaker signal of the bay worked, or its current rose far above the load. Orange dot: the bay saw the disturbance. Dashed: no current in the whole record. **Whole Record** shows every channel.
 - **Voltage:** a bay without its own PT takes the bus voltage of the same level. **Please Check** stands beside it when more than one would fit; any other PT can be chosen.
 - **Merge Two CTs…:** for a bay between two breakers, added or subtracted.
