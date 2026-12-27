@@ -623,7 +623,7 @@ ${nD ? `<div class="stn-card"><div class="stn-ch"><h3>Events of All Bays (${evs.
     }
     // reads the records one after the other (only one is in memory at a time), then compares their times and clocks
     async function readSet(p, have) {
-        const my = ++bNo; B = { recs: have, left: p.left, wait: 'Reading the records…' }; setPaint(); const tick = () => new Promise(ok => setTimeout(ok, 20));
+        const my = ++bNo; B = { recs: have.slice(), left: p.left, wait: 'Reading the records…' }; setPaint(); const tick = () => new Promise(ok => setTimeout(ok, 20));
         for (let i = 0; i < p.recs.length; i++) {
             const o = p.recs[i], e = { base: o.base, on: false, note: '', bad: '' }; B.wait = `Reading ${o.base} (${i + 1} of ${p.recs.length})…`; setPaint(); await tick(); if (my !== bNo) return;
             try {
