@@ -525,7 +525,7 @@ const STN = typeof document === 'undefined' ? null : (() => {
 
     // ---- What the app asks ----
     // the three-phase groups of the bay on the page, in place of the search in the channel names
-    const groups = () => { if (S && preset) { preset = false; presetType(); } return S && S.piece ? S.piece.sets.map(s => ({ name: s.name, at: s.at })) : null; };   // asked only for a bay that opens for the first time: its record type is set here, after the app has cleared the settings of the record before
+    const groups = () => S && S.piece ? S.piece.sets.map(s => ({ name: s.name, at: s.at })) : null;
     const amp = (x) => x >= 1000 ? (x / 1000).toFixed(2) + ' kA' : x.toFixed(1) + ' A', kv = (x) => (x / 1000).toFixed(1) + ' kV';
     const isSlow = () => S ? S.slow : C.isSlow(cfgData.analogs.map(a => /^A$/i.test(a.units) ? 'A' : /^V$/i.test(a.units) ? 'V' : ''), slowCols());
     const slowCols = () => { const d = getDecodedDat(); return cfgData.analogs.map((a, i) => { const r = d.raw[i] || []; return a.b ? Float32Array.from(r, x => x * a.a + a.b) : a.a < 0 ? Float32Array.from(r, x => -x) : r; }); };
@@ -835,7 +835,8 @@ ${nD ? `<div class="stn-card"><div class="stn-ch"><h3>Events of All Bays (${evs.
 
     return {
         opening, rollback, restore, paint, groups, summary, remark, isSlow, openMap, toggle, enabled, fromLink, show, over: () => over,
-        opened: () => { prev = null; save(); }, whole: () => { once = true; }, on: () => !!S, switching: () => switching, full: () => S ? S.full : null, persisted: (at) => { if (S) { recs().forEach(x => { x.full.savedAt = at; }); save(); } if (recTab === 'L') putSet(); }, several, pick, ownGaps: (l) => S && S.piece && S.piece.far && S.piece.far.length ? l.filter(t => !S.piece.far.some(n => t.endsWith(n))) : l, recorder: () => R && S ? S.name : '',
+        opened: () => { prev = null; save(); }, whole: () => { once = true; }, on: () => !!S, switching: () => switching, full: () => S ? S.full : null, preset: () => { if (S && preset) presetType(); preset = false; },   // a bay that opens for the first time, after the app has cleared the settings of the record before
+        persisted: (at) => { if (S) { recs().forEach(x => { x.full.savedAt = at; }); save(); } if (recTab === 'L') putSet(); }, several, pick, ownGaps: (l) => S && S.piece && S.piece.far && S.piece.far.length ? l.filter(t => !S.piece.far.some(n => t.endsWith(n))) : l, recorder: () => R && S ? S.name : '',
         key: () => S ? '.bay.' + viewKey(S.cur) : '', trig: () => S && S.trig || null, bay: () => S && S.cur >= 0 ? S.map.bays[S.cur].name : '', forget: () => { clearViews(); try { sessionStorage.removeItem(KEY); } catch (e) {} dropSet(); S = null; R = null; }
     };
 })();

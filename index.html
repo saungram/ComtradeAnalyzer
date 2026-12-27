@@ -3829,6 +3829,7 @@ Swing:      Z1 = V1 / I1,  E<sub>S</sub> = V1 + Z<sub>SA</sub>&middot;I1,  E<sub
             applyWorkspaceState(restoreState);
             processDataAndRender(restoreState.cursor1 !== null && restoreState.cursor1 !== undefined);
         } else {
+            stnCall('preset');   // the record type of the bay
             processDataAndRender(false);
             if (!stnCall('switching')) { persistRecord(); addRecent(); }
         }
