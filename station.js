@@ -177,10 +177,40 @@ const STN_CORE = (() => {
     }
     const rowBytes = (c) => 8 + c.nA * (c.ft === 'BINARY' ? 2 : 4) + 2 * Math.ceil(c.nD / 16);
     const textRows = (dat) => new TextDecoder('utf-8').decode(dat).split('\n').filter(l => l.trim().length > 0);
+    // the samples of an ASCII DAT as numbers: { n, no, st, an, dg (one bit for each state) }, the same values as parseInt / parseFloat give for the text, in about
+    // half of its size or less. A bay is made of it without a copy. null when the text holds something that would not come out the same (it is then used as it is)
+    function pack(c, dat) {
+        const B = new Uint8Array(dat), nA = c.nA, nD = c.nD, end = B.length, P10 = [1, 10, 100, 1e3, 1e4, 1e5, 1e6, 1e7, 1e8, 1e9, 1e10, 1e11, 1e12, 1e13, 1e14, 1e15], utf = new TextDecoder('utf-8'); let text = null;   // the file as one string, made only when a number has to be read by parseFloat (1.2E+3)
+        const word = (a, b) => { for (let i = a; i < b; i++) if (B[i] > 127) return utf.decode(B.subarray(a, b)); if (text === null) text = new TextDecoder('latin1').decode(B); return text.slice(a, b); };
+        let rows = 1; for (let i = 0; i < end; i++) if (B[i] === 10) rows++;
+        const no = new Float64Array(rows), st = new Float64Array(rows), an = c.an.map(() => new Float64Array(rows)), dg = c.dg.map(() => new Uint8Array((rows + 7) >> 3)), V = new Float64Array(nA + 2); let i = end > 2 && B[0] === 0xEF && B[1] === 0xBB && B[2] === 0xBF ? 3 : 0, n = 0, cutShort = false;
+        while (i < end) {
+            let f = 0, blank = true, more = true;
+            while (more) {   // one field: spaces, sign, digits with one point, spaces; anything else is read by parseFloat
+                const from = i; let ch = i < end ? B[i] : 10; while (ch === 32 || ch === 9 || ch === 13) ch = ++i < end ? B[i] : 10;
+                let neg = false, m = 0, d = 0, pt = -1; if (ch === 45 || ch === 43) { neg = ch === 45; ch = ++i < end ? B[i] : 10; }
+                for (; ; ch = ++i < end ? B[i] : 10) { if (ch >= 48 && ch <= 57) { m = m * 10 + ch - 48; d++; } else if (ch === 46 && pt < 0) pt = d; else break; }
+                while (ch === 32 || ch === 9 || ch === 13) ch = ++i < end ? B[i] : 10;
+                let v; if ((ch === 44 || ch === 10) && d > 0 && d < 16) { v = pt < 0 ? m : m / P10[d - pt]; if (neg) v = -v; if (pt >= 0 && (f === 0 || f >= nA + 2)) v = Math.trunc(v); blank = false; }
+                else { while (ch !== 44 && ch !== 10) ch = ++i < end ? B[i] : 10; const w = word(from, i); if (w.trim()) blank = false; v = f === 0 || f >= nA + 2 ? parseInt(w) : parseFloat(w); }
+                if (ch === 44) blank = false;
+                if (f < nA + 2) V[f] = v; else if (f < nA + 2 + nD && v) { if (v !== 1) return null; dg[f - nA - 2][n >> 3] |= 1 << (n & 7); }
+                f++; more = ch === 44; i++;
+            }
+            if (blank) continue; if (f < nA + 2) { cutShort = true; continue; } if (cutShort) return null;   // a short line at the end is left out, one in between is not usual
+            no[n] = V[0]; st[n] = V[1]; for (let k = 0; k < nA; k++) an[k][n] = V[k + 2]; n++;
+        }
+        const small = (x) => { for (let k = 0; k < n; k++) if (Math.fround(x[k]) !== x[k] && x[k] === x[k]) return x.slice(0, n); return Float32Array.from(x.subarray(0, n)); };   // 4 bytes for a value where that is exact, else 8
+        return { n, no: no.slice(0, n), st: st.slice(0, n), an: an.map(small), dg: dg.map(x => x.slice(0, (n + 7) >> 3)) };
+    }
+    const compact = (c, dat) => c && c.ft === 'ASCII' && dat && !dat.an && pack(c, dat) || dat;
     // all analog samples as typed columns (values in A, V ... as recorded, primary or secondary); digital change points on demand
     function readColumns(c, dat) {
         const nA = c.nA; let n, col, bit, span, stamp;
-        if (c.ft === 'ASCII') {
+        dat = compact(c, dat);
+        if (dat.an) {
+            n = dat.n; col = c.an.map((a, i) => { const x = dat.an[i], o = new Float32Array(n); for (let k = 0; k < n; k++) o[k] = x[k] * a.a + a.b; return o; }); bit = (d, k) => (dat.dg[d][k >> 3] >> (k & 7)) & 1; stamp = (k) => dat.st[k]; span = n > 1 ? stamp(n - 1) - stamp(0) : 0;
+        } else if (c.ft === 'ASCII') {
             const R = textRows(dat).map(l => l.split(',')).filter(p => p.length >= nA + 2); n = R.length;
             col = c.an.map((a, i) => { const o = new Float32Array(n); for (let k = 0; k < n; k++) o[k] = parseFloat(R[k][2 + i]) * a.a + a.b; return o; }); bit = (d, k) => parseInt(R[k][2 + nA + d]) || 0; stamp = (k) => parseFloat(R[k][1]); span = n > 1 ? stamp(n - 1) - stamp(0) : 0;
         } else {
@@ -198,7 +228,8 @@ const STN_CORE = (() => {
     function cut(c, dat, ai, di, title) {
         const nA = c.nA, L = c.L, renum = (l, k) => l.replace(/^[^,]*/, String(k + 1)), out = [L[0], `${ai.length + di.length},${ai.length}A,${di.length}D`].concat(ai.map((i, k) => renum(L[2 + i], k)), di.map((i, k) => renum(L[2 + nA + i], k)), L.slice(2 + nA + c.nD));
         let buf;
-        if (c.ft === 'ASCII') buf = new TextEncoder().encode(textRows(dat).map(l => l.split(',').map(x => x.trim())).filter(p => p.length >= nA + 2).map(p => [p[0], p[1]].concat(ai.map(i => p[2 + i]), di.map(i => p[2 + nA + i] || '0')).join(',')).join('\r\n') + '\r\n').buffer;
+        if (dat.an) buf = { n: dat.n, no: dat.no, st: dat.st, an: ai.map(i => dat.an[i]), dg: di.map(i => dat.dg[i]) };
+        else if (c.ft === 'ASCII') buf = new TextEncoder().encode(textRows(dat).map(l => l.split(',').map(x => x.trim())).filter(p => p.length >= nA + 2).map(p => [p[0], p[1]].concat(ai.map(i => p[2 + i]), di.map(i => p[2 + nA + i] || '0')).join(',')).join('\r\n') + '\r\n').buffer;
         else {
             const w = c.ft === 'BINARY' ? 2 : 4, rb = rowBytes(c), src = new Uint8Array(dat), sv = new DataView(dat), n = Math.floor(src.length / rb), nw = Math.ceil(di.length / 16), ro = 8 + ai.length * w + 2 * nw, dst = new Uint8Array(n * ro), dv = new DataView(dst.buffer), dp = 8 + nA * w;
             for (let k = 0; k < n; k++) {
@@ -374,7 +405,8 @@ const STN_CORE = (() => {
         const an = add.map((d, j) => [c.nA + j + 1, fix((d.name ? d.name + ' ' : '') + d.a.name), fix(d.a.ph), fix(d.a.cc), d.a.unit, sc[j], 0, 0, int ? -top - 1 : -99999, int ? top + 1 : 99999, d.a.pri, d.a.sec, d.a.ps].join(','));
         const at = new Map(); dgs.forEach(({ s }) => { if (!at.has(s)) at.set(s, Int32Array.from(T, t => placeAt(s.q, t + s.shift))); }); const D = dgs.map(({ s, d }) => { const p = at.get(s); return (i) => d.v[p[i]]; }), nD = c.nD + D.length;
         const cfg = [c.L[0], `${c.nA + m + nD},${c.nA + m}A,${nD}D`].concat(c.L.slice(2, 2 + c.nA), an, c.L.slice(2 + c.nA, 2 + c.nA + c.nD), dgs.map(({ s, d }, j) => `${c.nD + j + 1},${fix((s.name ? s.name + ' ' : '') + d.name)},,,0`), c.L.slice(2 + c.nA + c.nD)).join('\r\n'); let dat;
-        if (c.ft === 'ASCII') dat = new TextEncoder().encode(textRows(piece.dat).map(l => l.split(',').map(x => x.trim())).filter(p => p.length >= c.nA + 2).map((p, i) => p.slice(0, 2 + c.nA).concat(add.map(d => d.y[i] === d.y[i] ? num(d.y[i]) : ''), p.slice(2 + c.nA, 2 + c.nA + c.nD), D.map(f => f(i))).join(',')).join('\r\n') + '\r\n').buffer;
+        if (piece.dat.an) { const P = piece.dat; dat = { n, no: P.no, st: P.st, an: P.an.concat(add.map(d => Float64Array.from(d.y, v => v === v ? num(v) : NaN))), dg: P.dg.concat(D.map(f => { const o = new Uint8Array((n + 7) >> 3); for (let i = 0; i < n; i++) if (f(i)) o[i >> 3] |= 1 << (i & 7); return o; })) }; }
+        else if (c.ft === 'ASCII') dat = new TextEncoder().encode(textRows(piece.dat).map(l => l.split(',').map(x => x.trim())).filter(p => p.length >= c.nA + 2).map((p, i) => p.slice(0, 2 + c.nA).concat(add.map(d => d.y[i] === d.y[i] ? num(d.y[i]) : ''), p.slice(2 + c.nA, 2 + c.nA + c.nD), D.map(f => f(i))).join(',')).join('\r\n') + '\r\n').buffer;
         else {
             const w = c.ft === 'BINARY' ? 2 : 4, rb = rowBytes(c), ro = 8 + (c.nA + m) * w + 2 * Math.ceil(nD / 16), cutAt = 8 + c.nA * w, src = new Uint8Array(piece.dat), out = new Uint8Array(n * ro), dv = new DataView(out.buffer);
             for (let i = 0; i < n; i++) { const p = i * rb, q = i * ro; out.set(src.subarray(p, p + cutAt), q); out.set(src.subarray(p + cutAt, p + rb), q + cutAt + m * w); for (let j = 0; j < m; j++) { const v = add[j].y[i], o = q + cutAt + j * w; if (c.ft === 'BINARY') dv.setInt16(o, v === v ? Math.round(v / sc[j]) : -32768, true); else if (c.ft === 'BINARY32') dv.setInt32(o, v === v ? Math.round(v / sc[j]) : -2147483648, true); else dv.setFloat32(o, v, true); }
@@ -383,7 +415,7 @@ const STN_CORE = (() => {
         }
         return { cfg, dat };
     }
-    return { lend, lendSum, lendDigital, sampleAt, join, snippet, matchClock, survey, overview, pickVoltage, norm, level, core, detect, baySets, readCfg, readColumns, cut, isMeasured, isSlow, setCheck, setTrend, phasor0, guessType, isBusName, tokens, bayLike };
+    return { lend, lendSum, lendDigital, sampleAt, join, snippet, matchClock, survey, overview, pickVoltage, norm, level, core, detect, baySets, readCfg, readColumns, compact, cut, isMeasured, isSlow, setCheck, setTrend, phasor0, guessType, isBusName, tokens, bayLike };
 })();
 
 // ---- Part 2: the links to the app ----
@@ -406,11 +438,13 @@ const STN = typeof document === 'undefined' ? null : (() => {
 
     // ---- Reading a record ----
     function analyse(full, map) {
-        const c = C.readCfg(full.cfg); if (!c) return null;
+        const c = C.readCfg(full.cfg); if (!c) return null; { const d = C.compact(c, full.dat); if (d !== full.dat) full = Object.assign({}, full, { dat: d, raw: full.dat }); }
         const k = C.readColumns(c, full.dat); if (k.n < 4) return null;
         const slow = C.isSlow(c.an.map(a => a.unit), k.col), auto = C.detect(c.an, c.dg, C.setCheck(c, k.col, slow)), saved = map ? null : lsGet(MAPS, []).find(m => mapFits(m, c)), m = map || (saved ? mapFrom(saved, c, auto) : auto);
         return { full, c, auto, map: m, saved: !!saved, slow, sv: C.survey(c, k, m, slow), cur: -1, want: {}, level: saved ? 'station' : auto.level };
     }
+    // the text of an ASCII DAT is needed again only to hand a bay on as a file: once the record is open it is kept outside the memory of the page
+    const settle = (x) => { if (x && x.full.raw) { if (!x.file) x.file = new Blob([x.full.raw]); x.full.raw = null; } };
     // a map kept by channel names: a name that comes twice has its count added
     const nameKeys = (list) => { const n = new Map(); return list.map(x => { const k = C.norm(x.name), i = (n.get(k) || 0) + 1; n.set(k, i); return i > 1 ? k + ' #' + i : k; }); };
     const mapOut = (c, map) => ({ kind: 'comtrade-analyzer channel map', station: c.station, device: c.device, at: Date.now(), bays: map.bays.map(b => ({ name: b.name, type: b.type })), analog: nameKeys(c.an).map((k, i) => [k, map.ch[i].bay, map.ch[i].ph]), digital: nameKeys(c.dg).map((k, i) => [k, map.dg[i].bay]) });
@@ -491,14 +525,14 @@ const STN = typeof document === 'undefined' ? null : (() => {
     const save = () => { if (!S) return; const one = (x) => ({ map: x.map, sv: x.sv, slow: x.slow, cur: x.cur, want: x.want, ct: x.ct, add: x.add, lines: x.lines, of: x.of }); sessSet(KEY, Object.assign({ savedAt: S.full.savedAt, over, seen: [...seen] }, one(S), R ? { act: R.indexOf(S), recs: R.map(x => Object.assign(one(x), { id: x.id, name: x.name, at: x.at, trg: x.trg, off: x.off, how: x.how, pair: x.pair, grp: x.grp, trigTxt: x.trigTxt })) } : {})); };
     // several recorders: their files are kept in this browser beside the record of the page, so that a refresh finds them
     const setKey = () => recKey('L') + '_set';
-    function putSet() { if (R) persistDbRequest('readwrite', s => s.put({ savedAt: S.full.savedAt || Date.now(), recs: R.map(x => ({ cfg: x.full.cfg, dat: x.file, baseName: x.full.baseName, ov: x.ov, snip: x.snip })) }, setKey())).catch(e => console.warn('Could not keep the recorders for refresh:', e)); else dropSet(); }
+    function putSet() { if (R) persistDbRequest('readwrite', s => s.put({ savedAt: S.full.savedAt || Date.now(), recs: R.map(x => ({ cfg: x.full.cfg, dat: x.file, baseName: x.full.baseName, ov: x.ov, snip: x.snip, pv: x.pv })) }, setKey())).catch(e => console.warn('Could not keep the recorders for refresh:', e)); else dropSet(); }
     function dropSet() { persistDbRequest('readwrite', s => s.delete(setKey())).catch(() => {}); }
     // after a refresh: the recorder that was on the page, read from the kept set (else the record as it was kept)
     let kept = null;
     async function pick(record) {
         kept = null; const o = sessGet(KEY, null); if (!record || !o || !o.recs || o.savedAt !== record.savedAt) return record;
         try { const k = await persistDbRequest('readonly', s => s.get(setKey())); if (!k || !k.recs || k.recs.length !== o.recs.length || !k.recs[o.act]) throw new Error('the kept recorders do not fit'); const a = k.recs[o.act], dat = await a.dat.arrayBuffer();
-            const l = o.recs.map((x, i) => Object.assign({}, x, { want: x.want || {}, full: { cfg: k.recs[i].cfg, dat: null, baseName: k.recs[i].baseName, savedAt: o.savedAt }, file: k.recs[i].dat, ov: k.recs[i].ov, snip: k.recs[i].snip, c: C.readCfg(k.recs[i].cfg) })); l[o.act].full.dat = dat; await prep(l, l[o.act], o.cur); kept = l; return Object.assign({}, record, { cfg: a.cfg, dat, baseName: a.baseName }); }
+            const l = o.recs.map((x, i) => Object.assign({}, x, { want: x.want || {}, full: { cfg: k.recs[i].cfg, dat: null, baseName: k.recs[i].baseName, savedAt: o.savedAt }, file: k.recs[i].dat, ov: k.recs[i].ov, snip: k.recs[i].snip, pv: k.recs[i].pv, c: C.readCfg(k.recs[i].cfg) })); l[o.act].full.dat = C.compact(l[o.act].c, dat); await prep(l, l[o.act], o.cur); kept = l; return Object.assign({}, record, { cfg: a.cfg, dat, baseName: a.baseName }); }
         catch (e) { console.warn('Could not read the recorders of the station:', e); try { sessionStorage.removeItem(KEY); } catch (x) {} return record; }
     }
     // a record is about to be opened by the user: a station record is replaced by its first bay here, any other is left as it is
@@ -513,14 +547,15 @@ const STN = typeof document === 'undefined' ? null : (() => {
         start(T);
     }
     function start(T, bay) { S = T; over = true; S.cur = bay ?? worst(); recs().forEach(x => { if (x !== S) use(x, () => { S.cur = worst(); }); }); seen.add(viewKey(S.cur)); filesLoaded = cutBay(S.cur); presetType(); preset = true; }
-    function rollback() { if (!prev) return; S = prev.S; R = prev.R; seen = prev.seen; over = prev.over; offer = null; clearViews(); try { Object.entries(prev.views).forEach(([k, v]) => sessionStorage.setItem(k, v)); } catch (e) {} save(); prev = null; }
+    function rollback() { made = ready = null; if (!prev) return; S = prev.S; R = prev.R; seen = prev.seen; over = prev.over; offer = null; clearViews(); try { Object.entries(prev.views).forEach(([k, v]) => sessionStorage.setItem(k, v)); } catch (e) {} save(); prev = null; }
     // a bay opened for the first time starts with the settings of a new record, and with the record type of its kind
     function presetType() { const t = S.cur < 0 ? '' : S.map.bays[S.cur].type; faState.recType = t === 'Transformer' ? 'xfmr' : t === 'Line' ? 'line' : 'auto'; }
     function restore(record) {
         const o = sessGet(KEY, null); if (!o || !o.map || o.savedAt !== record.savedAt) return null; const c = C.readCfg(record.cfg); if (!c || c.nA !== o.map.ch.length) return null;
         if (!defaults) defaults = JSON.stringify(faState);
         const full = (x) => ({ cfg: x.cfg, dat: x.dat, baseName: x.baseName || 'analyzer_export', savedAt: record.savedAt });
-        S = { full: full(record), c, map: o.map, sv: o.sv, slow: o.slow, cur: o.cur, want: o.want || {}, ct: o.ct, add: o.add, lines: o.lines }; seen = new Set(o.seen || []); over = !!o.over; R = null;
+        const F = full(record), d = o.recs && kept ? F.dat : C.compact(c, F.dat), file = d === F.dat ? undefined : new Blob([F.dat]); F.dat = d;
+        S = { full: F, file, c, map: o.map, sv: o.sv, slow: o.slow, cur: o.cur, want: o.want || {}, ct: o.ct, add: o.add, lines: o.lines }; seen = new Set(o.seen || []); over = !!o.over; R = null;
         if (o.recs && kept) { R = kept; S = R[o.act]; kept = null; }
         if (S.sv.start === undefined) S.sv = C.survey(c, C.readColumns(c, record.dat), S.map, S.slow);   // kept by an earlier build
         return cutBay(S.cur);
@@ -552,16 +587,16 @@ const STN = typeof document === 'undefined' ? null : (() => {
     }
     // a bay of any of the recorders; the file of another recorder is read first
     async function goTo(n, b) {
-        const t = R ? R[n] : S; if (!t || (t === S && use(t, () => needs(b)).every(f => lent.has(f.key) || f.rec === S))) { show(b, false, null, true); return; } if (busy) return; busy = true;
-        try { if (!t.full.dat) t.full.dat = await t.file.arrayBuffer(); await prep(R, t, b); show(b, false, t, true); } catch (e) { console.error(e); paint(); appAlert(`The file of ${t.name} could not be read again. Open the records of the station once more.`); } finally { busy = false; }
+        const t = R ? R[n] : S; if (!t || (t === S && use(t, () => needs(b)).every(f => lent.has(f.key) || f.rec === S))) { ready = null; show(b, false, null, true); return; } if (busy) return; busy = true;
+        try { if (!t.full.dat) t.full.dat = await samples(t); await prep(R, t, b); show(b, false, t, true); } catch (e) { console.error(e); paint(); appAlert(`The file of ${t.name} could not be read again. Open the records of the station once more.`); } finally { busy = false; }
     }
     // a changed Channel Map, or a record split for the first time: everything is worked out again
     function applyMap(T, map, name) {
-        const N = analyse(T.full, map); if (!N) return; N.want = T.want || {}; const names = new Set(map.bays.map(b => b.name)); Object.keys(N.want).forEach(k => { if (!names.has(k)) delete N.want[k]; });
+        const N = analyse(T.full, map); if (!N) return; N.file = T.file; made = ready = null; N.want = T.want || {}; const names = new Set(map.bays.map(b => b.name)); Object.keys(N.want).forEach(k => { if (!names.has(k)) delete N.want[k]; });
         offer = null; const was = !!S, n = R ? R.indexOf(T) : -1;
         if (n >= 0) { ['id', 'name', 'file', 'at', 'trg', 'off', 'how', 'pair', 'grp', 't', 'trigTxt', 'of', 'lines'].forEach(k => { N[k] = T[k]; }); extras(N); R[n] = N; lent.forEach((v, k) => { if (k.startsWith(`x|${N.id}|`)) lent.delete(k); }); N.ct = T.ct || {}; N.add = T.add || {}; clearViews(N.id); if (N.id) seen.forEach(k => { if (k.startsWith(N.id + '|')) seen.delete(k); }); else seen = new Set(); } else { N.add = T.add || {}; lent.clear(); clearViews(); seen = new Set(); }
         S = N; if (!was) over = true; let b = map.bays.findIndex(x => x.name === name); if (b < 0) b = worst();
-        if (!was) { try { sessionStorage.removeItem(recStateKey('L')); } catch (e) {} } S.cur = -2; show(b, true); if (!was) persistRecord(); else if (R) putSet();
+        if (!was) { try { sessionStorage.removeItem(recStateKey('L')); } catch (e) {} } S.cur = -2; show(b, true); if (!was) { persistRecord(); settle(S); } else if (R) putSet();
     }
 
     // ---- What the app asks ----
@@ -610,7 +645,7 @@ const STN = typeof document === 'undefined' ? null : (() => {
     const BTN = (id, text, tip) => `<button type="button" class="btn-default btn-small" data-s="${id}" title="${esc(tip)}">${text}</button>`;
     function paint() {
         let bar = $('stnBar'); overview(); if (!S && !offer) { if (bar) { bar.remove(); size(); } return; }
-        if (!bar) { bar = document.createElement('div'); bar.id = 'stnBar'; document.querySelector('.control-panel').after(bar); bar.addEventListener('click', click); bar.addEventListener('change', change); if (window.ResizeObserver) new ResizeObserver(size).observe(bar); }
+        if (!bar) { bar = document.createElement('div'); bar.id = 'stnBar'; document.querySelector('.control-panel').after(bar); bar.addEventListener('click', click); bar.addEventListener('change', change); ['pointerover', 'pointerleave'].forEach(k => bar.addEventListener(k, hover)); if (window.ResizeObserver) new ResizeObserver(size).observe(bar); }
         if (!S) { const n = offer.map.bays.filter(b => b.hasI).length; bar.innerHTML = `<span class="stn-note">${n > 1 ? `This record may hold ${n} bays.` : 'This record may hold several bays.'} It is shown whole.</span><div class="stn-tools">${BTN('split', 'Open Bay by Bay…', 'Check the bays in the Channel Map, then see one bay at a time')}${BTN('no', 'Keep Whole', 'Leave the record as it is')}</div>`; size(); return; }
         const cur = over ? -2 : S.cur, home = isMate(S) ? fastsOf(S).find(x => x.id === S.from) || fastsOf(S)[0] : S, homeBay = home === S || cur < 0 ? cur : bayIn(home, cur, S), chip = (b, n, on, act, note) => { const x = S.map.bays[b], o = S.sv.bays[b], off = idle(b), t = [x.type, o.fault ? 'fault current, trip or breaker signal of this bay' : o.disturbed ? 'saw the disturbance' : 'no disturbance', off ? (x.hasI ? 'no current in the whole record' : 'no voltage in the whole record') : ''].filter(Boolean).join(' · ');
             return `<button type="button" class="stn-bay${on && b === act ? ' active' : ''}${off ? ' off' : ''}" data-r="${n}" data-b="${b}" aria-pressed="${on && b === act}" title="${esc(x.name + ': ' + t + (note || ''))}">${o.fault ? '<i class="stn-dot red"></i>' : o.disturbed ? '<i class="stn-dot"></i>' : ''}${esc(x.name)}</button>`; };
@@ -742,7 +777,7 @@ table{border-collapse:collapse;width:100%;margin:6px 0}td,th{border:1px solid #c
         try {
             const out = []; for (let n = 0; n < l.length; n++) {
                 const x = l[n]; if (!to.has(n)) { out.push(x); continue; } const q = o.recorders[to.get(n)], dat = x.full.dat || await x.file.arrayBuffer(), c = x.c, k = C.readColumns(c, dat), auto = C.detect(c.an, c.dg, C.setCheck(c, k.col, x.slow)), full = Object.assign({}, x.full, { dat }), N = analyse(full, mapFrom(q.map, c, auto)); if (!N) throw new Error('no samples'); N.auto = auto;
-                ['id', 'name', 'file', 'at', 'trg', 'off', 'how', 'pair', 'grp', 't', 'trigTxt', 'of'].forEach(f => { if (x[f] !== undefined) N[f] = x[f]; }); extras(N); if (x !== S) { N.full.dat = null; delete N.auto; } N.q = q; out.push(N);
+                ['id', 'name', 'file', 'at', 'trg', 'off', 'how', 'pair', 'grp', 't', 'trigTxt', 'of'].forEach(f => { if (x[f] !== undefined) N[f] = x[f]; }); extras(N); N.full.raw = null; if (x !== S) { N.full.dat = null; delete N.auto; } N.q = q; out.push(N);
             }
             if (R) out.forEach(x => { const nm = x.q && typeof x.q.name === 'string' && x.q.name.trim(); if (nm && !out.some(y => y !== x && y.name === nm)) x.name = nm; });
             // the recorders are numbered in the file: a choice that points to one that is not open is left out
@@ -768,8 +803,9 @@ table{border-collapse:collapse;width:100%;margin:6px 0}td,th{border:1px solid #c
     function size() { const bar = $('stnBar'); document.documentElement.style.setProperty('--stn-h', bar && getComputedStyle(bar).position === 'sticky' ? bar.offsetHeight + 'px' : '0px'); }
     function click(e) {
         const b = e.target.closest('button'); if (!b) return; if (b.dataset.b !== undefined) { const n = +b.dataset.b; const rn = R && b.dataset.r !== undefined ? +b.dataset.r : R ? R.indexOf(S) : 0; if (n === S.cur && !over && (!R || R[rn] === S)) return; b.classList.add('busy');
-            let to = [rn, n]; if (R && !over && isMate(S) && !b.dataset.kind && n >= 0 && slowOf(R[rn])) { const y = slowOf(R[rn]), k = bayIn(y, n, R[rn]); if (k >= 0) to = [R.indexOf(y), k]; if (y === S && k === S.cur) { paint(); return; } } if (R && isMate(R[to[0]]) && !isMate(R[rn])) R[to[0]].from = R[rn].id; else if (R && isMate(R[to[0]]) && !isMate(S)) R[to[0]].from = S.id;
-            setTimeout(() => goTo(...to), 20); return; }
+            const to = target(b); if (to[1] === S.cur && !over && (!R || R[to[0]] === S)) { paint(); return; } if (R && isMate(R[to[0]]) && !isMate(R[rn])) R[to[0]].from = R[rn].id; else if (R && isMate(R[to[0]]) && !isMate(S)) R[to[0]].from = S.id;
+            if (busy) return; const seen = preview(R ? R[to[0]] : S, to[1]), t0 = performance.now(); let gone = false; const go = async () => { if (gone) return; gone = true; clicked = t0; await goTo(...to); if (!firstLook.on) pvOff(); };
+            if (seen) { requestAnimationFrame(() => setTimeout(go, 0)); setTimeout(go, 150); } else setTimeout(go, 20); return; }
         const s = b.dataset.s; if (s === 'over') { if (!over) { over = true; save(); paint(); window.scrollTo(0, 0); } } else if (s === 'recs') openSet(); else if (s === 'map' || s === 'split') openMap(); else if (s === 'no') { offer = null; paint(); } else if (s === 'normal') openNormal(b); else if (s === 'ctsum') { openCtSum(); const n = $('ctSumName'); if (n) n.value = 'Line Current'; }
     }
     async function change(e) {
@@ -783,17 +819,82 @@ table{border-collapse:collapse;width:100%;margin:6px 0}td,th{border:1px solid #c
         faState.ip = x.name; saveViewState(); if (!quiet) showToast(`<b>IN of the parallel line: ${esc(x.name)}.</b> Switch the compensation on in Fault Analysis, Parallel Line Effect, and enter R0M and X0M there.`, 'toast-auto');
     }
     // the bay as a record of its own in a new browser tab: it goes through the list of recent records, the files stay on this computer
-    function openNormal(btn) {
-        const id = `${filesLoaded.baseName}|${cfgData.triggerTimeStr || ''}`, r = { id, name: filesLoaded.baseName, station: cfgData.stationName || '', trig: cfgData.triggerTimeStr || '', at: Date.now(), cfg: filesLoaded.cfg, dat: filesLoaded.dat, single: true }, a = document.createElement('a');
-        btn.disabled = true; recentReq('readwrite', s => s.put(r, id)).then(() => { a.href = location.href.split('#')[0] + '#openrec=' + encodeURIComponent(id); a.target = '_blank'; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove(); }).catch(() => appAlert('This browser does not let the app keep records, so the bay cannot be handed to a new tab. Use File, Export COMTRADE, and open the exported file.')).finally(() => { btn.disabled = false; });
+    // of an ASCII record the samples are the text of the file, not the numbers of the page
+    async function bayFile() { if (!S || !filesLoaded.dat.an) return filesLoaded.dat; const at = S, raw = S.full.raw || await S.file.arrayBuffer(); if (S !== at) throw new Error('another record is open'); const F = S.full, was = S.piece; try { S.full = Object.assign({}, F, { dat: raw }); return cutBay(S.cur).dat; } finally { S.full = F; S.piece = was; } }
+    async function openNormal(btn) {
+        btn.disabled = true; let dat; try { dat = await bayFile(); } catch (e) { console.error(e); btn.disabled = false; appAlert('The file of this record could not be read again. Open the record once more.'); return; }
+        const id = `${filesLoaded.baseName}|${cfgData.triggerTimeStr || ''}`, r = { id, name: filesLoaded.baseName, station: cfgData.stationName || '', trig: cfgData.triggerTimeStr || '', at: Date.now(), cfg: filesLoaded.cfg, dat, single: true }, a = document.createElement('a');
+        recentReq('readwrite', s => s.put(r, id)).then(() => { a.href = location.href.split('#')[0] + '#openrec=' + encodeURIComponent(id); a.target = '_blank'; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove(); }).catch(() => appAlert('This browser does not let the app keep records, so the bay cannot be handed to a new tab. Use File, Export COMTRADE, and open the exported file.')).finally(() => { btn.disabled = false; });
     }
     function fromLink() { const m = /^#openrec=(.+)$/.exec(location.hash); if (!m) return false; try { history.replaceState(history.state, '', location.href.split('#')[0]); } catch (e) {} openRecent(decodeURIComponent(m[1])); return true; }
     // the map is kept in this browser for the next records of the same recorder, once the user has changed something
     function keepMap() { const list = lsGet(MAPS, []).filter(m => !(m.station === S.c.station && m.device === S.c.device && share(m, S.c) >= 0.8)); list.unshift(mapOut(S.c, S.map)); return lsSet(MAPS, list.slice(0, 40)); }
     function keep() { const ok = keepMap(); showToast(ok ? '<b>Channel Map kept.</b> The next records of this recorder open with it.' : '<b>The Channel Map could not be kept in this browser.</b> Save it as a file instead.', ok ? 'toast-auto' : 'toast-manual'); }
 
+    // ---- The preview of a bay: its currents and voltages as an outline, on the screen until the charts are there ----
+    // the lowest and highest value of every current and voltage in 1200 steps, for a recorder whose samples are not in memory
+    function outline(x, k) {
+        const m = Math.min(1200, k.n), at = Int32Array.from({ length: m + 1 }, (v, i) => Math.round(i * k.n / m)), T = Float32Array.from(at, j => k.time(Math.min(j, k.n - 1))), lo = [], hi = [];
+        x.c.an.forEach((a, i) => { if (a.unit !== 'A' && a.unit !== 'V') return; const c = k.col[i], l = lo[i] = new Float32Array(m), h = hi[i] = new Float32Array(m); for (let q = 0; q < m; q++) { let u = Infinity, w = -Infinity; for (let j = at[q]; j < at[q + 1]; j++) { const v = c[j]; if (v < u) u = v; if (v > w) w = v; } l[q] = u; h[q] = w; } });
+        return { n: m, T, lo, hi };
+    }
+    // the samples to draw it from: those in memory, else the outline kept
+    function pvFrom(x) {
+        if (!x.full.dat) return x.pv ? { rough: true, n: x.pv.n, time: (j) => x.pv.T[j], ch: (i) => x.pv.lo[i] && { lo: x.pv.lo[i], hi: x.pv.hi[i], a: 1, b: 0 } } : null;
+        const D = x.full.dat, f = x.c.rates.length === 1 && x.c.rates[0][0]; if (D.an && f > 0) return { n: D.n, time: (j) => j / f, ch: (i) => ({ lo: D.an[i], hi: D.an[i], a: x.c.an[i].a, b: x.c.an[i].b }) };
+        const k = C.readColumns(x.c, D); return { n: k.n, time: k.time, ch: (i) => ({ lo: k.col[i], hi: k.col[i], a: 1, b: 0 }) };
+    }
+    let clicked = 0, swap = null, made = null;   // swap: how long the last change of bay took on this computer (ms); made: { key, el } a preview that is ready but not shown
+    const pvKey = (x, b) => [x.id || '', b, innerWidth, innerHeight, scrollY, over, document.body.className].join('|');
+    function makePreview(x, b) {
+        const other = x !== S, f = timeUnit === 'ms' ? 1000 : 1, bar = $('stnBar'); if (!bar || !timeData.length || (b >= 0 && !x.map.bays[b])) return null;
+        const sets = b < 0 ? x.map.bays.flatMap((y, n) => C.baySets(x.map, x.c.an, n).map(q => ({ name: `${y.name} ${q.unit === 'A' ? 'Current' : 'Voltage'}`, ix: q.ix }))) : C.baySets(x.map, x.c.an, b).filter(q => q.unit === 'A').map((q, i, l) => ({ name: l.length > 1 ? `Current ${q.sub || i + 1}` : 'Current', ix: q.ix })).concat(use(x, () => volt(b)).sets.map(v => ({ name: v.bay !== b || v.rec ? `Voltage (${v.name})` : 'Voltage', ix: v.ix, rec: v.rec }))); if (!sets.length) return null;
+        // the time on the axis: that of the charts now, in the time of the other recorder
+        const t0 = other ? -(x.trg || 0) : timeData[0] / f, d = other ? (S.at + S.trg) - (x.at + x.trg) : 0, z = recCarry().zoom, src = new Map(), from = (y) => { if (!src.has(y)) src.set(y, pvFrom(y)); return src.get(y); }, own = from(x); if (!own) return null; const end = t0 + own.time(own.n - 1);
+        let a = z && !(other && x.slow && !S.slow && z[1] - z[0] > 0.98 * (timeData[timeData.length - 1] - timeData[0]) / f) ? Math.max(t0, z[0] + d) : t0, e = z && a !== t0 || z && z[1] + d < end ? Math.min(end, z[1] + d) : end; if (!(e > a)) { a = t0; e = end; }
+        // the places of the charts: as on the page now
+        const row = $('row-G-0') || document.querySelector('#workspaceContainer .chart-row'), rr = !over && row ? row.getBoundingClientRect() : null, cv = rr && rr.height && row.querySelector('canvas'), cr = cv && cv.getBoundingClientRect(), menu = $('menuBar'), top0 = Math.max(bar.getBoundingClientRect().bottom, menu ? menu.getBoundingClientRect().bottom : 0), foot = [...document.querySelectorAll('.control-panel, .control-panel *')].filter(n => getComputedStyle(n).position === 'fixed').map(n => n.getBoundingClientRect()).filter(q => q.height && q.top > innerHeight / 2 && q.bottom > innerHeight - 2).reduce((m, q) => Math.min(m, q.top), innerHeight), W = document.documentElement.clientWidth, narrow = W < 900;
+        const g = cr && cr.width ? { x: rr.left, w: rr.width, h: rr.height, y: rr.top - top0, cx: cr.left - rr.left, cy: cr.top - rr.top, cw: cr.width, ch: cr.height } : { x: 15, w: W - 30, h: narrow ? 640 : 468, y: 15, cx: 16, cy: 53, cw: W - (narrow ? 62 : 422), ch: narrow ? 300 : 394 }, H = Math.max(0, foot - top0), gap = 15; if (g.y + sets.length * (g.h + gap) < 60) return null;   // scrolled past the waveforms
+        const css = getComputedStyle(document.body), C1 = (n) => css.getPropertyValue(n).trim(), dpr = Math.min(2, devicePixelRatio || 1), el = document.createElement('div'); el.id = 'stnPreview'; el.setAttribute('aria-hidden', 'true'); el.style.top = top0 + 'px'; el.style.bottom = innerHeight - foot + 'px'; const canvas = document.createElement('canvas'); canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr); canvas.style.width = W + 'px'; canvas.style.height = H + 'px'; el.append(canvas);
+        const q = canvas.getContext('2d', { willReadFrequently: true }); q.scale(dpr, dpr); const font = (w, n) => { q.font = `${w} ${n}px "Segoe UI", Tahoma, sans-serif`; }, nice = (v) => { const p = 10 ** Math.floor(Math.log10(v)), m = v / p; return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 2.5 ? 2.5 : m <= 5 ? 5 : 10) * p; }, cols = ['#ef4444', '#eab308', '#3b82f6'];
+        sets.forEach((set, n) => {
+            const y0 = g.y + n * (g.h + gap); if (y0 > H || y0 + g.h < 0) return; q.fillStyle = C1('--surface-color'); q.strokeStyle = C1('--border-color'); q.lineWidth = 1; q.beginPath(); q.roundRect(g.x + 0.5, y0 + 0.5, g.w - 1, g.h - 1, 8); q.fill(); q.stroke();
+            const x0 = g.x + g.cx + 75, w = g.cw - 75, y1 = y0 + g.cy + 10, h = g.ch - 61, pv = from(set.rec || x), sh = set.rec ? x.at - set.rec.at : 0, tx = (t) => x0 + (t - a) / (e - a) * w; if (w < 50 || h < 30) return;
+            q.textBaseline = 'middle'; font(700, 14); q.fillStyle = C1('--text-main'); q.fillText(set.name, g.x + 50, y0 + 32); let lx = g.x + 50 + Math.max(150, q.measureText(set.name).width + 24); set.ix.forEach((i, p) => { const nm = (set.rec || x).c.an[i].name; if (narrow) return; q.fillStyle = cols[p]; q.fillRect(lx, y0 + 25, 18, 13); q.fillText(nm, lx + 24, y0 + 32); lx += 36 + q.measureText(nm).width; });
+            font(600, 13); q.textAlign = 'right'; q.fillStyle = C1('--text-muted'); q.fillText(n || narrow ? 'Preview' : 'Preview, cursors and values follow', g.x + g.w - 18, y0 + 32); q.textAlign = 'left';
+            q.strokeStyle = C1('--grid-color'); q.beginPath(); for (let k = 0; k <= 10; k++) { const y = Math.round(y1 + h * k / 10) + 0.5; q.moveTo(x0, y); q.lineTo(x0 + w, y); } const st = nice((e - a) / 8), ms = timeUnit === 'ms' ? 1000 : 1; q.textAlign = 'center'; font(400, 12); for (let t = Math.ceil(a / st) * st; t <= e; t += st) { const X = Math.round(tx(t)) + 0.5; q.moveTo(X, y1); q.lineTo(X, y1 + h); q.fillText(String(+(t * ms).toPrecision(6)), X, y1 + h + 18); } q.stroke(); q.textAlign = 'left'; if (a < 0 && e > 0) { q.save(); q.strokeStyle = C1('--text-main'); q.setLineDash([5, 4]); q.beginPath(); q.moveTo(tx(0), y1); q.lineTo(tx(0), y1 + h); q.stroke(); q.restore(); }
+            if (!pv) return; const ch = set.ix.map(i => pv.ch(i)); if (ch.some(c => !c)) return;
+            // the samples behind each pixel column: from the lowest to the highest value
+            const N = Math.ceil(w), at = new Int32Array(N + 1); { const t00 = set.rec ? t0 - sh : t0, find = (t) => { let u = 0, v = pv.n; while (u < v) { const m = (u + v) >> 1; if (t00 + pv.time(m) < t) u = m + 1; else v = m; } return u; }; for (let k = 0; k <= N; k++) at[k] = find(a + (e - a) * k / w); }
+            if (pv.rough && at[N] - at[0] < N / 3) { q.textAlign = 'center'; font(400, 13); q.fillStyle = C1('--text-muted'); q.fillText('Reading the record…', x0 + w / 2, y1 + h / 2); q.textAlign = 'left'; return; }   // zoomed in: the outline would show a wrong shape
+            // each column holds its samples and the line to the samples beside it; drawn point by point, which takes a fraction of the time of a drawn line
+            const t00 = set.rec ? t0 - sh : t0, env = ch.map(c => { const lo = new Float32Array(N).fill(NaN), hi = new Float32Array(N).fill(NaN), one = (j) => ((c.lo[j] + c.hi[j]) / 2) * c.a + c.b, edge = (k) => { const j = at[k]; if (j <= 0 || j >= pv.n) return NaN; const u = pv.time(j - 1), v = pv.time(j), t = a + (e - a) * k / w - t00; return one(j - 1) + (one(j) - one(j - 1)) * (v > u ? (t - u) / (v - u) : 0); }; let left = edge(0);
+                for (let k = 0; k < N; k++) { let l = Infinity, m = -Infinity; for (let j = at[k]; j < at[k + 1]; j++) { const A = c.lo[j], B = c.hi[j]; if (A < l) l = A; if (B > m) m = B; } if (m >= l) { l = l * c.a + c.b; m = m * c.a + c.b; if (l > m) { const t = l; l = m; m = t; } } const right = edge(k + 1); if (left < l) l = left; if (left > m) m = left; if (right < l) l = right; if (right > m) m = right; left = right; if (m >= l) { lo[k] = l; hi[k] = m; } } return { lo, hi }; });
+            let mx = 0; env.forEach(o => { for (let k = 0; k < N; k++) { if (o.hi[k] > mx) mx = o.hi[k]; if (-o.lo[k] > mx) mx = -o.lo[k]; } }); const s1 = nice(mx / 5 || 1), top = Math.ceil(mx / s1 || 1) * s1;
+            const X0 = Math.round(x0 * dpr), PW = Math.round(w * dpr), from0 = Math.max(0, Math.round(y1 * dpr)), to0 = Math.min(canvas.height, Math.round((y1 + h) * dpr)), PH = to0 - from0; if (PH < 1 || PW < 1) return; const img = q.getImageData(X0, from0, PW, PH), px = new Uint32Array(img.data.buffer), mid = (y1 + h / 2) * dpr - from0, sc = h / 2 * dpr / top, half = 0.75 * dpr, ink = [0xff4444ef, 0xff08b3ea, 0xfff6823b];
+            [2, 1, 0].forEach(p => { const o = env[p], col = ink[p]; for (let i = 0; i < PW; i++) { const k = Math.min(N - 1, Math.floor(i / dpr)); if (o.lo[k] !== o.lo[k]) continue; const u = Math.max(0, Math.round(mid - o.hi[k] * sc - half)), v = Math.min(PH, Math.round(mid - o.lo[k] * sc + half)); for (let y = u, at = u * PW + i; y < v; y++, at += PW) px[at] = col; } }); q.putImageData(img, X0, from0);
+        });
+        return el;
+    }
+    const pvOff = () => { const e = $('stnPreview'); if (e) e.remove(); };
+    const pvNeed = (x) => swap === null ? !x.full.dat || !x.full.dat.an || x.full.dat.n > 8000 : swap > 250 || (x !== S && !x.full.dat);
+    function preview(x, b) { try { if (!pvNeed(x)) return false; const key = pvKey(x, b), el = made && made.key === key && made.x === x ? made.el : makePreview(x, b); made = null; pvOff(); if (!el) return false; document.body.append(el); return true; } catch (e) { console.warn('No preview:', e); pvOff(); return false; } }
+
+    // the mouse rests on the button of a bay: its preview is made, and the file of another recorder is read, before the click. One at a time is kept
+    let ready = null, dwell = 0;   // ready: { x, dat (a promise of the samples) } of a recorder that is not on the page
+    const target = (b) => { const n = +b.dataset.b, rn = R && b.dataset.r !== undefined ? +b.dataset.r : R ? R.indexOf(S) : 0; let to = [rn, n]; if (R && !over && isMate(S) && !b.dataset.kind && n >= 0 && slowOf(R[rn])) { const y = slowOf(R[rn]), k = bayIn(y, n, R[rn]); if (k >= 0) to = [R.indexOf(y), k]; } return to; };
+    function hover(e) {
+        const b = e.target.closest && e.target.closest('.stn-bay'); clearTimeout(dwell); if (e.type === 'pointerleave' || !b || e.pointerType !== 'mouse' || b.dataset.b === undefined || b.disabled) return;
+        dwell = setTimeout(() => {
+            if (!S || busy || switching || firstLook.wait || !b.isConnected) return; const [n, k] = target(b), x = R ? R[n] : S; if (!x || (x === S && k === S.cur && !over)) return;
+            if (x === S) ready = null; else if (!x.full.dat && !(ready && ready.x === x)) { const dat = x.file.arrayBuffer().then(d => C.compact(x.c, d)); dat.catch(() => { if (ready && ready.x === x) ready = null; }); ready = { x, dat }; }
+            try { if (pvNeed(x)) { const key = pvKey(x, k); if (!made || made.key !== key || made.x !== x) made = { key, x, el: makePreview(x, k) }; } } catch (q) { made = null; }
+        }, 120);
+    }
+    async function samples(x) { const r = ready; ready = null; if (r && r.x === x) try { return await r.dat; } catch (e) {} return C.compact(x.c, await x.file.arrayBuffer()); }
+
     // ---- Several recorders of one station ----
-    const extras = (x) => { const k = C.readColumns(x.c, x.full.dat); x.ov = C.overview(x.c, k, x.map, x.sv, x.slow); x.snip = x.slow ? null : C.snippet(x.c, k, x.map, x.sv); x.dur = k.time(k.n - 1); };
+    const extras = (x) => { const k = C.readColumns(x.c, x.full.dat); x.pv = outline(x, k); x.ov = C.overview(x.c, k, x.map, x.sv, x.slow); x.snip = x.slow ? null : C.snippet(x.c, k, x.map, x.sv); x.dur = k.time(k.n - 1); };
     const clockOf = (x) => { const L = x.c.L, at = 2 + x.c.nA + x.c.nD, nr = Math.max(parseInt(L[at + 1]) || 0, 1), a = L[at + 2 + nr] || '', b = L[at + 3 + nr] || ''; x.t = comtradeSec(a); const o = startOffset(a, b); x.trg = o === null ? 0 : -o; x.trigTxt = comtradeSec(b) ? b : ''; };
     // the wheel stays in the window: it never scrolls the page behind it
     const keepWheel = (m) => m.addEventListener('wheel', (e) => { if (e.ctrlKey) return; for (let n = e.target; n && n !== m; n = n.parentElement) { const o = getComputedStyle(n); if ((e.deltaY && /auto|scroll/.test(o.overflowY) && n.scrollHeight > n.clientHeight) || (e.deltaX && /auto|scroll/.test(o.overflowX) && n.scrollWidth > n.clientWidth)) return; } e.preventDefault(); }, { passive: false });
@@ -816,7 +917,7 @@ table{border-collapse:collapse;width:100%;margin:6px 0}td,th{border:1px solid #c
                 const why = cfgProblem(cfg.split('\n').map(l => l.trim())); if (why) throw new RecordFileError(typeof why === 'string' ? why : 'The CFG file cannot be read.');
                 const same = B.recs.find(y => y.x && y.x.full.cfg === cfg && y.x.file.size === file.size); if (same) throw new RecordFileError(`The same record as ${same.base}. It is used once.`);
                 const x = analyse({ cfg, dat, baseName: o.base }); if (!x) throw new RecordFileError('The record cannot be read, or it has no samples.');
-                x.file = file; clockOf(x); extras(x); delete x.auto; x.full.dat = null; x.fresh = true; e.x = x;
+                x.file = file; clockOf(x); extras(x); delete x.auto; x.full.dat = x.full.raw = null; x.fresh = true; e.x = x;
             } catch (err) { if (!(err instanceof RecordFileError)) console.error(err); e.bad = err instanceof RecordFileError ? err.message : 'The file is damaged or cannot be read.'; }
             if (my !== bNo) return; B.recs.push(e);
         }
@@ -870,7 +971,7 @@ table{border-collapse:collapse;width:100%;margin:6px 0}td,th{border:1px solid #c
     const far = (d) => `${Math.abs(d) < 120 ? Math.abs(d).toFixed(1) + ' s' : Math.abs(d) < 7200 ? (Math.abs(d) / 60).toFixed(0) + ' min' : Math.abs(d) < 172800 ? (Math.abs(d) / 3600).toFixed(1) + ' h' : (Math.abs(d) / 86400).toFixed(0) + ' days'} ${d < 0 ? 'earlier' : 'later'}`;
     // from the bay bar: the recorders that are open, to add others, to change names and clocks or to take one out
     function openSet() {
-        if (!R) { S.file = new Blob([S.full.dat]); clockOf(S); extras(S); Object.assign(S, { id: '', at: 0, off: 0, how: 'ref', grp: 'ref' }); }
+        if (!R) { settle(S); if (!S.file) S.file = new Blob([S.full.dat]); clockOf(S); extras(S); Object.assign(S, { id: '', at: 0, off: 0, how: 'ref', grp: 'ref' }); }
         ++bNo; B = { recs: recs().map(x => ({ x, base: x.full.baseName, on: true, note: '', bad: '', name0: x.name })), left: [], wait: '' }; if (R) R.forEach(x => { if (!x.t) clockOf(x); if (x.dur === undefined) { const r = x.ov.curves.map(c => c.I || c.V).filter(Boolean)[0]; x.dur = r ? r[r.length - 1][0] : 0; } }); B.recs.forEach(e => { if (isMate(e.x)) e.fast = e.x.of.map(i => B.recs.find(f => f.x.id === i)).filter(Boolean); if (e.fast && !e.fast.length) delete e.fast; }); names(); setPaint(); if (!R) $('stnSetFile').click();
     }
     function closeSet() { ++bNo; B = null; const m = $('stnSetModal'); if (m) m.style.display = 'none'; }
@@ -905,8 +1006,8 @@ table{border-collapse:collapse;width:100%;margin:6px 0}td,th{border:1px solid #c
             save(); putSet(); paint(); window.scrollTo(0, 0);
             try { await prep(recs(), S, S.cur); if ((before.get(here) || '') !== (after.get(here) || '')) show(S.cur, true); else if (after.get(here)) S.stale = true; } catch (e) { console.error(e); appAlert('The file of another recorder could not be read again. Open the records of the station once more.'); } return; }
         const act = L.map((x, i) => [i, isMate(x) ? -1 : Math.max(...x.sv.bays.map(b => b.score))]).sort((a, b) => b[1] - a[1])[0][0], x = L[act];
-        try { x.full.dat = await x.file.arrayBuffer(); lent.clear(); L.forEach(y => { y.want = y.want || {}; }); if (L.length > 1) await prep(L, x, within(L, x, worst)); } catch (e) { appAlert(`The file of ${x.name} could not be read again.`); return; }
-        if (L.length > 1) pend = { recs: L, act }; filesLoaded = { cfg: x.full.cfg, dat: x.full.dat, baseName: x.full.baseName }; lastFileHandle = null; openRecordFiles(); pend = null;
+        try { x.full.raw = await x.file.arrayBuffer(); x.full.dat = C.compact(x.c, x.full.raw); lent.clear(); L.forEach(y => { y.want = y.want || {}; }); if (L.length > 1) await prep(L, x, within(L, x, worst)); } catch (e) { appAlert(`The file of ${x.name} could not be read again.`); return; }
+        if (L.length > 1) pend = { recs: L, act }; filesLoaded = { cfg: x.full.cfg, dat: x.full.raw, baseName: x.full.baseName }; lastFileHandle = null; openRecordFiles(); pend = null;
     }
 
     // ---- The Channel Map window ----
@@ -967,7 +1068,7 @@ table{border-collapse:collapse;width:100%;margin:6px 0}td,th{border:1px solid #c
 
     return {
         report, opening, rollback, restore, paint, groups, summary, remark, isSlow, openMap, toggle, enabled, fromLink, show, over: () => over,
-        opened: () => { prev = null; save(); }, whole: () => { once = true; }, on: () => !!S, switching: () => switching, full: () => S ? S.full : null, preset: () => { if (S && preset) presetType(); preset = false; },   // a bay that opens for the first time, after the app has cleared the settings of the record before
+        shown: () => { pvOff(); made = null; if (clicked) { swap = performance.now() - clicked; clicked = 0; } }, opened: () => { pvOff(); made = ready = null; prev = null; save(); settle(S); }, whole: () => { once = true; }, on: () => !!S, switching: () => switching, full: () => S ? Object.assign({}, S.full, { dat: S.full.raw || S.full.dat }) : null, preset: () => { if (S && preset) presetType(); preset = false; },   // a bay that opens for the first time, after the app has cleared the settings of the record before
         persisted: (at) => { if (S) { recs().forEach(x => { x.full.savedAt = at; }); save(); } if (recTab === 'L') putSet(); }, several, pick, ownGaps: (l) => S && S.piece && S.piece.far && S.piece.far.length ? l.filter(t => !S.piece.far.some(n => t.endsWith(n))) : l, recorder: () => R && S ? S.name : '',
         key: () => S ? '.bay.' + viewKey(S.cur) : '', trig: () => S && S.trig || null, bay: () => S && S.cur >= 0 ? S.map.bays[S.cur].name : '', forget: () => { clearViews(); try { sessionStorage.removeItem(KEY); } catch (e) {} dropSet(); S = null; R = null; }
     };

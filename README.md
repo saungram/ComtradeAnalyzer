@@ -82,6 +82,7 @@ A fault recorder of a whole station writes all its bays into one record. The app
 - **Fast | Slow:** the slow record (RMS values) of a recorder opens together with its fast record. The choice in the bay bar shows the same bay in both, with the cursors at the same instant, and the overview shows the slow curves over their whole length.
 - **Voltage or second CT of another recorder:** a bay can use the PT or the tie CT of another recorder of the station, on its own time grid and with the clock correction. A warning shows when the clocks could not be compared.
 - **Bay bar:** click a bay to see it. Red dot: a trip or breaker signal of the bay worked, or its current rose far above the load. Orange dot: the bay saw the disturbance. Dashed: no current in the whole record. **Whole Record** shows every channel.
+- **Preview:** in a large record a picture of the currents and voltages, marked *Preview*, shows right after the click on a bay, until the charts with the cursors and values are there.
 - **Voltage:** a bay without its own PT takes the bus voltage of the same level. **Please Check** stands beside it when more than one would fit; any other PT can be chosen.
 - **Merge Two CTs…:** for a bay between two breakers, added or subtracted.
 - **Add Bay:** the signals of a second bay on the same page: the other side of a transformer, or the parallel line, whose IN can then be used for the mutual compensation.

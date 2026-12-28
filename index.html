@@ -583,6 +583,7 @@
         @media screen and (max-width: 768px), screen and (hover: none) and (pointer: coarse) and (max-height: 500px) { #stnBar { position: static; flex-flow: column nowrap; align-items: stretch; gap: 6px; } .stn-bays { flex: none; } .stn-tools { overflow-x: auto; padding-bottom: 2px; } .stn-bay { min-height: 34px; } .stn-cols { flex-direction: column; overflow-y: auto; overscroll-behavior: contain; } .stn-side { width: auto; overflow: visible; } .stn-main { flex: none; } .stn-list { max-height: 60vh; } }
         #stnView { padding: 14px 15px 30px; display: flex; flex-direction: column; gap: 14px; } body.stn-over .main-container, body.stn-over #faultSummary, body.stn-over #eventsHeadsup { display: none !important; }
         .stn-card { background: var(--surface-color); border: 1px solid var(--border-color); border-radius: 8px; padding: 14px 16px; min-width: 0; } .stn-card h2 { margin: 0; font-size: 1.2em; } .stn-card h2.red { color: var(--hi-txt); } .stn-card h2.amber { color: var(--dt-txt); } .stn-card h3 { margin: 0 0 8px; font-size: 1em; } .stn-card h4 { margin: 12px 0 4px; font-size: 0.92em; } .stn-act { display: flex; gap: 6px; flex-wrap: wrap; } .stn-act button { margin: 0; }
+        #stnPreview { position: fixed; left: 0; right: 0; bottom: 0; z-index: 951; overflow: hidden; background: var(--bg-color); cursor: progress; } #stnPreview canvas { display: block; }
         .stn-scroll, .stn-evs { overflow: auto; border: 1px solid var(--border-color); border-radius: 6px; } .stn-evs { max-height: 420px; } .stn-sum td { padding: 5px 10px; } .stn-sum tr.off td { color: var(--text-muted); } .stn-v.red { color: var(--hi-txt); } .stn-v.amber { color: var(--dt-txt); } .stn-v.off { font-weight: 400; }
         .stn-ch { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; } .stn-ch label { font-size: 0.85em; color: var(--text-muted); } .stn-ch select { height: 28px; padding: 2px 6px; } .stn-cv { position: relative; height: 300px; margin-bottom: 14px; } .stn-cv.v { height: 220px; margin-bottom: 0; } .stn-cv.tall { height: 420px; } .stn-rec td { background: var(--input-bg); } .stn-rec span { color: var(--text-muted); margin-left: 8px; } .stn-rn { align-self: center; color: var(--text-muted); font-size: 0.85em; white-space: nowrap; margin: 0 2px 0 10px; }
         #stnSetBody { flex: 1; min-height: 0; display: flex; flex-direction: column; } .modal-content.stn-set { height: auto; max-height: 88vh; } .stn-set td { vertical-align: top; } .stn-set small { display: block; color: var(--text-muted); } .stn-set input[type=text] { width: 170px; } .stn-set input[type=number] { width: 110px; } .stn-set td.stn-note2 { white-space: normal; min-width: 200px; } .stn-note2 span { color: var(--dt-txt); } .stn-evs tr.trip td { color: var(--hi-txt); } .stn-evs tr.cb td { color: var(--dt-txt); }
@@ -592,7 +593,7 @@
         .stn-tabs { height: var(--stn-ctl, 28px); box-sizing: border-box; } .stn-tabs button { height: 100%; font-size: 13px; padding: 0 12px; } #stnBar { align-items: flex-start; }
         @media screen and (max-width: 768px), screen and (hover: none) and (pointer: coarse) and (max-height: 500px) { #stnBar, #stnView, .stn-map { --stn-ctl: 34px; } #stnBar { align-items: stretch; } }
         @media screen and (min-width: 769px) { .control-panel :is(.ps-toggle, .seq-toggle, .rec-tabs) { height: 32px; box-sizing: border-box; } .control-panel :is(.ps-toggle, .seq-toggle, .rec-tabs) button { height: 100%; min-height: 0; padding-top: 0; padding-bottom: 0; } }   /* as high as the other boxes of the toolbar */
-        @media print { #stnBar { display: none !important; } #stnView { display: none !important; } body.stn-over .main-container { display: block !important; } }
+        @media print { #stnPreview { display: none !important; } #stnBar { display: none !important; } #stnView { display: none !important; } body.stn-over .main-container { display: block !important; } }
         .rec-tabs #recSyncBtn.sync-auto { background: #10b981; color: #fff; }
         .rec-tabs #recSyncBtn.sync-manual { background: #b45309; color: #fff; }
         #appToast { position: fixed; top: calc(37px + var(--cp-h) + var(--stn-h)); left: 50%; transform: translateX(-50%); z-index: 960; background: var(--surface-color); color: var(--text-main); border: 1px solid var(--border-color); border-left: 4px solid var(--primary-color); border-radius: 8px; padding: 8px 14px; font-size: 0.85em; box-shadow: 0 8px 24px rgba(0,0,0,0.4); cursor: pointer; max-width: 90vw; transition: opacity 0.4s; animation: fsIn 0.25s ease-out; }
@@ -1759,6 +1760,7 @@
 <li>Where the other record starts later or ends earlier, the few samples at the ends are filled; <i>Record Information</i> counts them.</li>
 <li><i>Carried It Through</i>: a transformer with its two sides in two recorders; the fault current went in on one side and out on the other.</li>
 <li><b>Bay bar</b> (under the toolbar): click a bay to see it. A red dot: a trip or breaker signal of that bay worked, or its current rose far above the load. An orange dot: the bay saw the disturbance. Dashed bays carried no current (or had no voltage) in the whole record. <b>Whole Record</b> shows every channel on one page, and a pop-up with what each bay saw.</li>
+<li><b>Preview:</b> in a large record the currents and voltages of a bay show as a picture marked <i>Preview</i> right after the click. The charts replace it a moment later; the cursors and values work from then on.</li>
 <li>The cursors, the zoom, the toolbar settings and the canvases that are on stay the same from bay to bay. Groups, traces, colours and line parameters belong to each bay. A refresh comes back to the same bay.</li>
 <li><b>Voltage:</b> a bay without its own PT takes the bus voltage of the same level by itself. <b>Please Check</b> stands beside it when more than one voltage would fit. The list lets you take any other PT of the record, or none.</li>
 <li><b>Merge Two CTs&hellip;</b> appears for a bay between two breakers, see <a data-go="ctsum">Sum CT currents</a>.</li>
@@ -2239,7 +2241,7 @@ Swing:      Z1 = V1 / I1,  E<sub>S</sub> = V1 + Z<sub>SA</sub>&middot;I1,  E<sub
     </div>
 </div>
 
-<script src="station.js?v=1.69.0-3"></script>
+<script src="station.js?v=1.69.0-4"></script>
 <script>
     // ---- Android / iPhone / iPad support (1.39.0) ----
     // iPadOS reports itself as a Mac, so it is recognised by its touch points.
@@ -3585,7 +3587,12 @@ Swing:      Z1 = V1 / I1,  E<sub>S</sub> = V1 + Z<sub>SA</sub>&middot;I1,  E<sub
         const rowIdx = [], stamps = [], raw = [], dig = [], nos = [];
         for (let ch = 0; ch < numA; ch++) raw.push([]);
         for (let ch = 0; ch < numD; ch++) dig.push([]);
-        if (ft !== 'ASCII') {
+        const P = filesLoaded.dat;
+        if (P.an) {   // a bay of a station record: its samples are numbers already (station.js, pack)
+            for (let k = 0; k < P.n; k++) { rowIdx.push(k); nos.push(P.no[k]); stamps.push(P.st[k]); }
+            for (let ch = 0; ch < numA; ch++) raw[ch] = Float64Array.from(P.an[ch]);
+            for (let ch = 0; ch < numD; ch++) { const x = P.dg[ch], o = dig[ch] = new Uint8Array(P.n); for (let k = 0; k < P.n; k++) o[k] = (x[k >> 3] >> (k & 7)) & 1; }
+        } else if (ft !== 'ASCII') {
             const dv = new DataView(filesLoaded.dat); const aBytes = ft === 'BINARY' ? 2 : 4; const numWords = Math.ceil(numD / 16);
             const bytesPerRecord = 8 + (numA * aBytes) + (numWords * 2); const n = Math.floor(dv.byteLength / bytesPerRecord);
             for (let i = 0; i < n; i++) {
@@ -5593,6 +5600,12 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         const el = document.getElementById('phaseSeqSelect'); SEQ.acb = !!el && el.value === 'ACB';
         const h = Math.sqrt(3) / 2 * (SEQ.acb ? -1 : 1); SEQ.a = { r: -0.5, i: h }; SEQ.a2 = { r: -0.5, i: -h };
     }
+    // the plots and window listeners of the page that is built again go with it (bug C64: they stayed in memory with all the samples)
+    let pageEnd = null;
+    function dropCards() {
+        if (pageEnd) pageEnd.abort(); pageEnd = new AbortController();
+        [tfState, hvState, zvState, pvState].forEach(st => { st.cards.forEach(c => { ['xy', 'bar', 'rx'].forEach(k => { if (c[k]) { c[k].destroy(); c[k] = null; } }); }); st.cards = []; }); tlState.card = null;
+    }
     function processDataAndRender(preserveZoom = false) {
         if (typeof syncPsToggle === 'function') syncPsToggle();
         armBackGuard();
@@ -5603,7 +5616,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         
         document.getElementById('dropOverlay').style.display = 'none'; 
         
-        charts.forEach(c => c.destroy()); charts = []; document.getElementById('workspaceContainer').innerHTML = '';
+        charts.forEach(c => c.destroy()); charts = []; dropCards(); document.getElementById('workspaceContainer').innerHTML = '';
         
         const hiddenMap = {}; const deletedMap = {};
         cfgData.analogs.forEach(ch => { hiddenMap[ch.name] = ch.hidden; deletedMap[ch.name] = ch.deleted; if (globalIsComplexMap[ch.name] === undefined) globalIsComplexMap[ch.name] = ch.isComplex; });
@@ -6182,7 +6195,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
             const t = clampCursorTime(chart.scales.x.getValueForPixel(e.clientX - canvas.getBoundingClientRect().left), chart);
             if (cursorGrab.n === 1) cursor1 = t; else cursor2 = t; showCursorTime(chart, cursorGrab.n);
             if (!cursorUpdatePending) { cursorUpdatePending = true; requestAnimationFrame(() => { updateCursors(); cursorUpdatePending = false; }); }
-        });
+        }, pageEnd ? { signal: pageEnd.signal } : false);
         canvas.addEventListener('mousemove', (e) => {
             if (cursorGrab) {
                 if (cursorGrab.canvas !== canvas) return;
@@ -7183,7 +7196,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         on: false, wait: false, cursors: false, card: false, run: 0, held: new Set(),
         begin() { this.run++; this.on = true; this.wait = true; this.cursors = false; this.card = false; this.held.clear(); },
         show() {
-            const run = this.run, go = () => { if (run !== this.run || !this.on) return; this.on = false; this.draw(true); setTimeout(() => { if (run === this.run && this.wait) this.rest(); }, 0); };
+            const run = this.run, go = () => { if (run !== this.run || !this.on) return; this.on = false; this.draw(true); stnCall('shown'); setTimeout(() => { if (run === this.run && this.wait) this.rest(); }, 0); };
             requestAnimationFrame(() => { go(); });
         },
         live: (c) => !!(c.canvas && c.ctx && c.canvas.isConnected),
@@ -7198,7 +7211,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
             if (this.card) { this.card = false; showFaultSummary(); }
             this.draw(!all); const next = () => { if (run !== this.run) return; const c = [...this.held].find(x => this.live(x)); if (!c) { this.held.clear(); return; } this.held.delete(c); c.draw(); setTimeout(next, 0); }; if (!all) setTimeout(next, 0);
         },
-        now() { if (this.wait || this.held.size) { this.on = false; this.rest(true); } }
+        now() { if (this.wait || this.held.size) { this.on = false; this.rest(true); stnCall('shown'); } }
     };
     { const draw = Chart.prototype.draw; Chart.prototype.draw = function () { if (firstLook.on) { firstLook.held.add(this); return; } firstLook.held.delete(this); return draw.apply(this, arguments); }; }   // a held chart is not even cleared
     ['click', 'keydown'].forEach(k => document.addEventListener(k, (e) => { if (!(k === 'click' && e.target.closest && e.target.closest('.stn-bay'))) firstLook.now(); }, true));
