@@ -4,7 +4,7 @@
 // the app in lib/ (1.44.0, no CDN) and have fixed version numbers in their names, so they are served from
 // the cache once fetched.
 const CACHE = 'comtrade-analyzer-v2';
-const APP_SHELL = ['./', './index.html', './manifest.webmanifest', './station.js?v=1.69.0-2', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
+const APP_SHELL = ['./', './index.html', './manifest.webmanifest', './station.js?v=1.69.0-3', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 const LIBS = ['./lib/chart-4.6.2.umd.min.js', './lib/hammer-2.0.8.min.js', './lib/chartjs-plugin-zoom-2.0.1.min.js', './lib/xlsx-0.18.5.full.min.js']
     .map(u => new URL(u, self.location).href);
 

@@ -526,14 +526,14 @@ const STN = typeof document === 'undefined' ? null : (() => {
         return cutBay(S.cur);
     }
     // show another bay (or the whole record, -1): the cursors, the zoom, the settings of the toolbar and the canvases that are on stay as they are
-    function show(b, fresh, rec) {
-        if (!S) return; const old = S, other = rec && rec !== S; if (!fresh && over) { over = false; document.body.classList.remove('stn-over'); if (b === S.cur && !other && !S.stale) { save(); paint(); charts.forEach(c => c.resize()); window.scrollTo(0, 0); return; } } if (b === S.cur && !fresh && !other && !S.stale) return; const from = S.cur, was = filesLoaded, back = getWorkspaceState(), carry = recCarry(), on = [...document.querySelectorAll('#analysisZone > *')].map(r => r.id).filter(id => id && SECTION_NAMES[id] && !viewRemoved.has(id)), card = !!$('faultSummary');
+    function show(b, fresh, rec, quick) {
+        if (!S) return; const old = S, other = rec && rec !== S; if (!fresh && over) { over = false; document.body.classList.remove('stn-over'); if (b === S.cur && !other && !S.stale) { if (quick) firstLook.begin(); save(); paint(); charts.forEach(c => c.resize()); window.scrollTo(0, 0); if (quick) firstLook.show(); return; } } if (b === S.cur && !fresh && !other && !S.stale) return; const from = S.cur, was = filesLoaded, back = getWorkspaceState(), carry = recCarry(), on = [...document.querySelectorAll('#analysisZone > *')].map(r => r.id).filter(id => id && SECTION_NAMES[id] && !viewRemoved.has(id)), card = !!$('faultSummary');
         const line = {}; FA_PARAMS.concat(FA_SRC, ['units', 'lpNote', 'vn']).forEach(k => { line[k] = faState[k]; });
         if (!fresh) saveViewState(); else try { sessionStorage.removeItem(recStateKey('L')); } catch (e) {}
         const trig = cfgData.triggerTimeStr !== cfgData.trigCfgStr ? { triggerTimeStr: cfgData.triggerTimeStr, startTimeSec: cfgData.startTimeSec } : null;
         S.trig = trig; if (other) { S = rec; const d = (old.at + old.trg) - (rec.at + rec.trg); carry.c1 = carry.c1 === null ? null : carry.c1 + d; carry.c2 = carry.c2 === null ? null : carry.c2 + d; if (carry.zoom) carry.zoom = rec.slow && !old.slow && carry.zoom[1] - carry.zoom[0] > 0.98 * (timeData[timeData.length - 1] - timeData[0]) / (timeUnit === 'ms' ? 1000 : 1) ? [-1e9, 1e9] : carry.zoom.map(x => x + d); } const here = S.cur; S.cur = b; const first = !seen.has(viewKey(b)) || fresh; let state = first ? null : sessGet(recStateKey('L'), null);
         try {
-            switching = true; filesLoaded = cutBay(b);
+            if (quick) firstLook.begin(); switching = true; filesLoaded = cutBay(b);
             if (state) {
                 const c = back.controls, own = state.controls || {}; state.controls = Object.assign({}, c, { afcSource: own.afcSource, refAngle: own.refAngle }); state.lightTheme = back.lightTheme; state.scrollY = back.scrollY; delete state.triggerTimeStr; delete state.startTimeSec;
                 parseFiles(state);
@@ -548,12 +548,12 @@ const STN = typeof document === 'undefined' ? null : (() => {
         } catch (e) {
             console.error('Could not show the bay:', e); if (other) { S.cur = here; S.full.dat = null; S = old; } S.cur = from; try { filesLoaded = was; cutBay(from); filesLoaded = was; parseFiles(back); } catch (x) { console.error(x); } appAlert('This bay could not be shown: ' + (e && e.message ? e.message : e));
         } finally { switching = false; }
-        save(); saveViewState(); paint();
+        save(); saveViewState(); paint(); if (quick) firstLook.show();
     }
     // a bay of any of the recorders; the file of another recorder is read first
     async function goTo(n, b) {
-        const t = R ? R[n] : S; if (!t || (t === S && use(t, () => needs(b)).every(f => lent.has(f.key) || f.rec === S))) { show(b); return; } if (busy) return; busy = true;
-        try { if (!t.full.dat) t.full.dat = await t.file.arrayBuffer(); await prep(R, t, b); show(b, false, t); } catch (e) { console.error(e); paint(); appAlert(`The file of ${t.name} could not be read again. Open the records of the station once more.`); } finally { busy = false; }
+        const t = R ? R[n] : S; if (!t || (t === S && use(t, () => needs(b)).every(f => lent.has(f.key) || f.rec === S))) { show(b, false, null, true); return; } if (busy) return; busy = true;
+        try { if (!t.full.dat) t.full.dat = await t.file.arrayBuffer(); await prep(R, t, b); show(b, false, t, true); } catch (e) { console.error(e); paint(); appAlert(`The file of ${t.name} could not be read again. Open the records of the station once more.`); } finally { busy = false; }
     }
     // a changed Channel Map, or a record split for the first time: everything is worked out again
     function applyMap(T, map, name) {

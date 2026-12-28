@@ -23,6 +23,7 @@ All notable changes to Comtrade Analyzer. Versions follow `MAJOR.MINOR.PATCH`: a
 
 ### Fixed
 - Toolbar: long channel names made the AFC Source and Ref Angle boxes so wide that the toolbar ran past the right edge, and its scroll bar pressed the labels against the menu bar. The two boxes now have a largest width; the open list shows the names in full.
+- A change of bay shows the waveform charts first; the values at the cursors, the analysis and the charts further down follow right after. Each chart is drawn once instead of two or three times (27 MB record: charts after 1.2 to 1.5 s instead of 2 to 3 s, Whole Record 1.9 s instead of 7.8 s).
 - Records of One Station: a list longer than the window could not be scrolled, the mouse wheel moved the page behind it and the buttons at the bottom were cut off. The wheel now stays in this window and in the Channel Map, and the list keeps its place after a tick.
 - A slow record is matched with the fast record of its recorder also when one of them writes the bay names in a shorter form (NORTH-2 and NORTHGATE-2); Fast and Slow then find the same bay.
 - One size for all buttons and boxes of the station parts (28 px high, 34 px on a phone); P / S, the phase sequence and L / R are as high as the other boxes of the toolbar.

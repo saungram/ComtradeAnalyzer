@@ -2239,7 +2239,7 @@ Swing:      Z1 = V1 / I1,  E<sub>S</sub> = V1 + Z<sub>SA</sub>&middot;I1,  E<sub
     </div>
 </div>
 
-<script src="station.js?v=1.69.0-2"></script>
+<script src="station.js?v=1.69.0-3"></script>
 <script>
     // ---- Android / iPhone / iPad support (1.39.0) ----
     // iPadOS reports itself as a Mac, so it is recognised by its touch points.
@@ -4419,7 +4419,7 @@ Swing:      Z1 = V1 / I1,  E<sub>S</sub> = V1 + Z<sub>SA</sub>&middot;I1,  E<sub
         const cl = (v) => Math.max(t0, Math.min(t1, v));
         if (carry.c1 !== null) cursor1 = cl((carry.c1 + off) * f); if (carry.c2 !== null) cursor2 = cl((carry.c2 + off) * f);
         if (carry.zoom) { let a = cl((carry.zoom[0] + off) * f), b = cl((carry.zoom[1] + off) * f); if (b > a) charts.forEach(c => { if (c && c.options && c.options.scales && c.options.scales.x && !c.canvas.closest('#row-ImpedanceView')) { c.options.scales.x.min = a; c.options.scales.x.max = b; c.update('none'); } }); }
-        updateCursors(); if (typeof drawImpedanceView === 'function' && zvState.cards.length) drawImpedanceView();
+        updateCursors(); if (!firstLook.wait && typeof drawImpedanceView === 'function' && zvState.cards.length) drawImpedanceView();
     }
     function switchRecTab(t) {
         if (!cfgData || t === recTab) return;
@@ -5388,7 +5388,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         const dead = openK > 0 && close.k >= kMin ? ms(openK, close.k) : A && A.kOn > 0 ? ms(A.kOff, A.kOn) + ` (from the line ${A.how})` : '--';
         return `<span title="${escapeHtml(close.nm.trim())}">dead time <b>${dead}</b></span>, ${res}`;
     }
-    function showFaultSummary() {
+    function showFaultSummary() { if (firstLook.wait) { firstLook.card = true; return; }
         hideFaultSummary(); if (!cfgData || !filesLoaded.dat) return;
         const s = faultSummaryData(); if (!s) return;
         const el = document.createElement('div'); el.id = 'faultSummary'; if (s.none) el.className = 'fs-none';
@@ -7175,7 +7175,37 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         return { inst, rms, mag: magRms, phaRaw };
     }
 
+    // ---- A change of bay (station.js) shows the waveforms first ----
+    // begin() before the bay is built: nothing is drawn or analysed while it is. show() then draws the charts that are on the screen, once.
+    // When they can be seen, rest() works out the values at the cursors and the analysis, and draws the charts further down one by one.
+    // now() does all that is left at once: before a print, a tool or a key that may need the results.
+    const firstLook = {
+        on: false, wait: false, cursors: false, card: false, run: 0, held: new Set(),
+        begin() { this.run++; this.on = true; this.wait = true; this.cursors = false; this.card = false; this.held.clear(); },
+        show() {
+            const run = this.run, go = () => { if (run !== this.run || !this.on) return; this.on = false; this.draw(true); setTimeout(() => { if (run === this.run && this.wait) this.rest(); }, 0); };
+            requestAnimationFrame(() => { go(); });
+        },
+        live: (c) => !!(c.canvas && c.ctx && c.canvas.isConnected),
+        seen(c) { const r = c.canvas.getBoundingClientRect(); return r.width > 0 && r.bottom > 0 && r.top < window.innerHeight; },
+        draw(onlySeen) { [...this.held].forEach(c => { if (!this.live(c)) this.held.delete(c); else if (!onlySeen || this.seen(c)) { this.held.delete(c); c.draw(); } }); },
+        rest(all) {
+            const run = this.run; this.wait = false;
+            if (this.cursors) {
+                this.cursors = false; const left = new Set(this.held), done = new Set(charts.filter(c => !left.has(c) && !c.canvas.closest('.analysis-section'))); this.on = true;   // the charts on the screen have their cursors already
+                try { updateCursors(); } finally { this.on = false; done.forEach(c => this.held.delete(c)); }
+            }
+            if (this.card) { this.card = false; showFaultSummary(); }
+            this.draw(!all); const next = () => { if (run !== this.run) return; const c = [...this.held].find(x => this.live(x)); if (!c) { this.held.clear(); return; } this.held.delete(c); c.draw(); setTimeout(next, 0); }; if (!all) setTimeout(next, 0);
+        },
+        now() { if (this.wait || this.held.size) { this.on = false; this.rest(true); } }
+    };
+    { const draw = Chart.prototype.draw; Chart.prototype.draw = function () { if (firstLook.on) { firstLook.held.add(this); return; } firstLook.held.delete(this); return draw.apply(this, arguments); }; }   // a held chart is not even cleared
+    ['click', 'keydown'].forEach(k => document.addEventListener(k, (e) => { if (!(k === 'click' && e.target.closest && e.target.closest('.stn-bay'))) firstLook.now(); }, true));
+    window.addEventListener('beforeprint', () => firstLook.now(), true);
+
     function updateCursors() {
+        if (firstLook.wait) { firstLook.cursors = true; return; }
         charts.forEach(c => c.draw());
         const cm = curMs(), t1Str = cursor1 !== null ? (cursor1 * cm.f).toFixed(cm.d) : '--', t2Str = cursor2 !== null ? (cursor2 * cm.f).toFixed(cm.d) : '--';   // 1.65.0 (sheet SN 56.16): always ms
         [['t1Input', t1Str], ['t2Input', t2Str]].forEach(([id, v]) => { const el = document.getElementById(id); if (document.activeElement !== el) el.value = v; });
