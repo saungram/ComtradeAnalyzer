@@ -145,6 +145,17 @@ const STN_CORE = (() => {
         });
         return { level: lev, bays: out, ch, dg: (dg || []).map(d => place(d.name) || { bay: -1, why: 'No bay name found', chk: false }), nSets: S.length };
     }
+    // the place in list of the bay that is l[b]: the same name, else the only one whose name is a shorter or longer form of it ("NORTH-2" and
+    // "NORTHGATE-2", often so in the fast and the slow record of one recorder). The numbers must agree. -1 when there is none.
+    function bayLike(l, b, list) {
+        const me = l[b]; if (!me) return -1; const same = (p, q) => norm(p.name) === norm(q.name) || p.key === q.key;
+        let i = list.findIndex(z => norm(z.name) === norm(me.name)); if (i < 0) i = list.findIndex(z => z.key === me.key); if (i >= 0) return i;
+        const parts = (z) => ({ t: z.key.replace(/ @.*/, '').split(' ').filter(Boolean), lv: (z.key.match(/ @(.*)/) || [])[1] || '' });
+        const word = (p, q) => p === q || (/^\D{2,}$/.test(p) && /^\D{2,}$/.test(q) && (p.startsWith(q) || q.startsWith(p)));
+        const near = (p, q) => { const x = parts(p), y = parts(q); return x.t.some(w => /^\d+$/.test(w)) && x.t.length === y.t.length && (!x.lv || !y.lv || x.lv === y.lv) && x.t.every((w, k) => word(w, y.t[k])); };
+        const only = (p, from, to) => { const c = to.map((z, k) => k).filter(k => near(p, to[k]) && !from.some(o => o !== p && same(o, to[k]))); return c.length === 1 ? c[0] : -1; };
+        i = only(me, l, list); return i >= 0 && only(list[i], list, l) === b ? i : -1;
+    }
     // the three-phase sets of one bay from its channel list (also after a change by hand): the first A, B and C of a unit form set 1, and so on
     function baySets(map, an, bay) {
         const out = []; ['A', 'V'].forEach(u => { const p = [[], [], []], N = []; an.forEach((a, i) => { const c = map.ch[i]; if (c.bay !== bay || a.unit !== u) return; if (c.ph === 'N') N.push(i); else if (c.ph !== '' && p[c.ph]) p[c.ph].push(i); }); for (let k = 0; k < Math.min(p[0].length, p[1].length, p[2].length); k++) out.push({ unit: u, ix: [p[0][k], p[1][k], p[2][k]], n: N[k] === undefined ? -1 : N[k], sub: map.ch[p[0][k]].sub || '' }); });
@@ -372,7 +383,7 @@ const STN_CORE = (() => {
         }
         return { cfg, dat };
     }
-    return { lend, lendSum, lendDigital, sampleAt, join, snippet, matchClock, survey, overview, pickVoltage, norm, level, core, detect, baySets, readCfg, readColumns, cut, isMeasured, isSlow, setCheck, setTrend, phasor0, guessType, isBusName, tokens };
+    return { lend, lendSum, lendDigital, sampleAt, join, snippet, matchClock, survey, overview, pickVoltage, norm, level, core, detect, baySets, readCfg, readColumns, cut, isMeasured, isSlow, setCheck, setTrend, phasor0, guessType, isBusName, tokens, bayLike };
 })();
 
 // ---- Part 2: the links to the app ----
@@ -391,7 +402,7 @@ const STN = typeof document === 'undefined' ? null : (() => {
     // a slow record (RMS values) of a recorder whose fast record is open too stands behind that one: of = the ids of the fast records
     const isMate = (x) => !!(x.of && x.of.length), mains = () => R ? R.filter(x => !isMate(x)) : [S], many = () => !!R && mains().length > 1;
     const slowOf = (x) => R && !isMate(x) ? R.find(y => isMate(y) && y.of.includes(x.id)) : null, fastsOf = (y) => R ? R.filter(x => isMate(y) && y.of.includes(x.id)) : [];
-    const bayIn = (y, b, x) => { const w = x.map.bays[b], l = y.map.bays; if (!w) return -1; const i = l.findIndex(z => C.norm(z.name) === C.norm(w.name)); return i >= 0 ? i : l.findIndex(z => z.key === w.key); };   // the place in y of a bay of x
+    const bayIn = (y, b, x) => C.bayLike(x.map.bays, b, y.map.bays);   // the place in y of a bay of x
 
     // ---- Reading a record ----
     function analyse(full, map) {
@@ -784,6 +795,8 @@ table{border-collapse:collapse;width:100%;margin:6px 0}td,th{border:1px solid #c
     // ---- Several recorders of one station ----
     const extras = (x) => { const k = C.readColumns(x.c, x.full.dat); x.ov = C.overview(x.c, k, x.map, x.sv, x.slow); x.snip = x.slow ? null : C.snippet(x.c, k, x.map, x.sv); x.dur = k.time(k.n - 1); };
     const clockOf = (x) => { const L = x.c.L, at = 2 + x.c.nA + x.c.nD, nr = Math.max(parseInt(L[at + 1]) || 0, 1), a = L[at + 2 + nr] || '', b = L[at + 3 + nr] || ''; x.t = comtradeSec(a); const o = startOffset(a, b); x.trg = o === null ? 0 : -o; x.trigTxt = comtradeSec(b) ? b : ''; };
+    // the wheel stays in the window: it never scrolls the page behind it
+    const keepWheel = (m) => m.addEventListener('wheel', (e) => { if (e.ctrlKey) return; for (let n = e.target; n && n !== m; n = n.parentElement) { const o = getComputedStyle(n); if ((e.deltaY && /auto|scroll/.test(o.overflowY) && n.scrollHeight > n.clientHeight) || (e.deltaX && /auto|scroll/.test(o.overflowX) && n.scrollWidth > n.clientWidth)) return; } e.preventDefault(); }, { passive: false });
     let B = null, bNo = 0;   // the window: { recs: [{ x: recorder, file, on, note, bad }], left: [text] }
     // the files of several records were dropped or chosen: true when this window takes them
     function several(files) {
@@ -819,9 +832,9 @@ table{border-collapse:collapse;width:100%;margin:6px 0}td,th{border:1px solid #c
     const dT = (a, b) => (b.t.s - a.t.s) + (b.t.f - a.t.f), chans = (x) => new Set(x.c.an.concat(x.c.dg).map(y => C.norm(y.name)));
     // the slow records of the list that belong to a fast record of the same recorder: same station, the same bays, times that overlap
     function pairSlow() {
-        const l = B.recs.filter(e => e.x), id = (x) => new Set(x.map.bays.filter((b, i) => x.map.ch.some(c => c.bay === i)).map(b => C.norm(b.name)));
+        const l = B.recs.filter(e => e.x), id = (x) => x.map.bays.filter((b, i) => x.map.ch.some(c => c.bay === i));
         l.forEach(e => { delete e.fast; }); l.filter(e => e.x.slow && e.x.t).forEach(e => {
-            const x = e.x, a = id(x), c = l.filter(f => !f.x.slow && f.x.t && C.norm(f.x.c.station) === C.norm(x.c.station) && Math.abs(f.x.c.lf - x.c.lf) <= 1 && dT(f.x, x) < f.x.dur && dT(x, f.x) < x.dur).map(f => { const b = id(f.x); return { f, s: [...a].filter(n => b.has(n)).length / Math.max(1, Math.min(a.size, b.size)), d: Math.abs(dT(f.x, x) + x.trg - f.x.trg) }; }).filter(q => q.s >= 0.6).sort((p, q) => Math.abs(q.s - p.s) > 0.1 ? q.s - p.s : p.d - q.d);
+            const x = e.x, a = id(x), c = l.filter(f => !f.x.slow && f.x.t && C.norm(f.x.c.station) === C.norm(x.c.station) && Math.abs(f.x.c.lf - x.c.lf) <= 1 && dT(f.x, x) < f.x.dur && dT(x, f.x) < x.dur).map(f => { const b = id(f.x); return { f, s: a.filter((n, i) => C.bayLike(a, i, b) >= 0).length / Math.max(1, Math.min(a.length, b.length)), d: Math.abs(dT(f.x, x) + x.trg - f.x.trg) }; }).filter(q => q.s >= 0.6).sort((p, q) => Math.abs(q.s - p.s) > 0.1 ? q.s - p.s : p.d - q.d);
             if (!c.length) return; const same = chans(c[0].f.x); e.fast = [c[0].f, ...c.slice(1).map(q => q.f).filter(f => { const z = chans(f.x); return z.size === same.size && [...same].every(n => z.has(n)); })];
         });
         const taken = new Set(); l.filter(e => e.fast).forEach(e => { e.fast = e.fast.filter(f => !taken.has(f)); if (!e.fast.length) delete e.fast; else e.fast.forEach(f => taken.add(f)); });
@@ -865,13 +878,13 @@ table{border-collapse:collapse;width:100%;margin:6px 0}td,th{border:1px solid #c
         let m = $('stnSetModal'); if (!m) {
             m = document.createElement('div'); m.className = 'modal'; m.id = 'stnSetModal'; m.style.zIndex = 1100; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true');
             m.innerHTML = `<div class="modal-content stn-map stn-set"><div class="modal-header"><h3 style="margin:0">Records of One Station</h3><button type="button" class="close-btn" data-m="close" aria-label="Close">&times;</button></div><div id="stnSetBody"></div><div class="stn-foot"><button type="button" class="btn-default btn-small" data-m="more">Add Record…</button><input type="file" id="stnSetFile" multiple hidden><span style="flex:1"></span><button type="button" class="btn-default" data-m="close">Cancel</button><button type="button" class="btn-action" data-m="ok"></button></div></div>`;
-            document.body.appendChild(m); addHelpIcons(); m.addEventListener('click', setClick); m.addEventListener('change', setChange);
+            document.body.appendChild(m); addHelpIcons(); keepWheel(m); m.addEventListener('click', setClick); m.addEventListener('change', setChange);
         }
         const l = B.recs, on = l.filter(e => e.on), ref = l.find(e => e.x);
         const row = (e, i) => { if (!e.x) return `<tr class="none"><td></td><td class="nm">${esc(e.base)}</td><td colspan="4" class="stn-note2">${esc(e.bad)}</td></tr>`; const x = e.x, off = e.fast && !e.fast.some(f => f.on), how = e.fast ? 'Clock of ' + e.fast[0].x.name : e === ref ? 'Time 0 of the others' : x.how === 'voltage' ? (x.off ? 'Corrected by the voltages' : 'Clocks agree') + (known(ref.x, x) ? '' : ', but only with ' + l.filter(y => y.x && y !== e && grp(y.x) === grp(x)).map(y => y.x.name).join(', ')) : x.how === 'hand' ? 'Set by hand' : 'Time stamps only';
             return `<tr class="${e.on ? '' : 'none'}"><td><input type="checkbox" data-on="${i}"${e.on ? ' checked' : ''}${e.lock || e.bad || e === ref || off ? ' disabled' : ''} aria-label="Open ${esc(x.name)}"></td><td><input type="text" data-nm="${i}" value="${esc(x.name)}" aria-label="Name of the recorder"><small>${esc(e.base)}</small></td><td>${esc(x.trigTxt || '--')}</td><td>${x.map.bays.length}${x.slow ? ', slow' : ''}</td><td>${e === ref || e.bad || e.fast ? '--' : `<input type="number" step="0.01" data-off="${i}" value="${+(x.off * 1000).toFixed(3)}" aria-label="Clock correction in ms">`}</td><td class="stn-note2"${x.pair ? ` title="Compared: ${esc(x.pair.join(' and '))}"` : ''}>${esc(how)}${e.note || e.bad ? `<br><span>${esc(e.bad || e.note)}</span>` : ''}</td></tr>`; };
-        $('stnSetBody').innerHTML = `<p class="stn-hint">${B.wait ? esc(B.wait) : 'The ticked records open together on one time axis. The clocks are compared by the voltages around the start of the disturbance. The correction is added to the time stamps of the record.'}</p>${l.length ? `<div class="stn-list"><table class="stn-t"><thead><tr><th></th><th>Recorder</th><th>Trigger</th><th>Bays</th><th>Correction (ms)</th><th>Clock</th></tr></thead><tbody>${l.map(row).join('')}</tbody></table></div>` : ''}${B.left.length ? `<p class="stn-hint">Not used: ${esc(B.left.join('; '))}.</p>` : ''}`;
-        const ok = m.querySelector('[data-m="ok"]'); ok.textContent = on.length > 1 ? `Open ${on.length} Together` : 'Open'; ok.disabled = !!B.wait || !on.length; m.querySelector('[data-m="more"]').disabled = !!B.wait; m.style.display = 'flex';
+        const at = m.querySelector('.stn-list')?.scrollTop || 0; $('stnSetBody').innerHTML = `<p class="stn-hint">${B.wait ? esc(B.wait) : 'The ticked records open together on one time axis. The clocks are compared by the voltages around the start of the disturbance. The correction is added to the time stamps of the record.'}</p>${l.length ? `<div class="stn-list"><table class="stn-t"><thead><tr><th></th><th>Recorder</th><th>Trigger</th><th>Bays</th><th>Correction (ms)</th><th>Clock</th></tr></thead><tbody>${l.map(row).join('')}</tbody></table></div>` : ''}${B.left.length ? `<p class="stn-hint">Not used: ${esc(B.left.join('; '))}.</p>` : ''}`;
+        const ok = m.querySelector('[data-m="ok"]'); ok.textContent = on.length > 1 ? `Open ${on.length} Together` : 'Open'; ok.disabled = !!B.wait || !on.length; m.querySelector('[data-m="more"]').disabled = !!B.wait; m.style.display = 'flex'; const box = m.querySelector('.stn-list'); if (box) box.scrollTop = at;   // the list stays where it was after a tick or a change
     }
     function setChange(e) {
         const t = e.target, d = t.dataset; if (t.id === 'stnSetFile') { const p = pairs(t.files), have = B.recs; t.value = ''; if (p.recs.length) readSet(p, have); else if (p.left.length) appAlert('Not used: ' + p.left.join('; ') + '.'); return; }
@@ -910,7 +923,7 @@ table{border-collapse:collapse;width:100%;margin:6px 0}td,th{border:1px solid #c
 <div class="stn-cols"><div class="stn-side"><h4>Bays</h4><div id="stnBays"></div><button type="button" class="btn-default btn-small" data-m="add">Add Bay</button></div>
 <div class="stn-main"><div class="stn-filter"><div class="stn-tabs" role="tablist"><button type="button" role="tab" data-m="a"></button><button type="button" role="tab" data-m="d"></button></div><input type="search" id="stnFind" placeholder="Search a Channel or Bay" aria-label="Search a channel or bay"><label><input type="checkbox" id="stnOnly"> <span></span></label></div><div class="stn-list" id="stnList"></div></div></div>
 <div class="stn-foot"><button type="button" class="btn-default btn-small" data-m="auto">Automatic Again</button><button type="button" class="btn-default btn-small" data-m="load">Load Map File…</button><button type="button" class="btn-default btn-small" data-m="file">Save Map File</button><input type="file" id="stnFile" accept=".json,.JSON" hidden><span style="flex:1"></span><button type="button" class="btn-default" data-m="close">Cancel</button><button type="button" class="btn-action" data-m="ok">Use This Map</button></div></div>`;
-            document.body.appendChild(m); addHelpIcons(); m.addEventListener('click', mapClick); m.addEventListener('change', mapChange); $('stnFind').addEventListener('input', (e) => { W.q = e.target.value; rows(); });
+            document.body.appendChild(m); addHelpIcons(); keepWheel(m); m.addEventListener('click', mapClick); m.addEventListener('change', mapChange); $('stnFind').addEventListener('input', (e) => { W.q = e.target.value; rows(); });
         }
         $('stnFind').value = ''; $('stnOnly').checked = false; mapPaint(); m.style.display = 'flex';
     }

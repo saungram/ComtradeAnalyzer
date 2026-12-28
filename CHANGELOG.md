@@ -22,6 +22,11 @@ All notable changes to Comtrade Analyzer. Versions follow `MAJOR.MINOR.PATCH`: a
 - Practice records in `examples/station-record` (made-up station), with their generator.
 
 ### Fixed
+- Toolbar: long channel names made the AFC Source and Ref Angle boxes so wide that the toolbar ran past the right edge, and its scroll bar pressed the labels against the menu bar. The two boxes now have a largest width; the open list shows the names in full.
+- Records of One Station: a list longer than the window could not be scrolled, the mouse wheel moved the page behind it and the buttons at the bottom were cut off. The wheel now stays in this window and in the Channel Map, and the list keeps its place after a tick.
+- A slow record is matched with the fast record of its recorder also when one of them writes the bay names in a shorter form (NORTH-2 and NORTHGATE-2); Fast and Slow then find the same bay.
+- One size for all buttons and boxes of the station parts (28 px high, 34 px on a phone); P / S, the phase sequence and L / R are as high as the other boxes of the toolbar.
+- Phone: the bay bar was 520 px high and made the page wider than the screen, so the Channel Map opened off the screen.
 - Slow records (RMS values instead of waveforms) are recognised from their signals. They were calculated as waveforms, which gave false fault types and CT saturation. The tables now show the RMS value, and the summary gives the voltage dip, the highest current and the frequency range.
 
 ## [1.68.0] - 2026-12-27
