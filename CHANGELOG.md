@@ -2,6 +2,37 @@
 
 All notable changes to Comtrade Analyzer. Versions follow `MAJOR.MINOR.PATCH`: a new minor number for new features, a new patch number for fixes only.
 
+## [1.69.0] - 2026-12-28
+
+### Added
+- **Station records (DFDR)**: a record with several bays is opened bay by bay, each bay with all functions of a relay record. The bays are found from the channel names, the phase and circuit fields of the CFG and a check of the signals. A bay bar under the toolbar switches between the bays and the whole record; cursors, zoom and settings stay the same. Records with one bay open as before.
+- Station Overview, the first page of a station record: what happened at each bay (fault, fed the fault, fault ahead, saw the disturbance), current before and highest, 3I0, direction of the fault current, lowest voltage, trip and breaker times, all bays on one time axis, and the events of all bays.
+- Several recorders of one station: drop or choose the records of all recorders together (or Add Record in the bay bar). They open on one time axis with all bays in one overview and one event list. The clocks are compared by the voltages around the start of the disturbance, and the correction can be changed by hand. Records of other events, other time zones, or a second record of the same recorder are pointed out and left out.
+- **Fast | Slow**: the slow record (RMS values) of a recorder opens together with its fast record, paired by station, bays and time. A Fast | Slow choice in the bay bar shows the same bay in both, with the cursors at the same instant. The Station Overview shows the slow currents, voltages and frequency over their whole length, with the part of the fast record shaded.
+- Add Bay (bay bar): the signals of a second bay on the page of a bay, from the same recorder or another one: the other side of a transformer, or the current of the parallel line with its IN for the mutual compensation.
+- Station Report: the overview as an HTML file, with the table, the charts, the events and the records used.
+- Save / Load Station Setup: Channel Maps, recorder names, chosen voltages and CTs and the line data of the bays in one file, for the next records of the station.
+- A bay can take its voltage, or the second CT of a bay between two breakers, from another recorder. The samples are resampled to the bay with the clock correction. A warning shows in the bay bar and in Fault Analysis when the clocks of the two recorders were not compared.
+- Voltage of a bay: its own PT, else the bus voltage of the same level, with a mark when it should be checked; any PT of the record can be chosen.
+- Channel Map (bay bar or Tools): change which channel belongs to which bay and phase, name the bays, keep the map for the next records of the same recorder, save and load it as a file.
+- Open as Normal Record: one bay in a new browser tab as a record of its own. The L / R tabs are off for a station record and work there.
+- A bay without a trip or breaker signal of its own, and with a current near the load, is shown as "Disturbance Seen at This Bay", without a fault type or distance.
+- Sum CT Currents: the two CTs can also be subtracted, for CTs that face opposite ways. Adding is still the default.
+- View > Open Station Records Bay by Bay switches the bay search off.
+- Practice records in `examples/station-record` (made-up station), with their generator.
+
+### Fixed
+- Toolbar: long channel names made the AFC Source and Ref Angle boxes so wide that the toolbar ran past the right edge, and its scroll bar pressed the labels against the menu bar. The two boxes now have a largest width; the open list shows the names in full.
+- A change of bay shows the waveform charts first; the values at the cursors, the analysis and the charts further down follow right after. Each chart is drawn once instead of two or three times (27 MB record: charts after 1.2 to 1.5 s instead of 2 to 3 s, Whole Record 1.9 s instead of 7.8 s).
+- A click on a bay of a large record shows a preview of its currents and voltages at once, marked Preview, until the charts with the cursors and values are there. With the mouse on a bay button the preview is made, and the file of another recorder is read, before the click.
+- Memory: the charts and the data of the bay before stayed in memory at every change of bay (about 60 MB each time with a 27 MB record). They are freed now, also when a record of any kind is opened after another or drawn again.
+- A text (ASCII) station record is read into numbers once instead of being read again as text for every bay: it opens about 1 s sooner (27 MB record) and takes about half the memory. All values stay as they are in the file.
+- Records of One Station: a list longer than the window could not be scrolled, the mouse wheel moved the page behind it and the buttons at the bottom were cut off. The wheel now stays in this window and in the Channel Map, and the list keeps its place after a tick.
+- A slow record is matched with the fast record of its recorder also when one of them writes the bay names in a shorter form (NORTH-2 and NORTHGATE-2); Fast and Slow then find the same bay.
+- One size for all buttons and boxes of the station parts (28 px high, 34 px on a phone); P / S, the phase sequence and L / R are as high as the other boxes of the toolbar.
+- Phone: the bay bar was 520 px high and made the page wider than the screen, so the Channel Map opened off the screen.
+- Slow records (RMS values instead of waveforms) are recognised from their signals. They were calculated as waveforms, which gave false fault types and CT saturation. The tables now show the RMS value, and the summary gives the voltage dip, the highest current and the frequency range.
+
 ## [1.68.0] - 2026-12-27
 
 ### Added
