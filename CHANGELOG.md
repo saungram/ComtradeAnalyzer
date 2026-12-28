@@ -2,7 +2,7 @@
 
 All notable changes to Comtrade Analyzer. Versions follow `MAJOR.MINOR.PATCH`: a new minor number for new features, a new patch number for fixes only.
 
-## [1.69.0] - 2026-12-27
+## [1.69.0] - 2026-12-28
 
 ### Added
 - **Station records (DFDR)**: a record with several bays is opened bay by bay, each bay with all functions of a relay record. The bays are found from the channel names, the phase and circuit fields of the CFG and a check of the signals. A bay bar under the toolbar switches between the bays and the whole record; cursors, zoom and settings stay the same. Records with one bay open as before.

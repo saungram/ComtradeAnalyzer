@@ -2239,7 +2239,7 @@ Swing:      Z1 = V1 / I1,  E<sub>S</sub> = V1 + Z<sub>SA</sub>&middot;I1,  E<sub
     </div>
 </div>
 
-<script src="station.js?v=1.69.0"></script>
+<script src="station.js?v=1.69.0-2"></script>
 <script>
     // ---- Android / iPhone / iPad support (1.39.0) ----
     // iPadOS reports itself as a Mac, so it is recognised by its touch points.
@@ -5087,7 +5087,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         if (!xlsxLoading) xlsxLoading = new Promise((ok, fail) => { const sc = document.createElement('script'); sc.src = 'lib/xlsx-0.18.5.full.min.js'; sc.onload = ok; sc.onerror = () => { xlsxLoading = null; fail(); }; document.head.appendChild(sc); });
         return xlsxLoading;
     }
-    const APP_VERSION = '1.69.0', APP_RELEASE = '27 Dec 2026';
+    const APP_VERSION = '1.69.0', APP_RELEASE = '28 Dec 2026';
     document.getElementById('aboutVersion').textContent = APP_VERSION; document.getElementById('aboutDate').textContent = APP_RELEASE;
     // ---- Events headsup (1.49.0, Nahid): a panel listing the binary signals that are high (1) at cursor C1, each with
     // the time it last went high (its last 0 → 1 change at or before C1), in channel order. It follows C1 as it moves.
