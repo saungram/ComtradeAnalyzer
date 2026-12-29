@@ -44,5 +44,5 @@ Records for the Internal and External Fault Inspector (132/33 kV or 132/33/11 kV
 | `place_three_sides_external` | Three sides, fault on the 11 kV network | External, Side-3 | Stable |
 | `place_three_sides_internal` | Three sides, fault inside | Internal | Correct |
 
-`expected-results.txt` has the verdict line the app gives for every record (version 1.69.0), with the highest 2nd and 5th harmonic of each phase.
+`expected-results.txt` has the verdict line the app gives for every record (version 1.71.0), with the highest 2nd and 5th harmonic of each phase.
 `generate_records.py` makes the records again: `python3 generate_records.py records`.

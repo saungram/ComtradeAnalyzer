@@ -2,11 +2,11 @@
 
 All notable changes to Comtrade Analyzer. Versions follow `MAJOR.MINOR.PATCH`: a new minor number for new features, a new patch number for fixes only.
 
-## [1.69.0] - 2026-12-29
+## [1.71.0] - 2026-12-29
 
 ### Added
 - **Transformer Channels** (RKS): in Fault Analysis, one line for each side of the transformer with its voltage and current group, winding (Delta, Wye, Zigzag), clock number, neutral (grounded or ungrounded), rated kV and MVA. Three sides by default, up to six. Side-1 is the reference, its clock is always 0. The clock list has even numbers for the same winding as Side-1 and odd numbers for a different one. Every choice is automatic until it is set by hand.
-- **Internal and External Fault Inspector** (RKS): from the change of the currents on all sides, whether the fault was inside the transformer or outside it, on which side, and whether a CT was saturated. It is shown in the headsup, the Transformer Analysis, the event report and the Fault Checks. It inspects the record and does not copy the relay's differential element.
+- **Internal and External Fault Inspector** (RKS): from the change of the currents on all sides, whether the fault was inside the transformer or outside it, on which side, and whether a CT was saturated. It is shown in the headsup, the Transformer Analysis, the event report and the Fault Checks. It inspects the record and does not copy the relay's differential element. When a clock number set by hand does not fit the voltages or the load before the event, it says so and gives no verdict.
 - **Fault Checks for transformer records** (RKS): Internal or External Fault, Transformer Protection Operation, Inrush and Harmonic Blocking, Over-Excitation (V/f), Through-Fault Stress, Earth Fault Current and Neutral, and Ratio, Clock and CT Direction. The checks of a line (distance, direction, source impedance, fault signature, power swing) are not shown for a transformer; the common ones stay, for the side chosen.
 - **Channel Check**: the load before the event against the ratings and clock numbers (voltage level, phase order, phase shift, current ratio). A misfit is also shown in the headsup.
 - **Transformer records are recognised in more cases**: winding numbers and bay names, equal power at two voltage levels, and the current ratio and 30° type shift of a transformer. The headsup says what the record type was found from and has a button to change it. Transformer signals among the digital names and an inrush current only offer the change.
@@ -22,6 +22,13 @@ All notable changes to Comtrade Analyzer. Versions follow `MAJOR.MINOR.PATCH`: a
 - The rated voltage of an over-excited transformer (more than 20 % above rated) was taken from the measured voltage.
 - The event report of a transformer record held line fault results; it now holds the transformer results.
 - Transformer Checks: the setting names were cut off behind their boxes.
+
+## [1.70.0] - 2026-12-29
+
+### Changed
+- **Light and dark theme** (sheet SN 44.7): neutral graphite and paper grey in place of navy blue and white, with one muted petrol accent. Black, white and glaring colours are gone from the surfaces and the text, and the toolbar buttons are quiet; red is kept for Fault Analysis, faults and delete. All text has a contrast of at least 4.5 to 1. The colours of the signals and of the cursor lines are as before, and prints are black on white.
+- **Fault Checks in print** (RKS SN 13.3): a summary on one page (record, fault, and the result and finding of every check with the page of its details), then the details of each check. A check that needs a page or more starts on a new page, short checks share one, and tables and charts are not cut. The details of all checks are printed, also of those closed on the page; a list in the print pop-up limits them to the open checks or to the summary page.
+- L / R synchronisation (C17): offsets and trigger time differences of 1 s or more are shown in seconds, not in ms.
 
 ## [1.68.0] - 2026-12-27
 

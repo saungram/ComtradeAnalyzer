@@ -6,7 +6,7 @@
     <title>Comtrade Analyzer</title>
     <!-- Install as an app on Android, iPhone / iPad and desktop (1.39.0) -->
     <link rel="manifest" href="manifest.webmanifest">
-    <meta name="theme-color" content="#0f172a">
+    <meta name="theme-color" content="#161817">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="Comtrade">
@@ -22,23 +22,29 @@
     <!-- SheetJS for Excel XLSX Export: loaded only when an export needs it (1.48.1), see loadXlsx() -->
     
     <style>
+        /* 1.70.0 (sheet SN 44.7): neutral graphite and paper grey with one petrol accent; no pure black or white behind the data.
+           --ok / --warn / --bad are for text, lines and borders, the -fill versions carry white text */
         :root {
             color-scheme: dark;
-            --bg-color: #0f172a; --surface-color: #1e293b; --primary-color: #0ea5e9;
-            --text-main: #f8fafc; --text-muted: #a3b1c4; --border-color: #334155;
-            --table-bg: #0f172a; --table-th: #1e293b; --table-td: #0f172a;
-            --input-bg: #334155; --grid-color: #334155;
+            --bg-color: #161817; --surface-color: #1f2221; --primary-color: #5f9aab;
+            --text-main: #dcdeda; --text-muted: #a3a9a3; --border-color: #383d3a;
+            --table-bg: #1a1d1c; --table-th: #282c2a; --table-td: #1a1d1c;
+            --input-bg: #2b302d; --grid-color: #313633; --btn-bg: #303532; --btn-line: #444a46;
             /* text versions of the cursor and accent colours: lines and swatches keep the bright colours, text uses these so it stays readable (1.48.1) */
-            --primary-text: #0ea5e9; --primary-fill: #0b7caf; --c1-txt: #f472b6; --c2-txt: #22d3ee; --dt-txt: #eab308; --hi-txt: #f87171; --lo-txt: #10b981; --cp-h: 75px;
+            --primary-text: #8dbbc8; --primary-fill: #2f6676; --c1-txt: #e58db6; --c2-txt: #6fc3d0; --dt-txt: #d6b266; --hi-txt: #e68a80; --lo-txt: #7fbc98; --cp-h: 75px;
+            --ok: #7fbc98; --warn: #d9a95c; --bad: #e2786d; --hot: #e09a68; --ok-fill: #37704f; --warn-fill: #8a5a1c; --bad-fill: #a43f37; --na-fill: #626864; --c1-fill: #a5447a; --c2-fill: #26707d;
         }
         body.light-theme {
             color-scheme: light;
-            --bg-color: #f1f5f9; --surface-color: #ffffff; --primary-color: #0ea5e9;
-            --text-main: #0f172a; --text-muted: #475569; --border-color: #cbd5e1;
-            --table-bg: #f8fafc; --table-th: #e2e8f0; --table-td: #f8fafc;
-            --input-bg: #ffffff; --grid-color: #e2e8f0;
-            --primary-text: #0369a1; --c1-txt: #be185d; --c2-txt: #0e7490; --dt-txt: #a16207; --hi-txt: #b91c1c; --lo-txt: #047857;
+            --bg-color: #dfe1dd; --surface-color: #f3f4f1; --primary-color: #35758a;
+            --text-main: #24292a; --text-muted: #525a57; --border-color: #c3c8c1;
+            --table-bg: #eceeea; --table-th: #dde0da; --table-td: #eceeea;
+            --input-bg: #fafaf8; --grid-color: #d6d9d3; --btn-bg: #e4e7e2; --btn-line: #bbc1ba;
+            --primary-text: #255c6d; --c1-txt: #a02a66; --c2-txt: #17626f; --dt-txt: #79520c; --hi-txt: #9a2f27; --lo-txt: #28633f;
+            --ok: #28633f; --warn: #835411; --bad: #a3342b; --hot: #974314;
         }
+        /* on paper the light theme is black on white */
+        @media print { body.light-theme { --bg-color: #ffffff; --surface-color: #ffffff; --table-bg: #ffffff; --table-td: #ffffff; --table-th: #eceeea; --text-main: #000000; --text-muted: #444b48; --border-color: #c3c8c1; } }
         
         body { font-family: 'Segoe UI', Tahoma, sans-serif; background-color: var(--bg-color); color: var(--text-main); margin: 0; padding: 0; transition: background-color 0.3s, color 0.3s; min-height: 100vh; display: flex; flex-direction: column; }
         
@@ -62,8 +68,8 @@
         .mb-menu.open .mb-drop { display: block; }
         .co-list { list-style: none; margin: 12px 0 0; padding: 0; } .co-list li { display: flex; align-items: center; gap: 6px; padding: 6px 4px; border-bottom: 1px solid var(--border-color); }
         .co-list li { cursor: pointer; user-select: none; border-radius: 4px; } .co-list li .co-name { flex: 1; } .co-list li.co-absent .co-name { color: var(--text-muted); }
-        .co-list li.co-sel { background: rgba(59, 130, 246, 0.14); box-shadow: inset 3px 0 0 #3b82f6; } .co-list li:focus { outline: none; } .co-list li:focus-visible { outline: 1px dashed #3b82f6; }
-        .co-list li.co-dragging { opacity: 0.6; background: rgba(59, 130, 246, 0.22); } .co-grip { cursor: grab; color: var(--text-muted); letter-spacing: -3px; padding: 0 8px 0 2px; touch-action: none; font-size: 14px; }
+        .co-list li.co-sel { background: rgba(83, 143, 161, 0.14); box-shadow: inset 3px 0 0 var(--primary-color); } .co-list li:focus { outline: none; } .co-list li:focus-visible { outline: 1px dashed var(--primary-color); }
+        .co-list li.co-dragging { opacity: 0.6; background: rgba(83, 143, 161, 0.22); } .co-grip { cursor: grab; color: var(--text-muted); letter-spacing: -3px; padding: 0 8px 0 2px; touch-action: none; font-size: 14px; }
         .se-wrap { max-height: 60vh; overflow: auto; margin-top: 10px; } .stats-table.se-table { table-layout: auto; width: 100%; } .se-table td, .se-table th { white-space: nowrap; overflow: visible; } .se-table th:first-child { width: 28px; } .se-table input { width: 100%; box-sizing: border-box; padding: 3px 5px; } .se-table .se-k { width: 80px; } .se-table .se-unit { width: 80px; } .se-table tr.se-locked input { opacity: 0.55; } .se-why { font-size: 0.78em; color: var(--text-muted); margin-top: 2px; }
         .co-tools { display: flex; gap: 6px; justify-content: flex-end; margin-top: 10px; } .co-tools .icon-btn { width: 34px; height: 30px; font-size: 12px; } .co-tools .icon-btn:disabled { opacity: 0.3; }
         .mb-item { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; background: transparent !important; color: var(--text-main) !important; border: 0 !important; box-shadow: none !important; border-radius: 0 !important; padding: 6px 14px 6px 10px !important; font-size: 1em; transform: none !important; cursor: pointer; white-space: nowrap; }
@@ -80,19 +86,19 @@
         .fa-modal:not(.fa-xf) .fa-xf-box { display: none; }
         .fa-rt label { font-size: 0.72em; padding: 3px 10px; }
         .fa-xf-box .fa-row > span:first-child { flex: 0 0 270px; max-width: 270px; white-space: nowrap; }
-        .tx-verdict { padding: 4px 10px; margin: 3px 0; border-left: 4px solid #64748b; background: var(--input-bg); border-radius: 4px; font-size: 0.92em; display: flex; align-items: center; gap: 10px; }
-        .tx-verdict.tx-inrush { border-left-color: #f59e0b; } .tx-verdict.tx-overexc { border-left-color: #a855f7; } .tx-verdict.tx-ctsat { border-left-color: #ef4444; } .tx-verdict.tx-fault { border-left-color: #dc2626; } .tx-verdict.tx-none { border-left-color: #10b981; }
+        .tx-verdict { padding: 4px 10px; margin: 3px 0; border-left: 4px solid #6b716d; background: var(--input-bg); border-radius: 4px; font-size: 0.92em; display: flex; align-items: center; gap: 10px; }
+        .tx-verdict.tx-inrush { border-left-color: var(--warn); } .tx-verdict.tx-overexc { border-left-color: #9a80b5; } .tx-verdict.tx-ctsat { border-left-color: var(--bad); } .tx-verdict.tx-fault { border-left-color: var(--bad); } .tx-verdict.tx-none { border-left-color: var(--ok); }
         .tx-verdict .tx-go { margin-left: auto; }
-        td.tx-hi { color: #f59e0b; font-weight: 700; }
+        td.tx-hi { color: var(--warn); font-weight: 700; }
         .tx-body { padding: 6px 12px 12px; }
         .tx-chart { position: relative; height: 300px; margin: 8px 0; }
         .tx-group { max-width: 220px; }
         .tx-grid { display: grid; grid-template-columns: 44px repeat(2, minmax(130px, 1fr)) 104px 84px 146px 76px 82px 26px; gap: 6px 8px; align-items: center; font-size: 0.85em; overflow-x: auto; }
         .fa-modal .fa-xf-box { min-width: 0; } .fa-xf-box .fa-row { grid-template-columns: 270px 1fr; }
         @media screen and (max-width: 768px) { .fa-xf-box .fa-row { grid-template-columns: 1fr; } .fa-xf-box .fa-row > span:first-child { max-width: none; white-space: normal; } }
-        .tx-grid > b { color: var(--text-muted); font-weight: 600; } .tx-f { min-width: 0; } .fa-modal .tx-grid select, .fa-modal .tx-grid input { width: 100%; max-width: none; min-width: 0; box-sizing: border-box; padding: 5px 6px; } .tx-grid input { font-family: monospace, monospace; } .tx-del { width: 26px; height: 26px; padding: 0; border: none; border-radius: 4px; background: transparent; color: var(--text-muted); font-size: 20px; line-height: 1; cursor: pointer; } .tx-del:hover, .tx-del:focus-visible { color: #ef4444; background: var(--input-bg); }
+        .tx-grid > b { color: var(--text-muted); font-weight: 600; } .tx-f { min-width: 0; } .fa-modal .tx-grid select, .fa-modal .tx-grid input { width: 100%; max-width: none; min-width: 0; box-sizing: border-box; padding: 5px 6px; } .tx-grid input { font-family: monospace, monospace; } .tx-del { width: 26px; height: 26px; padding: 0; border: none; border-radius: 4px; background: transparent; color: var(--text-muted); font-size: 20px; line-height: 1; cursor: pointer; } .tx-del:hover, .tx-del:focus-visible { color: var(--bad); background: var(--input-bg); }
         @media screen and (max-width: 768px) { .tx-grid { grid-template-columns: 1fr 1fr; gap: 8px 10px; } .tx-grid > b:not(.tx-nm) { display: none; } .tx-grid > .tx-nm { grid-column: 1 / -1; color: var(--text-main); border-top: 1px solid var(--border-color); padding-top: 8px; } .tx-f::before { content: attr(data-l); display: block; color: var(--text-muted); margin-bottom: 2px; } .tx-del { width: 44px; height: 44px; align-self: end; justify-self: end; font-size: 26px; } }
-        .tx-checks { margin: 6px 0 10px; } .tx-chk { font-size: 0.85em; padding: 2px 0 2px 20px; position: relative; } .tx-chk::before { position: absolute; left: 2px; font-weight: 700; content: 'i'; color: var(--text-muted); } .tx-chk-ok::before { content: '✓'; color: #10b981; } .tx-chk-warn::before { content: '!'; color: #f59e0b; } .tx-chk-warn { color: #f59e0b; } .tx-chk-info { color: var(--text-muted); }
+        .tx-checks { margin: 6px 0 10px; } .tx-chk { font-size: 0.85em; padding: 2px 0 2px 20px; position: relative; } .tx-chk::before { position: absolute; left: 2px; font-weight: 700; content: 'i'; color: var(--text-muted); } .tx-chk-ok::before { content: '✓'; color: var(--ok); } .tx-chk-warn::before { content: '!'; color: var(--warn); } .tx-chk-warn { color: var(--warn); } .tx-chk-info { color: var(--text-muted); }
         .bw-body { padding: 8px 12px 12px; }
         .bw-set { display: flex; flex-wrap: wrap; gap: 10px 12px; align-items: flex-end; }
         .bw-f { flex: 1 1 150px; min-width: 0; display: flex; flex-direction: column; gap: 4px; font-size: 0.8em; color: var(--text-muted); margin: 0; }
@@ -123,7 +129,7 @@
             .bw-set, .bw-read, .bw-info, .bw-msg, .bw-tbl, .bw-known, .bw-more { display: none !important; }
             .bw-plot { overflow: visible !important; break-inside: avoid; } .bw-plot canvas { width: 100% !important; height: auto !important; }
             .bw-cards { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; margin-top: 8px; break-inside: avoid; } .bw-card { padding: 5px 10px; font-size: 11px; line-height: 1.35; border-top: none !important; } .bw-card + .bw-card { border-left: 1px solid var(--border-color) !important; } .bw-big { font-size: 1.35em; line-height: 1.3; }
-            .bw-ptbl { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: start; margin-top: 8px; } .bw-ptbl table { width: 100%; border-collapse: collapse; font-size: 10px; line-height: 12px; } .bw-ptbl th, .bw-ptbl td { height: 12px; padding: 1px 5px; border-bottom: 1px solid #cbd5e1; color: #000; text-align: left; white-space: nowrap; overflow: hidden; }
+            .bw-ptbl { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: start; margin-top: 8px; } .bw-ptbl table { width: 100%; border-collapse: collapse; font-size: 10px; line-height: 12px; } .bw-ptbl th, .bw-ptbl td { height: 12px; padding: 1px 5px; border-bottom: 1px solid #c3c8c1; color: #000; text-align: left; white-space: nowrap; overflow: hidden; }
         }
         .mb-ico { width: 18px; height: 18px; border-radius: 4px; display: inline-flex; align-items: center; justify-content: center; flex: none; color: #fff; }
         .mb-ico svg { width: 12px; height: 12px; }
@@ -174,15 +180,11 @@
         button:hover { transform: translateY(-1px); filter: brightness(1.1); box-shadow: 0 4px 6px rgba(0,0,0,0.15); }
         button:active { transform: translateY(0); box-shadow: 0 1px 2px rgba(0,0,0,0.1); }
         
-        .btn-default { background-color: #475569; color: #fff; }
         .btn-action { background-color: var(--primary-fill); color: #fff; }
-        .btn-math { background-color: #b45309; color: #fff; }
-        .btn-seq { background-color: #dd1779; color: #fff; }
-        .btn-view { background-color: #0c855d; color: #fff; }
-        .btn-export { background-color: #5b5ef0; color: #fff; }
-        .btn-danger { background-color: #dc2626; color: #fff; }
-        .btn-config { background-color: #8452f5; color: #fff; }
-        .btn-fault { background-color: #dc2626; color: #fff; }
+        .btn-math, .btn-seq, .btn-view, .btn-export, .btn-config { background-color: var(--primary-fill); color: #fff; }
+        .btn-danger { background-color: var(--bad-fill); color: #fff; }
+        .btn-fault { background-color: var(--bad-fill); color: #fff; }
+        .btn-default, .tool-btn.btn-view, .tool-btn.btn-export, .tool-btn.btn-config, .tool-btn.btn-math, .tool-btn.btn-seq { background-color: var(--btn-bg); color: var(--text-main); box-shadow: inset 0 0 0 1px var(--btn-line); }
         .btn-small { padding: 4px 8px; font-size: 0.75em; border-radius: 4px; }
         
         .tool-btn { width: 36px; height: 36px; padding: 0; display: flex; align-items: center; justify-content: center; flex-shrink: 0; border-radius: 6px; }
@@ -195,7 +197,7 @@
         /* T1 / T2 time fields: a box like the ΔT box, in the cursor's colour */
         .header-stats .cursor-time-input { font: inherit; color: inherit; background: var(--table-bg); border: 1px solid currentColor; border-radius: 4px; width: 8ch; min-width: 0; max-width: none; padding: 3px 6px; text-align: right; outline: none; box-sizing: content-box; cursor: text; }
         .header-stats .cursor-time-input:hover { border-color: var(--text-main); }
-        .header-stats .cursor-time-input:focus { box-shadow: 0 0 0 2px rgba(14, 165, 233, 0.35); }
+        .header-stats .cursor-time-input:focus { box-shadow: 0 0 0 2px rgba(83, 143, 161, 0.35); }
         .t2-display { color: var(--c2-txt); font-weight: bold; }
         .delta-display { color: var(--dt-txt); font-weight: bold; padding: 4px 8px; background: var(--table-bg); border-radius: 4px; border: 1px solid var(--border-color); }
 
@@ -240,8 +242,8 @@
             z-index: 20;
             transition: background-color 0.2s;
         }
-        .canvas-container:hover .resizer { background-color: rgba(14, 165, 233, 0.1); }
-        .resizer:hover { background-color: rgba(14, 165, 233, 0.4); }
+        .canvas-container:hover .resizer { background-color: rgba(83, 143, 161, 0.1); }
+        .resizer:hover { background-color: rgba(83, 143, 161, 0.4); }
         
         .table-section { width: 340px; min-width: 340px; display: flex; flex-direction: column; justify-content: flex-start; gap: 0px; }
         
@@ -255,8 +257,8 @@
         .val-t1, .val-t2, .val-d { font-family: monospace, monospace; } /* doubled name stops browsers shrinking monospace text */
 
         /* Value tables beside analog/complex charts: compact rows, striped like the other tables, theme-aware colours */
-        :root { --c1-head: #f87171; --c2-head: #60a5fa; --c1c-head: #f472b6; --c2c-head: #22d3ee; --c12-head: #eab308; }
-        body.light-theme { --c1-head: #b91c1c; --c2-head: #1d4ed8; --c1c-head: #be185d; --c2c-head: #0e7490; --c12-head: #854d0e; }
+        :root { --c1-head: #e68a80; --c2-head: #8fb4dc; --c1c-head: #e58db6; --c2c-head: #6fc3d0; --c12-head: #d6b266; }
+        body.light-theme { --c1-head: #9a2f27; --c2-head: #2a5488; --c1c-head: #a02a66; --c2c-head: #17626f; --c12-head: #79520c; }
         .stats-table.analog-stats { font-size: 0.75em; }
         .stats-table.analog-stats th, .stats-table.analog-stats td { padding: 2px 6px; line-height: 1.3; }
         .stats-table.analog-stats th:first-child, .stats-table.analog-stats td:first-child { width: 24%; }
@@ -291,8 +293,8 @@
         .stats-table.chron-table th:first-child, .stats-table.chron-table td:first-child { width: auto; background: transparent; font-weight: normal; color: var(--text-main); text-align: center; }
         .stats-table.chron-table th { background: var(--table-th) !important; font-weight: bold !important; color: var(--text-main) !important; }
 
-        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.85); z-index: 1000; justify-content: center; align-items: center; }
-        html.dlg-open { overflow: hidden; } .modal, .modal-content, .help-body, .help-toc { overscroll-behavior: contain; }   /* only the pop-up opened last scrolls (1.69.0) */
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(10,12,11,0.72); z-index: 1000; justify-content: center; align-items: center; }
+        html.dlg-open { overflow: hidden; } .modal, .modal-content, .help-body, .help-toc { overscroll-behavior: contain; }   /* only the pop-up opened last scrolls (1.71.0) */
         .modal-content { background-color: var(--surface-color); padding: 20px; border-radius: 8px; width: 90%; max-width: 480px; border: 1px solid var(--border-color); max-height: 90vh; overflow-y: auto; }
         .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; border-bottom: 1px solid var(--border-color); padding-bottom: 10px; }
         .close-btn { background: transparent !important; color: var(--text-main) !important; border: none !important; box-shadow: none !important; font-size: 1.5em; cursor: pointer; padding: 0; }
@@ -305,15 +307,15 @@
         .group-title-input { background: transparent; border: none; border-bottom: 1px dashed transparent; color: var(--text-main); font-weight: bold; font-size: 1em; width: 120px; padding: 2px 0; outline: none; transition: border 0.2s; max-width: none; }
         .group-title-input:hover, .group-title-input:focus { border-bottom: 1px dashed var(--primary-color); }
         .icon-btn { background: transparent !important; border: 1px solid var(--border-color) !important; color: var(--text-muted) !important; cursor: pointer; padding: 6px; display: flex; align-items: center; justify-content: center; border-radius: 6px; box-shadow: none !important; transition: all 0.2s; width: 32px; height: 32px; }
-        .icon-btn:hover { color: #ef4444 !important; border-color: #ef4444 !important; background-color: rgba(239, 68, 68, 0.1) !important; transform: none; }
+        .icon-btn:hover { color: var(--bad) !important; border-color: var(--bad) !important; background-color: rgba(196, 84, 74, 0.1) !important; transform: none; }
         #digNameTip { position: fixed; z-index: 2000; pointer-events: none; display: none; max-width: 60vw; padding: 4px 8px; border-radius: 4px; font: 12px monospace; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; background: var(--surface-color); color: var(--text-main); border: 1px solid var(--border-color); box-shadow: 0 2px 6px rgba(0,0,0,0.25); }
-        .icon-btn.active-filter { color: #0ea5e9 !important; border-color: #0ea5e9 !important; background-color: rgba(14,165,233,0.1) !important; }
+        .icon-btn.active-filter { color: var(--primary-color) !important; border-color: var(--primary-color) !important; background-color: rgba(83, 143, 161,0.1) !important; }
         
         .vis-item { display: flex; align-items: center; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--border-color); }
         .vis-item label { cursor: pointer; flex: 1; }
         .section-header { display: flex; justify-content: space-between; align-items: center; margin: 15px 0 5px 0; }
         
-        .alert-warning { background-color: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.55); padding: 12px; color: var(--text-main); margin-bottom: 15px; border-radius: 6px; }
+        .alert-warning { background-color: rgba(200, 146, 66, 0.1); border: 1px solid rgba(200, 146, 66, 0.55); padding: 12px; color: var(--text-main); margin-bottom: 15px; border-radius: 6px; }
         .alert-warning ul { margin: 5px 0 0 20px; padding: 0; font-size: 0.9em; color: var(--text-muted); }
 
         /* Print to PDF Override Styles & Professional Cover Page */
@@ -352,7 +354,7 @@
         }
         .zv-title { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
         .zv-tbtn { font-size: 0.85em; } .pv-chip.zv-tbtn.on { background: var(--primary-fill); border-color: var(--primary-fill); color: #fff; }
-        .zv-plot .zv-resizer { bottom: -6px; } .pv-card:hover .zv-resizer { background-color: rgba(14, 165, 233, 0.1); } .zv-resizer { touch-action: none; }
+        .zv-plot .zv-resizer { bottom: -6px; } .pv-card:hover .zv-resizer { background-color: rgba(83, 143, 161, 0.1); } .zv-resizer { touch-action: none; }
         .zv-table-wrap { margin-top: 12px; overflow-x: auto; display: flex; flex-direction: column; align-items: center; }
         .zv-table-wrap[style*="display: none"] { display: none; }
         /* Analysis area: the shared Time Line stays pinned under the toolbar while Phasor, Harmonic and Impedance scroll past, up to the digital chart */
@@ -379,7 +381,7 @@
         .stats-table.zv-table tr.zv-cur-row td { text-align: left; font-family: inherit; background: var(--table-th); }
         .zv-rio-name { max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .axis-hint { font-size: 11px; padding: 3px 7px; white-space: nowrap; }
-        .zv-box { position: absolute; display: none; border: 1px dashed var(--primary-color); background: rgba(14, 165, 233, 0.12); pointer-events: none; z-index: 4; }
+        .zv-box { position: absolute; display: none; border: 1px dashed var(--primary-color); background: rgba(83, 143, 161, 0.12); pointer-events: none; z-index: 4; }
         .zv-rio-btn { color: var(--text-main); }
         .zv-fit { display: inline-flex; align-items: center; gap: 4px; position: absolute; right: 4px; bottom: 44px; font-size: 0.75em; padding: 2px 8px; border: 1px solid var(--border-color); border-radius: 4px; background: var(--table-bg); color: var(--text-main); cursor: pointer; opacity: 0.85; }
         .zv-xy { position: absolute; right: 12px; bottom: 5px; padding-left: 6px; background: var(--table-bg); font-size: 12px; font-variant-numeric: tabular-nums; line-height: 1.2; white-space: pre; color: var(--text-main); pointer-events: none; }   /* R, X, Z and angle at the mouse (1.63.0), the size of the axis labels */
@@ -391,7 +393,7 @@
         .hv-thd-lbl { font-family: inherit; font-weight: bold; color: var(--text-muted); }
         .c1-txt { color: var(--c1-txt); font-weight: bold; } .c2-txt { color: var(--c2-txt); font-weight: bold; }
         .hv-cur { margin: 0; gap: 4px; }
-        .pv-chip.hv-c1.on { background: #dd1779; border-color: #dd1779; color: #fff; } .pv-chip.hv-c2.on { background: #047f94; border-color: #047f94; color: #fff; }
+        .pv-chip.hv-c1.on { background: var(--c1-fill); border-color: var(--c1-fill); color: #fff; } .pv-chip.hv-c2.on { background: var(--c2-fill); border-color: var(--c2-fill); color: #fff; }
         .hv-wrap > .hv-bars { flex: 1 1 100%; }
         .hv-wrap:not(.zv-wrap) { position: relative; }
         .pv-card > .hv-table-wrap { display: none; max-width: 100%; max-height: none; overflow-x: auto; margin-top: 14px; }
@@ -401,7 +403,7 @@
         .hv-title-btns { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
         .hv-title-btns > button { height: 30px; box-sizing: border-box; margin: 0; display: inline-flex; align-items: center; justify-content: center; font-size: 0.85em; }
         .section-toggle.section-toggle-icon { padding: 4px 8px; display: inline-flex; align-items: center; justify-content: center; line-height: 0; }
-        .hv-bars .hv-resizer { bottom: -6px; } .pv-card:hover .hv-resizer { background-color: rgba(14, 165, 233, 0.1); }
+        .hv-bars .hv-resizer { bottom: -6px; } .pv-card:hover .hv-resizer { background-color: rgba(83, 143, 161, 0.1); }
         .pv-chip.hv-tbtn.on, .pv-chip.hv-vbtn.on { background: var(--primary-fill); border-color: var(--primary-fill); color: #fff; }
         .hv-title-btns .pv-chip.hv-vbtn { font-weight: 700; font-size: 13px; min-width: 30px; line-height: 1; }
         .modal-content.fa-modal { max-width: 980px; width: 95%; }
@@ -414,7 +416,7 @@
         .help-toc a { display: block; padding: 5px 14px; color: var(--text-main); text-decoration: none; cursor: pointer; border-left: 3px solid transparent; }
         .help-toc a.sub { padding-left: 28px; color: var(--text-muted); }
         .help-toc a:hover { background: var(--input-bg); }
-        .help-toc a.active { border-left-color: var(--primary-color); color: var(--primary-text); background: rgba(14,165,233,0.1); }
+        .help-toc a.active { border-left-color: var(--primary-color); color: var(--primary-text); background: rgba(83, 143, 161,0.1); }
         .help-body { flex: 1 1 auto; overflow-y: auto; padding: 4px 24px 40vh; line-height: 1.55; font-size: 0.92em; color: var(--text-main); }
         .help-body h2 { color: var(--primary-text); margin: 22px 0 8px; font-size: 1.3em; border-bottom: 1px solid var(--border-color); padding-bottom: 4px; }
         .help-body h3 { margin: 18px 0 6px; font-size: 1.08em; }
@@ -436,20 +438,20 @@
         #helpZoom { z-index: 1150; cursor: zoom-out; } #helpZoom img { max-width: 96vw; max-height: 94vh; width: auto; height: auto; border-radius: 6px; } #helpZoom .close-btn { position: fixed; top: 10px; right: 16px; color: #fff !important; font-size: 30px; }
         @media screen and (max-width: 768px) { #helpZoom { overflow: auto; justify-content: flex-start; align-items: flex-start; } #helpZoom img { flex: none; margin: auto; max-width: none; max-height: none; width: max(96vw, var(--pic-w, 0px)); } }   /* phones: larger than the screen, slide to see it all */
         .help-body section.help-flash { animation: helpFlash 1.2s ease-out; }
-        @keyframes helpFlash { from { background: rgba(14,165,233,0.18); } to { background: transparent; } }
+        @keyframes helpFlash { from { background: rgba(83, 143, 161,0.18); } to { background: transparent; } }
         .help-q, .help-q-demo { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 50%; border: 1px solid var(--border-color); color: var(--text-muted); background: transparent; font-size: 12px; font-weight: 700; line-height: 1; padding: 0; margin-left: 8px; vertical-align: middle; cursor: pointer; flex: none; box-shadow: none; font-family: inherit; }
         .help-q:hover { color: var(--primary-text); border-color: var(--primary-color); }
         #helpBtn { font-weight: 700; font-size: 16px; }
         @media screen and (max-width: 768px) { .help-wrap { flex-direction: column; } .help-toc { width: auto; max-height: 26vh; border-right: 0; border-bottom: 1px solid var(--border-color); } .help-body { padding: 4px 14px 40vh; } .modal-content.help-modal { height: 90vh; max-height: 90vh; } }
         @media print { .help-q, #helpBtn, #helpModal, #helpZoom { display: none !important; } }
         /* automatic fault summary: a card at the top right after a record is opened */
-        #faultSummary { position: fixed; top: calc(37px + var(--cp-h)); right: 16px; z-index: 950; width: 360px; max-width: calc(100vw - 32px); background: var(--surface-color); color: var(--text-main); border: 1px solid #dc2626; border-radius: 8px; box-shadow: 0 10px 30px rgba(0,0,0,0.45); font-size: 0.86em; animation: fsIn 0.25s ease-out; }
-        #faultSummary.fs-none { border-color: #10b981; }
+        #faultSummary { position: fixed; top: calc(37px + var(--cp-h)); right: 16px; z-index: 950; width: 360px; max-width: calc(100vw - 32px); background: var(--surface-color); color: var(--text-main); border: 1px solid var(--bad); border-radius: 8px; box-shadow: 0 10px 30px rgba(0,0,0,0.45); font-size: 0.86em; animation: fsIn 0.25s ease-out; }
+        #faultSummary.fs-none { border-color: var(--ok); }
         @keyframes fsIn { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
         #faultSummary .fs-head { display: flex; align-items: center; justify-content: space-between; padding: 8px 10px 6px 12px; border-bottom: 1px solid var(--border-color); }
         #faultSummary .fs-head b { font-size: 1.05em; }
         #faultSummary .fs-head .close-btn { font-size: 1.4em; line-height: 1; padding: 0 4px; }
-        #faultSummary .fs-type { font-size: 1.6em; font-weight: 700; color: #dc2626; margin-right: 8px; }
+        #faultSummary .fs-type { font-size: 1.6em; font-weight: 700; color: var(--bad); margin-right: 8px; }
         #faultSummary table { width: 100%; border-collapse: collapse; margin: 4px 0; }
         #faultSummary td { padding: 3px 12px; vertical-align: top; border: 0; }
         #faultSummary td:first-child { color: var(--text-muted); white-space: nowrap; width: 1%; }
@@ -467,9 +469,9 @@
         #eventsHeadsup .eh-head button { background: none; border: 0; color: var(--text-muted); font-size: 1.4em; line-height: 1; padding: 0 4px; cursor: pointer; }
         #eventsHeadsup .eh-head button:hover { color: var(--text-main); }
         #eventsHeadsup .eh-head .eh-dock { font-size: 1.1em; }
-        #eventsHeadsup .eh-head .eh-orange { color: #fb923c; line-height: 0; padding: 0 4px; }   /* 1.53.0 (SN 57.8) */
+        #eventsHeadsup .eh-head .eh-orange { color: var(--hot); line-height: 0; padding: 0 4px; }   /* 1.53.0 (SN 57.8) */
         #eventsHeadsup .eh-head .eh-orange[aria-pressed="true"] { opacity: 0.7; }
-        body.light-theme #eventsHeadsup .eh-head .eh-orange { color: #c2410c; }
+        
         #eventsHeadsup.eh-docked .eh-dock { display: none; }
         #eventsHeadsup .eh-sub { padding: 0 12px 6px; color: var(--text-muted); font-variant-numeric: tabular-nums; border-bottom: 1px solid var(--border-color); }
         #eventsHeadsup .eh-sub .eh-c1 { color: var(--c1-txt); }
@@ -486,21 +488,21 @@
         #eventsHeadsup .eh-name { text-align: left; min-width: 0; color: var(--lo-txt); font-weight: 600; overflow-wrap: anywhere; }
         #eventsHeadsup th.eh-name { color: var(--text-muted); }
         #eventsHeadsup .eh-row.eh-sel .eh-name { text-decoration: underline; }
-        #eventsHeadsup .eh-row.eh-whole .eh-name, #eventsHeadsup .eh-key { color: #fb923c; }   /* 1.51.0: high for the whole record */
-        body.light-theme #eventsHeadsup .eh-row.eh-whole .eh-name, body.light-theme #eventsHeadsup .eh-key { color: #c2410c; }
+        #eventsHeadsup .eh-row.eh-whole .eh-name, #eventsHeadsup .eh-key { color: var(--hot); }   /* 1.51.0: high for the whole record */
+        
         #eventsHeadsup .eh-since { width: 1%; color: var(--text-muted); white-space: nowrap; font-variant-numeric: tabular-nums; text-align: right; }
         /* 1.51.0: pin a signal (pin beside its number): while high it is listed first, on a blue bar */
         #eventsHeadsup .eh-pin { background: none; border: 0; padding: 0 4px 0 0; margin: 0; cursor: pointer; color: var(--text-muted); opacity: 0.35; vertical-align: -2px; line-height: 0; }
         #eventsHeadsup .eh-pin svg { width: 13px; height: 13px; }
         #eventsHeadsup .eh-row:hover .eh-pin, #eventsHeadsup .eh-pin:focus-visible { opacity: 0.8; }
-        #eventsHeadsup .eh-pinned .eh-pin { opacity: 1; color: #60a5fa; }
+        #eventsHeadsup .eh-pinned .eh-pin { opacity: 1; color: var(--primary-text); }
         #eventsHeadsup .eh-pinned .eh-pin svg { fill: currentColor; }
-        #eventsHeadsup .eh-tbl tr.eh-pinned td { background: rgba(59, 130, 246, 0.16); }
-        #eventsHeadsup .eh-tbl tr.eh-pinned td:first-child { box-shadow: inset 4px 0 0 #3b82f6; }
+        #eventsHeadsup .eh-tbl tr.eh-pinned td { background: rgba(83, 143, 161, 0.16); }
+        #eventsHeadsup .eh-tbl tr.eh-pinned td:first-child { box-shadow: inset 4px 0 0 var(--primary-color); }
         #eventsHeadsup .eh-tbl tr.eh-pinned.eh-lastpin td { border-bottom: 1px solid var(--border-color); }
-        body.light-theme #eventsHeadsup .eh-pinned .eh-pin { color: #1d4ed8; }
-        body.light-theme #eventsHeadsup .eh-tbl tr.eh-pinned td { background: rgba(37, 99, 235, 0.12); }
-        body.light-theme #eventsHeadsup .eh-tbl tr.eh-pinned td:first-child { box-shadow: inset 4px 0 0 #2563eb; }
+        
+        
+        
         #eventsHeadsup .eh-legend { display: grid; grid-template-columns: auto auto 1fr; gap: 4px 6px; margin: 8px 12px; padding: 6px 10px; border: 1px solid var(--text-muted); border-radius: 6px; color: var(--text-muted); }   /* 1.51.0: Beginning / Orange key, colons lined up */
         #eventsHeadsup .eh-empty, #eventsHeadsup .eh-note { padding: 8px 12px; color: var(--text-muted); }
         /* 1.52.0 (sheet SN 57.1, 57.4): names stay on one line (the body scrolls sideways if the panel is narrower), and the
@@ -565,11 +567,11 @@
         .rec-tabs button.active { background: var(--primary-fill); color: #fff; }
         .rec-tabs button.empty:not(.active) { opacity: 0.55; }
         .rec-tabs #recSyncBtn:disabled { opacity: 0.4; cursor: not-allowed; }
-        .rec-tabs #recSyncBtn.sync-auto { background: #10b981; color: #fff; }
-        .rec-tabs #recSyncBtn.sync-manual { background: #b45309; color: #fff; }
+        .rec-tabs #recSyncBtn.sync-auto { background: var(--ok-fill); color: #fff; }
+        .rec-tabs #recSyncBtn.sync-manual { background: var(--warn-fill); color: #fff; }
         #appToast { position: fixed; top: calc(37px + var(--cp-h)); left: 50%; transform: translateX(-50%); z-index: 960; background: var(--surface-color); color: var(--text-main); border: 1px solid var(--border-color); border-left: 4px solid var(--primary-color); border-radius: 8px; padding: 8px 14px; font-size: 0.85em; box-shadow: 0 8px 24px rgba(0,0,0,0.4); cursor: pointer; max-width: 90vw; transition: opacity 0.4s; animation: fsIn 0.25s ease-out; }
         #appToast span { color: var(--text-muted); }
-        #appToast.toast-auto { border-left-color: #10b981; } #appToast.toast-manual { border-left-color: #f59e0b; }
+        #appToast.toast-auto { border-left-color: var(--ok); } #appToast.toast-manual { border-left-color: var(--warn); }
         #appToast.toast-out { opacity: 0; }
         @media screen and (max-width: 768px) { #appToast { top: 8px; } }
         @media print { #appToast { display: none !important; } }
@@ -594,18 +596,18 @@
         .fc-head:hover { background: rgba(128, 128, 128, 0.12); }
         .fc-arrow { width: 7px; height: 7px; border-right: 2px solid var(--text-muted); border-bottom: 2px solid var(--text-muted); transform: rotate(-45deg); } .fc-item.open .fc-arrow { transform: rotate(45deg); }
         .fc-name { font-weight: 600; }
-        .fc-pill { justify-self: start; display: inline-block; min-width: 62px; padding: 2px 8px; border-radius: 10px; font-size: 0.85em; font-weight: 600; text-align: center; font-family: inherit; box-sizing: border-box; background: #64748b; color: #fff; }
-        .fc-pill.fc-ok { background: #047857; } .fc-pill.fc-warn { background: #b45309; } .fc-pill.fc-bad { background: #b91c1c; } .fc-pill.fc-info { background: #1d4ed8; } .fc-pill.fc-na { background: transparent; color: var(--text-muted); border: 1px solid var(--border-color); }
+        .fc-pill { justify-self: start; display: inline-block; min-width: 62px; padding: 2px 8px; border-radius: 10px; font-size: 0.85em; font-weight: 600; text-align: center; font-family: inherit; box-sizing: border-box; background: var(--na-fill); color: #fff; }
+        .fc-pill.fc-ok { background: var(--ok-fill); } .fc-pill.fc-warn { background: var(--warn-fill); } .fc-pill.fc-bad { background: var(--bad-fill); } .fc-pill.fc-info { background: var(--primary-fill); } .fc-pill.fc-na { background: transparent; color: var(--text-muted); border: 1px solid var(--border-color); }
         .fc-body { padding: 6px 14px 14px 36px; } .fc-body[hidden] { display: none; }
         .fc-in { margin: 2px 0 12px; } .fc-in:empty { display: none; } .fc-in .bw-f { flex: 0 1 165px; } .fc-in input, .fc-in input::placeholder { font-size: 13px !important; } .fc-in .bw-num em { font-size: 11px; } .fc-zt { display: contents; }
-        .stats-table.fc-table { margin: 6px 0 10px; } .fc-out { overflow-x: auto; font-size: 0.95em; } .stats-table.fc-table td:last-child { text-align: left; } .fc-fwd { color: #10b981; } .fc-rev { color: #ef4444; }
-        body.light-theme .fc-fwd { color: #047857; } body.light-theme .fc-rev { color: #b91c1c; }
+        .stats-table.fc-table { margin: 6px 0 10px; } .fc-out { overflow-x: auto; font-size: 0.95em; } .stats-table.fc-table td:last-child { text-align: left; } .fc-fwd { color: var(--ok); } .fc-rev { color: var(--bad); }
+        
         .fc-src { flex: 1 1 100%; font-size: 0.85em; color: var(--text-muted); } .fc-src b { color: var(--text-main); } .fc-grp { flex: 1 1 100%; display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: flex-end; } .fc-grp > b { flex: 0 0 200px; align-self: center; font-size: 0.85em; color: var(--text-muted); } .fc-in .fc-rio { align-self: flex-end; margin-bottom: 2px; } .fc-in .fc-zb, .fc-in .fc-rio { gap: 6px; line-height: 1.2; padding: 4px 10px; }
         .stats-table.fc-table td, .stats-table.fc-table th { white-space: normal; overflow-wrap: break-word; } .fc-out { overflow-wrap: break-word; }
         .fc-btrack b.fc-ol { background: transparent; border: 2px solid; box-sizing: border-box; } .fc-btrack b.fc-tm { top: 21px; height: 3px; border-radius: 0; opacity: 0.85; } .fc-btrack u.fc-exp, .fc-legend u.fc-exp { position: absolute; top: 1px; width: 0; height: 22px; border-left: 3px solid var(--text-main); margin-left: -1px; z-index: 2; text-decoration: none; }
         .fc-mark.fc-cur { border-left-style: solid; border-left-width: 1.5px; z-index: 3; display: none; } .fc-cur1, .fc-ck1 i { border-color: var(--c1-txt) !important; } .fc-cur2, .fc-ck2 i { border-color: var(--c2-txt) !important; } .fc-ck i { border-left-style: solid !important; } .fc-ck1 { color: var(--c1-txt); } .fc-ck2 { color: var(--c2-txt); }
         .fc-legend { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-left: 98px; } .fc-legend span { position: relative; display: inline-flex; align-items: center; gap: 6px; } .fc-lg { display: inline-block; width: 22px; height: 10px; border-radius: 3px; position: static; } .fc-lg-s { background: var(--text-muted); } .fc-lg-t { height: 3px; border-radius: 0; background: var(--text-muted); } .fc-lg-o { border: 2px solid var(--text-muted); box-sizing: border-box; } .fc-legend u.fc-exp { position: static; height: 14px; margin: 0 9px; }
-        .fc-sub { margin: 10px 0 2px; font-weight: 600; font-size: 0.9em; color: var(--text-main); } .fc-amb { color: #f59e0b; } body.light-theme .fc-amb { color: #b45309; } .fc-mut { color: var(--text-muted); font-weight: normal; }
+        .fc-sub { margin: 10px 0 2px; font-weight: 600; font-size: 0.9em; color: var(--text-main); } .fc-amb { color: var(--warn); } .fc-mut { color: var(--text-muted); font-weight: normal; }
         .stats-table.fc-table { max-width: 100%; } .stats-table.fc-table th { white-space: normal; } .stats-table.fc-table td:last-child { white-space: normal; } .fc-in .fc-zb { align-self: flex-end; margin-bottom: 2px; } .fc-in select { max-width: 100%; }
         .fc-polars { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px 14px; margin: 8px 0; } .fc-polars figure { margin: 0; min-width: 0; } .fc-polars figcaption { text-align: center; font-size: 0.82em; color: var(--text-muted); } .fc-polars figcaption b { color: var(--text-main); } .fc-chart.fc-pol { height: 230px; margin: 0; } .fc-pol canvas { width: 100%; height: 100%; display: block; }
         .fc-chart { position: relative; height: 230px; margin: 8px 0; } .fc-two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; } .fc-sq { height: 340px; min-width: 0; }
@@ -613,13 +615,13 @@
         .fc-btrack { position: relative; height: 24px; border-bottom: 1px solid var(--border-color); } .fc-btrack b { position: absolute; top: 4px; height: 16px; border-radius: 3px; font-size: 11px; line-height: 16px; color: #fff; text-align: center; overflow: hidden; white-space: nowrap; font-weight: 600; }
         .fc-tick { position: absolute; top: 0; bottom: 0; border-left: 1px solid var(--border-color); opacity: 0.6; } .fc-mark { position: absolute; top: 0; bottom: 0; border-left: 2px dashed; z-index: 1; }
         .fc-baxis .fc-btrack { border: none; height: 18px; } .fc-baxis .fc-btrack span { position: absolute; top: 2px; transform: translateX(-50%); color: var(--text-muted); font-size: 11px; } .fc-baxis .fc-blab { color: var(--text-muted); }
-        .fc-bflags .fc-btrack { border-bottom: none; } .fc-flag { position: absolute; z-index: 2; font-style: normal; font-size: 11px; font-weight: 600; line-height: 16px; padding: 0 6px; border-radius: 3px; color: #0f172a; white-space: nowrap; }
+        .fc-bflags .fc-btrack { border-bottom: none; } .fc-flag { position: absolute; z-index: 2; font-style: normal; font-size: 11px; font-weight: 600; line-height: 16px; padding: 0 6px; border-radius: 3px; color: #1b1f1e; white-space: nowrap; }
         .fc-item[data-c="dist"] .stats-table.fc-table { width: 100%; table-layout: fixed; } .fc-item[data-c="dist"] .stats-table.fc-table td, .fc-item[data-c="dist"] .stats-table.fc-table th { overflow-wrap: break-word; word-break: normal; padding-left: 6px; padding-right: 6px; } .fc-nt { display: block; font-size: 0.82em; opacity: 0.8; white-space: nowrap; }
         @media (max-width: 1250px) { .fc-item[data-c="dist"] .stats-table.fc-table { font-size: 0.86em; } .fc-item[data-c="dist"] .stats-table.fc-table td, .fc-item[data-c="dist"] .stats-table.fc-table th { padding-left: 4px; padding-right: 4px; } }
         @media (max-width: 900px) { .fc-item[data-c="dist"] .stats-table.fc-table { font-size: 0.74em; } .fc-item[data-c="dist"] .stats-table.fc-table td, .fc-item[data-c="dist"] .stats-table.fc-table th { padding-left: 2px; padding-right: 2px; } } .fc-item[data-c="dist"] .fc-out { overflow-x: hidden; }
         .fc-in .bw-f.fc-rb { flex: 0 0 auto; cursor: pointer; } .fc-sw { position: relative; display: inline-flex; align-items: center; width: 44px; height: 34px; } .fc-sw input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; z-index: 1; }
         .fc-sw i { display: block; width: 44px; height: 24px; border-radius: 12px; background: var(--input-bg, rgba(148, 163, 184, 0.25)); border: 1px solid var(--border-color); box-sizing: border-box; position: relative; transition: background 0.15s; } .fc-sw i::after { content: ''; position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%; background: var(--text-muted); transition: transform 0.15s, background 0.15s; }
-        .fc-sw input:checked + i { background: var(--primary-fill, #0b7caf); border-color: transparent; } .fc-sw input:checked + i::after { transform: translateX(20px); background: #fff; } .fc-sw input:focus-visible + i { outline: 2px solid var(--primary, #38bdf8); outline-offset: 2px; } .fc-cflag1 { background: var(--c1-txt); } .fc-cflag2 { background: var(--c2-txt); } .fc-cflag { display: none; }
+        .fc-sw input:checked + i { background: var(--primary-fill, #2f6676); border-color: transparent; } .fc-sw input:checked + i::after { transform: translateX(20px); background: #fff; } .fc-sw input:focus-visible + i { outline: 2px solid var(--primary, #5f9aab); outline-offset: 2px; } .fc-cflag1 { background: var(--c1-txt); } .fc-cflag2 { background: var(--c2-txt); } .fc-cflag { display: none; } body.light-theme .fc-cflag { color: #fff; }
         @media (prefers-reduced-motion: reduce) { .fc-sw i, .fc-sw i::after { transition: none; } }
         .stats-table.fa-table.fc-table th, .stats-table.fa-table.fc-table td { padding: 7px 10px; line-height: 1.35; }
         .fc-seg { display: inline-flex; gap: 4px; align-items: center; height: 34px; } .fc-in .bw-f.fc-swf { flex: 0 0 auto; cursor: pointer; flex-direction: row; align-items: center; gap: 8px; margin-right: 14px; font-size: 0.85em; color: var(--text-main); } .fc-swf .fc-sw { height: 28px; }
@@ -627,29 +629,29 @@
         .fc-key { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 2px 0 8px 98px; font-size: 0.8em; color: var(--text-muted); } .fc-key i { display: inline-block; height: 11px; border-left: 2px dashed; margin-right: 6px; vertical-align: -1px; }
         @media screen and (max-width: 768px) { .fc-head { grid-template-columns: 12px minmax(0, 1fr) auto; min-height: 44px; padding: 8px 10px; } .fc-line { grid-column: 2 / -1; } .fc-body { padding: 4px 10px 12px; } .fc-in .bw-f { flex: 1 1 130px; } .fc-two { grid-template-columns: 1fr; } .fc-sq { height: 300px; } .fc-brow { grid-template-columns: 58px minmax(0, 1fr); } .fc-key { margin-left: 66px; } }
         .fa-hint { font-size: 0.75em; color: var(--text-muted); margin-top: 6px; }
-        .fa-warn { font-size: 0.85em; color: #f59e0b; margin-top: 6px; }
+        .fa-warn { font-size: 0.85em; color: var(--warn); margin-top: 6px; }
         .fa-actions { display: flex; justify-content: flex-end; margin: 12px 0 6px; }
         .fa-actions button { padding: 8px 18px; border-radius: 6px; font-weight: 600; }
         .fa-summary { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 8px 0 10px; }
-        .fa-summary > div { border: 1px solid var(--border-color); border-left: 4px solid #dc2626; border-radius: 6px; padding: 8px 10px; background: var(--table-bg); display: flex; flex-direction: column; gap: 2px; }
+        .fa-summary > div { border: 1px solid var(--border-color); border-left: 4px solid var(--bad); border-radius: 6px; padding: 8px 10px; background: var(--table-bg); display: flex; flex-direction: column; gap: 2px; }
         .fa-summary span { font-size: 0.72em; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); }
         .fa-summary b { font-size: 1.15em; color: var(--text-main); font-family: monospace, monospace; }
         .fa-summary em { font-style: normal; font-size: 0.75em; color: var(--text-muted); }
-        .fa-summary.fa-out > div:nth-child(2) { border-left-color: #f59e0b; }
+        .fa-summary.fa-out > div:nth-child(2) { border-left-color: var(--warn); }
         .stats-table.fa-table { width: auto; table-layout: auto; font-size: 0.8em; margin: 0 0 8px; }
         .stats-table.fa-table th, .stats-table.fa-table td { padding: 3px 10px; width: auto; text-align: right; font-family: monospace, monospace; }
         .stats-table.fa-table th { text-align: center; font-family: inherit; }
         .stats-table.fa-table td:first-child { text-align: left; font-family: inherit; font-weight: bold; }
         .stats-table.fa-table td:last-child { font-family: inherit; }
         .stats-table.fa-table.fa-table-2e td:last-child { font-family: monospace, monospace; }
-        .stats-table.fa-table tr.fa-main td { background: rgba(220, 38, 38, 0.15); }
+        .stats-table.fa-table tr.fa-main td { background: rgba(196, 84, 74, 0.15); }
         .fa-timing { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 0.8em; color: var(--text-main); margin: 0 0 8px; }
         .fa-timing b { color: var(--text-muted); font-weight: 600; margin-right: 4px; }
         .fa-switch-wrap, .fa-num { display: inline-flex; align-items: center; gap: 8px; }
         .fa-num input { width: 90px; padding: 5px 6px; font-family: monospace, monospace; } .fa-num em, .fa-switch-wrap em { font-style: normal; color: var(--text-muted); }
         .fa-switch { appearance: none; -webkit-appearance: none; width: 38px; height: 20px; border-radius: 10px; background: var(--border-color); position: relative; cursor: pointer; margin: 0; transition: background 0.15s; flex-shrink: 0; }
         .fa-switch::after { content: ''; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: left 0.15s; }
-        .fa-switch:checked { background: #dc2626; } .fa-switch:checked::after { left: 20px; }
+        .fa-switch:checked { background: var(--primary-fill); } .fa-switch:checked::after { left: 20px; }
         .fa-range-chart { position: relative; height: 200px; margin: 4px 0 10px; }
         .fa-section-body { margin-top: 4px; }
         .pv-chip.fa-settings { font-size: 0.85em; }
@@ -683,7 +685,7 @@
         .pv-card { border: 1px solid var(--border-color); border-radius: 6px; padding: 8px 10px; background: var(--table-bg); break-inside: avoid; page-break-inside: avoid; }
         .pv-title { font-weight: bold; font-size: 0.85em; margin-bottom: 4px; color: var(--text-main); }
         .pv-pair { display: flex; gap: 40px; justify-content: center; position: relative; padding-bottom: 12px; }
-        .pv-card:hover .pv-resizer { background-color: rgba(14, 165, 233, 0.1); }
+        .pv-card:hover .pv-resizer { background-color: rgba(83, 143, 161, 0.1); }
         .pv-col { display: flex; flex-direction: column; align-items: center; width: 340px; }
         .pv-lbl { font-size: 0.75em; font-weight: bold; }
         .pv-lbl.c1 { color: var(--c1-txt); } .pv-lbl.c2 { color: var(--c2-txt); } .pv-lbl.c12 { color: var(--c12-head); }
@@ -728,12 +730,12 @@
                 margin: 0;
             }
             
-            .print-cover-title { font-size: 2.2em; color: #0f172a; margin-top: 0; margin-bottom: 4px; font-weight: bold; border-bottom: 3px solid #0ea5e9; padding-bottom: 4px; width: 100%; max-width: 900px; text-align: center; }
-            .print-cover-subtitle { font-size: 1.1em; color: #64748b; margin-bottom: 15px; font-weight: normal; }
+            .print-cover-title { font-size: 2.2em; color: #1b1f1e; margin-top: 0; margin-bottom: 4px; font-weight: bold; border-bottom: 3px solid var(--primary-color); padding-bottom: 4px; width: 100%; max-width: 900px; text-align: center; }
+            .print-cover-subtitle { font-size: 1.1em; color: #6b716d; margin-bottom: 15px; font-weight: normal; }
             .print-info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; width: 100%; max-width: 900px; }
-            .print-info-item { background: #f8fafc; padding: 5px 10px; border-radius: 6px; border: 1px solid #e2e8f0; }
-            .print-info-label { font-size: 0.85em; text-transform: uppercase; color: #475569; font-weight: bold; margin-bottom: 2px; }
-            .print-info-value { font-size: 1.1em; color: #0f172a; font-weight: normal; }
+            .print-info-item { background: #f3f4f1; padding: 5px 10px; border-radius: 6px; border: 1px solid #d6d9d3; }
+            .print-info-label { font-size: 0.85em; text-transform: uppercase; color: #525a57; font-weight: bold; margin-bottom: 2px; }
+            .print-info-value { font-size: 1.1em; color: #1b1f1e; font-weight: normal; }
 
             .main-container { display: block !important; position: static !important; }
             .workspace { padding: 0 !important; max-width: 100% !important; margin: 0 !important; gap: 15px !important; display: block !important; }
@@ -746,7 +748,7 @@
 				break-inside: avoid !important; 
 				page-break-inside: avoid !important; 
 				margin-bottom: 15px; 
-				border: 1px solid #cbd5e1; 
+				border: 1px solid #c3c8c1; 
 				background-color: #fff; 
 			}
             
@@ -806,13 +808,13 @@
             .chron-wrap { border: none !important; border-radius: 0 !important; }   /* the table draws its own frame in print (1.41.0) */
             .stats-table th, .stats-table td { 
 				position: static !important;
-				border: 1px solid #cbd5e1 !important; 
+				border: 1px solid #c3c8c1 !important; 
 				color: #000 !important; 
 			}
 
 			.soe-table, .chron-table {
 				border-collapse: collapse !important;
-				border: 1px solid #cbd5e1 !important;
+				border: 1px solid #c3c8c1 !important;
 			}
 			
             .group-title-input { color: #000 !important; border: none !important; padding: 0 !important; margin: 0 !important; }
@@ -884,9 +886,28 @@
         .hover-values .hv-rms { color: var(--text-main); }
         /* the signal selected on the Digital Event Chart is highlighted and bold in Signal Timing */
         #row-SignalTiming tr.dig-sel td, #row-SignalTiming tr.dig-sel td span { font-weight: bold; }
-        #row-SignalTiming tr.dig-sel td { background-color: rgba(14, 165, 233, 0.2) !important; } /* same highlight as the selected Sequence of Events row */
+        #row-SignalTiming tr.dig-sel td { background-color: rgba(83, 143, 161, 0.2) !important; } /* same highlight as the selected Sequence of Events row */
         .hover-dot { position: fixed; z-index: 949; pointer-events: none; display: none; width: 8px; height: 8px; margin: -5px 0 0 -5px; border-radius: 50%; border: 1px solid var(--surface-color); }
         @media print { .hover-readout, .hover-dot { display: none !important; } }
+        /* Fault Checks on paper (1.70.0, RKS SN 13.3): a summary page, then the details of each check, laid out in pages by fcPrint.
+           The same rules hold on the screen, where the pages are measured, and in print */
+        @media screen { .fcp { position: absolute; left: -20000px; top: 0; } }
+        @media print { #row-FaultChecks.fc-printing { display: block !important; padding: 0 !important; margin: 0 !important; border: none !important; } #row-FaultChecks.fc-printing > :not(.fcp) { display: none !important; } .fcp-page + .fcp-page { break-before: page; page-break-before: always; } }
+        .fcp { width: 1000px; margin: 0 auto; color: #000; font-size: 13px; line-height: 1.4; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        .fcp-top { display: flex; align-items: baseline; gap: 14px; height: 24px; margin-bottom: 12px; border-bottom: 1px solid #8b928d; font-size: 11px; color: #444b48; white-space: nowrap; } .fcp-top b { font-size: 13px; color: #000; } .fcp-top span:nth-child(2) { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+        .fcp h4 { margin: 0; font-size: 16px; font-weight: 600; } .fcp-title { margin: 0 0 10px; font-size: 21px; font-weight: 600; }
+        .fcp-facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid #c3c8c1; border-width: 1px 0 0 1px; margin-bottom: 14px; } .fcp-facts > div { padding: 5px 9px 6px; border: 1px solid #c3c8c1; border-width: 0 1px 1px 0; min-width: 0; overflow-wrap: anywhere; } .fcp-facts span { display: block; font-size: 11px; color: #444b48; } .fcp-facts b { font-weight: 600; }
+        .fcp-tally { display: flex; gap: 18px; margin-bottom: 10px; } .fcp-tally > span { display: inline-flex; align-items: center; gap: 7px; }
+        .fcp-sum { width: 100%; border-collapse: collapse; } .fcp-sum th { text-align: left; font-weight: 600; background: #eceeea; } .fcp-sum th, .fcp-sum td { border: 1px solid #c3c8c1; padding: 6px 9px; vertical-align: top; } .fcp-sum td:nth-child(1), .fcp-sum td:nth-child(5) { text-align: center; white-space: nowrap; } .fcp-sum td:nth-child(2) { font-weight: 600; }
+        .fcp-tight .fcp-sum th, .fcp-tight .fcp-sum td { padding: 3px 7px; font-size: 11px; line-height: 1.25; }
+        .fcp .fc-pill { font-size: 11px; line-height: 15px; min-width: 66px; padding: 1px 8px; } .fcp .fc-pill.fc-na { color: #444b48; border: 1px solid #8b928d; }
+        .fcp-sec { display: flow-root; } .fcp-sec + .fcp-sec { margin-top: 14px; padding-top: 12px; border-top: 1px solid #8b928d; }
+        .fcp-h { display: flex; align-items: center; gap: 12px; } .fcp-find { margin: 5px 0 8px; font-size: 14px; } .fcp-cont { font-size: 12px; font-weight: normal; color: #444b48; } .fcp-src { margin: 0 0 6px; font-size: 11px; color: #444b48; }
+        .fcp .fc-out { display: flow-root; overflow: visible; font-size: 12px; } .fcp .stats-table.fc-table { width: 100%; table-layout: auto; font-size: 11px; margin: 4px 0 8px; border-collapse: collapse; background: #fff; border-radius: 0; } .fcp .stats-table.fa-table.fc-table th, .fcp .stats-table.fa-table.fc-table td { position: static; padding: 3px 7px; line-height: 1.25; border: 1px solid #c3c8c1; color: #000; white-space: normal; overflow-wrap: break-word; } .fcp .stats-table.fc-table th { background: #eceeea; } .fcp .fc-sigt .stats-table.fc-table { table-layout: fixed; }
+        .fcp tr, .fcp .fc-chart, .fcp .fc-bars, .fcp figure, .fcp .fa-summary { break-inside: avoid; page-break-inside: avoid; } .fcp .fc-chart { height: 200px; width: 1000px; margin: 6px 0; } .fcp .fc-two { grid-template-columns: 1fr 1fr; } .fcp .fc-two .fc-chart { width: 494px; height: 320px; } .fcp .fc-polars { grid-template-columns: repeat(5, 189px); } .fcp .fc-chart.fc-pol { width: 189px; height: 190px; margin: 0; }
+        .fcp .fc-brow { grid-template-columns: 90px minmax(0, 1fr); } .fcp .fc-key { margin-left: 98px; } .fcp .fa-summary { grid-template-columns: repeat(4, 1fr); } .fcp .fa-warn { color: #6d440a; } .fcp .fc-swf, .fcp .fc-grp { display: none; }
+        .fcp td:has(> .fc-pill) { text-align: center !important; } .fcp .fa-hint { font-size: 10.5px; color: #444b48; margin-top: 4px; }
+        .fcp-opt { font-size: 0.85em; min-width: 0; max-width: 200px; }
         /* Desktop: dragging on a chart always box-zooms, so the Box Zoom button is only needed on phones */
         #boxZoomBtn { display: none; }
         /* tools used now and then: in the menus only, not on the header bar (1.45.0, sheet SN 44.3) */
@@ -948,8 +969,8 @@
             .delta-display { padding: 2px 6px; }
             .tap-cursor-toggle { gap: 0; border: 1px solid var(--border-color); border-radius: 6px; overflow: hidden; flex-shrink: 0; }
             .tap-cursor-toggle button { border-radius: 0; box-shadow: none; padding: 8px 12px; background: var(--input-bg); color: var(--text-muted); transform: none; font-size: 0.85em; }
-            .tap-cursor-toggle button.active[data-cursor="1"] { background: #dd1779; color: #fff; }
-            .tap-cursor-toggle button.active[data-cursor="2"] { background: #06b6d4; color: #fff; }
+            .tap-cursor-toggle button.active[data-cursor="1"] { background: var(--c1-fill); color: #fff; }
+            .tap-cursor-toggle button.active[data-cursor="2"] { background: var(--c2-fill); color: #fff; }
             .header-right { flex-wrap: wrap; row-gap: 6px; }
             .header-right .header-stats { order: 10; flex: 1 1 100%; flex-wrap: nowrap; justify-content: space-between; }
             body { padding-bottom: 104px; }
@@ -1054,9 +1075,9 @@
         <div class="print-info-item"><div class="print-info-label">Signal Frequency</div><div class="print-info-value" id="pc-sig-freq">--</div></div>
         <div class="print-info-item"><div class="print-info-label">Sampling Frequency</div><div class="print-info-value" id="pc-samp-freq">--</div></div>
         <div class="print-info-item" style="grid-column: span 2;"><div class="print-info-label">Trigger Time</div><div class="print-info-value" id="pc-trig-time">--</div></div>
-        <div class="print-info-item"><div class="print-info-label">Cursor 1 Time (T1)</div><div class="print-info-value" id="pc-cursor1" style="color: #ec4899;">--</div></div>
-        <div class="print-info-item"><div class="print-info-label">Cursor 2 Time (T2)</div><div class="print-info-value" id="pc-cursor2" style="color: #06b6d4;">--</div></div>
-        <div class="print-info-item" style="grid-column: span 2;"><div class="print-info-label">Cursor Time Difference (&Delta;T)</div><div class="print-info-value" id="pc-delta" style="color: #d97706;">--</div></div>
+        <div class="print-info-item"><div class="print-info-label">Cursor 1 Time (T1)</div><div class="print-info-value" id="pc-cursor1" style="color: #a02a66;">--</div></div>
+        <div class="print-info-item"><div class="print-info-label">Cursor 2 Time (T2)</div><div class="print-info-value" id="pc-cursor2" style="color: #17626f;">--</div></div>
+        <div class="print-info-item" style="grid-column: span 2;"><div class="print-info-label">Cursor Time Difference (&Delta;T)</div><div class="print-info-value" id="pc-delta" style="color: #79520c;">--</div></div>
         <div class="print-info-item"><div class="print-info-label">Record Duration</div><div class="print-info-value" id="pc-duration">--</div></div>
         <div class="print-info-item"><div class="print-info-label">Scaling Mode</div><div class="print-info-value" id="pc-scale">--</div></div>
         <div class="print-info-item"><div class="print-info-label">Calculation Methodology</div><div class="print-info-value" id="pc-method">--</div></div>
@@ -1391,7 +1412,7 @@
 <div class="modal" id="deleteWarningModal">
     <div class="modal-content">
         <div class="modal-header">
-            <h3 style="margin: 0; color: #f59e0b; display:flex; align-items:center; gap:8px;">
+            <h3 style="margin: 0; color: var(--warn); display:flex; align-items:center; gap:8px;">
                 <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
                 Dependency Warning
             </h3>
@@ -1417,7 +1438,7 @@
 <div class="modal" id="homeConfirmModal">
     <div class="modal-content">
         <div class="modal-header">
-            <h3 style="margin: 0; color: #f59e0b; display:flex; align-items:center; gap:8px;">
+            <h3 style="margin: 0; color: var(--warn); display:flex; align-items:center; gap:8px;">
                 <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
                 Return to Home
             </h3>
@@ -1440,7 +1461,7 @@
 <div class="modal" id="unitRequiredModal">
     <div class="modal-content">
         <div class="modal-header">
-            <h3 style="margin: 0; color: #f59e0b; display:flex; align-items:center; gap:8px;">
+            <h3 style="margin: 0; color: var(--warn); display:flex; align-items:center; gap:8px;">
                 <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
                 Result Unit Required
             </h3>
@@ -1544,10 +1565,10 @@
             <div class="vis-item print-opt-sec" data-row="row-FaultLocation"><input type="checkbox" id="printOptFaultLoc" checked><label for="printOptFaultLoc">Fault Location</label></div>
             <div class="vis-item print-opt-sec" data-row="row-Bewley"><input type="checkbox" id="printOptBewley" checked><label for="printOptBewley">Travelling Wave (Bewley)</label></div>
             <div class="vis-item print-opt-sec" data-row="row-TransformerAnalysis"><input type="checkbox" id="printOptTx" checked><label for="printOptTx">Transformer Analysis</label></div>
-            <div class="vis-item print-opt-sec" data-row="row-FaultChecks"><input type="checkbox" id="printOptFc" checked><label for="printOptFc">Fault Checks</label></div>
+            <div class="vis-item print-opt-sec" data-row="row-FaultChecks"><input type="checkbox" id="printOptFc" checked><label for="printOptFc">Fault Checks</label><select id="printFcDetail" class="fcp-opt" aria-label="Fault Checks details" title="The summary page is always printed with the Fault Checks"><option value="">Summary + All Details</option><option value="open">Summary + Open Checks</option><option value="sum">Summary Page Only</option></select></div>
             <div class="vis-item print-opt-sec" data-row="row-TransformView"><input type="checkbox" id="printOptTf" checked><label for="printOptTf">Transform View (αβγ / dq0)</label></div>
             <div style="display: flex; gap: 10px; margin-top: 20px;">
-                <button id="execPrintBtn" class="btn-default" style="flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px;">
+                <button id="execPrintBtn" class="btn-action" style="flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px;">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
                     Print Report
                 </button>
@@ -1732,7 +1753,7 @@ Phasor X = (&radic;2 / N) &Sigma; x[k]&middot;e<sup>&minus;j&theta;[k]</sup>   o
 <p>The <b>menu bar</b> at the top holds every action of the toolbar in words: <b>File</b> (open, save configuration, export, print, close), <b>View</b> (switch each section on or off, ticked while it is on, also when hidden with its own eye; signals and groups; reset zoom; theme), <b>Tools</b> (groups, traces, math, sequence components, trigger time, box zoom), <b>Analysis</b> (Fault Analysis, fault summary, zone characteristics, remote record and synchronisation) and <b>Help</b> (this guide, the calculations, install as an app on a phone or tablet, About). Items that need a record are greyed out until one is open.</p>
 <figure class="help-fig"><button type="button" class="help-pic" title="Click to enlarge"><img src="docs/manual/toolbar.webp" width="2000" height="191" loading="lazy" alt="The toolbar with its buttons numbered 1 to 9 and lettered A to E"></button><figcaption>1 Home &middot; 2 Fault Analysis &middot; 3 Views &amp; Visibility &middot; 4 Canvas order &middot; 5 Print &middot; 6 Export COMTRADE &middot; 7 Save configuration &middot; 8 Load configuration &middot; 9 Reset zoom &middot; A Primary / Secondary &middot; B Phase sequence &middot; C Local / Remote and synchronisation &middot; D Cursor times &middot; E Time between the cursors</figcaption></figure>
 <figure class="help-fig help-fig-s"><button type="button" class="help-pic" title="Click to enlarge"><img src="docs/manual/view-menu.webp" width="1280" height="1414" loading="lazy" alt="The View menu open, with ticks beside the sections that are on"></button><figcaption>The View menu: a tick means that the section is on.</figcaption></figure>
-<p>Each menu item shows the icon of its toolbar button in the same colour, so menu and toolbar read alike. Also in the menus: <b>File &rarr; Recent records</b> (the last 8 records, kept in the browser, open again with one click), <b>File &rarr; Record information</b> (station, device, COMTRADE version, trigger and start time, duration, frequency, sampling, channels, primary or secondary values, CT and VT ratios, and the channel list; signals changed in Tools &rarr; Edit signals are listed with their new name, unit and scale), <b>View presets</b> (Fault study: Phasor, Impedance, Fault Location / Transformer; Timing: Digital, Signal Timing, SOE; Show everything), <b>Analysis &rarr; Transformer analysis</b>, <b>Report</b> (event report as an HTML file with the record information, headsup, fault analysis, charts and SOE; print; copy the headsup) and <b>Help &rarr; About</b>.</p>
+<p>Each menu item shows the icon of its toolbar button in the same colours, so menu and toolbar read alike. Also in the menus: <b>File &rarr; Recent records</b> (the last 8 records, kept in the browser, open again with one click), <b>File &rarr; Record information</b> (station, device, COMTRADE version, trigger and start time, duration, frequency, sampling, channels, primary or secondary values, CT and VT ratios, and the channel list; signals changed in Tools &rarr; Edit signals are listed with their new name, unit and scale), <b>View presets</b> (Fault study: Phasor, Impedance, Fault Location / Transformer; Timing: Digital, Signal Timing, SOE; Show everything), <b>Analysis &rarr; Transformer analysis</b>, <b>Report</b> (event report as an HTML file with the record information, headsup, fault analysis, charts and SOE; print; copy the headsup) and <b>Help &rarr; About</b>.</p>
 <p>The header bar keeps the everyday buttons; Group signals, Transformed / Scaled / Math trace, Sequence components and Adjust trigger time are in the <b>Tools</b> menu only. <b>View &rarr; Canvas order&hellip;</b> (also a header button) sets the order of the sections below the analog charts: click a section to select it (lightly highlighted) and move it with &#9650; / &#9660; (or the arrow keys), or drag it by its handle; <b>Default Order</b> puts it back; the page and print follow it, and it is kept with the record. Default: Time Line, Phasor View, Harmonic View, Impedance Analysis, Travelling Wave (Bewley), Fault Location, Digital Event Chart, Signal Timing, Sequence of Events.</p>
 <p>A section switched off in the <b>View</b> menu is taken off the page completely (header too) and is not printed; switch it on again in the same menu. A section hidden or folded with its own eye on the page stays ticked in the View menu. The print dialog ticks follow the View menu, and changing a tick there switches that section on or off in the View menu too. A section hidden with its own eye stays ticked and is printed. A newly opened record starts with the analog charts, Digital Event Chart, Signal Timing and Sequence of Events; switch the analysis sections on in the View menu or with a View preset.</p>
 <p><b>Keyboard shortcuts</b> (<a data-go="shortcuts">full list</a>): Ctrl+O open, Ctrl+S save configuration, Ctrl+P print, Ctrl+I record information, F1 user guide, F2 Fault Analysis, Shift+F2 Fault Checks (shows or hides the section), F4 events headsup, F8 fault headsup, F9 event report. After a click on an R-X plot: hold Ctrl to pan it, hold Shift to lock its aspect ratio.</p>
@@ -1814,7 +1835,8 @@ X2 = (Xa + a&sup2;&middot;Xb + a&middot;Xc) / 3</span>
 <section id="help-print" data-toc="Print to PDF" class="help-sub">
 <h3>Print to PDF</h3>
 <p>Choose the parts to print; the list follows the order of the page. Use the browser's <i>Save as PDF</i> printer. The digital chart is split over as many pages as it needs (about 31 signals a page). The ticks follow the View menu: a section switched off there is unticked, and a change of tick switches the section on or off in the View menu too. A section hidden with its own eye stays ticked and is printed (it is shown for the print and hidden again after it). The Travelling Wave section prints on one page: the picture, the results and the largest waves (up to 14) of each end.</p>
-<figure class="help-fig help-fig-s"><button type="button" class="help-pic" title="Click to enlarge"><img src="docs/manual/print.webp" width="1044" height="1018" loading="lazy" alt="The print pop-up with a tick for each part"></button><figcaption>Tick the parts to print.</figcaption></figure>
+<p>The <b>Fault Checks</b> start with a summary on one page: the record, the fault, and the result and finding of every check with the page of its details. The details follow in the same order. A check that needs a whole page or more starts on a new page, and checks that fit together share one. The list beside the tick chooses the details of all checks, of the checks open on the page, or the summary page only.</p>
+<figure class="help-fig help-fig-s"><button type="button" class="help-pic" title="Click to enlarge"><img src="docs/manual/print.webp" width="1044" height="1036" loading="lazy" alt="The print pop-up with a tick for each part"></button><figcaption>Tick the parts to print.</figcaption></figure>
 <figure class="help-fig"><button type="button" class="help-pic" title="Click to enlarge"><img src="docs/manual/event-report.webp" width="2000" height="1935" loading="lazy" alt="The first page of an event report"></button><figcaption>The event report (F9): one HTML file with the record information, headsup, fault analysis, charts and events.</figcaption></figure>
 </section>
 
@@ -1877,7 +1899,7 @@ THD = &radic;( &Sigma;<sub>h&ge;2</sub> H<sub>h</sub>&sup2; ) / H<sub>1</sub> &t
 <span class="help-f">Phase-phase:   Z<sub>AB</sub> = (Va &minus; Vb) / (Ia &minus; Ib)
 Phase-ground:  Z<sub>AG</sub> = Va / (Ia + k0&middot;IN [+ k0M&middot;INp])       IN = Ia + Ib + Ic</span>
 <p>The voltage and current groups, k0, mutual compensation and the impedance method (Traditional k0, Classical kr-kx, Reactance RMD, Separate RF / SARC) come from the <a data-go="fault">Fault Analysis</a> settings, see <a data-go="formulas">Calculations</a>. Before line parameters are entered, the phase-ground loop is uncompensated.</p>
-<figure class="help-fig"><button type="button" class="help-pic" title="Click to enlarge"><img src="docs/manual/impedance.webp" width="2000" height="977" loading="lazy" alt="The phase-ground R-X plot with four zones and the AG locus"></button><figcaption>The AG loop moves into zone 1 during the fault. C1 is inside Z1, Z2 and Z3, so their boundaries are drawn thick.</figcaption></figure>
+<figure class="help-fig"><button type="button" class="help-pic" title="Click to enlarge"><img src="docs/manual/impedance.webp" width="2000" height="1381" loading="lazy" alt="The phase-ground R-X plot with four zones and the AG locus"></button><figcaption>The AG loop moves into zone 1 during the fault. C1 is inside Z1, Z2 and Z3, so their boundaries are drawn thick.</figcaption></figure>
 <h3>Using the R-X Plot</h3>
 <ul>
 <li>Left-drag: zoom to a box. Right-drag: pan. Drag on the R or X axis: zoom. Double-click or <b>Fit</b>: the standard range. The X axis runs over 120&nbsp;% of the largest reactance of the load cut-out edge and the zones shown (for example &plusmn;15&nbsp;&Omega; when the load cut-out edge is at 12.5&nbsp;&Omega;), and R runs on along the whole width at the same scale. With no zones it is &plusmn;100&nbsp;&Omega;. The plot never zooms in or out to follow the locus or the C1 and C2 points; parts outside the range are not shown (the tables still give the values). Pinch on a touch screen. R and X always have the same scale, so angles are true.</li>
@@ -1898,7 +1920,7 @@ Phase-ground:  Z<sub>AG</sub> = Va / (Ia + k0&middot;IN [+ k0M&middot;INp])     
 <section id="help-zones" data-toc="Zone builder" class="help-sub">
 <h3>Zone Builder</h3>
 <p>Makes quadrilateral distance zones from the line parameters and draws them on both R-X plots; they can be exported as a RIO file for a test set.</p>
-<figure class="help-fig"><button type="button" class="help-pic" title="Click to enlarge"><img src="docs/manual/zone-builder.webp" width="2000" height="1012" loading="lazy" alt="The zone builder with four zones"></button><figcaption>The zone builder.</figcaption></figure>
+<figure class="help-fig"><button type="button" class="help-pic" title="Click to enlarge"><img src="docs/manual/zone-builder.webp" width="2000" height="890" loading="lazy" alt="The zone builder with four zones"></button><figcaption>The zone builder.</figcaption></figure>
 <ul>
 <li>Per zone: on/off, name, direction (Forward / Reverse), reach in % of the line impedance, R reach PP and PG (&Omega;; empty = the zone reach impedance), angle (empty = line angle) and top-line tilt.</li>
 <li>Shape: top line through the reach point (tilted by the tilt angle), right side at the characteristic angle through R reach, left side at half the R reach, 4th-quadrant line (default 15&deg; below the R axis) and 2nd-quadrant line (default 115&deg;). Reverse zones are the forward shape turned by 180&deg;.</li>
@@ -2067,7 +2089,7 @@ I<sub>ref</sub> = &Delta;I<sub>loop</sub> (Takagi), IN (modified Takagi), I2 of 
 
 <section id="help-checks" data-toc="Fault Checks">
 <h2>Fault Checks</h2>
-<p>One line for each check: its name, a result (<b>OK</b>, <b>Note</b>, <b>Check</b>, <b>Problem</b> or <b>No result</b>) and what it found. Click a line to open its settings, tables and charts. Switch the section on with <b>View &rarr; Fault Checks</b>. The checks use the voltage and current groups, line parameters and fault timing of <a data-go="fault">Fault Analysis</a> (gear button). Values follow the P / S switch, except where a unit says primary. Times are in ms on the record's own time axis, as the other charts, and the cursors C1 and C2 are drawn on the time bars and charts. Empty settings take the value shown in grey. The report prints the lines, and the details of the ones that are open.</p>
+<p>One line for each check: its name, a result (<b>OK</b>, <b>Note</b>, <b>Check</b>, <b>Problem</b> or <b>No result</b>) and what it found. Click a line to open its settings, tables and charts. Switch the section on with <b>View &rarr; Fault Checks</b>. The checks use the voltage and current groups, line parameters and fault timing of <a data-go="fault">Fault Analysis</a> (gear button). Values follow the P / S switch, except where a unit says primary. Times are in ms on the record's own time axis, as the other charts, and the cursors C1 and C2 are drawn on the time bars and charts. Empty settings take the value shown in grey. The report prints a one-page summary first, then the details of each check, open or not, on pages of their own; short checks share a page (see <a data-go="print">Print to PDF</a>).</p>
 <figure class="help-fig"><button type="button" class="help-pic" title="Click to enlarge"><img src="docs/manual/fault-checks.webp" width="2000" height="1866" loading="lazy" alt="The Fault Checks list with the distance relay check open"></button><figcaption>One line for each check. Here Distance Relay Operation is open: the relay tripped in zone 1, as expected.</figcaption></figure>
 <dl>
 <dt>Record Quality</dt><dd>Tests the channels: dead or missing phases, phase order, reversed polarity, power direction of each phase before the fault, VT and CT circuit supervision by sequence components (unbalanced voltages with balanced currents point to the VT circuit, the other way round to the CT circuit), a measured neutral voltage against the sum of the phase voltages, clipped peaks, a constant offset, missing samples and time before the fault. Hidden groups are not tested, and a measured IN is not compared with 3I0. When something is found, the fault headsup also says so.</dd>
@@ -2109,7 +2131,7 @@ I<sub>ref</sub> = &Delta;I<sub>loop</sub> (Takagi), IN (modified Takagi), I2 of 
 <li><b>CFG trigger timestamps:</b> always uses the trigger times of both CFGs (for GPS-synchronised relays). When they are so far apart that the records do not overlap, the automatic way is used, with a note.</li>
 <li><b>Manual offset:</b> a time offset in ms that you type.</li>
 </ul>
-<p>The pop-up shows the offset of every way side by side, so a wrong clock is easy to see. Test pairs with known offsets and their results are in <code>examples/synchronisation</code>.</p>
+<p>The pop-up shows the offset of every way side by side, so a wrong clock is easy to see. Offsets are in ms, and in seconds from 1 s up. Test pairs with known offsets and their results are in <code>examples/synchronisation</code>.</p>
 <p>The remote phasors are taken at the same (shifted) time as the local ones and turned to the local time reference.</p>
 <h3>Two-Ended Methods</h3>
 <dl>
@@ -2521,12 +2543,12 @@ Swing:      Z1 = V1 / I1,  E<sub>S</sub> = V1 + Z<sub>SA</sub>&middot;I1,  E<sub
         Chart.defaults.color = '#000000';
         charts.forEach(chart => {
             if(chart.options.scales.x) {
-                chart.options.scales.x.grid.color = '#cbd5e1';
+                chart.options.scales.x.grid.color = '#c3c8c1';
                 if(chart.options.scales.x.ticks) chart.options.scales.x.ticks.color = '#000000';
                 if(chart.options.scales.x.title) chart.options.scales.x.title.color = '#000000';
             }
             if(chart.options.scales.y && chart.options.scales.y.grid.display !== false) {
-                chart.options.scales.y.grid.color = '#cbd5e1';
+                chart.options.scales.y.grid.color = '#c3c8c1';
                 if(chart.options.scales.y.ticks) chart.options.scales.y.ticks.color = '#000000';
                 if(chart.options.scales.y.title) chart.options.scales.y.title.color = '#000000';
             }
@@ -2547,10 +2569,10 @@ Swing:      Z1 = V1 / I1,  E<sub>S</sub> = V1 + Z<sub>SA</sub>&middot;I1,  E<sub
             delete document.body.dataset.revertDark;
         }
         const isLight = document.body.classList.contains('light-theme');
-        const txtCol = isLight ? '#000000' : '#cbd5e1';
+        const txtCol = getTextColor();
         Chart.defaults.color = txtCol;
         
-        const gridCol = isLight ? '#e2e8f0' : '#334155';
+        const gridCol = getGridColor();
         charts.forEach(chart => {
             if(chart.options.scales.x) {
                 chart.options.scales.x.grid.color = gridCol;
@@ -2581,8 +2603,11 @@ Swing:      Z1 = V1 / I1,  E<sub>S</sub> = V1 + Z<sub>SA</sub>&middot;I1,  E<sub
         // ticks follow the View menu (1.54.0, SN 56.13: a canvas hidden with its own eye stays ticked); changing one switches
         // that canvas on or off in the View menu too
         items.forEach(d => { const row = at(d), cb = d.querySelector('input'); if (row) cb.checked = viewSecOn(row); });
+        { const f = document.getElementById('printFcDetail'); f.value = fcState.prn; f.disabled = !document.getElementById('printOptFc').checked; }
         document.getElementById('printModal').style.display = 'flex';
     });
+    document.getElementById('printFcDetail').addEventListener('change', (e) => { fcState.prn = e.target.value; saveViewState(); });
+    document.getElementById('printOptFc').addEventListener('change', (e) => { document.getElementById('printFcDetail').disabled = !e.target.checked; });
     document.querySelectorAll('#printModal .vis-item[data-row] input').forEach(cb => cb.addEventListener('change', () => { const id = cb.closest('.vis-item').dataset.row; if (document.getElementById(id)) setViewSection(id, cb.checked, true); }));
 
     document.getElementById('execPrintBtn').addEventListener('click', () => {
@@ -2628,8 +2653,8 @@ Swing:      Z1 = V1 / I1,  E<sub>S</sub> = V1 + Z<sub>SA</sub>&middot;I1,  E<sub
         return name;
     }
     
-    function getGridColor() { return document.body.classList.contains('light-theme') ? '#e2e8f0' : '#334155'; }
-    function getTextColor() { return document.body.classList.contains('light-theme') ? '#000000' : '#cbd5e1'; }
+    function getGridColor() { return document.body.classList.contains('light-theme') ? '#d6d9d3' : '#313633'; }
+    function getTextColor() { return document.body.classList.contains('print-prep') ? '#000000' : document.body.classList.contains('light-theme') ? '#24292a' : '#c6cac5'; }   // black on paper
 
     window.toggleVisibility = function(idPrefix, index, state, isDigital = false) {
         if (isDigital) { 
@@ -2800,8 +2825,8 @@ Swing:      Z1 = V1 / I1,  E<sub>S</sub> = V1 + Z<sub>SA</sub>&middot;I1,  E<sub
         if (!g.moved && e.button === g.button) { lastActiveCursor = g.button === 0 ? 1 : 2; if (lastActiveCursor === 1) cursor1 = g.t; else cursor2 = g.t; updateCursors(); }
     });
     const zoomDragOptions = () => isPhoneLayout()
-        ? { enabled: true, backgroundColor: 'rgba(14,165,233,0.2)', modifierKey: isBoxZoomActive ? null : 'shift' }
-        : { enabled: true, backgroundColor: 'rgba(14,165,233,0.2)', modifierKey: null, threshold: CLICK_SLOP_PX };
+        ? { enabled: true, backgroundColor: 'rgba(83, 143, 161,0.2)', modifierKey: isBoxZoomActive ? null : 'shift' }
+        : { enabled: true, backgroundColor: 'rgba(83, 143, 161,0.2)', modifierKey: null, threshold: CLICK_SLOP_PX };
     const panEnabled = () => isPhoneLayout() ? !isBoxZoomActive : false;
 
     function toggleBoxZoom(state) {
@@ -2826,7 +2851,7 @@ Swing:      Z1 = V1 / I1,  E<sub>S</sub> = V1 + Z<sub>SA</sub>&middot;I1,  E<sub
 
     document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape' && isBoxZoomActive && !topModal()) { toggleBoxZoom(false); }
-        if (timeData.length === 0 || topModal()) return;   // a pop-up is open: the keys belong to it (1.69.0)
+        if (timeData.length === 0 || topModal()) return;   // a pop-up is open: the keys belong to it (1.71.0)
         // Arrow keys move the text caret / change the option while typing in a field; they only move cursors elsewhere.
         const tgt = e.target; const isEditing = tgt && (tgt.isContentEditable || tgt.tagName === 'TEXTAREA' || tgt.tagName === 'SELECT' || (tgt.tagName === 'INPUT' && !['checkbox', 'radio', 'button', 'color', 'file', 'range', 'submit', 'reset'].includes(tgt.type)));
         if (isEditing) return;
@@ -3801,7 +3826,7 @@ Swing:      Z1 = V1 / I1,  E<sub>S</sub> = V1 + Z<sub>SA</sub>&middot;I1,  E<sub
         // 1.54.0 (sheet SN 56.12): a newly opened record starts with the default view: the analog charts, Digital Event Chart,
         // Signal Timing and Sequence of Events. The analysis canvases are off (switch them on in the View menu or a View preset).
         if (!restoreState) { viewRemoved = new Set(VIEW_DEFAULT_OFF); paintViewRemoved(); }
-        if (!restoreState) { faState.recType = 'auto'; txReset(); faState.txGroup = null; delete fcState.set.side; }   // 1.69.0: the record type is found again for every new record, and the transformer channels belong to one record
+        if (!restoreState) { faState.recType = 'auto'; txReset(); faState.txGroup = null; delete fcState.set.side; }   // 1.71.0: the record type is found again for every new record, and the transformer channels belong to one record
         if (!restoreState) ['v', 'i'].forEach(k => { if (faState[k] && !customGroups.some(g => g.name === faState[k])) faState[k] = null; });   // a group name of the last record
         if (restoreState) {
             applyWorkspaceState(restoreState);
@@ -3887,7 +3912,7 @@ Swing:      Z1 = V1 / I1,  E<sub>S</sub> = V1 + Z<sub>SA</sub>&middot;I1,  E<sub
             hiddenAnalogs: cfgData.analogs.map(ch => ch.hidden), deletedAnalogs: cfgData.originalAnalogs.map(ch => ch.deleted || false), digitalVisible: digitalVisible,
             triggerTimeStr: cfgData.triggerTimeStr, startTimeSec: cfgData.startTimeSec,
             controls: { scalingMode: document.querySelector('input[name="scalingMode"]:checked').value, calcMethod: sel('calcMethodSelect'), afcSource: sel('afcSourceSelect'), rocofWindow: sel('rocofWindowSelect'), rmsWindow: sel('rmsWindowSelect'), fftWindow: sel('fftWindowSelect'), refAngle: sel('refAngleSelect'), phaseSeq: sel('phaseSeqSelect') },
-            zoom: zoom, cursor1: cursor1, cursor2: cursor2, chartOrder: chartOrder, sections: { tl: tlState.sel, tlHidden: tlState.hidden, pv: pvState.collapsed, hv: hvState.collapsed, hvCycles: hvState.cycles, hvShow: hvState.show, hvHeights: hvState.heights, hvTables: hvState.tables, hvVals: hvState.vals, pvSel: pvState.sel ? [...pvState.sel] : null, pvSizes: pvState.sizes, hvSel: hvState.sel ? [...hvState.sel] : null, zv: zvState.collapsed, zvSel: zvState.sel ? [...zvState.sel] : null, zvV: zvState.v, zvI: zvState.i, zvK0m: zvState.k0m, zvK0a: zvState.k0a, zvShow: zvState.show, zvHeights: zvState.heights, zvTables: zvState.tables, zvRio: zvState.rio, zvOff: zvState.off, zvZb: zvState.zb || null, zvCur: zvState.cur, zvLock: zvState.lock, fc: { collapsed: fcState.collapsed, open: fcState.open, set: fcState.set, zt: fcState.zt, zs: fcState.zs, src: fcState.src, hideRb: fcState.hideRb, hideDv: fcState.hideDv }, zvSide: zvState.side, tf: tfState.collapsed, tfSel: tfState.sel ? [...tfState.sel] : null, tfMode: tfState.mode, fold: Object.assign({}, foldState), removed: [...viewRemoved], order: sectionOrder.slice(), fa: Object.fromEntries(Object.keys(faState).map(k => [k, faState[k]])) },
+            zoom: zoom, cursor1: cursor1, cursor2: cursor2, chartOrder: chartOrder, sections: { tl: tlState.sel, tlHidden: tlState.hidden, pv: pvState.collapsed, hv: hvState.collapsed, hvCycles: hvState.cycles, hvShow: hvState.show, hvHeights: hvState.heights, hvTables: hvState.tables, hvVals: hvState.vals, pvSel: pvState.sel ? [...pvState.sel] : null, pvSizes: pvState.sizes, hvSel: hvState.sel ? [...hvState.sel] : null, zv: zvState.collapsed, zvSel: zvState.sel ? [...zvState.sel] : null, zvV: zvState.v, zvI: zvState.i, zvK0m: zvState.k0m, zvK0a: zvState.k0a, zvShow: zvState.show, zvHeights: zvState.heights, zvTables: zvState.tables, zvRio: zvState.rio, zvOff: zvState.off, zvZb: zvState.zb || null, zvCur: zvState.cur, zvLock: zvState.lock, fc: { prn: fcState.prn, collapsed: fcState.collapsed, open: fcState.open, set: fcState.set, zt: fcState.zt, zs: fcState.zs, src: fcState.src, hideRb: fcState.hideRb, hideDv: fcState.hideDv }, zvSide: zvState.side, tf: tfState.collapsed, tfSel: tfState.sel ? [...tfState.sel] : null, tfMode: tfState.mode, fold: Object.assign({}, foldState), removed: [...viewRemoved], order: sectionOrder.slice(), fa: Object.fromEntries(Object.keys(faState).map(k => [k, faState[k]])) },
             lightTheme: document.body.classList.contains('light-theme'), scrollY: window.scrollY
         };
     }
@@ -4145,7 +4170,7 @@ Swing:      Z1 = V1 / I1,  E<sub>S</sub> = V1 + Z<sub>SA</sub>&middot;I1,  E<sub
         zvState.show = Array.isArray(sec.zvShow) && (sec.zvShow[0] || sec.zvShow[1]) ? [!!sec.zvShow[0], !!sec.zvShow[1]] : [true, false];
         zvState.heights = sec.zvHeights && typeof sec.zvHeights === 'object' ? sec.zvHeights : {}; zvState.tables = sec.zvTables && typeof sec.zvTables === 'object' ? sec.zvTables : {}; zvState.rio = sec.zvRio && Array.isArray(sec.zvRio.zones) ? rioReparse(sec.zvRio) : null; zvState.off = sec.zvOff && typeof sec.zvOff === 'object' ? sec.zvOff : {};
         zvState.side = sec.zvSide !== false;   // side by side unless it was switched off (1.67.0, sheet SN 30.31) zvState.lock = sec.zvLock && typeof sec.zvLock === 'object' ? sec.zvLock : {}; zvState.zb = sec.zvZb && Array.isArray(sec.zvZb.zones) ? sec.zvZb : null; zvState.cur = Array.isArray(sec.zvCur) && (sec.zvCur[0] || sec.zvCur[1]) ? [!!sec.zvCur[0], !!sec.zvCur[1]] : [true, true]; const fd = sec.fold || {}; ['D', 'ST', 'SOE'].forEach(k => { foldState[k] = !!fd[k]; });
-        { const o = sec.fc && typeof sec.fc === 'object' ? sec.fc : null, ob = (x) => x && typeof x === 'object' ? x : {}; if (!o) viewRemoved.add('row-FaultChecks'); fcState.collapsed = !!(o && o.collapsed); fcState.open = ob(o && o.open); fcState.set = ob(o && o.set); fcState.zt = ob(o && o.zt); fcState.zs = ob(o && o.zs); fcState.src = (o && o.src) || ''; fcState.hideRb = !!(o && o.hideRb); fcState.hideDv = !!(o && o.hideDv) && !fcState.hideRb; }   // saved before 1.65.0: Fault Checks stay off
+        { const o = sec.fc && typeof sec.fc === 'object' ? sec.fc : null, ob = (x) => x && typeof x === 'object' ? x : {}; if (!o) viewRemoved.add('row-FaultChecks'); fcState.collapsed = !!(o && o.collapsed); fcState.prn = o && ['open', 'sum'].includes(o.prn) ? o.prn : ''; fcState.open = ob(o && o.open); fcState.set = ob(o && o.set); fcState.zt = ob(o && o.zt); fcState.zs = ob(o && o.zs); fcState.src = (o && o.src) || ''; fcState.hideRb = !!(o && o.hideRb); fcState.hideDv = !!(o && o.hideDv) && !fcState.hideRb; }   // saved before 1.65.0: Fault Checks stay off
         if (sec.fa && typeof sec.fa === 'object') Object.keys(faState).forEach(k => { if (sec.fa[k] !== undefined) faState[k] = sec.fa[k]; }); faNormalize();
         if (!!state.lightTheme !== document.body.classList.contains('light-theme')) document.getElementById('themeToggleBtn').click();
         if (state.scrollY) requestAnimationFrame(() => requestAnimationFrame(() => window.scrollTo(0, state.scrollY)));
@@ -4323,12 +4348,14 @@ Swing:      Z1 = V1 / I1,  E<sub>S</sub> = V1 + Z<sub>SA</sub>&middot;I1,  E<sub
         let line = null; try { line = recLineOffset(L, R, inc !== null ? inc : tsOver ? ts : null); } catch (e) { console.warn('Synchronisation:', e); }
         const res = { ts, tsOver, inc, incHow, line, gps, noGps }; recSyncMemo = { key, res }; return res;
     }
+    // an offset in words: ms, and seconds from 1 s up (1.70.0, C17: relays without GPS can be minutes apart)
+    const fmtOffset = (s) => Math.abs(s) >= 1 ? s.toFixed(3) + ' s' : (s * 1000).toFixed(2).replace(/^-(0\.00)$/, '$1') + ' ms';
     // the time offset in seconds: a time t on the local record is t + offset on the remote record
     function recOffset() {
         const info = recInfo(), L = info.L, R = info.R, s = recSync();
         if (s.mode === 'manual') return { off: (+s.manualMs || 0) / 1000, how: 'manual' };
         if (!L || !R) return { off: 0, how: 'none' };
-        const a = recSyncAll(), ms = (x) => (Math.abs(x) >= 10 ? Math.abs(x).toFixed(1) + ' s' : (Math.abs(x) * 1000).toFixed(Math.abs(x) < 0.01 ? 2 : 1) + ' ms'), ref = a.line ? a.line.off : a.inc, near = Math.max(0.001, 1.5 * Math.max(...[L, R].map(x => (x.sync && x.sync.dt) || 0)));
+        const a = recSyncAll(), ms = (x) => (Math.abs(x) >= 1 ? fmtOffset(Math.abs(x)) : (Math.abs(x) * 1000).toFixed(Math.abs(x) < 0.01 ? 2 : 1) + ' ms'), ref = a.line ? a.line.off : a.inc, near = Math.max(0.001, 1.5 * Math.max(...[L, R].map(x => (x.sync && x.sync.dt) || 0)));
         let note = '';
         if (s.mode === 'ts') { if (a.tsOver) return { off: a.ts, how: 'time stamps' + (ref !== null && Math.abs(a.ts - ref) > (a.line ? a.line.tol : near) ? `, but the ${a.line ? a.line.how : 'fault inception'} differ${a.line ? '' : 's'} by ${ms(a.ts - ref)}` : '') }; note = a.ts === null ? 'the records have no usable time stamps' : ''; }
         if (s.mode === 'line') { if (a.line) return { off: a.line.off, how: a.line.how }; note = 'the phasors over the line cannot be used: enter the line length, R1 and X1 in Fault Analysis, and check the voltages and current directions'; }
@@ -4355,10 +4382,10 @@ Swing:      Z1 = V1 / I1,  E<sub>S</sub> = V1 + Z<sub>SA</sub>&middot;I1,  E<sub
         const sb = document.getElementById('recSyncBtn'), both = !!(info.L && info.R), s = recSync();
         if (sb) {
             sb.disabled = !both; sb.classList.toggle('sync-auto', both && s.mode !== 'manual'); sb.classList.toggle('sync-manual', both && s.mode === 'manual');
-            if (both) { const o = recOffset(); sb.title = `Local / remote synchronisation: ${s.mode === 'manual' ? 'manual' : 'automatic'}, offset ${(o.off * 1000).toFixed(2)} ms (${o.how}). Click to change.`; }
+            if (both) { const o = recOffset(); sb.title = `Local / remote synchronisation: ${s.mode === 'manual' ? 'manual' : 'automatic'}, offset ${fmtOffset(o.off)} (${o.how}). Click to change.`; }
             else sb.title = 'Local / remote synchronisation (open both the local and the remote record first)';
             // status pop-up whenever the synchronisation result changes
-            if (both) { const o = recOffset(), key = s.mode + '|' + o.off.toFixed(6) + '|' + o.how; if (key !== (lastSyncToast = lastSyncToast || sessGet('comtradeAnalyzer.syncToast', ''))) { lastSyncToast = key; sessSet('comtradeAnalyzer.syncToast', key); showToast(`<b>L / R synchronised</b> · ${s.mode === 'manual' ? 'manual offset' : 'automatic'} · offset ${(o.off * 1000).toFixed(2)} ms<br><span>${escapeHtml(o.how)}</span>`, s.mode === 'manual' ? 'toast-manual' : 'toast-auto'); } }
+            if (both) { const o = recOffset(), key = s.mode + '|' + o.off.toFixed(6) + '|' + o.how; if (key !== (lastSyncToast = lastSyncToast || sessGet('comtradeAnalyzer.syncToast', ''))) { lastSyncToast = key; sessSet('comtradeAnalyzer.syncToast', key); showToast(`<b>L / R synchronised</b> · ${s.mode === 'manual' ? 'manual offset' : 'automatic'} · offset ${fmtOffset(o.off)}<br><span>${escapeHtml(o.how)}</span>`, s.mode === 'manual' ? 'toast-manual' : 'toast-auto'); } }
         }
     }
     // short status pop-up under the header (closes by itself after a few seconds, or on a click)
@@ -4443,9 +4470,9 @@ Swing:      Z1 = V1 / I1,  E<sub>S</sub> = V1 + Z<sub>SA</sub>&middot;I1,  E<sub
         m.querySelector('#rs-ms').disabled = s.mode !== 'manual';
         const line = (t) => { const i = info[t]; return i ? `${t === 'L' ? 'Local' : 'Remote'}: ${escapeHtml(i.name)}${i.sync || (i.inc !== null && i.inc !== undefined) ? `, inception ${((i.sync ? i.sync.inc : i.inc) * 1000).toFixed(2)} ms` : ''}` : `${t === 'L' ? 'Local' : 'Remote'}: not opened`; };
         // what each way gives, to compare
-        const a = info.L && info.R ? recSyncAll() : null, v = (x) => x === null || x === undefined ? '--' : `${(x * 1000).toFixed(2).replace(/^-(0\.00)$/, '$1')} ms`;
+        const a = info.L && info.R ? recSyncAll() : null, v = (x) => x === null || x === undefined ? '--' : fmtOffset(x);
         const cmp = a ? `<table class="stats-table fa-table rs-cmp" style="margin-top:10px;"><thead><tr><th style="text-align:left">Method</th><th>Offset</th></tr></thead><tbody>${[['Trigger Timestamps' + (a.gps ? ' (GPS)' : a.noGps ? ' (Clock Not on GPS)' : ''), a.ts], ['Phasors Over the Line', a.line && a.line.off], ['Fault Inception', a.inc]].map(([k, x]) => `<tr><td style="text-align:left">${k}</td><td>${v(x)}</td></tr>`).join('')}</tbody></table>` : '';
-        m.querySelector('#rs-info').innerHTML = `${line('L')}<br>${line('R')}<br><b>Offset ${(o.off * 1000).toFixed(2)} ms</b>: ${escapeHtml(o.how)}.<br>Switching tabs keeps the cursors and zoom at the same instant.${cmp}`;
+        m.querySelector('#rs-info').innerHTML = `${line('L')}<br>${line('R')}<br><b>Offset ${fmtOffset(o.off)}</b>: ${escapeHtml(o.how)}.<br>Switching tabs keeps the cursors and zoom at the same instant.${cmp}`;
     }
     // ---- Two-ended fault location (Local and Remote tabs). Each end keeps a summary of its own Fault Analysis: the
     // phase voltages and currents (primary, rms phasors) over its fault window, its fault time, pre-fault phasors and
@@ -4673,7 +4700,7 @@ ${t.warn.map(w => `<div class="fa-warn">${w}</div>`).join('')}<div class="fa-hin
         else document.getElementById('homeConfirmModal').style.display = 'flex';
         try { history.pushState({ caGuard: 1 }, ''); } catch (e) {}   // guard again (Cancel keeps the record, Back still guarded)
     });
-    // 1.69.0 (RKS, Transformer Features SN 4), for every pop-up of the app: the one opened last is the active one. Only it takes the
+    // 1.71.0 (RKS, Transformer Features SN 4), for every pop-up of the app: the one opened last is the active one. Only it takes the
     // keyboard, the mouse and the scrolling; the page and the pop-ups under it wait. dlgStack holds the open ones in the order they opened.
     const dlgStack = [];
     function topModal() { for (let k = dlgStack.length - 1; k >= 0; k--) if (dlgStack[k].isConnected && dlgStack[k].style.display === 'flex') return dlgStack[k]; const o = Array.from(document.querySelectorAll('.modal')).filter(m => m.style.display === 'flex'); return o[o.length - 1] || null; }
@@ -4841,7 +4868,7 @@ ${t.warn.map(w => `<div class="fa-warn">${w}</div>`).join('')}<div class="fa-hin
             it.querySelector('.mb-chk').after(ico);
         });
         // the miniature takes the toolbar button's colour (themes change it, so read it when a menu opens)
-        const paintIcons = (menu) => menu.querySelectorAll('.mb-ico[data-bg]').forEach(s => { const b = document.getElementById(s.dataset.bg); if (b) s.style.background = getComputedStyle(b).backgroundColor; });
+        const paintIcons = (menu) => menu.querySelectorAll('.mb-ico[data-bg]').forEach(s => { const b = document.getElementById(s.dataset.bg); if (b) { const c = getComputedStyle(b); s.style.background = c.backgroundColor; s.style.color = c.color; } });
         const secRow = (id) => document.getElementById(id);
         const secShown = viewSecOn, secToggleBtn = viewSecToggleBtn;   // 1.55.0 (sheet SN 56.13): ticked while switched on in the View menu, also when hidden with its own eye
         const paint = (menu) => {
@@ -5012,7 +5039,7 @@ ${t.warn.map(w => `<div class="fa-warn">${w}</div>`).join('')}<div class="fa-hin
         const soe = ev.slice(0, 500).map(([t, n, v]) => `<tr><td>${escapeHtml(getAbsoluteTimeStr(cfgData.triggerTimeStr, t))}</td><td>${t.toFixed(2)}</td><td>${escapeHtml(n)}</td><td>${v ? 'ON' : 'OFF'}</td></tr>`).join('');
         const sum = s ? (s.none ? `<p><b>${escapeHtml(s.title)}</b>: ${escapeHtml(s.note || '')}</p>` : `<p class="type">${s.xf ? 'Transformer: ' + s.r.type : s.r.type + ' fault'}</p><table>${s.rows.map(([k, v]) => `<tr><td>${fcTc(k)}</td><td>${v}</td></tr>`).join('')}</table>`) : '<p>No three-phase voltage and current groups: no fault summary.</p>';
         const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Event report - ${escapeHtml(filesLoaded.baseName || '')}</title><style>
-body{font-family:Segoe UI,Arial,sans-serif;margin:24px auto;max-width:1000px;color:#111;font-size:13px}h1{font-size:20px;margin:0 0 4px}h2{font-size:15px;border-bottom:2px solid #2563eb;padding-bottom:3px;margin-top:22px}
+:root{--ok:#28633f;--warn:#835411;--bad:#a3342b;--hot:#974314}body{font-family:Segoe UI,Arial,sans-serif;margin:24px auto;max-width:1000px;color:#111;font-size:13px}h1{font-size:20px;margin:0 0 4px}h2{font-size:15px;border-bottom:2px solid #2f6676;padding-bottom:3px;margin-top:22px}
 table{border-collapse:collapse;width:100%;margin:6px 0}td,th{border:1px solid #ccc;padding:3px 6px;text-align:left;vertical-align:top}th{background:#f1f5f9}.type{font-size:18px;font-weight:700;color:#dc2626;margin:6px 0}
 figure{margin:10px 0;page-break-inside:avoid}figcaption{font-weight:600;margin-bottom:2px}img{width:100%;border:1px solid #ddd}.fa-warn{color:#b45309}.fa-hint{color:#555;font-size:12px}em{font-style:normal;color:#555;margin-left:6px}small{color:#666}
 .muted{color:#666}.fa-summary span{display:inline-block;min-width:130px;color:#555}.fa-timing{margin:6px 0}.fa-timing>span{display:inline-block;margin-right:18px}@media print{h2{page-break-after:avoid}}</style></head><body>
@@ -5059,7 +5086,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         if (!xlsxLoading) xlsxLoading = new Promise((ok, fail) => { const sc = document.createElement('script'); sc.src = 'lib/xlsx-0.18.5.full.min.js'; sc.onload = ok; sc.onerror = () => { xlsxLoading = null; fail(); }; document.head.appendChild(sc); });
         return xlsxLoading;
     }
-    const APP_VERSION = '1.69.0', APP_RELEASE = '29 Dec 2026';
+    const APP_VERSION = '1.71.0', APP_RELEASE = '29 Dec 2026';
     document.getElementById('aboutVersion').textContent = APP_VERSION; document.getElementById('aboutDate').textContent = APP_RELEASE;
     // ---- Events headsup (1.49.0, Nahid): a panel listing the binary signals that are high (1) at cursor C1, each with
     // the time it last went high (its last 0 → 1 change at or before C1), in channel order. It follows C1 as it moves.
@@ -5246,8 +5273,8 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         add('Faulty loop', `<b>${r.main.name}</b>`);
         fsProtTimes(tm, add, r);
         // CT saturation of the line current group (shown only when it is clear)
-        { const c = faChannels(), ig = faPick(c.A, faState.i); let a = null; try { a = ig && txAnalyse(ig.g); } catch (e) {} if (a && a.sat) add('CT saturation', `<span style="color:#ef4444">phase ${a.sat.phases.map(p => 'ABC'[p]).join(', ')} from ${a.sat.after.toFixed(0)} ms</span> (distortion ${a.sat.thd.toFixed(0)} %)`); }
-        { const q = fcQualityNote(); if (q) add('Record quality', `<span style="color:#f59e0b" title="Details: Fault Checks, Record quality">${q.bad.length} to check: ${[...new Set(q.bad.map(o => o.what))].slice(0, 2).join(', ')}</span>`); }   // 1.65.0
+        { const c = faChannels(), ig = faPick(c.A, faState.i); let a = null; try { a = ig && txAnalyse(ig.g); } catch (e) {} if (a && a.sat) add('CT saturation', `<span style="color:var(--bad)">phase ${a.sat.phases.map(p => 'ABC'[p]).join(', ')} from ${a.sat.after.toFixed(0)} ms</span> (distortion ${a.sat.thd.toFixed(0)} %)`); }
+        { const q = fcQualityNote(); if (q) add('Record quality', `<span style="color:var(--warn)" title="Details: Fault Checks, Record quality">${q.bad.length} to check: ${[...new Set(q.bad.map(o => o.what))].slice(0, 2).join(', ')}</span>`); }   // 1.65.0
         return { r, title: (filesLoaded.baseName || 'Record'), rows, text, note: '' };
     }
     // relay trip, breaker opening, clearing and autoreclose times from the digital channels (line and transformer)
@@ -5288,7 +5315,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         if (kAt >= 0) { const abs = getAbsoluteTimeStr(cfgData.triggerTimeStr, timeData[kAt] * msF), rel = (timeData[kAt] * msF).toFixed(1) + ' ms'; add(main.inrush ? 'Energised' : 'Inception', abs === '--' ? rel : `<span title="${abs}">${abs.split(' ')[1]}</span> (${rel})`); }
         { const q = txPlace(); if (!['na', 'none'].includes(q.v)) add('Fault place', `<span title="Details: Fault Checks, Internal or External Fault">${escapeHtml(q.why)}${q.guess ? ' (CT direction assumed)' : ''}</span>`); }
         list.forEach(a => add(escapeHtml(a.label || a.g.name), a.verdicts.map(v => v.text).join('<br>')));
-        { const w = txCheck(txSides()).filter(q => q.st === 'warn'); if (w.length) add('Channel check', `<span style="color:#f59e0b">${w[0].t}${w.length > 1 ? ` (${w.length - 1} more in Fault Analysis)` : ''}</span>`); }
+        { const w = txCheck(txSides()).filter(q => q.st === 'warn'); if (w.length) add('Channel check', `<span style="color:var(--warn)">${w[0].t}${w.length > 1 ? ` (${w.length - 1} more in Fault Analysis)` : ''}</span>`); }
         if (faState.recType === 'auto') add('Record type', `Transformer (found from: ${faGuess().why})`);
         const r = { type: kind || 'OK' }; if (main.tm) fsProtTimes(main.tm, add, r);
         if (!kind) return { none: true, xf: true, title: 'Transformer record: no fault or inrush found', note: '', rows, text };
@@ -5330,7 +5357,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
     }
     function faAutoreclose(trip, cb, tm) {
         const D = cfgData.digitals || [], A = faArAnalog(tm), msF0 = timeUnit === 'ms' ? 1 : 1000;
-        const fromAnalog = () => A && A.kOn > 0 ? `<span title="From the line ${A.how}: dead from ${(timeData[A.kOff] * msF0).toFixed(1)} ms to ${(timeData[A.kOn] * msF0).toFixed(1)} ms">dead time <b>${((timeData[A.kOn] - timeData[A.kOff]) * msF0).toFixed(0)} ms</b> (from the line ${A.how})</span>, ${A.reFault ? '<b style="color:#dc2626">unsuccessful</b> (fault current again)' : 'reclosed'}` : '';
+        const fromAnalog = () => A && A.kOn > 0 ? `<span title="From the line ${A.how}: dead from ${(timeData[A.kOff] * msF0).toFixed(1)} ms to ${(timeData[A.kOn] * msF0).toFixed(1)} ms">dead time <b>${((timeData[A.kOn] - timeData[A.kOff]) * msF0).toFixed(0)} ms</b> (from the line ${A.how})</span>, ${A.reFault ? '<b style="color:var(--bad)">unsuccessful</b> (fault current again)' : 'reclosed'}` : '';
         if (!D.length) return fromAnalog();
         const rise = (re, not, from) => {
             let best = null;
@@ -5357,7 +5384,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         if (!close) return fromAnalog() || (start ? `<span title="${escapeHtml(start.nm.trim())}">started, no reclosure in the record</span>` : '');
         const okK = ok && /success/i.test(ok.nm) && !/unsucc/i.test(ok.nm) ? ok.k : -1;
         const reTrip = trip ? rise(/trip|trp/i, /block|blk|recv|rx\b|fail|coil|superv|health|\btcs\b/i, close.k + 1) : null;
-        const res = lock || reTrip ? `<b style="color:#dc2626">unsuccessful</b>${reTrip ? ', re-trip ' + ms(close.k, reTrip.k) + ' after reclosing' : ''}` : okK > 0 ? '<b style="color:#10b981">successful</b>' : 'reclosed';
+        const res = lock || reTrip ? `<b style="color:var(--bad)">unsuccessful</b>${reTrip ? ', re-trip ' + ms(close.k, reTrip.k) + ' after reclosing' : ''}` : okK > 0 ? '<b style="color:var(--ok)">successful</b>' : 'reclosed';
         // dead time from the signals; without a breaker-open time, from the line voltage / current
         const dead = openK > 0 && close.k >= kMin ? ms(openK, close.k) : A && A.kOn > 0 ? ms(A.kOff, A.kOn) + ` (from the line ${A.how})` : '--';
         return `<span title="${escapeHtml(close.nm.trim())}">dead time <b>${dead}</b></span>, ${res}`;
@@ -5373,7 +5400,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         el.addEventListener('click', (e) => {
             const b = e.target.closest('button'); if (!b) return;
             if (b.classList.contains('close-btn')) { hideFaultSummary(); return; }
-            if (b.dataset.fs === 'line' || b.dataset.fs === 'xfmr') { faState.recType = b.dataset.fs; saveViewState(); rebuildTypeSections(); showFaultSummary(); }   // 1.69.0
+            if (b.dataset.fs === 'line' || b.dataset.fs === 'xfmr') { faState.recType = b.dataset.fs; saveViewState(); rebuildTypeSections(); showFaultSummary(); }   // 1.71.0
             if (b.dataset.fs === 'fa') { hideFaultSummary(); document.getElementById('faultAnalysisBtn').click(); }
             if (b.dataset.fs === 'copy') {
                 const txt = [`Fault summary - ${s.title}`, `Fault type: ${s.r.type}`].concat(s.text).join('\n');
@@ -6066,7 +6093,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         if (t === null || t === undefined || t < xs.min || t > xs.max) { hideTimeTip(); return; }
         const r = chart.canvas.getBoundingClientRect();
         timeTip.textContent = `T${n}: ${t.toFixed(3)} ${timeUnit}`;
-        timeTip.style.color = n === 1 ? '#ec4899' : '#06b6d4'; timeTip.style.borderColor = timeTip.style.color;
+        timeTip.style.color = n === 1 ? 'var(--c1-txt)' : 'var(--c2-txt)'; timeTip.style.borderColor = timeTip.style.color;
         timeTip.style.display = 'block';
         const w = timeTip.offsetWidth;
         timeTip.style.left = Math.max(4, Math.min(r.left + xs.getPixelForValue(t) - w / 2, window.innerWidth - w - 4)) + 'px';
@@ -6946,8 +6973,8 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         actionBox.className = 'action-box';
 
         let currentSoeFilter = 'ALL';
-        const btnHigh = document.createElement('button'); btnHigh.className = 'icon-btn'; btnHigh.style.fontWeight = 'bold'; btnHigh.style.fontFamily = 'monospace'; btnHigh.innerHTML = '<span style="color:#ef4444; font-size: 1.2em;">&uarr;</span>'; btnHigh.title = 'Show High Events Only';
-        const btnLow = document.createElement('button'); btnLow.className = 'icon-btn'; btnLow.style.fontWeight = 'bold'; btnLow.style.fontFamily = 'monospace'; btnLow.innerHTML = '<span style="color:#10b981; font-size: 1.2em;">&darr;</span>'; btnLow.title = 'Show Low Events Only';
+        const btnHigh = document.createElement('button'); btnHigh.className = 'icon-btn'; btnHigh.style.fontWeight = 'bold'; btnHigh.style.fontFamily = 'monospace'; btnHigh.innerHTML = '<span style="color:var(--bad); font-size: 1.2em;">&uarr;</span>'; btnHigh.title = 'Show High Events Only';
+        const btnLow = document.createElement('button'); btnLow.className = 'icon-btn'; btnLow.style.fontWeight = 'bold'; btnLow.style.fontFamily = 'monospace'; btnLow.innerHTML = '<span style="color:var(--ok); font-size: 1.2em;">&darr;</span>'; btnLow.title = 'Show Low Events Only';
         const btnExport = document.createElement('button'); btnExport.className = 'icon-btn'; btnExport.title = 'Export to Excel (XLSX)';
         btnExport.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>`;
 
@@ -6988,11 +7015,11 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
                     <th style="position: sticky; top: 0; z-index: 2;">Event</th>
                     <th style="position: sticky; top: 0; z-index: 2;">Absolute Timestamp</th>
                     <th style="position: sticky; top: 0; z-index: 2;">Time to Trigger (ms)</th>
-                    <th style="position: sticky; top: 0; z-index: 2; background-color: rgba(14, 165, 233, 0.1);">Relative Time (ms)</th>
+                    <th style="position: sticky; top: 0; z-index: 2; background-color: rgba(83, 143, 161, 0.1);">Relative Time (ms)</th>
                     <th style="text-align: left; position: sticky; top: 0; z-index: 2;">Signal Name</th>
                     <th style="position: sticky; top: 0; z-index: 2; min-width: 60px;">State</th>
-                    <th class="print-hide" style="position: sticky; top: 0; z-index: 2; color: #ec4899; min-width: 60px;">C1</th>
-                    <th class="print-hide" style="position: sticky; top: 0; z-index: 2; color: #06b6d4; min-width: 60px;">C2</th>
+                    <th class="print-hide" style="position: sticky; top: 0; z-index: 2; color: var(--c1-txt); min-width: 60px;">C1</th>
+                    <th class="print-hide" style="position: sticky; top: 0; z-index: 2; color: var(--c2-txt); min-width: 60px;">C2</th>
                 </tr>
             </thead>
         `;
@@ -7012,7 +7039,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
                 const relTimeMs = ev.t * (timeUnit === 's' ? 1000 : 1);
                 const newRelTimeMs = relTimeMs - currentSoeRefMs;
                 
-                if (evIdx === selectedSoeIdx) { bgCell = 'rgba(14, 165, 233, 0.2)'; }
+                if (evIdx === selectedSoeIdx) { bgCell = 'rgba(83, 143, 161, 0.2)'; }
 
                 const absTimeStr = getAbsoluteTimeStr(cfgData.triggerTimeStr, relTimeMs);
                 const stateStr = ev.state === 1 ? '<span style="color:var(--hi-txt); font-weight:bold;">High</span>' : '<span style="color:var(--lo-txt); font-weight:bold;">Low</span>';
@@ -8661,7 +8688,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
     const faState = { v: null, i: null, ip: '', at: 'auto', pre: 'auto', units: 'P', twoEndSel: 'best', len: '', R1: '', X1: '', B1: '', R0: '', X0: '', B0: '', R0M: '', X0M: '', lpNote: '', zsaR: '', zsaX: '', zsbR: '', zsbX: '', vn: '',
         mutOn: false, mutRatio: '80', ipInv: false, rmdRef: 'I2', rmdAngPP: '0', rmdAngPG: '0', locPP: 'react', locPG: 'react', impPP: 'loop', impPG: 'k0', type: 'auto', collapsed: false,
         recType: 'auto', tx2: '15', tx5: '30', txSat: '20', txGroup: null, txCollapsed: false,
-        tsN: '3', ...Object.fromEntries([1, 2, 3, 4, 5, 6].flatMap(n => ['V', 'I', 'Kv', 'Mva', 'W', 'G', 'C'].map(k => ['ts' + n + k, '']))),   // 1.69.0: transformer sides (channels, ratings, winding, neutral, clock), '' = automatic
+        tsN: '3', ...Object.fromEntries([1, 2, 3, 4, 5, 6].flatMap(n => ['V', 'I', 'Kv', 'Mva', 'W', 'G', 'C'].map(k => ['ts' + n + k, '']))),   // 1.71.0: transformer sides (channels, ratings, winding, neutral, clock), '' = automatic
         bwSig: 'I', bwComp: 'auto', bwExt: 'ds20', bwSens: 'normal', bwPick: 'de', bwD: '', bwV: '', bwT: '', bwCollapsed: false };
     const faOmega = () => 2 * Math.PI * (cfgData && cfgData.nominalFreq > 0 ? cfgData.nominalFreq : 50);   // B1 (µS/km) = ω·C1 (µF/km)
     const FA_PP_RF = 1 / 3;   // phase-phase RMD: RF with IF = 3 (I2a - I2b), as the Impedance Calculator (1.40.0; was RF/2 with IF = I2a - I2b)
@@ -9191,7 +9218,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
             // live: every change of a list, a number or a switch updates the results at once
             const live = (e) => {
                 if (e && e.target && e.target.name === 'fa-rt') { faState.recType = e.target.value; m.querySelector('.fa-modal').classList.toggle('fa-xf', faState.recType === 'xfmr'); saveViewState(); rebuildTypeSections(); hideFaultSummary(); return; }
-                // the Side-1 groups chosen for the transformer are also the ones of the Impedance Analysis (1.69.0)
+                // the Side-1 groups chosen for the transformer are also the ones of the Impedance Analysis (1.71.0)
                 if (e && e.target && /^fa-ts1[VI]$/.test(e.target.id) && e.target.value && e.target.value !== '-') { const k = e.target.id.slice(-1) === 'V' ? 'v' : 'i'; faState[k] = e.target.value; m.querySelector('#fa-' + k).value = e.target.value; }
                 readFaultForm();
                 saveViewState(); refreshFaultResults();
@@ -9326,7 +9353,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
     //  - CT saturation (line records too): in the fault, a faulted phase whose waveform distortion (harmonics 2 to 7
     //    against the fundamental) passes its level, cycle by cycle, from the first cycle where it does
     function faRecType() { return faState.recType === 'line' || faState.recType === 'xfmr' ? faState.recType : faGuess().type; }
-    // ---- Transformer channels (1.69.0, RKS "Transformer Analysis window"): which three-phase groups are the voltage and current of
+    // ---- Transformer channels (1.71.0, RKS "Transformer Analysis window"): which three-phase groups are the voltage and current of
     // each side of the transformer, its vector group and ratings. Every choice is automatic until it is set by hand in Fault Analysis
     // ('' = automatic, '-' = none, otherwise the group name). Nothing here is a differential calculation: the relay record has that.
     // The sides are called Side-1, Side-2 ... (RKS, 2026-12-29): three by default, up to six. Side-1 is the reference, its clock is 0.
@@ -9594,6 +9621,8 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         }
         const left = U.slice(1).filter(q => !isFinite(q.turn)); let guess = false;
         for (const q of left) { if (flows(q) < 0.05 * Math.max(...U.map(flows))) { q.turn = 0; q.still = true; continue; } if (q.clk === null) return na(`Choose the clock number of ${q.name} (Fault Analysis, Transformer Channels)`); q.turn = 30 * q.clk; guess = true; }
+        // a clock number that the voltages or the load before the event contradict turns an outside fault into an inside one: no verdict then
+        const off = U.slice(1).filter(q => !q.still && (set || left.includes(q)) && (q.clock !== null && q.clockV !== null && q.clock !== q.clockV || !set && q === other && big(q) && big(H)));
         if (guess) { notes.push(`${left.filter(q => !q.still).map(q => q.name).join(', ')}: no load before the event, so the CTs are assumed to point into the transformer on every side. Choose CT Direction when this is not so.`); how = how || 'assumed'; }
         if (S.spare.length) notes.push(`${S.spare.map(q => q.g.name).join(', ')} is not assigned to a side. If it belongs to this transformer, its current is missing here.`);
         // 3. the changes of each side, in primary amperes of Side-1
@@ -9625,6 +9654,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         else if (share > hi && !(early < 0.4 && first < lo)) { out.v = 'int'; out.why = `Internal fault (phase ${ph} at ${H.name}): ${pc(share)} of the fault current flows into the transformer`; }
         else if (share < lo && !(early > hi)) { out.v = 'ext'; out.why = `External fault${out.side ? ` on the ${out.side.name} network` : ''}: ${pc(1 - share)} of the fault current passes through the transformer`; }
         else { out.v = 'unclear'; out.why = `Not clear: ${pc(share)} of the fault current does not pass through the transformer. Check the ratings, clock numbers and CT directions${sat.length ? '; a CT is saturated' : ''}`; }
+        if (off.length && ['int', 'ext', 'extsat', 'evol'].includes(out.v)) { out.v = 'unclear'; out.guess = false; out.why = `Not clear: ${off.map(q => q.clock !== null && q.clockV !== null && q.clock !== q.clockV ? `${q.name} is set to clock ${q.clock}, but the voltages show ${q.clockV}` : `the load before the event does not fit the settings of ${q.name}`).join('; ')}. Correct it in Transformer Channels (see Channel Check)`; }
         return out;
     }
     const TX_PLACE = { int: ['bad', 'fault', 'Internal Fault'], ext: ['ok', 'none', 'External Fault'], extsat: ['warn', 'ctsat', 'External Fault, CT Saturated'], evol: ['bad', 'fault', 'External, then Internal'], inrush: ['info', 'inrush', 'Inrush'], none: ['ok', 'none', 'No Fault'], unclear: ['warn', 'overexc', 'Not Clear'], na: ['na', '', ''] };
@@ -9663,7 +9693,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         }
         const res = { k, N, step, ph }; txCache.set(g.name, { n, src, res }); return res;
     }
-    function txAnalyse(g, vgFor) {   // vgFor: the voltage group of the same side (1.69.0); without it the first one
+    function txAnalyse(g, vgFor) {   // vgFor: the voltage group of the same side (1.71.0); without it the first one
         const T = txTrend(g), { k, N, step, ph } = T, cyc = N / step, n = k.length; if (!n) return null;
         const thr2 = parseFloat(faState.tx2) || 15, thr5 = parseFloat(faState.tx5) || 30, thrS = parseFloat(faState.txSat) || 20;
         let f1max = 0; ph.forEach(q => q.f1.forEach(v => { if (v > f1max) f1max = v; })); if (!(f1max > 0)) return null;
@@ -9819,7 +9849,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
     const FC_SMALL = new Set(['a', 'an', 'and', 'as', 'at', 'by', 'for', 'from', 'in', 'of', 'on', 'or', 'per', 'the', 'to', 'up', 'with', 'ms', 'rms', 'cos', 'pu', 'deg', 'km', 'pri', 'sec', 'est', 'kr', 'kx', 'vs']);
     const FC_UNIT0 = new Set(['ms', 'rms', 'pu', 'km', 'cos', 'deg', 'kr', 'kx']);   // these stay small at the start of a label too
     const fcTc = (t) => String(t).replace(/(^|[\s(\/,-])([a-z][a-z']*)(?![A-Za-z0-9])/g, (m, p, w, off) => w.length < 2 || (off > 0 && FC_SMALL.has(w)) || (off === 0 && FC_UNIT0.has(w)) ? m : p + w[0].toUpperCase() + w.slice(1));
-    const fcState = { collapsed: false, open: {}, set: {}, zt: {}, zs: {}, src: '', hideRb: false, hideDv: false };   // zt: zone delays typed here, zs: the relay signal chosen for a zone
+    const fcState = { collapsed: false, open: {}, set: {}, zt: {}, zs: {}, src: '', hideRb: false, hideDv: false, prn: '' };   // prn: details to print ('' all checks, 'open', 'sum' none), zt: zone delays typed here, zs: the relay signal chosen for a zone
     const FC_SIG = ['trip'];   // settings that hold a signal name
     // settings of each check: [key, label, unit, default shown while empty, tooltip]
     const FC_INPUTS = {
@@ -10145,7 +10175,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
     function fcEvolve(x) {
         if (!x.tm) return fcNA(FC_NOF); const S = fcStages(x), F = S.filter(s => s.t); if (!F.length) return { st: 'info', line: 'The fault type is not clear', body: '' };
         const txt = F.map(s => `${s.t} ${(x.ms(s.end) - x.ms(s.start)).toFixed(0)} ms`).join(', then '), first = F.filter(s => !s.again), ds = first.map(s => s.d).filter(isFinite), far = x.len && ds.length > 1 && Math.max(...ds) - Math.min(...ds) > 0.15 * x.len;
-        const again = F.some(s => s.again), ev = first.length > 1, last = x.ms(Math.min(x.n - 1, S[S.length - 1].end)), t1 = x.t0 + Math.max((x.ms(F[F.length - 1].end) - x.t0) * 1.05, 20), col = {}; F.forEach(s => { col[s.t] = col[s.t] || ['#dc2626', '#a855f7', '#0ea5e9', '#f97316', '#10b981'][Object.keys(col).length % 5]; });
+        const again = F.some(s => s.again), ev = first.length > 1, last = x.ms(Math.min(x.n - 1, S[S.length - 1].end)), t1 = x.t0 + Math.max((x.ms(F[F.length - 1].end) - x.t0) * 1.05, 20), col = {}; F.forEach(s => { col[s.t] = col[s.t] || ['#dc2626', '#a855f7', '#4a93a8', '#f97316', '#10b981'][Object.keys(col).length % 5]; });
         const marks = [[x.t0, 'Fault Inception', '#dc2626']]; if (x.trip) marks.push([x.ms(x.trip.k), 'Trip', '#f59e0b']); if (x.tm.cleared) marks.push([x.ms(x.tm.kClr), 'Fault Cleared', '#64748b']);
         const types = [...new Set(F.map(s => s.t))];
         return { st: far ? 'warn' : ev || again ? 'info' : 'ok', line: ev ? `Evolving fault: ${txt}` : again ? `${txt} (fault again after the line was dead or healthy)` : `One type throughout: ${txt}`,
@@ -10332,7 +10362,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
     // a directional element as a phasor plot: the polarising voltage along 0°, the operating current against it over the fault
     // (dots) and at the fault time (arrow), the maximum torque line (dashed) and the forward half (green)
     function fcPolar(cv, o) {
-        const box = cv.parentNode, w = Math.max(160, box.clientWidth || 220), h = Math.max(160, box.clientHeight || 230), dpr = window.devicePixelRatio || 1; cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+        const box = cv.parentNode, w = Math.max(160, box.clientWidth || 220), h = Math.max(160, box.clientHeight || 230), dpr = Math.max(window.devicePixelRatio || 1, fcpOn ? FCP_DPR : 1); cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
         const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
         const txt = getTextColor(), grid = getGridColor(), X = w / 2, Y = h / 2, R = Math.min(w, h) / 2 - 26, m = -o.a, loc = o.loc || [], tips = o.tips || [{ c: o.tip, col: o.d > 0 ? '#10b981' : o.d < 0 ? '#ef4444' : '#f59e0b', lab: o.lo }], mx = Math.max(1e-12, ...tips.map(q => cAbs(q.c)), ...loc.map(cAbs)), pt = (a, r) => [X + r * Math.cos(a), Y - r * Math.sin(a)];
         const ro = (o.roa || 90) * Math.PI / 180, half = (a, col) => { g.beginPath(); g.moveTo(X, Y); g.arc(X, Y, R, -a - ro, -a + ro, false); g.closePath(); g.fillStyle = col; g.fill(); };
@@ -10343,7 +10373,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         const label = (t, a, r, col) => { const p = pt(a, r); g.fillStyle = col; g.font = '11px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, Math.max(18, Math.min(w - 18, p[0])), Math.max(8, Math.min(h - 8, p[1]))); };
         [m + ro, m - ro, m + Math.PI + ro, m + Math.PI - ro].forEach(a => line([X, Y], pt(a, R), txt, 1)); line([X, Y], pt(m, R), txt, 1, [5, 4]); label('MTA', m, R + 13, txt);
         arrow(0, R, '#94a3b8', 2); label(o.ln, 0, R + 13, '#94a3b8');
-        g.fillStyle = 'rgba(14,165,233,0.75)'; loc.forEach(c => { const p = pt(cArg(c), R * cAbs(c) / mx); g.beginPath(); g.arc(p[0], p[1], 1.8, 0, 2 * Math.PI); g.fill(); });
+        g.fillStyle = 'rgba(83, 143, 161,0.75)'; loc.forEach(c => { const p = pt(cArg(c), R * cAbs(c) / mx); g.beginPath(); g.arc(p[0], p[1], 1.8, 0, 2 * Math.PI); g.fill(); });
         tips.forEach(q => { const ta = cArg(q.c), tr = R * cAbs(q.c) / mx; arrow(ta, tr, q.col, 2.5); label(q.lab, ta, Math.min(R - 8, tr + 12), q.col); });
         g.globalAlpha = 0.75; label('Forward', m + Math.min(1.15, 0.7 * ro), R * 0.78, txt); label('Reverse', m + Math.PI + Math.min(1.15, 0.7 * ro), R * 0.78, txt); g.globalAlpha = 1;
         return { destroy() {} };
@@ -10399,7 +10429,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
                 + `<div class="fa-cols">${mk('z')}${mk('t')}</div>` + (usez ? '<div class="fc-chart" data-n="0"><canvas></canvas></div>' : '')
                 + (TQ.length ? `<div class="fc-polars">${TQ.map((e, i) => `<figure><div class="fc-chart fc-pol" data-n="${nz + i}"><canvas role="img" aria-label="${escapeHtml(e.n)}: ${res(e)}"></canvas></div><figcaption><b>${fcTc(e.n)}</b><br>${e.pv.lo} against ${e.pv.ln}: ${res(e)}</figcaption></figure>`).join('')}</div>` : '')
                 + `<div class="fc-sub fc-line-top">Torque Elements at the Cursors</div><div class="fc-polars">${CUR.map((q, p) => `<figure><div class="fc-chart fc-pol" data-n="${nz + TQ.length + p}"><canvas role="img" aria-label="${q.t}: ${q.lo} against ${q.ln} at the cursors C1 and C2"></canvas></div><figcaption><b>${q.t}</b><br>${q.lo} against ${q.ln}<br><span class="fc-pc"></span></figcaption></figure>`).join('')}</div>`,
-            charts: (usez ? [(cv) => fcChart(cv, [{ label: 'z2', data: s2, borderColor: '#0ea5e9' }].concat(s0.length ? [{ label: 'z0', data: s0, borderColor: '#f97316' }] : [], dyn ? ['Z2F', 'Z2R', 'Z0F', 'Z0R'].map((n, j) => ({ label: n + ' (dynamic)', fcLab: [n, j % 2 === 0, j > 1], data: dl[j], borderColor: j < 2 ? '#0ea5e9' : '#f97316', borderDash: j % 2 ? [2, 3] : [7, 4], borderWidth: 1.2 })).filter(d => d.data.length) : []), { x: 'Time (ms)', y: 'z (Ω)', zero: true, y0: yv.length ? yLo - 0.12 * ySp : undefined, y1: yv.length ? yHi + 0.4 * ySp : undefined, noGridY: !!fcState.set.nogrid, hl: dyn ? [] : [[Z2F, 'Z2F', '#0ea5e9', true], [Z2R, 'Z2R', '#0ea5e9', false], [Z0F, 'Z0F', '#f97316', true, true], [Z0R, 'Z0R', '#f97316', false, true]], vl: [[x.ms(x.kF), '#dc2626', 'Fault time']], cur: true })] : []).concat(TQ.map((e, i) => (cv) => fcPolar(cv, { a: e.pv.a, roa: e.pv.roa || 90, loc: loc[i], tip: relP(e.pv), d: e.d, ln: e.pv.ln, lo: e.pv.lo })),
+            charts: (usez ? [(cv) => fcChart(cv, [{ label: 'z2', data: s2, borderColor: '#4a93a8' }].concat(s0.length ? [{ label: 'z0', data: s0, borderColor: '#f97316' }] : [], dyn ? ['Z2F', 'Z2R', 'Z0F', 'Z0R'].map((n, j) => ({ label: n + ' (dynamic)', fcLab: [n, j % 2 === 0, j > 1], data: dl[j], borderColor: j < 2 ? '#4a93a8' : '#f97316', borderDash: j % 2 ? [2, 3] : [7, 4], borderWidth: 1.2 })).filter(d => d.data.length) : []), { x: 'Time (ms)', y: 'z (Ω)', zero: true, y0: yv.length ? yLo - 0.12 * ySp : undefined, y1: yv.length ? yHi + 0.4 * ySp : undefined, noGridY: !!fcState.set.nogrid, hl: dyn ? [] : [[Z2F, 'Z2F', '#4a93a8', true], [Z2R, 'Z2R', '#4a93a8', false], [Z0F, 'Z0F', '#f97316', true, true], [Z0R, 'Z0R', '#f97316', false, true]], vl: [[x.ms(x.kF), '#dc2626', 'Fault time']], cur: true })] : []).concat(TQ.map((e, i) => (cv) => fcPolar(cv, { a: e.pv.a, roa: e.pv.roa || 90, loc: loc[i], tip: relP(e.pv), d: e.d, ln: e.pv.ln, lo: e.pv.lo })),
                 // the elements at the cursors: drawn whenever the operating current is there, during the fault or not, and they follow the cursors
                 CUR.map(q => (cv) => { const cs = () => { const g = getComputedStyle(document.body); return [g.getPropertyValue('--c1-txt').trim() || '#f472b6', g.getPropertyValue('--c2-txt').trim() || '#22d3ee']; };
                     const draw = () => { const col = cs(), tips = [], say = []; [cursor1, cursor2].forEach((t, n) => { if (t === null || !isFinite(t)) return; const k = Math.max(x.N - 1, getIndexForTime(t)), e = q.at(x.V(k), x.I(k)), tag = `<b style="color:${col[n]}">C${n + 1}</b>: `;
@@ -10521,7 +10551,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
             body: fcTable(['Phase', 'Fault current (rms)', 'First peak', 'at (ms)', 'Peak / (√2 I)', 'DC at inception', 'DC at inception (%)', 'τ (ms)', 'X/R', 'DC at contact parting (%)'], R.map(r => ['ABC'[r.q.p], fcI(r.I * ki), fcI(r.ip * ki), fcN(x.ms(r.kp)), fcN(r.k, 2), fcI(Math.abs(r.q.fit.C) * ki), fcN(r.dc0, 0), r.ok ? fcN(r.t) : '--', r.ok ? fcN(r.xr) : '--', r.ok ? fcN(r.dcs, 0) : '--']))
                 + (T.length ? fcTable(['Breaker rating', 'This fault', 'Rated', 'Result'], T.map(t => [t[0], t[1], t[2], t[3] ? '<b class="fc-fwd">within</b>' : '<b class="fc-rev">above</b>'])) : '<div class="fa-hint">Enter the breaking current of the breaker to compare it with this fault.</div>') + '<div class="fc-chart" data-n="0"><canvas></canvas></div>'
                 + (odd ? '<div class="fa-warn">The current does not follow a sine wave with one DC part (evolving fault, CT saturation or a filtered record), so these values are approximate.</div>' : '') + (F.some(q => q.sat) ? '<div class="fa-warn">The CT saturated: the values are those of the reconstructed current.</div>' : '')
-                + `<div class="fa-hint">Primary values. The fault current is fitted as a sine wave plus one decaying DC part over up to 8 cycles.${isFinite(kap) ? ` With this X/R a fault at the worst instant would peak at κ = ${kap.toFixed(2)} times √2 I (IEC 60909).` : ''}${isFinite(tcs) ? ` Contacts part ${tcs.toFixed(0)} ms after the inception${auto ? ` (${auto})` : ''}.` : ''} For a phase-phase fault each faulted phase current is fitted on its own (the phase currents, not the loop current). The measured current is the share of this ${x.xf ? 'side' : 'line'} only: the breaker rating should be checked against the full fault level of the bus.</div>`,
+                + `<div class="fa-hint">Primary values. The fault current is fitted as a sine wave plus one decaying DC part over up to 8 cycles.${isFinite(kap) ? ` With this X/R a fault at the worst instant would peak at κ = ${kap.toFixed(2)} times √2 I (IEC 60909).` : ''}${isFinite(tcs) ? ` Contacts part ${tcs.toFixed(0)} ms after the inception${auto ? ` (${auto})` : ''}.` : ''} For a phase-phase fault each faulted phase current is fitted on its own (the phase currents, not the loop current). The measured current is ${x.xf ? 'the share of this side' : 'this line\'s share'} only: the breaker rating should be checked against the full fault level of the bus.</div>`,
             charts: [(cv) => { const want = fcState.set.pph || '', def = ((best && R.find(r => r.q === best)) || top).q;
                 // a phase without fault current is drawn too (measured, and fitted where a fit is possible)
                 const qOf = (p) => { const r = R.find(r => r.q.p === p); if (r) return r.q; try { return fcFitPhases(x, x.fitSt || null, [p])[0] || null; } catch (e) { return null; } };
@@ -10605,7 +10635,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
                 + (onSw ? `<div class="fa-warn">${escapeHtml(onSw.nm)} came at ${(timeData[onSw.k] * x.msF).toFixed(1)} ms, during the swing. Check the power swing blocking of the relay, or whether an out-of-step trip was intended here.</div>` : '') + (secs < 0.5 ? `<div class="fa-hint">The record is only ${secs.toFixed(2)} s long. A swing takes about 0.3 to 3 s, so a slow one may not show.</div>` : '')
                 + '<div class="fc-two"><div class="fc-chart fc-sq" data-n="0"><canvas></canvas></div><div class="fc-chart fc-sq" data-n="1"><canvas></canvas></div></div>'
                 + `<div class="fa-hint">Left: V1 / I1 with the inner (${rin.toFixed(2)} Ω) and outer (${rout.toFixed(2)} Ω) blinders. Right: the angle between the two systems, ${full ? `from the source impedances (behind the relay ${src.how.A}, far end ${src.how.B})` : 'estimated from the swing centre voltage V1 cos φ. Enter both source impedances in Fault Analysis for the exact angle'}. Times are on the record's own axis. V and I coherency: on a swing all three phases move together (small I2, V2 and V0), I1 changes smoothly and V1 falls as I1 rises. A change of more than 60 % of the peak current within one cycle is taken as a fault.</div>`,
-            charts: [(cv) => fcChart(cv, [{ label: 'Z1', data: zPts, borderColor: '#0ea5e9', borderWidth: 1.8 }].concat(bl(rin).map((d, i) => ({ label: 'Inner' + (i ? ' ' : ''), data: d, borderColor: '#ef4444' })), bl(rout).map((d, i) => ({ label: 'Outer' + (i ? ' ' : ''), data: d, borderColor: '#f59e0b', borderDash: [6, 4] })), ZL ? [{ label: 'Line', data: [{ x: 0, y: 0 }, { x: ZL.r, y: ZL.i }], borderColor: '#10b981', borderWidth: 3 }] : []), { x: 'R (Ω)', y: 'X (Ω)', zero: true, x0: -Rm, x1: Rm, y0: -Rm, y1: Rm, curAt: (t) => { const Q = P.filter(q => q.ok); let b = null; Q.forEach(q => { if (!b || Math.abs(q.t - t) < Math.abs(b.t - t)) b = q; }); return b && Q.length > 1 && Math.abs(b.t - t) <= 2 * Math.abs(Q[1].t - Q[0].t) ? { x: b.Z.r, y: b.Z.i } : null; } }),
+            charts: [(cv) => fcChart(cv, [{ label: 'Z1', data: zPts, borderColor: '#4a93a8', borderWidth: 1.8 }].concat(bl(rin).map((d, i) => ({ label: 'Inner' + (i ? ' ' : ''), data: d, borderColor: '#ef4444' })), bl(rout).map((d, i) => ({ label: 'Outer' + (i ? ' ' : ''), data: d, borderColor: '#f59e0b', borderDash: [6, 4] })), ZL ? [{ label: 'Line', data: [{ x: 0, y: 0 }, { x: ZL.r, y: ZL.i }], borderColor: '#10b981', borderWidth: 3 }] : []), { x: 'R (Ω)', y: 'X (Ω)', zero: true, x0: -Rm, x1: Rm, y0: -Rm, y1: Rm, curAt: (t) => { const Q = P.filter(q => q.ok); let b = null; Q.forEach(q => { if (!b || Math.abs(q.t - t) < Math.abs(b.t - t)) b = q; }); return b && Q.length > 1 && Math.abs(b.t - t) <= 2 * Math.abs(Q[1].t - Q[0].t) ? { x: b.Z.r, y: b.Z.i } : null; } }),
                 (cv) => fcChart(cv, [{ label: 'Angle', data: dPts, borderColor: '#a855f7' }], { x: `Time (${x.msF === 1 || timeUnit === 'ms' ? 'ms' : 'ms'})`, y: 'Angle between the systems (°)', y0: 0, y1: 185, cur: true, hl: [[90, '90°'], [120, '120°'], [180, '180° (out of step)']] })] };
     }
 
@@ -10673,7 +10703,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         const top = R.reduce((a, b) => b.hi > a.hi ? b : a), bad = R.filter(r => r.best), h5 = txAnalyseAll().filter(a => !a.tm).map(a => a.verdicts.find(v => v.kind === 'overexc')).filter(Boolean)[0];
         return { st: bad.length ? 'warn' : h5 ? 'warn' : 'ok', line: bad.length ? `Over-excited: ${bad[0].q.name} reached V/f ${bad[0].best.m.toFixed(2)} pu, above ${lim.toFixed(2)} for ${((bad[0].best.len) / N).toFixed(0)} cycles` : `V/f up to ${top.hi.toFixed(2)} pu on ${top.q.name}, below ${lim.toFixed(2)}${h5 ? `, but the 5th harmonic is high: ${fcPlain(h5.text).replace(/^Over-Excitation: /, '')}` : ''}`,
             body: fcTable(['Side', 'Rated kV', 'Highest V/f for 5 Cycles (pu)', 'Above the Limit (cycles)'], R.map(r => [r.q.name, String(+r.q.kv.toFixed(2)), `<b>${r.hi.toFixed(3)}</b>`, r.best ? (r.best.len / N).toFixed(0) : 'no'])) + '<div class="fc-chart" data-n="0"><canvas></canvas></div>' + (h5 ? `<div class="fa-warn">${h5.text}</div>` : '') + '<div class="fa-hint">The highest phase-phase voltage over the rated kV, divided by the frequency over nominal. A wrong rated kV gives a wrong value: set it in Fault Analysis, Transformer Channels.</div>',
-            charts: [(cv) => fcChart(cv, R.map((r, j) => ({ label: `V/f ${r.q.name}`, data: r.pts.map((p, i) => ({ x: fcMsAt(p.k), y: r.sm[i] })), borderColor: ['#0ea5e9', '#f97316', '#10b981', '#a855f7', '#eab308', '#ec4899'][j] })), { x: 'Time (ms)', y: 'V/f (pu)', y0: 0, cur: true, hl: [[lim, `${lim.toFixed(2)} limit`, '#ef4444']] })] };
+            charts: [(cv) => fcChart(cv, R.map((r, j) => ({ label: `V/f ${r.q.name}`, data: r.pts.map((p, i) => ({ x: fcMsAt(p.k), y: r.sm[i] })), borderColor: ['#4a93a8', '#f97316', '#10b981', '#a855f7', '#eab308', '#ec4899'][j] })), { x: 'Time (ms)', y: 'V/f (pu)', y0: 0, cur: true, hl: [[lim, `${lim.toFixed(2)} limit`, '#ef4444']] })] };
     }
     // the short-circuit current through the windings against what the transformer must withstand, and its impedance from an outside fault
     function fcXThru() {
@@ -10774,8 +10804,69 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         });
         fcCursors();
     }
-    // for the print: drawn at the paper width in the light theme, and back again after it (at once: the page is taken right after)
-    function fcPrint(on) { const row = document.getElementById('row-FaultChecks'); if (!row) return; const w = on ? PRINT_STACK_W + 'px' : ''; if (row.style.width !== w) { row.style.width = w; fcKey = ''; } drawFaultChecks(); }
+    // the Fault Checks on paper (1.70.0, RKS SN 13.3): a summary on one page, then the details of each check. The pages are made
+    // here, not by the browser: a check starts on a new page unless it fits under the one before, and one that is longer than a page
+    // is divided between its tables and charts, with its name repeated. The section on the screen is not touched.
+    const FCP_H = 676, FCP_DPR = 2;   // room on a page for the content (px; an A4 landscape page has 718, the line on top takes 37), and the sharpness of the charts
+    let fcpOn = false, fcpCharts = [];
+    function fcPrintClear(row) { fcpCharts.forEach(c => c.destroy()); fcpCharts = []; const o = row.querySelector('.fcp'); if (o) o.remove(); row.classList.remove('fc-printing'); }
+    function fcPrint(on) {
+        const row = document.getElementById('row-FaultChecks'); if (!row) return; fcPrintClear(row); if (!on) { drawFaultChecks(); return; }
+        if (!fcShown() || document.body.classList.contains('print-hide-fc')) return;
+        const dpr0 = Chart.defaults.devicePixelRatio; fcpOn = true; Chart.defaults.devicePixelRatio = Math.max(FCP_DPR, window.devicePixelRatio || 1);
+        try { fcPrintPages(row); } catch (e) { console.warn('Fault Checks print:', e); fcPrintClear(row); }   // the list as on the screen is printed instead
+        fcpOn = false; if (dpr0 === undefined) delete Chart.defaults.devicePixelRatio; else Chart.defaults.devicePixelRatio = dpr0;
+    }
+    function fcPrintPages(row) {
+        const el = (html) => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild; }, esc = (t) => escapeHtml(String(t));
+        let x = null; try { x = fcContext(null); } catch (e) { console.warn('Fault Checks:', e); }
+        const res = fcList().map(([id, name], i) => { let q; try { q = x ? fcRun(id, x) : fcNA(faChannels().A.length ? 'The voltage or current group chosen in Fault Analysis is no longer in the record view' : 'Needs a three-phase current group'); } catch (e) { console.warn('Fault Checks, ' + id + ':', e); q = fcNA('Could not be worked out for this record'); } return { id, name, no: i + 1, q, page: 0 }; });
+        const pill = (st) => `<span class="fc-pill fc-${st}">${FC_PILL[st]}</span>`;
+        const root = el('<div class="fcp"></div>'), pages = []; row.appendChild(root); row.classList.add('fc-printing');
+        const addPage = () => { const p = el(`<section class="fcp-page"><div class="fcp-top"><b>Fault Checks</b><span>${esc([cfgData.stationName, filesLoaded.baseName, cfgData.triggerTimeStr].filter(Boolean).join(' · '))}</span><span class="fcp-no"></span></div><div class="fcp-in"></div></section>`); root.appendChild(p); pages.push(p); return p.querySelector('.fcp-in'); };
+        const high = (e) => e.getBoundingClientRect().height;
+        // the summary page
+        const first = addPage(), tm = x && x.tm, t = (k) => `${x.ms(k).toFixed(1)} ms`;
+        const facts = [['Station', cfgData.stationName || '--'], ['Record', filesLoaded.baseName || '--'], ['Trigger Time', cfgData.triggerTimeStr || '--'], ['Values', document.querySelector('input[name="scalingMode"]:checked').value === 'S' ? 'Secondary' : 'Primary'],
+            fcXf() ? ['Fault Place', TX_PLACE[txPlace().v][2] || '--'] : ['Fault Type', tm && !x.loadOff && x.type ? x.type : '--'], ['Fault Inception', tm ? t(tm.kInc) : '--'], ['Fault Cleared', tm && tm.cleared ? `${t(tm.kClr)} (after ${(x.ms(tm.kClr) - x.ms(tm.kInc)).toFixed(1)} ms)` : tm ? 'Not in the record' : '--'], ['Trip Signal', x && x.trip ? `${x.trip.nm.trim()}, ${t(x.trip.k)}` : '--']];
+        first.appendChild(el(`<div><h3 class="fcp-title">Fault Checks Summary</h3><div class="fcp-facts">${facts.map(([k, v]) => `<div><span>${k}</span><b>${esc(v)}</b></div>`).join('')}</div>
+<div class="fcp-tally">${['bad', 'warn', 'info', 'ok', 'na'].map(st => [st, res.filter(r => r.q.st === st).length]).filter(q => q[1]).map(([st, n]) => `<span>${pill(st)} ${n}</span>`).join('')}</div>
+<table class="fcp-sum"><thead><tr><th style="width:28px">No.</th><th style="width:226px">Check</th><th style="width:86px">Result</th><th>Finding</th><th style="width:62px">Details</th></tr></thead><tbody>${res.map(r => `<tr><td>${r.no}</td><td>${r.name}</td><td>${pill(r.q.st)}</td><td>${esc(r.q.line)}</td><td data-id="${r.id}">--</td></tr>`).join('')}</tbody></table></div>`));
+        if (high(first) > FCP_H) first.classList.add('fcp-tight');
+        // the details: laid out one by one, charts drawn once each stands on its page
+        const want = fcState.prn === 'sum' ? [] : res.filter(r => r.q.body && (fcState.prn !== 'open' || fcState.open[r.id]));
+        const sec = (r, cont) => el(`<article class="fcp-sec" data-c="${r.id}"><div class="fcp-h"><h4>${r.no}. ${r.name}${cont ? ' <span class="fcp-cont">(continued)</span>' : ''}</h4>${cont ? '' : pill(r.q.st)}</div>${cont ? '' : `<p class="fcp-find">${esc(r.q.line)}</p>`}<div class="fc-out"></div></article>`);
+        // tables, charts and notes that must not be cut; a wrapper that only styles its tables is kept around each of them
+        const units = (nodes, wrap) => [...nodes].flatMap(n => n.nodeType !== 1 ? (n.textContent.trim() ? [el(`<div>${esc(n.textContent)}</div>`)] : []) : n.classList.contains('fc-sigt') ? units(n.childNodes, 'fc-sigt') : [wrap ? (() => { const w = el(`<div class="${wrap}"></div>`); w.appendChild(n); return w; })() : n]);
+        const isHead = (u) => { const e = u.classList.contains('fc-sigt') ? u.firstElementChild : u; return !!e && e.classList.contains('fc-sub'); };
+        let box = null;
+        want.forEach(r => {
+            const s = sec(r); s.querySelector('.fc-out').innerHTML = r.q.body;
+            if (r.id === 'dist') { const src = row.querySelector('.fc-src'); if (src) s.querySelector('.fcp-find').after(el(`<p class="fcp-src">Zones: ${src.innerHTML}</p>`)); }
+            const fresh = () => { box = addPage(); };
+            if (box) { box.appendChild(s); if (high(box) > FCP_H) { s.remove(); box = null; } }
+            if (!box) { fresh(); box.appendChild(s); }
+            r.page = pages.length;
+            if (high(box) <= FCP_H) return;
+            // longer than a page
+            let out = s.querySelector('.fc-out'); const U = units(out.childNodes); out.textContent = '';
+            const next = () => { fresh(); const c = sec(r, true); box.appendChild(c); out = c.querySelector('.fc-out'); };
+            for (let i = 0; i < U.length; i++) {
+                const u = U[i], had = out.childElementCount; out.appendChild(u);
+                if (high(box) > FCP_H && had) { u.remove(); const back = []; while (out.childElementCount > 1 && isHead(out.lastElementChild)) { back.unshift(out.lastElementChild); out.lastElementChild.remove(); } next(); back.concat(u).forEach(e => out.appendChild(e)); }
+                // a table longer than a page goes on, with its header, on the next one
+                let tb = out.lastElementChild.querySelector('tbody') || null, from = out.lastElementChild;
+                while (tb && high(box) > FCP_H && tb.rows.length > 1) {
+                    const rest = []; while (high(box) > FCP_H && tb.rows.length > 1) { rest.unshift(tb.lastElementChild); tb.lastElementChild.remove(); }
+                    const c = from.cloneNode(true); c.querySelector('tbody').textContent = ''; next(); out.appendChild(c); tb = c.querySelector('tbody'); rest.forEach(e => tb.appendChild(e)); from = c;
+                }
+            }
+        });
+        res.forEach(r => { if (r.page) first.querySelector(`[data-id="${r.id}"]`).textContent = 'Page ' + r.page; });
+        pages.forEach((p, i) => { p.querySelector('.fcp-no').textContent = `Page ${i + 1} of ${pages.length}`; });
+        want.forEach(r => (r.q.charts || []).forEach((mk, i) => { const cv = [...root.querySelectorAll(`.fcp-page .fc-chart[data-n="${i}"] canvas`)].find(c => c.closest('.fcp-sec').dataset.c === r.id); if (cv) fcpCharts.push(mk(cv)); }));
+        fcCursors();
+    }
     // problems of the record itself, for the fault headsup (shown only when there are any)
     function fcQualityNote() { try { const x = fcContext({ err: 'skip' }); if (!x) return null; const q = fcQuality(x); return q.bad.length ? q : null; } catch (e) { return null; } }
 
@@ -11142,8 +11233,8 @@ ${num('bwT', 'Time window', 'The time shown after the fault. Empty: 3.2 line tra
         const box = row.querySelector('.bw-plot'), cv = row.querySelector('canvas'), CW = box.clientWidth; if (!CW) return;
         const w = bwPrinting ? BW_PRINT_W : Math.max(CW, 640), h = bwPrinting ? Math.min(440, 475 - 15 * m.rows) : Math.round(Math.min(650, Math.max(440, w * 0.46))), dpr = Math.max(window.devicePixelRatio || 1, 1.5);
         if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); cv.style.width = w + 'px'; cv.style.height = h + 'px'; }
-        const light = document.body.classList.contains('light-theme'), C = light ? { t: '#0f172a', mu: '#475569', g: '#e2e8f0', bx: '#cbd5e1', bus: '#0f172a', ray: '51,65,85', L: '#1d4ed8', R: '#dc2626', au: '#b45309', band: 'rgba(217,119,6,0.13)', f: '#dc2626' }
-            : { t: '#f8fafc', mu: '#a3b1c4', g: 'rgba(148,163,184,0.16)', bx: 'rgba(148,163,184,0.35)', bus: '#e2e8f0', ray: '203,213,225', L: '#60a5fa', R: '#f87171', au: '#f0a92e', band: 'rgba(240,169,46,0.16)', f: '#f87171' };
+        const light = document.body.classList.contains('light-theme'), C = light ? { t: '#24292a', mu: '#525a57', g: '#d6d9d3', bx: '#c3c8c1', bus: '#24292a', ray: '64,72,69', L: '#2a5c9a', R: '#b03a30', au: '#835411', band: 'rgba(170,110,30,0.14)', f: '#b03a30' }
+            : { t: '#dcdeda', mu: '#a3a9a3', g: 'rgba(163,169,163,0.16)', bx: 'rgba(163,169,163,0.35)', bus: '#d2d5d0', ray: '198,203,197', L: '#7fa9da', R: '#e2786d', au: '#d9a95c', band: 'rgba(217,169,92,0.16)', f: '#e2786d' };
         const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h);
         const { P, E, o, G, lat, t0, list, known } = m, top = 58, bot = h - 12, tw = Math.round(w * 0.175), xa = 56, L0 = xa, L1 = xa + tw, R1 = w - 10, R0 = R1 - tw, B0 = L1 + 18, B1 = R0 - 18;
         const tMin = -0.035 * P.win, Y = (t) => top + (t - tMin) / (P.win - tMin) * (bot - top), X = (d) => B0 + d / P.len * (B1 - B0);
