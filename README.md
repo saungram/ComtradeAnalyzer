@@ -267,9 +267,11 @@ The practice records: 38.75 km from one end, 40.00 km with both. The true distan
 
 ### 12. Transformer Analysis
 
-The app finds out by itself whether a record is of a transformer: from the channel and signal names, equal power at two voltage levels, the current ratio and phase shift, or an inrush current. The headsup then gives no line fault type or distance and says what the record type was found from. Change it with **Record type** at the top of Fault Analysis, or with the button on the headsup.
+The app finds out by itself whether a record is of a transformer: from the channel names, equal power at two voltage levels, or the current ratio and phase shift. Weaker signs, such as an 87T signal or an inrush current, only make the headsup offer the change. The headsup then gives no line fault type or distance and says what the record type was found from. Change it with **Record type** at the top of Fault Analysis, or with the button on the headsup.
 
-**Transformer Channels** (Fault Analysis) assigns the voltage and current group of the HV, LV and TV side, with rated kV, MVA and vector group. Every list is automatic until you choose. The **Channel Check** compares the load before the event with the ratings and vector group, and points out a wrong group, swapped phases or a wrong vector group. It is not a differential calculation.
+**Transformer Channels** (Fault Analysis) has a line for each side: voltage and current group, winding (delta, wye, zigzag), clock number, neutral, rated kV and MVA. There are three sides by default; add or delete sides as needed. Side-1 is the reference with clock 0, and the clock list of the other sides follows the windings. Every list is automatic until you choose. The **Channel Check** compares the load before the event with the ratings and clock numbers, and points out a wrong group, swapped phases or a wrong clock number.
+
+**Internal and External Fault Inspector:** from the currents of all sides it tells whether the fault was inside or outside the transformer, also with a saturated CT, and shows it as **Fault Place**. It inspects the record after the event and is not a copy of the differential relay.
 
 ![The Transformer Channels panel with the channel check](docs/manual/transformer-channels.webp)
 
@@ -283,7 +285,11 @@ On a transformer record the Fault Location section is replaced by a **Transforme
 
 ![The transformer analysis section with an inrush verdict](docs/manual/transformer.webp)
 
-Test records with known answers (inrush, sympathetic inrush, over-excitation, faults, CT saturation) are in `examples/transformer`.
+**Fault Checks** has its own list for a transformer record: internal or external fault, protection operation, inrush and harmonic blocking, over-excitation (V/f), through-fault stress, earth fault current and neutral, and ratio, clock and CT direction. The checks that only make sense for a line are left out.
+
+![The Fault Checks of a transformer record](docs/manual/transformer-checks.webp)
+
+Test records with known answers (inrush, sympathetic inrush, over-excitation, internal and external faults, CT saturation) are in `examples/transformer`.
 
 ### 13. Digital chart, Signal Timing and Sequence of Events
 

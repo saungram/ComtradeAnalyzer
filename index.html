@@ -87,10 +87,11 @@
         .tx-body { padding: 6px 12px 12px; }
         .tx-chart { position: relative; height: 300px; margin: 8px 0; }
         .tx-group { max-width: 220px; }
-        .tx-grid { display: grid; grid-template-columns: 34px minmax(150px, 1.4fr) minmax(150px, 1.4fr) repeat(3, minmax(84px, 0.7fr)); gap: 6px 10px; align-items: center; font-size: 0.85em; overflow-x: auto; }
+        .tx-grid { display: grid; grid-template-columns: 44px repeat(2, minmax(130px, 1fr)) 104px 84px 146px 76px 82px 26px; gap: 6px 8px; align-items: center; font-size: 0.85em; overflow-x: auto; }
         .fa-modal .fa-xf-box { min-width: 0; } .fa-xf-box .fa-row { grid-template-columns: 270px 1fr; }
         @media screen and (max-width: 768px) { .fa-xf-box .fa-row { grid-template-columns: 1fr; } .fa-xf-box .fa-row > span:first-child { max-width: none; white-space: normal; } }
-        .tx-grid > b { color: var(--text-muted); font-weight: 600; } .tx-grid select, .tx-grid input { width: 100%; max-width: none; min-width: 0; box-sizing: border-box; padding: 5px 6px; } .tx-grid input { font-family: monospace, monospace; } .tx-ref { color: var(--text-muted); }
+        .tx-grid > b { color: var(--text-muted); font-weight: 600; } .tx-f { min-width: 0; } .fa-modal .tx-grid select, .fa-modal .tx-grid input { width: 100%; max-width: none; min-width: 0; box-sizing: border-box; padding: 5px 6px; } .tx-grid input { font-family: monospace, monospace; } .tx-del { width: 26px; height: 26px; padding: 0; border: none; border-radius: 4px; background: transparent; color: var(--text-muted); font-size: 20px; line-height: 1; cursor: pointer; } .tx-del:hover, .tx-del:focus-visible { color: #ef4444; background: var(--input-bg); }
+        @media screen and (max-width: 768px) { .tx-grid { grid-template-columns: 1fr 1fr; gap: 8px 10px; } .tx-grid > b:not(.tx-nm) { display: none; } .tx-grid > .tx-nm { grid-column: 1 / -1; color: var(--text-main); border-top: 1px solid var(--border-color); padding-top: 8px; } .tx-f::before { content: attr(data-l); display: block; color: var(--text-muted); margin-bottom: 2px; } .tx-del { width: 44px; height: 44px; align-self: end; justify-self: end; font-size: 26px; } }
         .tx-checks { margin: 6px 0 10px; } .tx-chk { font-size: 0.85em; padding: 2px 0 2px 20px; position: relative; } .tx-chk::before { position: absolute; left: 2px; font-weight: 700; content: 'i'; color: var(--text-muted); } .tx-chk-ok::before { content: '✓'; color: #10b981; } .tx-chk-warn::before { content: '!'; color: #f59e0b; } .tx-chk-warn { color: #f59e0b; } .tx-chk-info { color: var(--text-muted); }
         .bw-body { padding: 8px 12px 12px; }
         .bw-set { display: flex; flex-wrap: wrap; gap: 10px 12px; align-items: flex-end; }
@@ -291,6 +292,7 @@
         .stats-table.chron-table th { background: var(--table-th) !important; font-weight: bold !important; color: var(--text-main) !important; }
 
         .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.85); z-index: 1000; justify-content: center; align-items: center; }
+        html.dlg-open { overflow: hidden; } .modal, .modal-content, .help-body, .help-toc { overscroll-behavior: contain; }   /* only the pop-up opened last scrolls (1.69.0) */
         .modal-content { background-color: var(--surface-color); padding: 20px; border-radius: 8px; width: 90%; max-width: 480px; border: 1px solid var(--border-color); max-height: 90vh; overflow-y: auto; }
         .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; border-bottom: 1px solid var(--border-color); padding-bottom: 10px; }
         .close-btn { background: transparent !important; color: var(--text-main) !important; border: none !important; box-shadow: none !important; font-size: 1.5em; cursor: pointer; padding: 0; }
@@ -1605,7 +1607,7 @@
 <li><b>Refresh keeps the record:</b> the open record and the view (cursors, zoom, sections, settings) are kept in this browser tab, so a page refresh brings you back to the same place. <b>Home</b> closes the record.</li>
 <li><b>Fault headsup:</b> when a record is opened, a card at the top right gives the fault type, the inception (time of day and ms from the trigger), fault current, faulted voltage, distance (once the line parameters are entered in Fault Analysis) and the faulty loop. Then, each on its own line: <b>Relay trip</b> (inception to the first trip signal), <b>CB opening</b> (trip to breaker open, or to the end of the fault current, marked *), <b>Fault clearing</b> (inception to the end of the fault current) and <b>Autoreclose</b> (dead time from breaker open to the close command, and successful / unsuccessful from the 79 signals or a trip after reclosing; the line is shown only when the autoreclose started or a reclosing happened). Without 79 / breaker signals (or without a breaker-open time) the dead time comes from the analog signals: the line voltage disappears (under 20 %) or the line current stops when the breaker opens, and the voltage (back over 80 %) or current comes back when it recloses; a fault current again after reclosing means unsuccessful. A close signal, voltage or current back within 100 ms of the breaker opening or the line going dead is not taken as a reclosure. Signals are found by channel name; hover a time for its signal. <b>Possible CT saturation</b> is added when it is clear. For a transformer record it shows the transformer verdicts instead. <b>Copy</b> copies it as text; <b>Fault Analysis</b> opens the full results; &times; closes it; <b>View &rarr; Fault headsup</b> (F8) shows it again.</li>
 <li><b>Events headsup:</b> <b>View &rarr; Events headsup</b> (F4) opens a panel on the right that lists every binary (digital) signal that is high at cursor C1. Its top line gives the C1 time and how many signals are high (for example <i>C1 103.018 ms &middot; 12 of 134 high</i>); then a table with one row per signal, in channel order, in three columns: <b>Signal number</b> (the binary channel number in the recorder&rsquo;s configuration), <b>Signal Name</b> (in green; in orange only for a signal that is high for the whole record, from its first sample to its last) and <b>Activated since (in ms)</b>, the time it last went high before C1 (whole ms from the trigger; <i>Beginning</i> for a signal that has been high from the start of the record up to C1). The column headings stay on top as the list scrolls. The eye icon in the title bar (orange) hides all orange signals, and shows them again; the top line then says how many are hidden. The choice is kept in the browser. Click the pin beside a signal number to pin that signal: while it is high it is listed at the top, on a blue bar; while it is low it is not listed. Click the pin again to unpin it. Pins are kept in the browser by signal name, so they carry over to the next record from the same relay. The panel opens as wide as it needs to show, on one line, the name of every binary signal that goes high anywhere in the record (up to 85 % of the window; names never wrap, and a longer one scrolls sideways), so its width does not change as C1 moves. Hover a line for the time of day and how long it has been high. The list follows C1 as you move it. Docked, drag the panel&rsquo;s left edge to change its width and its bottom edge to change its height; drag its title bar to take it off the side and move it anywhere. Floating, it resizes from any side or corner (left, right, top, bottom; grips at the bottom-right and bottom-left corners); docked, the bottom-left grip also sets the width, and &#8677; docks it on the right again. A finger works too; its place and size are remembered. &times; or F4 closes it.</li>
-<li><b>Escape</b> closes the top pop-up and cancels box zoom.</li>
+<li><b>Escape</b> closes the pop-up opened last, one at a time, and cancels box zoom. While a pop-up is open only the last one scrolls and takes keys; the page keeps its place.</li>
 <li>Every panel title has a small <span class="help-q-demo">?</span> that opens this guide at the part for that panel. The <span class="help-q-demo">?</span> in the header opens the whole guide.</li>
 </ul>
 <p>A typical fault study: open the record &rarr; check that the three-phase groups are right (<i>Group Signals</i>) &rarr; place C1 before the fault and C2 in the fault &rarr; read the value tables and the Phasor View &rarr; open <i>Fault Analysis</i>, enter the line parameters &rarr; read the fault type, the distance and the R-X locus against the zones.</p>
@@ -1914,7 +1916,7 @@ Phase-ground:  Z<sub>AG</sub> = Va / (Ia + k0&middot;IN [+ k0M&middot;INp])     
 
 <section id="help-transformer" data-toc="Transformer Analysis" class="help-sub">
 <h3>Transformer Analysis</h3>
-<p>For a transformer record. The relay's own record carries the differential and restraint values, so they are not recalculated; each three-phase current group is checked on its own, with the voltage of its side (<a data-go="transformer-channels">Transformer Channels</a>). The levels are set in Fault Analysis (Transformer checks).</p>
+<p>For a transformer record. The relay's own record carries the differential and restraint values, so they are not recalculated; each three-phase current group is checked with the voltage of its side (<a data-go="transformer-channels">Transformer Channels</a>), and all sides together by the <a data-go="transformer-place">Internal and External Fault Inspector</a>. More checks are in <a data-go="checks">Fault Checks</a>. The levels are set in Fault Analysis (Transformer Checks).</p>
 <figure class="help-fig"><button type="button" class="help-pic" title="Click to enlarge"><img src="docs/manual/transformer.webp" width="2000" height="938" loading="lazy" alt="The transformer analysis section with an inrush verdict"></button><figcaption>An inrush record: the verdict on top, the harmonics of each phase over time below.</figcaption></figure>
 <dl>
 <dt>Harmonic Trend</dt><dd>2nd harmonic (solid), 5th harmonic (dashed) and DC offset (dotted, click its legend entry) of each phase in % of the fundamental, over the whole record: a one-cycle DFT every 1/8 cycle, with the DC level and its decay (from one-cycle means) removed first. The level lines are drawn on the chart. The group shown is chosen at the top right of the section.</dd>
@@ -1925,16 +1927,35 @@ Phase-ground:  Z<sub>AG</sub> = Va / (Ia + k0&middot;IN [+ k0M&middot;INp])     
 <p>Peaks are taken over steady cycles (not the cycle of an inception, energisation or clearing). <b>C1 Here</b> puts cursor C1 at a verdict's time and opens the Harmonic View. The headsup shows the verdicts for a transformer record.</p>
 </section>
 
+<section id="help-transformer-place" data-toc="Internal or external fault" class="help-sub">
+<h3>Internal and External Fault Inspector</h3>
+<p>Tells after the event whether the fault was inside the transformer (between the CTs) or outside it. It needs the currents of Side-1 and at least one more side. The result is the line <b>Fault Place</b> in the headsup, the Transformer Analysis and the event report; the details are in Fault Checks, <b>Internal or External Fault</b>.</p>
+<ol>
+<li>The currents of every side are turned to Side-1 with the voltage ratio (or the load current ratio, which includes the tap position) and the clock number. The zero sequence is taken out, because a delta winding does not let it through.</li>
+<li>How the CTs point is found from the load before the event, where all sides together must give about zero. Without load the CTs are assumed to point into the transformer on every side, and the result says so; <b>CT Direction</b> sets it by hand.</li>
+<li>The load is taken off. What stays is the change that the fault makes on each side.</li>
+<li><b>Share</b> = the sum of these changes over the sum of their sizes, for the phase with the most. Above 50 % the fault current flows in and does not come out: <b>internal</b>. Below 25 % it passes through: <b>external</b>. In between it is not clear.</li>
+<li>The first third of a cycle is looked at on its own. No CT is saturated that early, so an external fault with a saturated CT is still recognised.</li>
+</ol>
+<dl>
+<dt>Results</dt><dd>Internal, external (with the side whose voltage falls most), external with a saturated CT, external that becomes internal (with the time), inrush, no fault, or not clear.</dd>
+<dt>Limits</dt><dd>This is not the differential relay: pickup, slope and blocking are not used, and it does not say whether the relay should have tripped. A turn-to-turn fault or an earth fault close to a neutral changes the currents only a little: read the result with the gas and pressure relays. A side without a recorded current, or a wrong ratio or clock number, gives a wrong share.</dd>
+</dl>
+</section>
+
 <section id="help-transformer-channels" data-toc="Transformer channels" class="help-sub">
 <h3>Transformer Channels</h3>
 <p>Which voltage and current belong to which side of the transformer. The panel is in Fault Analysis when the record type is <b>Transformer</b>.</p>
-<figure class="help-fig"><button type="button" class="help-pic" title="Click to enlarge"><img src="docs/manual/transformer-channels.webp" width="2000" height="1250" loading="lazy" alt="The Transformer Channels panel with the channel check below it"></button><figcaption>The voltage, current, ratings and vector group of each side, and below them the check against the load before the event.</figcaption></figure>
+<figure class="help-fig"><button type="button" class="help-pic" title="Click to enlarge"><img src="docs/manual/transformer-channels.webp" width="2000" height="1217" loading="lazy" alt="The Transformer Channels panel with the channel check below it"></button><figcaption>One line for each side: groups, winding, clock number, neutral and ratings. Below: where the fault is, and the check against the load before the event.</figcaption></figure>
 <dl>
-<dt>Is It a Transformer?</dt><dd>When a record opens, the app looks for: HV, LV, winding numbers or a transformer bay in the channel names; transformer signals (87T, Buchholz, tap changer) among the digital names; two voltage levels that carry the same power; two currents that keep one ratio and a 30&deg; type shift from the load into the fault; an inrush current without a voltage dip. The headsup then shows no line fault type or distance, and says what the record type was found from. <b>Line Record</b> on the headsup changes it back. When only the CT ratios or voltage levels differ, the record stays a line record and the headsup offers <b>Transformer Record?</b>. Records with more than three current groups are taken as line records unless the names say transformer.</dd>
-<dt>Voltage and Current Group</dt><dd><b>Auto</b> shows the group it stands for, found from the names, the voltage levels and the currents. Choose another group, or <b>None</b>. Three single channels must be grouped first (Tools &rarr; Group signals). Two CTs of a double breaker: <b>CT Summing&hellip;</b>, then choose the sum. Each current is judged with the voltage of its own side. Once a current is chosen by hand, only the chosen sides are analysed. The HV groups chosen here are also used by the Impedance Analysis and the Fault Checks.</dd>
-<dt>Rated kV and MVA</dt><dd>With the MVA, the load is shown in % and the fault current in multiples of the rated current. Empty kV: the VT primary, or the level in the channel name.</dd>
-<dt>Vector Group</dt><dd>The winding against HV, ending with its clock number: yn11 for Dyn11; for YNyn0d11, yn0 on LV and d11 on TV.</dd>
-<dt>Channel Check</dt><dd>The load before the event is compared with the ratings and the vector group: voltage level, phase order, phase shift and current ratio. An orange line points to a wrong group, swapped phases or a wrong vector group. CTs that both point into the transformer give 180&deg; more; both cases are accepted. Without enough load the currents are not compared. This is not a differential calculation.</dd>
+<dt>Sides</dt><dd>Side-1, Side-2 and Side-3 by default. <b>Add Side</b> adds one (up to six), &times; deletes one. <b>Side-1</b> is the reference, normally the high-voltage side: its clock number is always 0 and it cannot be deleted. <b>Reset to Auto</b> brings back three sides with everything automatic.</dd>
+<dt>Voltage and Current Group</dt><dd>The three-phase groups of the record by name. <b>Auto</b> shows the group it stands for, found from the channel names, the voltage levels and the currents. Choose another group, or <b>None</b>. Three single channels must be grouped first (Tools &rarr; Group signals). Two CTs of a double breaker: <b>CT Summing&hellip;</b>, then choose the sum. Each current is judged with the voltage of its own side. Once a current is chosen by hand, only the chosen sides are analysed; before that, every current group is.</dd>
+<dt>Winding</dt><dd>Delta, Wye or Zigzag for every side. On <b>Auto</b> it stays open until one winding is set by hand; the others then follow from their clock numbers.</dd>
+<dt>Clock</dt><dd>The side lags Side-1 by 30&deg; times this number. The list follows the windings: even numbers when the winding is the same as that of Side-1, odd ones when it is different. A delta with a zigzag winding also has even numbers (Dz0, Dz6 in IEC 60076-1). A number that no longer fits goes back to Auto. <b>Auto</b> takes the number from the voltages before the event. A nameplate counts from the high-voltage side, so with the low-voltage side as Side-1 a nameplate 11 is 1 here.</dd>
+<dt>Neutral</dt><dd>Grounded or ungrounded, for any winding. Auto: grounded for wye and zigzag, ungrounded for delta. Used by the check Earth Fault Current and Neutral, and in the vector group shown below the table (Dyn11).</dd>
+<dt>Rated kV and MVA</dt><dd>With the MVA, the load is shown in % and the fault current in multiples of the rated current. A side without its own MVA has that of Side-1. Empty kV: the VT primary, or the level in the channel name.</dd>
+<dt>Channel Check</dt><dd>The load before the event is compared with the ratings and clock numbers: voltage level, phase order, phase shift and current ratio (up to about 20 % off, for the tap changer). An orange line points to a wrong group, swapped phases or a wrong clock number. CTs that both point into the transformer give 180&deg; more; both cases are accepted, and without a voltage on that side a clock number cannot be told from one 6 higher with a reversed CT. Without enough load the currents are not compared.</dd>
+<dt>Is It a Transformer?</dt><dd>When a record opens, the app looks for: HV, LV, winding numbers or a transformer bay in the channel names; two voltage levels that carry the same power, also during the fault; two currents that keep one ratio and a 30&deg; type shift from the load into the fault. The headsup then shows no line fault type or distance, and says what the record type was found from. <b>Line Record</b> on the headsup changes it back. Weaker signs only make the headsup offer <b>Transformer Record?</b>, and the record stays a line record: transformer signals among the digital names (87T, 64REF, Buchholz, tap changer), an inrush current, or CT ratios and voltage levels that differ. Records with more than three current groups are taken as line records unless the names say transformer.</dd>
 </dl>
 </section>
 
@@ -2060,6 +2081,18 @@ I<sub>ref</sub> = &Delta;I<sub>loop</sub> (Takagi), IN (modified Takagi), I2 of 
 <dt>Healthy-Phase Overvoltage</dt><dd>For earth faults: the highest healthy-phase voltage after the first cycle over its value before the fault. Up to 1.4 the network is effectively earthed. The factor expected from Z0 / Z1 of the source is shown beside it.</dd>
 <dt>Power Swing and Out-of-Step</dt><dd>The path of V1 / I1 between two blinders. A balanced change that takes longer than the set time is a swing, a faster one a fault. Leaving on the opposite side is a pole slip (out of step). A trip during the swing is reported. V and I coherency is tested too: on a swing all three phases move together, I1 changes smoothly and V1 falls as I1 rises, so a swing that stays outside the blinders is still reported, and a change in one step is taken as a fault. Swings need long records.</dd>
 <dt>CT Saturation</dt><dd>Finds the parts where the measured current falls below the sine wave plus DC part fitted to the healthy samples, and shows the current the CT should have given. With the knee voltage and resistances it also checks the size of the CT: V<sub>k</sub> &ge; (1 + X/R)&middot;I<sub>F</sub>&middot;(R<sub>CT</sub> + R<sub>L</sub> + R<sub>B</sub>).</dd>
+</dl>
+<h3>Checks of a Transformer Record</h3>
+<p>When the record type is Transformer, the checks that only make sense for a line are not in the list: Distance Relay Operation, Fault Direction, Source Impedance, Fault Signature and Power Swing. Record Quality, Fault Timeline, Peak Current, CT Saturation, Delta Waveforms and Healthy-Phase Overvoltage stay, for the side chosen at the top right (Auto: the side with the largest fault current). These come in addition:</p>
+<figure class="help-fig"><button type="button" class="help-pic" title="Click to enlarge"><img src="docs/manual/transformer-checks.webp" width="2000" height="1953" loading="lazy" alt="The Fault Checks of a transformer record with the internal or external fault check open"></button><figcaption>An external fault with a saturated CT: the differential relay tripped, but the fault is outside the transformer.</figcaption></figure>
+<dl>
+<dt>Internal or External Fault</dt><dd>See <a data-go="transformer-place">Internal and External Fault Inspector</a>. The chart shows the current that flows into the transformer and the current that passes through it.</dd>
+<dt>Transformer Protection Operation</dt><dd>The relay signals found by name (87T, 64REF, Buchholz and pressure, 24, 50/51, harmonic block), their times after the inception, and whether they fit the place of the fault: a differential trip for an external fault or an inrush is unwanted, no trip for an internal fault is a failure.</dd>
+<dt>Inrush and Harmonic Blocking</dt><dd>First peak, and the lowest 2nd harmonic of each phase over five cycles. A phase that falls below the level does not block alone, so the relay needs cross-blocking.</dd>
+<dt>Over-Excitation (V/f)</dt><dd>The highest phase-phase voltage over the rated kV divided by the frequency over nominal, for each side, against a limit (1.10 unless set) for five cycles or more.</dd>
+<dt>Through-Fault Stress</dt><dd>Current in multiples of rated, duration and I&sup2;t of each side. With the impedance voltage of the nameplate: the largest through current it allows (100 / u<sub>k</sub>) and the share of the thermal withstand used (2 s, IEC 60076-5). For an external fault with the voltages of both sides, the impedance is measured from the record; more than 10 % away from the nameplate can mean a moved winding. Needs the rated MVA.</dd>
+<dt>Earth Fault Current and Neutral</dt><dd>3I0 and V0 of each side against its Neutral setting.</dd>
+<dt>Ratio, Clock and CT Direction</dt><dd>The Channel Check of Fault Analysis: the load before the event against ratings and clock numbers.</dd>
 </dl>
 <p><b>What the checks take care of.</b> The fault end is taken from the current really stopping, so the changed load after clearing is not counted as fault. A record with less than two cycles before the fault gives <b>Check</b>, not a verdict. A trip that comes after the fault current ended is not judged, and a second fault later in the record is named but not checked. The trip signal on <b>Auto</b> is the distance trip when the record has one, and the line names the signal used. Zone delays that are not in the RIO file or zone builder are marked <b>assumed</b>, and phase and earth zones with the same name keep their own delays. Without CT and VT ratios in the RIO file its zones are taken as secondary ohms, with a note. Ohm settings follow the P / S switch. The measured frequency is used for the cycles, the DC fit and the X/R. When the CT saturated by more than 10 %, the checks that depend on the current show <b>Check</b>. A drop of the load without a fault is named as such.</p>
 <p>The formulas are in <a data-go="formulas">Calculations</a>.</p>
@@ -2792,8 +2825,8 @@ Swing:      Z1 = V1 / I1,  E<sub>S</sub> = V1 + Z<sub>SA</sub>&middot;I1,  E<sub
     });
 
     document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && isBoxZoomActive) { toggleBoxZoom(false); }
-        if (timeData.length === 0) return;
+        if (e.key === 'Escape' && isBoxZoomActive && !topModal()) { toggleBoxZoom(false); }
+        if (timeData.length === 0 || topModal()) return;   // a pop-up is open: the keys belong to it (1.69.0)
         // Arrow keys move the text caret / change the option while typing in a field; they only move cursors elsewhere.
         const tgt = e.target; const isEditing = tgt && (tgt.isContentEditable || tgt.tagName === 'TEXTAREA' || tgt.tagName === 'SELECT' || (tgt.tagName === 'INPUT' && !['checkbox', 'radio', 'button', 'color', 'file', 'range', 'submit', 'reset'].includes(tgt.type)));
         if (isEditing) return;
@@ -3768,7 +3801,7 @@ Swing:      Z1 = V1 / I1,  E<sub>S</sub> = V1 + Z<sub>SA</sub>&middot;I1,  E<sub
         // 1.54.0 (sheet SN 56.12): a newly opened record starts with the default view: the analog charts, Digital Event Chart,
         // Signal Timing and Sequence of Events. The analysis canvases are off (switch them on in the View menu or a View preset).
         if (!restoreState) { viewRemoved = new Set(VIEW_DEFAULT_OFF); paintViewRemoved(); }
-        if (!restoreState) { faState.recType = 'auto'; TX_KEYS.forEach(k => { faState[k] = ''; }); }   // 1.69.0: the record type is found again for every new record, and the transformer channels belong to one record
+        if (!restoreState) { faState.recType = 'auto'; txReset(); faState.txGroup = null; delete fcState.set.side; }   // 1.69.0: the record type is found again for every new record, and the transformer channels belong to one record
         if (!restoreState) ['v', 'i'].forEach(k => { if (faState[k] && !customGroups.some(g => g.name === faState[k])) faState[k] = null; });   // a group name of the last record
         if (restoreState) {
             applyWorkspaceState(restoreState);
@@ -4634,17 +4667,20 @@ ${t.warn.map(w => `<div class="fa-warn">${w}</div>`).join('')}<div class="fa-hin
     }
     window.addEventListener('popstate', () => {
         if (!cfgData || !backGuardOn()) return;
-        const menus = document.querySelectorAll('#menuBar .mb-menu.open'), open = Array.from(document.querySelectorAll('.modal')).filter(m => m.style.display === 'flex');
+        const menus = document.querySelectorAll('#menuBar .mb-menu.open'), m = topModal();
         if (menus.length) menus.forEach(m => m.classList.remove('open'));
-        else if (open.length) { const m = open[open.length - 1], x = m.querySelector('.close-btn'); if (x) x.click(); else m.style.display = 'none'; }
+        else if (m) { const x = m.querySelector('.close-btn'); if (x) x.click(); else m.style.display = 'none'; }
         else document.getElementById('homeConfirmModal').style.display = 'flex';
         try { history.pushState({ caGuard: 1 }, ''); } catch (e) {}   // guard again (Cancel keeps the record, Back still guarded)
     });
-    // Escape closes the open pop-up (the top one, if one is open over another), exactly as its × button does.
+    // 1.69.0 (RKS, Transformer Features SN 4), for every pop-up of the app: the one opened last is the active one. Only it takes the
+    // keyboard, the mouse and the scrolling; the page and the pop-ups under it wait. dlgStack holds the open ones in the order they opened.
+    const dlgStack = [];
+    function topModal() { for (let k = dlgStack.length - 1; k >= 0; k--) if (dlgStack[k].isConnected && dlgStack[k].style.display === 'flex') return dlgStack[k]; const o = Array.from(document.querySelectorAll('.modal')).filter(m => m.style.display === 'flex'); return o[o.length - 1] || null; }
+    // Escape closes the pop-up opened last, exactly as its × button does.
     document.addEventListener('keydown', (e) => {
         if (e.key !== 'Escape') return;
-        const open = Array.from(document.querySelectorAll('.modal')).filter(m => m.style.display === 'flex');
-        const m = open[open.length - 1]; if (!m) return;
+        const m = topModal(); if (!m) return;
         const x = m.querySelector('.close-btn'); if (x) x.click(); else m.style.display = 'none';
     });
 
@@ -4654,7 +4690,19 @@ ${t.warn.map(w => `<div class="fa-warn">${w}</div>`).join('')}<div class="fa-hin
         const isOpen = m => m.style.display === 'flex';
         const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
         const shown = el => el.offsetWidth > 0 || el.offsetHeight > 0 || el.getClientRects().length > 0;
-        const topOpen = () => { const o = Array.from(document.querySelectorAll('.modal')).filter(isOpen); return o[o.length - 1] || null; };
+        const topOpen = topModal;
+        // the page keeps its place and its width while a pop-up is open; everything under the active pop-up is out of reach
+        function settle() {
+            for (let k = dlgStack.length - 1; k >= 0; k--) if (!dlgStack[k].isConnected || !isOpen(dlgStack[k])) dlgStack.splice(k, 1);
+            const h = document.documentElement, on = dlgStack.length > 0, top = dlgStack[dlgStack.length - 1];
+            if (on && !h.classList.contains('dlg-open')) { const w = window.innerWidth - h.clientWidth; h.classList.add('dlg-open'); if (w > 0) h.style.paddingRight = w + 'px'; }
+            else if (!on && h.classList.contains('dlg-open')) { h.classList.remove('dlg-open'); h.style.paddingRight = ''; }
+            dlgStack.forEach(m => { m.inert = m !== top; });
+        }
+        // a wheel or finger that has nothing to scroll in the active pop-up does not move what is under it
+        const canScroll = (el, m, dx, dy) => { for (; el && el !== m.parentNode; el = el.parentNode) { if (el.nodeType !== 1) continue; const c = getComputedStyle(el); if (/auto|scroll/.test(c.overflowY) && el.scrollHeight > el.clientHeight + 1 && (!dy || (dy < 0 ? el.scrollTop > 0 : el.scrollTop + el.clientHeight < el.scrollHeight - 1))) return true; if (/auto|scroll/.test(c.overflowX) && el.scrollWidth > el.clientWidth + 1 && dx) return true; } return false; };
+        document.addEventListener('wheel', (e) => { const m = topOpen(); if (m && !e.ctrlKey && !(m.contains(e.target) && canScroll(e.target, m, e.deltaX, e.deltaY)) && e.cancelable) e.preventDefault(); }, { capture: true, passive: false });
+        document.addEventListener('touchmove', (e) => { const m = topOpen(); if (m && e.touches.length === 1 && !(m.contains(e.target) && (canScroll(e.target, m, 1, 0) || /^(INPUT|CANVAS)$/.test(e.target.tagName))) && e.cancelable) e.preventDefault(); }, { capture: true, passive: false });
         let seq = 0;
         function prepare(m) {
             if (m._dlgReady) return; m._dlgReady = true;
@@ -4666,6 +4714,7 @@ ${t.warn.map(w => `<div class="fa-warn">${w}</div>`).join('')}<div class="fa-hin
                 const now = isOpen(m); if (now === m._wasOpen) return; m._wasOpen = now;
                 if (now) {
                     m._returnTo = document.activeElement;
+                    { const z = Math.max(0, ...dlgStack.filter(isOpen).map(q => +getComputedStyle(q).zIndex || 0)); dlgStack.push(m); m._z = m.style.zIndex; if ((+getComputedStyle(m).zIndex || 0) <= z) m.style.zIndex = z + 1; settle(); }   // over the ones already open
                     setTimeout(() => {   // after the opener has finished (it may focus a field itself)
                         if (!isOpen(m) || m.contains(document.activeElement)) return;
                         const box = m.querySelector('.modal-content') || m;
@@ -4673,8 +4722,10 @@ ${t.warn.map(w => `<div class="fa-warn">${w}</div>`).join('')}<div class="fa-hin
                         box.focus({ preventScroll: true });
                     }, 0);
                 } else {
+                    { const k = dlgStack.indexOf(m); if (k >= 0) dlgStack.splice(k, 1); m.inert = false; if (m._z !== undefined) { m.style.zIndex = m._z; m._z = undefined; } settle(); }
                     const r = m._returnTo; m._returnTo = null;
                     if (r && r.isConnected && r.focus && (m.contains(document.activeElement) || document.activeElement === document.body)) { try { r.focus({ preventScroll: true }); } catch (e) {} }
+                    { const t = topOpen(); if (t && !t.contains(document.activeElement)) { const b = t.querySelector('.modal-content') || t; if (!b.hasAttribute('tabindex')) b.setAttribute('tabindex', '-1'); b.focus({ preventScroll: true }); } }   // the pop-up under it is the active one now
                 }
             };
             new MutationObserver(sync).observe(m, { attributes: true, attributeFilter: ['style'] });
@@ -4944,7 +4995,7 @@ ${t.warn.map(w => `<div class="fa-warn">${w}</div>`).join('')}<div class="fa-hin
     function saveEventReport() {
         if (!cfgData) return;
         const s = faultSummaryData(), info = recordInfoData(), msF = timeUnit === 'ms' ? 1 : 1000;
-        let fa = ''; try { if (faRecType() === 'xfmr') fa = txChannelsHTML() + txResultHTML(txAnalyseAll()); else { const r = faCompute(); fa = faResultHTML(r, false).replace(/<select[\s\S]*?<\/select>/g, ''); } } catch (e) {}
+        let fa = ''; try { if (faRecType() === 'xfmr') fa = txPlaceHTML() + txChannelsHTML() + txResultHTML(txAnalyseAll()); else { const r = faCompute(); fa = faResultHTML(r, false).replace(/<select[\s\S]*?<\/select>/g, ''); } } catch (e) {}
         // caption: the group's name and its signals (the name is in a text box, so textContent alone leaves it out)
         const caption = (t) => {
             if (!t) return ''; const c = t.cloneNode(true), name = t.querySelector('.group-title-input');
@@ -4989,7 +5040,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         }
         if (typing || ctrl || e.altKey) return;
         if (e.key === 'F1') { e.preventDefault(); openHelp(null); }
-        else if (!cfgData) return;
+        else if (!cfgData || (topModal() && !(e.key === 'F2' && !e.shiftKey))) return;   // the page's own keys wait while a pop-up is open
         else if (e.key === 'F2' && e.shiftKey) { e.preventDefault(); const r = document.getElementById('row-FaultChecks'); if (r) { const on = !viewSecOn(r); setViewSection('row-FaultChecks', on); if (on) r.scrollIntoView({ block: 'start' }); } }
         else if (e.key === 'F2') { e.preventDefault(); click('faultAnalysisBtn'); }
         else if (e.key === 'F4') { e.preventDefault(); toggleEventsHeadsup(); }
@@ -5008,7 +5059,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         if (!xlsxLoading) xlsxLoading = new Promise((ok, fail) => { const sc = document.createElement('script'); sc.src = 'lib/xlsx-0.18.5.full.min.js'; sc.onload = ok; sc.onerror = () => { xlsxLoading = null; fail(); }; document.head.appendChild(sc); });
         return xlsxLoading;
     }
-    const APP_VERSION = '1.69.0', APP_RELEASE = '27 Dec 2026';
+    const APP_VERSION = '1.69.0', APP_RELEASE = '29 Dec 2026';
     document.getElementById('aboutVersion').textContent = APP_VERSION; document.getElementById('aboutDate').textContent = APP_RELEASE;
     // ---- Events headsup (1.49.0, Nahid): a panel listing the binary signals that are high (1) at cursor C1, each with
     // the time it last went high (its last 0 → 1 change at or before C1), in channel order. It follows C1 as it moves.
@@ -5235,6 +5286,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         const kind = main.inrush ? 'Inrush' : main.tm ? 'Fault' : main.verdicts[0].kind === 'overexc' ? 'Over-exc.' : '';
         const kAt = main.inrush ? main.inrush.k : main.tm ? main.tm.kInc : -1;
         if (kAt >= 0) { const abs = getAbsoluteTimeStr(cfgData.triggerTimeStr, timeData[kAt] * msF), rel = (timeData[kAt] * msF).toFixed(1) + ' ms'; add(main.inrush ? 'Energised' : 'Inception', abs === '--' ? rel : `<span title="${abs}">${abs.split(' ')[1]}</span> (${rel})`); }
+        { const q = txPlace(); if (!['na', 'none'].includes(q.v)) add('Fault place', `<span title="Details: Fault Checks, Internal or External Fault">${escapeHtml(q.why)}${q.guess ? ' (CT direction assumed)' : ''}</span>`); }
         list.forEach(a => add(escapeHtml(a.label || a.g.name), a.verdicts.map(v => v.text).join('<br>')));
         { const w = txCheck(txSides()).filter(q => q.st === 'warn'); if (w.length) add('Channel check', `<span style="color:#f59e0b">${w[0].t}${w.length > 1 ? ` (${w.length - 1} more in Fault Analysis)` : ''}</span>`); }
         if (faState.recType === 'auto') add('Record type', `Transformer (found from: ${faGuess().why})`);
@@ -8609,7 +8661,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
     const faState = { v: null, i: null, ip: '', at: 'auto', pre: 'auto', units: 'P', twoEndSel: 'best', len: '', R1: '', X1: '', B1: '', R0: '', X0: '', B0: '', R0M: '', X0M: '', lpNote: '', zsaR: '', zsaX: '', zsbR: '', zsbX: '', vn: '',
         mutOn: false, mutRatio: '80', ipInv: false, rmdRef: 'I2', rmdAngPP: '0', rmdAngPG: '0', locPP: 'react', locPG: 'react', impPP: 'loop', impPG: 'k0', type: 'auto', collapsed: false,
         recType: 'auto', tx2: '15', tx5: '30', txSat: '20', txGroup: null, txCollapsed: false,
-        txHvV: '', txHvI: '', txLvV: '', txLvI: '', txTvV: '', txTvI: '', txHvKv: '', txLvKv: '', txTvKv: '', txHvMva: '', txLvMva: '', txTvMva: '', txLvVg: '', txTvVg: '',   // 1.69.0: transformer channels and ratings, '' = automatic
+        tsN: '3', ...Object.fromEntries([1, 2, 3, 4, 5, 6].flatMap(n => ['V', 'I', 'Kv', 'Mva', 'W', 'G', 'C'].map(k => ['ts' + n + k, '']))),   // 1.69.0: transformer sides (channels, ratings, winding, neutral, clock), '' = automatic
         bwSig: 'I', bwComp: 'auto', bwExt: 'ds20', bwSens: 'normal', bwPick: 'de', bwD: '', bwV: '', bwT: '', bwCollapsed: false };
     const faOmega = () => 2 * Math.PI * (cfgData && cfgData.nominalFreq > 0 ? cfgData.nominalFreq : 50);   // B1 (µS/km) = ω·C1 (µF/km)
     const FA_PP_RF = 1 / 3;   // phase-phase RMD: RF with IF = 3 (I2a - I2b), as the Impedance Calculator (1.40.0; was RF/2 with IF = I2a - I2b)
@@ -8636,7 +8688,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         faState.mutOn = !!faState.mutOn; if (!isFinite(parseFloat(faState.mutRatio))) faState.mutRatio = '80';
         if (!['auto', 'line', 'xfmr'].includes(faState.recType)) faState.recType = 'auto';
         ['tx2', 'tx5', 'txSat'].forEach((k, j) => { if (!isFinite(parseFloat(faState[k]))) faState[k] = ['15', '30', '20'][j]; });
-        TX_KEYS.forEach(k => { if (typeof faState[k] !== 'string') faState[k] = faState[k] === null || faState[k] === undefined ? '' : String(faState[k]); });
+        TX_KEYS.forEach(k => { if (typeof faState[k] !== 'string') faState[k] = faState[k] === null || faState[k] === undefined ? '' : String(faState[k]); }); if (!(+faState.tsN >= 2 && +faState.tsN <= TX_MAX)) faState.tsN = '3';
     }
     // small complex helpers
     const cx = (r, i = 0) => ({ r, i }), cAdd = (a, b) => cx(a.r + b.r, a.i + b.i), cSub = (a, b) => cx(a.r - b.r, a.i - b.i);
@@ -9077,18 +9129,13 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
             m.innerHTML = `<div class="modal-content fa-modal">
   <div class="modal-header"><h3 style="margin:0;color:var(--text-main);display:flex;align-items:center;gap:14px;">Fault Analysis <span class="toggle-container fa-rt" title="Record type: a line record (fault location) or a transformer record (inrush, over-excitation, CT saturation)"><input type="radio" id="fa-rtL" name="fa-rt" value="line"><label for="fa-rtL" title="Line record: fault type and location">Line</label><input type="radio" id="fa-rtT" name="fa-rt" value="xfmr"><label for="fa-rtT" title="Transformer record: harmonic trend, inrush, over-excitation, CT saturation">Transformer</label></span></h3><button class="close-btn" type="button">&times;</button></div>
   <div class="fa-grid">
-    <section class="fa-box fa-xf-box fa-wide"><h4>Transformer Channels <span class="fa-units"><button type="button" class="btn-action btn-small" id="fa-tx-sum" title="Sum the two CT currents of a double breaker (breaker-and-a-half) bay into one current">CT Summing…</button><button type="button" class="btn-action btn-small" id="fa-tx-auto" title="Set every list and field of this panel back to automatic">Reset to Auto</button></span></h4>
-      <div class="tx-grid">
-        <b></b><b>Voltage Group</b><b>Current Group</b><b>Rated kV</b><b>Rated MVA</b><b>Vector Group</b>
-        ${TX_SIDES.map(s => { const n = s.toUpperCase(); return `<b>${n}</b><select id="fa-tx${s}V" aria-label="${n} voltage group" title="Three-phase voltage group of the ${n} side"></select><select id="fa-tx${s}I" aria-label="${n} current group" title="Three-phase current group of the ${n} side"></select><input type="number" step="any" min="0" id="fa-tx${s}Kv" aria-label="${n} rated voltage in kV" title="Rated phase-phase voltage of the ${n} winding in kV. Empty: taken from the VT primary or the channel name"><input type="number" step="any" min="0" id="fa-tx${s}Mva" aria-label="${n} rated power in MVA" title="Rated power of the ${n} winding in MVA${s === 'Hv' ? '' : '. Empty: the same as HV'}">${s === 'Hv' ? '<span class="tx-ref">Reference</span>' : `<input type="text" maxlength="6" id="fa-tx${s}Vg" list="txVgList" aria-label="${n} vector group" placeholder="e.g. ${s === 'Lv' ? 'yn0' : 'd11'}" title="Connection and clock number of the ${n} winding against HV, as on the nameplate: for Dyn11 type yn11, for YNyn0d11 type yn0 on LV and d11 on TV">`}`; }).join('')}
-      </div><datalist id="txVgList">${TX_VGS.map(v => `<option value="${v}"></option>`).join('')}</datalist>
-      <div class="fa-hint" id="fa-tx-why"></div>
+    <section class="fa-box fa-xf-box fa-wide"><h4>Transformer Channels <span class="fa-units"><button type="button" class="btn-action btn-small" id="fa-tx-add" title="Add another side (up to ${TX_MAX})">Add Side</button><button type="button" class="btn-action btn-small" id="fa-tx-sum" title="Sum the two CT currents of a double breaker (breaker-and-a-half) bay into one current">CT Summing…</button><button type="button" class="btn-action btn-small" id="fa-tx-auto" title="Three sides, with every list and field set back to automatic">Reset to Auto</button></span></h4>
+      <div class="tx-grid"></div>
     </section>
     <section class="fa-box fa-xf-box fa-wide"><h4>Transformer Checks</h4>
       <div class="fa-row"><span>2nd Harmonic Level (Inrush)</span><span class="fa-num"><input type="number" step="any" min="0" id="fa-tx2"><em>% of fundamental</em></span></div>
       <div class="fa-row"><span>5th Harmonic Level (Over-Excitation)</span><span class="fa-num"><input type="number" step="any" min="0" id="fa-tx5"><em>% of fundamental</em></span></div>
       <div class="fa-row"><span>CT Saturation Distortion Level</span><span class="fa-num"><input type="number" step="any" min="0" id="fa-txSat"><em>% (harmonics 2 to 7)</em></span></div>
-      <div class="fa-hint">With automatic channels every three-phase current group is checked; once a current is chosen above, only the chosen ones. The differential and restraint values come with the relay's record and are not recalculated.</div>
     </section>
     <section class="fa-box"><h4>Line Signals</h4>
       ${row('Line voltage', 'v', '')}
@@ -9144,19 +9191,23 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
             // live: every change of a list, a number or a switch updates the results at once
             const live = (e) => {
                 if (e && e.target && e.target.name === 'fa-rt') { faState.recType = e.target.value; m.querySelector('.fa-modal').classList.toggle('fa-xf', faState.recType === 'xfmr'); saveViewState(); rebuildTypeSections(); hideFaultSummary(); return; }
-                // the HV groups chosen for the transformer are also the ones of the Impedance Analysis and the Fault Checks (1.69.0)
-                if (e && e.target && /^fa-txHv[VI]$/.test(e.target.id) && e.target.value && e.target.value !== '-') { const k = e.target.id.slice(-1) === 'V' ? 'v' : 'i'; faState[k] = e.target.value; m.querySelector('#fa-' + k).value = e.target.value; }
+                // the Side-1 groups chosen for the transformer are also the ones of the Impedance Analysis (1.69.0)
+                if (e && e.target && /^fa-ts1[VI]$/.test(e.target.id) && e.target.value && e.target.value !== '-') { const k = e.target.id.slice(-1) === 'V' ? 'v' : 'i'; faState[k] = e.target.value; m.querySelector('#fa-' + k).value = e.target.value; }
                 readFaultForm();
                 saveViewState(); refreshFaultResults();
                 // Impedance Analysis uses the same voltage / current groups and line parameters
                 if ((faState.v && faState.v !== zvState.v) || (faState.i && faState.i !== zvState.i)) rebuildImpedanceView(); else drawImpedanceView();
             };
             m.querySelectorAll('select, input').forEach(el => { el.addEventListener('change', live); if (el.type === 'number') el.addEventListener('input', live); });
+            { const g = m.querySelector('.tx-grid'); g.addEventListener('change', live); g.addEventListener('input', (e) => { if (e.target.type === 'number') live(e); });   // its lines are made in paintTxChannels
+              const upd = () => { paintTxChannels(); saveViewState(); refreshFaultResults(); };
+              m.querySelector('#fa-tx-add').addEventListener('click', () => { if (txN() < TX_MAX) { faState.tsN = String(txN() + 1); upd(); } });
+              g.addEventListener('click', (e) => { const b = e.target.closest('.tx-del'); if (b) { txDropSide(+b.dataset.n); upd(); } }); }
             m.addEventListener('change', (e) => { if (e.target.type === 'number') fixLeadingZero(e.target); paintFaDeps(); });
             m.querySelector('#fa-lp-export').addEventListener('click', exportLineParams);
             m.querySelector('#fa-lp-import').addEventListener('click', importLineParams);
             m.querySelector('#fa-ctsum').addEventListener('click', openCtSum); m.querySelector('#fa-tx-sum').addEventListener('click', openCtSum);
-            m.querySelector('#fa-tx-auto').addEventListener('click', () => { TX_KEYS.forEach(k => { faState[k] = ''; const el = m.querySelector('#fa-' + k); if (el) el.value = ''; }); saveViewState(); refreshFaultResults(); });
+            m.querySelector('#fa-tx-auto').addEventListener('click', () => { txReset(); paintTxChannels(); saveViewState(); refreshFaultResults(); });
             m.querySelector('#fa-extin').addEventListener('click', openExtIn);   // 1.47.0, sheet SN 29.29   // 1.42.0, NHM 29.28: CT summing also from the Signals panel
         }
         // fill the signal lists for the record that is open now
@@ -9169,7 +9220,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
           s.innerHTML = '<option value="">None</option>' + c.N.map((x, k) => { const nm = cfgData.analogs[x.i].name; return `<option value="${escapeHtml(nm)}">${escapeHtml(lab.filter(t => t === lab[k]).length > 1 ? nm : lab[k])}</option>`; }).join(''); s.value = sel ? cfgData.analogs[sel.i].name : ''; }
         ['at', 'pre', 'type', 'locPP', 'locPG', 'impPP', 'impPG', 'rmdRef', 'rmdAngPP', 'rmdAngPG'].forEach(k => { const s = m.querySelector('#fa-' + k); if (s && faState[k] !== undefined) s.value = String(faState[k]); });
         FA_PARAMS.concat(FA_SRC).forEach(k => { m.querySelector('#fa-' + k).value = faState[k]; }); m.querySelector('#fa-lpNote').value = faState.lpNote || ''; m.querySelector('#fa-vn').value = faState.vn || '';
-        ['tx2', 'tx5', 'txSat'].concat(TX_RAT).forEach(k => { m.querySelector('#fa-' + k).value = faState[k]; }); paintTxChannels();
+        ['tx2', 'tx5', 'txSat'].forEach(k => { m.querySelector('#fa-' + k).value = faState[k]; }); paintTxChannels();
         const rt = faRecType(); m.querySelectorAll('input[name="fa-rt"]').forEach(r => { r.checked = r.value === rt; }); m.querySelector('.fa-modal').classList.toggle('fa-xf', rt === 'xfmr');
         m.querySelector('#fa-mutOn').checked = faState.mutOn; m.querySelector('#fa-ipInv').checked = faState.ipInv; m.querySelector('#fa-mutRatio').value = faState.mutRatio;
         m.querySelectorAll('input[name="fa-units"]').forEach(r => { r.checked = r.value === faState.units; });
@@ -9231,7 +9282,10 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         ['v', 'i'].forEach(k => { faState[k] = faState[k] || g(k).selectedIndex > 0 ? g(k).value || null : null; }); faState.ip = g('ip').value || '';
         ['at', 'pre', 'type', 'locPP', 'locPG', 'impPP', 'impPG', 'rmdRef', 'rmdAngPP', 'rmdAngPG'].forEach(k => { faState[k] = g(k).value; });
         FA_PARAMS.concat(FA_SRC).forEach(k => { faState[k] = g(k).value; }); faState.lpNote = g('lpNote').value.slice(0, 40); faState.vn = g('vn').value;
-        ['tx2', 'tx5', 'txSat'].concat(TX_KEYS).forEach(k => { faState[k] = g(k).value; });
+        ['tx2', 'tx5', 'txSat'].forEach(k => { faState[k] = g(k).value; });
+        TX_KEYS.forEach(k => { const el = g(k); if (el && k !== 'ts1C') faState[k] = el.value; });
+        // a clock number that the windings chosen now cannot have goes back to automatic
+        for (let n = 2; n <= txN(); n++) { const c = faState['ts' + n + 'C']; if (c !== '' && !txClocks(faState.ts1W, faState['ts' + n + 'W']).includes(+c)) faState['ts' + n + 'C'] = ''; }
         faState.mutOn = g('mutOn').checked; faState.mutRatio = g('mutRatio').value; faState.ipInv = g('ipInv').checked;
         const r = m.querySelector('input[name="fa-units"]:checked'); faState.units = r ? r.value : 'P';
     }
@@ -9244,7 +9298,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
             const m = document.getElementById('faultModal'), open = m && m.style.display === 'flex', sec = document.getElementById('row-FaultLocation');
             const showSec = sec && !faState.collapsed && sec.style.display !== 'none', bw = document.getElementById('row-Bewley'), showBw = bw && !faState.bwCollapsed;
             if (!open && !showSec && !showBw) { if (sec) paintFaultButtons(); if (faRecType() === 'xfmr') drawTransformerRow(); drawFaultChecks(); return; }
-            if (faRecType() === 'xfmr') { if (open) { paintTxChannels(); m.querySelector('#fa-result').innerHTML = txChannelsHTML() + txResultHTML(txAnalyseAll()); } drawTransformerRow(); drawFaultChecks(); return; }
+            if (faRecType() === 'xfmr') { if (open) { paintTxChannels(); m.querySelector('#fa-result').innerHTML = txPlaceHTML() + txChannelsHTML() + txResultHTML(txAnalyseAll(), true); } drawTransformerRow(); drawFaultChecks(); return; }
             const r = faCompute();
             if (open) {
                 m.querySelector('#fa-result').innerHTML = faResultHTML(r, false) + faCtSatHTML();
@@ -9275,18 +9329,25 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
     // ---- Transformer channels (1.69.0, RKS "Transformer Analysis window"): which three-phase groups are the voltage and current of
     // each side of the transformer, its vector group and ratings. Every choice is automatic until it is set by hand in Fault Analysis
     // ('' = automatic, '-' = none, otherwise the group name). Nothing here is a differential calculation: the relay record has that.
-    const TX_SIDES = ['Hv', 'Lv', 'Tv'], TX_CH = TX_SIDES.flatMap(s => ['tx' + s + 'V', 'tx' + s + 'I']), TX_RAT = TX_SIDES.flatMap(s => ['tx' + s + 'Kv', 'tx' + s + 'Mva']).concat(['txLvVg', 'txTvVg']), TX_KEYS = TX_CH.concat(TX_RAT);
-    const TX_VGS = ['a0', 'yn0', 'd1', 'd5', 'd7', 'd11', 'yn1', 'yn5', 'yn7', 'yn11', 'd0', 'd6', 'yn6'];
+    // The sides are called Side-1, Side-2 ... (RKS, 2026-12-29): three by default, up to six. Side-1 is the reference, its clock is 0.
+    const TX_MAX = 6, TX_NS = Array.from({ length: TX_MAX }, (_, k) => k + 1), TX_CH = TX_NS.flatMap(n => ['ts' + n + 'V', 'ts' + n + 'I']), TX_KS = ['V', 'I', 'Kv', 'Mva', 'W', 'G', 'C'], TX_KEYS = ['tsN'].concat(TX_NS.flatMap(n => TX_KS.map(k => 'ts' + n + k)));
+    const TX_WIND = { D: 'Delta', Y: 'Wye', Z: 'Zigzag' };
+    const txN = () => Math.max(2, Math.min(TX_MAX, parseInt(faState.tsN, 10) || 3)), txReset = () => TX_KEYS.forEach(k => { faState[k] = k === 'tsN' ? '3' : ''; });
+    // the clock numbers two windings can have: even for the same winding, odd for different ones. A delta with a zigzag winding is
+    // even too (Dz0, Dz6 in IEC 60076-1); all of them while a winding is not known
+    const txClocks = (a, b) => { const e = !a || !b ? null : a === b || (a !== 'Y' && b !== 'Y') ? 0 : 1; return Array.from({ length: 12 }, (_, k) => k).filter(k => e === null || k % 2 === e); };
+    // Side-n is taken out, the sides after it move up
+    function txDropSide(n) { for (let j = n; j < TX_MAX; j++) TX_KS.forEach(k => { faState['ts' + j + k] = faState['ts' + (j + 1) + k]; }); TX_KS.forEach(k => { faState['ts' + TX_MAX + k] = ''; }); faState.tsN = String(Math.max(2, txN() - 1)); }
     const txNorm = (s) => ' ' + String(s || '').toUpperCase().replace(/[^A-Z0-9.]+/g, ' ').trim() + ' ';
     // what the names of a group say: side (HV, MV, LV, TV), winding number, voltage level, transformer bay. A tag counts when all three
     // channels carry it (or the group name, which the user can type)
     function txNameTags(g) {
         const nm = g.indices.map(i => (cfgData.analogs[i] || {}).name || ''), all = (f) => { const q = nm.map(f); return q[0] !== null && q.every(v => v === q[0]) ? q[0] : f(g.name); };
-        const side = all(s => { const t = txNorm(s); return / HV|HV | HT /.test(t) ? 'HV' : / MV | MV ?[IV] ?[ABCRYST123L]/.test(t) ? 'MV' : / LV|[^K]LV | LT /.test(t) ? 'LV' : / TV | TERT/.test(t) ? 'TV' : null; });
-        const wind = all(s => { const t = txNorm(s), m = / (?:W|WDG|WINDING|SIDE) ?(\d) /.exec(t) || /[ABCRYST123N]W(\d) /.exec(t) || / I ?W(\d)/.exec(t) || / [MS](\d) /.exec(t); return m ? +m[1] : null; });
+        const side = all(s => { const t = txNorm(s), w = (x) => new RegExp(` ${x}(?= |[IV] ?[ABCRYSTNL123]|CT|VT|PT|CUR|VOL|SIDE)`).test(t); return w('HV') || / HT |[^E]HV /.test(t) ? 'HV' : w('MV') ? 'MV' : w('LV') || /[^K]LV | LT /.test(t) ? 'LV' : / TV | TERT/.test(t) ? 'TV' : null; });   // a word of its own or right before the signal: not HVDC (Check T3)
+        const windS = all(s => { const t = txNorm(s), m = / (?:W|WDG|WINDING) ?(\d) /.exec(t) || /[ABCRYST123N]W(\d) /.exec(t) || / I ?W(\d)/.exec(t); return m ? +m[1] : null; }), wind = windS || all(s => { const m = / (?:[MS]|SIDE) ?(\d) /.exec(txNorm(s)); return m ? +m[1] : null; });   // M1, S1 and SIDE 1 can be two breakers as well
         const kv = all(s => { const m = /(?:^|[^\d.])(\d{2,3}(?:\.\d+)?)\s*kV/i.exec(s) || /\[(\d{2,3})\]/.exec(s); return m ? parseFloat(m[1]) : null; });
         const bay = all(s => /(^|[^A-Z0-9])((A?TR|TRF|XFR|XF|TX|GT|AT|SST|UAT|GSU|ICT)[-_ .#]{0,2}\d{1,2}|T-?\d{1,2})([^0-9]|$)/i.test(s) ? true : null);
-        return { side, wind, kv, bay };
+        return { side, wind, windS, kv, bay };
     }
     const txViewS = () => (document.querySelector('input[name="scalingMode"]:checked') || {}).value === 'S', txCyc = () => Math.max(4, Math.round(cfgData.sampleRate / (cfgData.nominalFreq || 50)));
     const txPrimMult = (i) => zvUnitMult(zvBaseUnit(i)) * (txViewS() ? ctRatio(i) : 1);   // to primary V or A
@@ -9316,9 +9377,21 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
     // the system voltage (kV, phase-phase) of a voltage group: its VT primary (given in V or kV, phase-phase or phase-ground), or the name
     function txNominalKv(q) {
         const p = q.ct, u = zvUnitMult(zvBaseUnit(q.g.indices[0])), c = [p / 1e3, p, p * Math.sqrt(3) / 1e3, p * Math.sqrt(3)].filter(v => v > 0.3 && v < 1300);
-        const near = c.find(v => Math.abs(q.kvM / v - 1) < 0.2); if (near && p > 1) return near;
+        const near = c.filter(v => q.kvM / v > 0.75 && q.kvM / v < 1.32).sort((a, b) => Math.abs(Math.log(q.kvM / a)) - Math.abs(Math.log(q.kvM / b)))[0]; if (near && p > 1) return near;   // an over-excited transformer stays at its rated voltage
         if (q.tag.kv) return q.tag.kv; if (q.kvM > 0.3) return q.kvM;
         return p >= 1500 ? p / 1e3 : p > 1 && u >= 1e3 ? p : NaN;
+    }
+    // Check T10: with a fault in the record, the ratio and shift of two current groups must also hold during the fault. Two feeders
+    // that only carry the same load by chance differ then (so does a fault inside a transformer: there the user is asked)
+    function txHolds(M, a, b) {
+        if (!M.tm) return true; const N = txCyc(), e = Math.min(M.tm.kInc + Math.round(1.6 * N), timeData.length - 1); if (e > M.tm.kClr && M.tm.kClr < M.tm.kInc + N) return true;
+        const k = Math.min(e, Math.max(M.tm.kInc + N, M.tm.kClr - 1)), p = [a, b].map(q => txSeq(txPhasors(q.g, k), M.rev)); if (!(cAbs(p[0]) > 0) || !(cAbs(p[1]) > 0)) return false;
+        return cAbs(cSub(cDiv(cDiv(p[0], p[1]), cDiv(a.p, b.p)), cx(1))) < 0.15;
+    }
+    // Check T3: two loaded current groups with a 30° type shift between them are two windings, not the two breakers of one bay
+    function txTwoLevels(M) {
+        const A = M.A.filter(q => q.live); if (A.length < 2) return false; const r = cDiv(A[1].p, A[0].p), s = ((cAng(r) % 60) + 60) % 60;
+        return Math.abs(s - 30) < 8 && txHolds(M, A[0], A[1]);
     }
     // two groups at different voltage levels that carry the same power: true, false (both loaded, and it does not fit) or null
     function txBalance(M) {
@@ -9328,7 +9401,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
             for (const a of A) for (const b of A) {
                 if (a === b) continue; seen = true;
                 const r = cDiv(cMul(v.p, cConj(a.p)), cMul(w.p, cConj(b.p))), d = Math.abs(((cAng(r) % 180) + 270) % 180 - 90);
-                if (cAbs(r) > 0.9 && cAbs(r) < 1.11 && d < 8) return true;
+                if (cAbs(r) > 0.9 && cAbs(r) < 1.11 && d < 8) return txHolds(M, a, b) ? true : null;
             }
         }
         return seen && M.A.length === 2 ? false : null;
@@ -9354,104 +9427,216 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
             const tag = c.A.map(x => txNameTags(x.g)), line = c.A.some(x => /\b(LINE|FEEDER|FDR|87L|OHL)\b/.test(x.g.indices.map(i => txNorm(cfgData.analogs[i].name)).join(' ')));
             const diff = (k) => c.A.length > 1 && tag.every(t => t[k]) && new Set(tag.map(t => t[k])).size > 1, bal = M.ok ? txBalance(M) : null;
             if (!line) {
-                if (tag.some(t => t.side)) return X('channel names'); if (diff('wind')) return X('winding numbers in the names');
+                if (tag.some(t => t.side)) return X('channel names'); if (diff('windS') || (diff('wind') && M.ok && (bal || txTwoLevels(M)))) return X('winding numbers in the names');
                 if (tag.every(t => t.bay)) return X('bay name');   // one bay among others is a station record, not a transformer record
-                if (c.A.length < 3 && (cfgData.digitals || []).some(d => /\b87T|buchh?ol|\bOLTC\b|tap.?chang|winding temp|\b64REF\b|restricted earth/i.test((d.name || '').replace(/_/g, ' ')) && !/reactor/i.test(d.name || ''))) return X('digital signal names');
             }
             if (bal) return X('equal power at two voltage levels');
             if (!line && diff('kv') && bal !== false) return X('two voltage levels in the names');
             if (M.ok && txThrough(M)) return X('current ratio and phase shift of a transformer');
-            if (!line && M.ok) { const a = faPick(c.A, faState.i) || c.A[0]; let q = null; try { q = txAnalyse(a.g); } catch (e) {} if (q && q.inrush && q.inrush.quiet) return X('inrush current'); }
+            // signs that also occur on line records (Checks T1, T2, T4): they only offer the change on the headsup. A line energised onto a
+            // fault with a saturated CT looks like an inrush, and SR Buchholz or 64REF signals are found on line bays too
+            const hint = !line && ((cfgData.digitals || []).some(d => /\b87T(?![A-Z])|buchh?ol|\bOLTC\b|tap.?chang|winding temp|\b64REF\b|restricted earth/i.test((d.name || '').replace(/_/g, ' ')) && !/reactor|\bSR\b/i.test((d.name || '').replace(/_/g, ' '))) || diff('wind')
+                || (() => { if (!M.ok) return false; const a = faPick(c.A, faState.i) || c.A[0]; let q = null; try { q = txAnalyse(a.g); } catch (e) {} return !!(q && q.inrush && q.inrush.quiet); })());
             const far = (L) => L.length > 1 && Math.max(...L) > 1.2 * Math.min(...L);
-            return { type: 'line', maybe: !line && bal !== false && (far(M.A.map(q => q.ct).filter(v => v > 0)) || far(M.V.map(q => q.kv).filter(v => v > 0))) };
+            return { type: 'line', maybe: hint || !line && bal !== false && (far(M.A.map(q => q.ct).filter(v => v > 0)) || far(M.V.map(q => q.kv).filter(v => v > 0))) };
         })();
         txGuessCache = { M, cfg: cfgData, res }; return res;
     }
-    // the automatic choice for the sides that are not set by hand
+    // the automatic choice for the sides that are not set by hand: a list, one { v, i } for each side
     function txAutoSides(M) {
-        const out = {}; TX_SIDES.forEach(s => { out[s] = { v: null, i: null }; });
+        const n = txN(), out = Array.from({ length: n }, () => ({ v: null, i: null })), st = (j, k) => faState['ts' + (j + 1) + k];
         const pick = (list, k, sort, same) => {
-            const used = new Set(TX_SIDES.map(s => faState['tx' + s + k]).filter(Boolean)), key = k === 'V' ? 'v' : 'i', free = (s) => faState['tx' + s + k] === '' && !out[s][key], put = (s, q) => { if (free(s)) { out[s][key] = q; return true; } return false; };
+            const used = new Set(out.map((_, j) => st(j, k)).filter(Boolean)), key = k === 'V' ? 'v' : 'i', put = (j, q) => { if (j < n && st(j, k) === '' && !out[j][key]) { out[j][key] = q; return true; } return false; };
             const L = list.filter(q => !used.has(q.g.name)), has = (t) => list.some(q => q.tag.side === t), left = [];
-            L.forEach(q => { const t = q.tag.side, s = t === 'HV' ? 'Hv' : t === 'TV' ? 'Tv' : t === 'MV' ? (has('HV') || !has('LV') ? 'Lv' : 'Hv') : t === 'LV' ? (has('HV') && has('MV') ? 'Tv' : 'Lv') : null; if (!s) left.push(q); else put(s, q); });
+            L.forEach(q => { const t = q.tag.side, j = t === 'HV' ? 0 : t === 'TV' ? 2 : t === 'MV' ? (has('HV') || !has('LV') ? 1 : 0) : t === 'LV' ? (has('HV') && has('MV') ? 2 : 1) : -1; if (j < 0) left.push(q); else put(j, q); });
             const byWind = left.length > 1 && left.every(q => q.tag.wind), byKv = left.length > 1 && left.every(q => q.tag.kv);
             if (byWind) left.sort((a, b) => a.tag.wind - b.tag.wind); else if (byKv) left.sort((a, b) => b.tag.kv - a.tag.kv); else sort(left);
             const lev = (q) => byWind ? q.tag.wind : byKv ? q.tag.kv : null, taken = [];
-            left.forEach(q => { if (lev(q) !== null && taken.includes(lev(q))) return; if (same && TX_SIDES.some(s => out[s][key] && same(out[s][key], q))) return; for (const s of lev(q) !== null || k === 'V' ? TX_SIDES : ['Hv', 'Lv']) if (put(s, q)) { taken.push(lev(q)); break; } });
+            left.forEach(q => { if (lev(q) !== null && taken.includes(lev(q))) return; if (same && out.some(o => o[key] && same(o[key], q))) return; for (let j = 0; j < (lev(q) !== null || k === 'V' || n > 3 ? n : 2); j++) if (put(j, q)) { taken.push(lev(q)); break; } });
         };
         pick(M.V, 'V', L => L.sort((a, b) => (b.kv || 0) - (a.kv || 0)), (a, b) => a.kv > 0 && b.kv > 0 && Math.max(a.kv, b.kv) < 1.15 * Math.min(a.kv, b.kv));
         // currents without a side in the name: the higher voltage carries the lower current
         pick(M.A, 'I', L => { const by = L.every(q => q.live) && Math.max(...L.map(q => q.i1)) > 1.15 * Math.min(...L.map(q => q.i1)) ? 'i1' : 'ct'; L.sort((a, b) => a[by] - b[by]); });
-        // one voltage group without a side in its name, at the level of the LV current's name: it belongs to the LV side
-        if (M.V.length === 1 && out.Hv.v && !out.Hv.v.tag.side && out.Lv.i && out.Lv.i.tag.kv && !out.Lv.v && faState.txLvV === '' && Math.abs(out.Hv.v.kv / out.Lv.i.tag.kv - 1) < 0.12) { out.Lv.v = out.Hv.v; out.Hv.v = null; }
+        // one voltage group without a side in its name, at the level of the Side-2 current's name: it belongs to Side-2
+        { const [H, L] = out; if (M.V.length === 1 && H.v && !H.v.tag.side && L.i && L.i.tag.kv && !L.v && faState.ts2V === '' && Math.abs(H.v.kv / L.i.tag.kv - 1) < 0.12) { L.v = H.v; H.v = null; } }
         return out;
     }
-    // the sides in use: { Hv, Lv, Tv: { name, v, i, kv, mva, rated, vg, clock }, user, spare }
+    // the sides: list [{ id, name, v, i, kv, mva, rated, w (winding), neu (neutral earthed: true, false, null = not known), clock (set by hand),
+    // clockV (from the voltages before the event), clk (the one in use), vgt (Yn0 ... as on a nameplate) }], ref = Side-1
     function txSides() {
         const M = txMeasure(), A = txAutoSides(M), out = { M, user: TX_CH.some(k => /I$/.test(k) && faState[k] && faState[k] !== '-'), auto: A, gone: [] }, num = (k) => { const v = parseFloat(faState[k]); return v > 0 ? v : NaN; };
-        TX_SIDES.forEach(s => {
-            const get = (k, list, a) => { const n = faState['tx' + s + k]; if (n === '-') return null; if (!n) return a; const q = list.find(z => z.g.name === n) || null; if (!q) out.gone.push(n); return q; };
-            const v = get('V', M.V, A[s].v), i = get('I', M.A, A[s].i), kvAuto = v && v.kv > 0 ? v.kv : i && i.tag.kv ? i.tag.kv : NaN, kv = num('tx' + s + 'Kv') || kvAuto, mva = num('tx' + s + 'Mva') || num('txHvMva'), vg = s === 'Hv' ? '' : String(faState['tx' + s + 'Vg'] || '').trim(), m = /(\d{1,2})$/.exec(vg);
-            out[s] = { id: s, name: s.toUpperCase(), v, i, kv, kvAuto, mva, rated: mva * 1e3 / (Math.sqrt(3) * kv), vg, clock: m && +m[1] <= 11 ? +m[1] : null, bad: !!vg && !(m && +m[1] <= 11) };
+        out.list = A.map((a0, j) => {
+            const p = 'ts' + (j + 1), get = (k, list, a) => { const nm = faState[p + k]; if (nm === '-') return null; if (!nm) return a; const q = list.find(z => z.g.name === nm) || null; if (!q) out.gone.push(nm); return q; };
+            const v = get('V', M.V, a0.v), i = get('I', M.A, a0.i), kvAuto = v && v.kv > 0 ? v.kv : i && i.tag.kv ? i.tag.kv : NaN, kv = num(p + 'Kv') || kvAuto, mva = num(p + 'Mva') || num('ts1Mva'), c = faState[p + 'C'];
+            return { id: j + 1, name: 'Side-' + (j + 1), v, i, kv, kvAuto, mva, rated: mva * 1e3 / (Math.sqrt(3) * kv), wSet: faState[p + 'W'], w: TX_WIND[faState[p + 'W']] ? faState[p + 'W'] : '', clock: j === 0 ? 0 : c !== '' && +c >= 0 && +c <= 11 ? +c : null, clockV: j === 0 ? 0 : null };
         });
-        out.used = TX_SIDES.map(s => out[s]).filter(q => q.i); out.spare = M.A.filter(q => !out.used.some(u => u.i === q)); return out;
+        const H = out.ref = out.list[0], d180 = (a) => ((a % 360) + 540) % 360 - 180; out.lag = (a, b) => { const d = cAng(cDiv(a, b)); return ((M.rev ? -d : d) + 360) % 360; };
+        const odd = (z) => { const hi = Math.max(cAbs(z.a), cAbs(z.b)), lo = Math.min(cAbs(z.a), cAbs(z.b)); z.swap = hi > 0.03 * z.ct && z.rev !== M.rev && hi > 3 * lo; }; if (M.ok) out.list.forEach(q => [q.v, q.i].forEach(z => { if (z) odd(z); }));
+        out.list.slice(1).forEach(q => {
+            if (M.ok && q.v && H.v && q.v !== H.v && q.v.live && H.v.live && !q.v.swap && !H.v.swap) { q.lagV = out.lag(H.v.p, q.v.p); const k = Math.round(q.lagV / 30) % 12; if (Math.abs(d180(q.lagV - 30 * k)) <= 12) q.clockV = k; }
+            q.clk = q.clock !== null ? q.clock : q.clockV;
+            // the winding from the clock number: an even one has the winding of Side-1, an odd one the other of delta and wye
+            if (!q.w && H.w && q.clk !== null) q.w = q.clk % 2 === 0 ? H.w : H.w === 'Y' ? 'D' : 'Y';
+        });
+        H.clk = 0; if (!H.w) { const q = out.list.slice(1).find(z => z.wSet && z.clk !== null); if (q) H.w = q.clk % 2 === 0 ? q.w : q.w === 'Y' ? 'D' : 'Y'; }
+        out.list.forEach((q, j) => { const g = faState['ts' + (j + 1) + 'G']; q.neu = g ? g === 'E' : q.w ? q.w !== 'D' : null; q.vgt = q.w ? (j ? q.w.toLowerCase() : q.w) + (q.neu ? (j ? 'n' : 'N') : '') + (j ? (q.clk === null ? '' : q.clk) : '') : ''; });
+        out.used = out.list.filter(q => q.i); out.spare = M.A.filter(q => !out.used.some(u => u.i === q)); return out;
     }
     // the groups to analyse: the assigned ones first; the others too while the channels are automatic
     function txGroupList() {
         const S = txSides(), c = faChannels(); if (!S.M.ok) return c.A.map(x => ({ g: x.g, side: null, vg: c.V[0] || null }));
-        const anyV = TX_SIDES.map(s => S[s].v).find(Boolean), V = (q) => q ? q.x : null;
+        const anyV = S.list.map(q => q.v).find(Boolean), V = (q) => q ? q.x : null;
         return S.used.map(u => ({ g: u.i.g, side: u, vg: V(u.v || anyV) })).concat(S.user ? [] : S.spare.map(q => ({ g: q.g, side: null, vg: V(anyV) || c.V[0] || null })));
     }
     const txLabel = (e) => e.side ? `${e.side.name} (${e.g.name})` : e.g.name;
-    // do the chosen channels, ratings and vector group fit the load before the event? [{ st: 'ok' | 'warn' | 'info', t }]
+    // do the chosen channels, ratings, windings and clock numbers fit the load before the event? [{ st: 'ok' | 'warn' | 'info', t }]
     function txCheck(S) {
-        const M = S.M, out = [], H = S.Hv, add = (st, t) => out.push({ st, t }), d180 = (a) => ((a % 360) + 540) % 360 - 180, lag = (a, b) => { const d = cAng(cDiv(a, b)); return ((M.rev ? -d : d) + 360) % 360; }, deg = (x) => (Math.round(x) % 360) + '°';
+        const M = S.M, out = [], H = S.ref, R = H.name, lag = S.lag, add = (st, t) => out.push({ st, t }), d180 = (a) => ((a % 360) + 540) % 360 - 180, deg = (x) => (Math.round(x) % 360) + '°';
         S.gone.forEach(n => add('warn', `${escapeHtml(n)} is no longer in the record view: choose the group again.`));
-        { const dup = (k) => { const L = TX_SIDES.map(s => S[s][k]).filter(Boolean); return new Set(L).size < L.length; }; if (dup('v') || dup('i')) add('warn', 'One group is chosen for two sides.'); }
-        TX_SIDES.forEach(s => { const q = S[s];
-            if (q.bad) add('warn', `${q.name}: end the vector group with its clock number, 0 to 11 (for example d11).`);
-            if (q.v && q.v.live && Math.abs(q.v.kvM / q.kv - 1) > 0.2) add('warn', `${q.name}: the voltage is ${q.v.kvM.toFixed(1)} kV, but the rating is ${+q.kv.toFixed(2)} kV. Check the voltage group and the rating.`);
-            [q.v, q.i].forEach(z => { if (z && Math.max(cAbs(z.a), cAbs(z.b)) > 0.03 * z.ct && z.rev !== M.rev && Math.max(cAbs(z.a), cAbs(z.b)) > 3 * Math.min(cAbs(z.a), cAbs(z.b))) { z.swap = true; add('warn', `${q.name}: ${escapeHtml(z.g.name)} has the opposite phase order. Two phases may be swapped.`); } }); });
-        [S.Lv, S.Tv].forEach(q => {
-            if (q.v && H.v && q.v !== H.v && q.v.live && H.v.live && !q.v.swap && !H.v.swap) {
-                const a = lag(H.v.p, q.v.p), k = Math.round(a / 30) % 12; q.clockV = Math.abs(d180(a - 30 * k)) <= 12 ? k : null;
-                if (q.clock !== null) add(Math.abs(d180(a - 30 * q.clock)) <= 12 ? 'ok' : 'warn', `${q.name} voltage lags HV by ${deg(a)}; ${escapeHtml(q.vg)} expects ${30 * q.clock}°.`);
-                else if (q.clockV !== null) add('info', `${q.name} voltage lags HV by ${deg(a)}: clock number ${k}.`);
+        { const dup = (k) => { const L = S.list.map(q => q[k]).filter(Boolean); return new Set(L).size < L.length; }; if (dup('v') || dup('i')) add('warn', 'One group is chosen for two sides.'); }
+        S.list.forEach(q => {
+            if (q.v && q.v.live && Math.abs(q.v.kvM / q.kv - 1) > 0.2) add('warn', `${q.name}: the voltage is ${q.v.kvM.toFixed(1)} kV, but the rating is ${+q.kv.toFixed(2)} kV. ${q.v.kvM > q.kv ? 'The transformer is over-excited, or the voltage group or the rating is wrong' : 'Check the voltage group and the rating'}.`);
+            [q.v, q.i].forEach(z => { if (z && z.swap) add('warn', `${q.name}: ${escapeHtml(z.g.name)} has the opposite phase order. Two phases may be swapped.`); }); });
+        S.list.slice(1).forEach(q => {
+            if (q.lagV !== undefined) {
+                if (q.clock !== null) add(Math.abs(d180(q.lagV - 30 * q.clock)) <= 12 ? 'ok' : 'warn', `${q.name} voltage lags ${R} by ${deg(q.lagV)}; clock ${q.clock} expects ${30 * q.clock}°.`);
+                else if (q.clockV !== null) add('info', `${q.name} voltage lags ${R} by ${deg(q.lagV)}: clock number ${q.clockV}.`);
+                if (q.clockV !== null && q.wSet && H.wSet && !txClocks(H.w, q.w).includes(q.clockV)) add('warn', `${q.name}: the voltages show clock ${q.clockV}, which a ${TX_WIND[H.w]} and a ${TX_WIND[q.w]} winding cannot give. Check the windings.`);
             }
         });
-        if (M.V.length === 1 && S.Hv.v && faState.txHvV === '' && !S.Hv.v.tag.side && S.used.length > 1) add('info', `The record has one voltage group (${+S.Hv.v.kv.toFixed(2)} kV), taken as the HV side. If it is the LV side, choose it there and set HV to None.`);
+        // Check T6: clock numbers count from Side-1, a nameplate counts them from the high-voltage side
+        { const hi = S.list.slice(1).filter(q => q.i || q.v).find(q => q.kv > 1.05 * H.kv); if (hi) add('info', `${R} has a lower voltage than ${hi.name}. The clock numbers here count from ${R}, a nameplate counts from the high-voltage side: a nameplate clock of 11 is 1 here.`); }
+        // Check T8
+        if (M.rev && M.ok) { const q = S.list.slice(1).find(z => z.clk); add('info', `The phase order of the record is ACB, and the clock numbers are read for that order.${q && q.clk !== 6 ? ` If only the labels of phases B and C are swapped, clock ${q.clk} of ${q.name} is really ${12 - q.clk}.` : ''}`); }
+        if (M.V.length === 1 && H.v && faState.ts1V === '' && !H.v.tag.side && S.used.length > 1) add('info', `The record has one voltage group (${+H.v.kv.toFixed(2)} kV), taken as ${R}. If it belongs to another side, choose it there and set ${R} to None.`);
         const loaded = S.used.filter(u => u.i.live && u.i.i1 > 0.05 * u.i.ct);
         if (S.used.length > 1 && S.used.includes(H)) {
-            if (loaded.length > 2) add('info', 'Three sides carry load, so the current ratio of two sides is not compared.');
+            if (loaded.length > 2) add('info', `${loaded.length} sides carry load, so the current ratio of two sides is not compared.`);
             else if (loaded.length === 2 && loaded.includes(H) && !loaded.some(u => u.i.swap) && loaded[0].i !== loaded[1].i) {
-                const q = loaded.find(u => u !== H), a = lag(H.i.p, q.i.p), n = q.clock !== null ? q.clock : q.clockV, r = q.i.i1 / H.i.i1, e = H.kv / q.kv;
-                if (e > 0) add(r / e > 0.85 && r / e < 1.18 ? 'ok' : 'warn', `${q.name} / HV load current ${r.toFixed(2)}; the voltage ratio expects ${e.toFixed(2)}.`);
-                if (n !== null && n !== undefined) { const thr = Math.abs(d180(a - 30 * n)) <= 15, opp = Math.abs(d180(a - 30 * n - 180)) <= 15; add(thr || opp ? 'ok' : 'warn', `${q.name} current lags HV by ${deg(a)}; ${q.clock !== null ? escapeHtml(q.vg) : 'clock ' + n} expects ${30 * n}° or ${(30 * n + 180) % 360}°${thr ? ' (CTs point the same way through the transformer)' : opp ? ' (both CTs point into, or both out of, the transformer)' : ''}.`); }
-                else add('info', `${q.name} current lags HV by ${deg(a)}. Enter the vector group to check it.`);
+                const q = loaded.find(u => u !== H), a = lag(H.i.p, q.i.p), n = q.clk, r = q.i.i1 / H.i.i1, e = H.kv / q.kv;
+                if (e > 0) add(r / e > 0.82 && r / e < 1.22 ? 'ok' : 'warn', `${q.name} / ${R} load current ${r.toFixed(2)}; the voltage ratio expects ${e.toFixed(2)}.`);   // Check T7: a tap changer of ±15 % and the CT errors fit
+                if (n !== null) { const thr = Math.abs(d180(a - 30 * n)) <= 15, opp = Math.abs(d180(a - 30 * n - 180)) <= 15; add(thr || opp ? 'ok' : 'warn', `${q.name} current lags ${R} by ${deg(a)}; clock ${n} expects ${30 * n}° or ${(30 * n + 180) % 360}°${thr ? ' (CTs point the same way through the transformer)' : opp ? ' (both CTs point into, or both out of, the transformer)' : ''}.${(thr || opp) && q.clockV === null ? ` The currents alone cannot tell clock ${n} from ${(n + 6) % 12} with the CTs of one side reversed.` : ''}`); }   // Check T9
+                else { const k = Math.round(a / 30) % 12; add('info', `${q.name} current lags ${R} by ${deg(a)}: clock ${Math.min(k, (k + 6) % 12)} or ${Math.max(k, (k + 6) % 12)}, depending on how the CTs point. Choose the clock number to check it.`); }
             } else if (!S.used.some(u => u.i.swap)) add('info', 'Not enough load on two sides before the event to compare the currents.');
         }
         if (S.spare.length) add('info', `Not assigned to a side: ${S.spare.map(q => escapeHtml(q.g.name)).join(', ')}.`);
         return out;
     }
-    // the channel table with the check, in the pop-up and the section
-    function txChannelsHTML() {
+    // the channel table with the check, in the pop-up, the section and the Fault Checks
+    function txChannelsHTML(noHead) {
         const S = txSides(); if (!S.M.ok || !S.used.length) return ''; const C = txCheck(S), f = (v, d = 1) => isFinite(v) ? v.toFixed(d) : '--', fa = (v) => !isFinite(v) ? '--' : v >= 100 ? v.toFixed(0) : v.toFixed(1), nm = (q) => q ? escapeHtml(q.g.name) : '--';
-        const rows = TX_SIDES.map(s => S[s]).filter(q => q.v || q.i).map(q => `<tr><td style="text-align:left"><b>${q.name}</b></td><td>${nm(q.v)}</td><td>${nm(q.i)}</td><td>${isFinite(q.kv) ? +q.kv.toFixed(2) : '--'}</td><td>${fa(q.rated)}</td><td>${q.v ? f(q.v.kvM) : '--'}</td><td>${q.i ? fa(q.i.i1) : '--'}</td><td>${q.i && isFinite(q.rated) ? f(100 * q.i.i1 / q.rated, 0) : '--'}</td></tr>`).join('');
-        return `<h4 class="fa-sub">Channel Check (Load Before the Event)</h4><table class="stats-table fa-table"><thead><tr><th style="text-align:left">Side</th><th>Voltage</th><th>Current</th><th>Rated kV</th><th>Rated A</th><th>Load kV</th><th>Load A</th><th>Load (% of Rated)</th></tr></thead><tbody>${rows}</tbody></table><div class="tx-checks">${C.map(q => `<div class="tx-chk tx-chk-${q.st}">${q.t}</div>`).join('')}</div>`;
+        const wd = (q, j) => (q.w ? TX_WIND[q.w] : '--') + (q.neu === null ? '' : q.neu ? ', Grounded' : ', Ungrounded'), rows = S.list.filter(q => q.v || q.i).map((q, j) => `<tr><td style="text-align:left"><b>${q.name}</b></td><td>${nm(q.v)}</td><td>${nm(q.i)}</td><td>${wd(q, j)}</td><td>${q.clk === null ? '--' : q.clk}</td><td>${isFinite(q.kv) ? +q.kv.toFixed(2) : '--'}</td><td>${fa(q.rated)}</td><td>${q.v ? f(q.v.kvM) : '--'}</td><td>${q.i ? fa(q.i.i1) : '--'}</td><td>${q.i && isFinite(q.rated) ? f(100 * q.i.i1 / q.rated, 0) : '--'}</td></tr>`).join('');
+        const vg = S.list.filter(q => q.v || q.i), all = vg.length > 1 && vg.every(q => q.vgt && q.clk !== null && (q === S.ref || txClocks(S.ref.w, q.w).includes(q.clk))) ? vg.map(q => q.vgt).join('') : '';
+        return `${noHead ? '' : '<h4 class="fa-sub">Channel Check (Load Before the Event)</h4>'}<table class="stats-table fa-table"><thead><tr><th style="text-align:left">Side</th><th>Voltage</th><th>Current</th><th>Winding</th><th>Clock</th><th>Rated kV</th><th>Rated A</th><th>Load kV</th><th>Load A</th><th>Load (% of Rated)</th></tr></thead><tbody>${rows}</tbody></table><div class="tx-checks">${(all ? [{ st: 'info', t: `Vector group ${all}, counted from ${S.ref.name}.` }] : []).concat(C).map(q => `<div class="tx-chk tx-chk-${q.st}">${q.t}</div>`).join('')}</div>`;
     }
-    // the lists of the Transformer Channels panel; an automatic choice shows what it stands for
+    // the Transformer Channels panel: one line for each side; an automatic choice shows what it stands for. The lists give the group
+    // names only (RKS), with the side the channel names tell when the group name does not
     function paintTxChannels() {
-        const m = document.getElementById('faultModal'); if (!m) return; const S = txSides(), g = faGuess();
-        TX_SIDES.forEach(s => {
-            [['V', S.M.V, 'v'], ['I', S.M.A, 'i']].forEach(([k, list, a]) => {
-                const el = m.querySelector(`#fa-tx${s}${k}`), cur = faState['tx' + s + k], au = S.auto[s][a], nm = list.map(q => q.g.name), full = (q) => { const ch = q.g.indices.map(i => cleanChName(i)); return q.g.name + ': ' + ch[0] + ' … ' + ch[2]; }, o = (v, t) => `<option value="${escapeHtml(v)}">${escapeHtml(t)}</option>`;
-                const html = o('', `Auto (${cur === '' && au ? full(au) : cur === '' ? 'none found' : 'detect'})`) + o('-', 'None') + list.map(q => o(q.g.name, full(q))).join('') + (cur && cur !== '-' && !nm.includes(cur) ? o(cur, cur + ' (not in the record)') : '');
-                if (el.dataset.html !== html) { el.innerHTML = html; el.dataset.html = html; } el.value = cur;
-            });
-            m.querySelector(`#fa-tx${s}Kv`).placeholder = isFinite(S[s].kvAuto) ? String(+S[s].kvAuto.toFixed(2)) : ''; if (s !== 'Hv') m.querySelector(`#fa-tx${s}Mva`).placeholder = faState.txHvMva || '';
+        const m = document.getElementById('faultModal'), box = m && m.querySelector('.tx-grid'); if (!m) return; const S = txSides(), n = S.list.length, gn = (z) => z.tag.side && !new RegExp(z.tag.side, 'i').test(z.g.name) ? `${z.g.name} ${z.tag.side}` : z.g.name, o = (v, t) => `<option value="${escapeHtml(v)}">${escapeHtml(t)}</option>`, act = document.activeElement;
+        if (box.dataset.n !== String(n)) {
+            box.dataset.n = n;
+            const f = (l, h) => `<span class="tx-f" data-l="${l}">${h}</span>`;   // on a phone every field carries its name
+            box.innerHTML = '<b>' + ['Side', 'Voltage Group', 'Current Group', 'Winding', 'Clock', 'Neutral', 'Rated kV', 'Rated MVA', ''].join('</b><b>') + '</b>' + S.list.map((q, j) => { const k = 'fa-ts' + q.id, N = q.name; return `<b class="tx-nm">${N}</b>`
+                + f('Voltage Group', `<select id="${k}V" aria-label="${N} voltage group" title="Three-phase voltage group of ${N}"></select>`) + f('Current Group', `<select id="${k}I" aria-label="${N} current group" title="Three-phase current group of ${N}"></select>`)
+                + f('Winding', `<select id="${k}W" aria-label="${N} winding" title="How the winding of ${N} is connected"></select>`) + f('Clock', `<select id="${k}C" aria-label="${N} clock number" ${j ? `title="Clock number: ${N} lags Side-1 by 30° times this number. Even for the same winding as Side-1, odd for a different one"` : 'disabled title="Side-1 is the reference: its clock number is always 0"'}></select>`)
+                + f('Neutral', `<select id="${k}G" aria-label="${N} neutral" title="Is the neutral (or an earthing transformer) of ${N} connected to earth?"></select>`)
+                + f('Rated kV', `<input type="number" step="any" min="0" id="${k}Kv" aria-label="${N} rated voltage in kV" title="Rated phase-phase voltage of ${N} in kV. Empty: taken from the VT primary or the channel name">`) + f('Rated MVA', `<input type="number" step="any" min="0" id="${k}Mva" aria-label="${N} rated power in MVA" title="Rated power of ${N} in MVA${j ? '. Empty: the same as Side-1' : ''}">`)
+                + (j && n > 2 ? `<button type="button" class="tx-del" data-n="${q.id}" title="Delete ${N}" aria-label="Delete ${N}">&times;</button>` : '<span></span>'); }).join('');
+        }
+        const fill = (id, html, v) => { const el = m.querySelector(id); if (el.dataset.html !== html) { el.innerHTML = html; el.dataset.html = html; } el.value = v; };
+        S.list.forEach((q, j) => {
+            const p = 'ts' + q.id, f = '#fa-' + p;
+            [['V', S.M.V, 'v'], ['I', S.M.A, 'i']].forEach(([k, list, a]) => { const cur = faState[p + k], au = S.auto[j][a], nm = list.map(z => z.g.name); fill(f + k, o('', cur === '' ? `Auto (${au ? gn(au) : 'None Found'})` : 'Auto') + o('-', 'None') + list.map(z => o(z.g.name, gn(z))).join('') + (cur && cur !== '-' && !nm.includes(cur) ? o(cur, cur + ' (not in the record)') : ''), cur); });
+            fill(f + 'W', o('', !q.wSet && q.w ? `Auto (${TX_WIND[q.w]})` : 'Auto') + Object.entries(TX_WIND).map(([v, t]) => o(v, t)).join(''), faState[p + 'W']);
+            const cl = j ? txClocks(S.ref.wSet && S.ref.w, q.wSet && q.w) : [0]; fill(f + 'C', (j ? o('', q.clock === null && q.clockV !== null ? `Auto (${q.clockV})` : 'Auto') : '') + cl.map(k => o(k, k)).join(''), j ? faState[p + 'C'] : '0');
+            fill(f + 'G', o('', !faState[p + 'G'] && q.neu !== null ? `Auto (${q.neu ? 'Grounded' : 'Ungrounded'})` : 'Auto') + o('E', 'Grounded') + o('U', 'Ungrounded'), faState[p + 'G']);
+            [['Kv', isFinite(q.kvAuto) ? String(+q.kvAuto.toFixed(2)) : ''], ['Mva', j ? faState.ts1Mva || '' : '']].forEach(([k, ph]) => { const el = m.querySelector(f + k); el.placeholder = ph; if (el !== act) el.value = faState[p + k]; });
         });
-        m.querySelector('#fa-tx-why').textContent = `${faState.recType === 'auto' ? (g.type === 'xfmr' ? `Taken as a transformer record from: ${g.why}. ` : '') : 'Record type set by hand. '}Auto finds the sides from the names, the voltage levels and the currents. The HV groups chosen here are also used by the Impedance Analysis and the Fault Checks.`;
+        m.querySelector('#fa-tx-add').disabled = n >= TX_MAX;
     }
+    // ---- Internal and External Fault Inspector (RKS, 2026-12-29). After the event, from the recorded currents: does the change that the
+    // fault makes in the currents pass through the transformer (fault outside) or flow into it from the sides (fault inside)?
+    // It is a look at the record, not a copy of the relay's differential element (Nahid, 2026-12-11): no pickup, slope or restraint setting.
+    //  1. the currents of every side are turned to Side-1: rated voltage ratio (or the load current ratio), clock number, no zero sequence
+    //  2. how the CTs point is taken from the load before the event, where all sides together must give about zero
+    //  3. the load, repeated from the last cycle before the event, is taken off. What stays is the change of each side
+    //  4. share = |sum of the changes| / sum of |changes|: about 0 % when it passes through, 100 % when it all flows in
+    //     The phase with the largest share counts: a relay measures phase by phase too
+    //  5. the first third of a cycle is looked at on its own: no CT is saturated yet, so an outside fault with a saturated CT is known by it
+    // the 3 x 3 matrix that turns three phase currents by deg (positive sequence forward, negative back) and takes the zero sequence out
+    const txTurn = (deg, m, rev) => [0, 1, 2].map(p => [0, 1, 2].map(q => m * 2 / 3 * Math.cos((p - q) * 2 * Math.PI / 3 + (rev ? 1 : -1) * deg * Math.PI / 180)));
+    let txPlaceCache = null;
+    function txPlace() {
+        const S = txSides(), M = S.M, key = [S.list.map(q => [q.i && q.i.g.name, q.v && q.v.g.name, q.kv, q.clk, q.rated]).join(';'), fcState.set.ctd || '', timeUnit].join('|');
+        if (txPlaceCache && txPlaceCache.key === key && txPlaceCache.M === M && txPlaceCache.lv === faState.tx2 + '|' + faState.txSat) return txPlaceCache.res;
+        let res; try { res = txPlaceRun(S); } catch (e) { console.warn('Fault inspector:', e); res = { v: 'na', why: 'Could not be worked out for this record' }; }
+        txPlaceCache = { key, M, lv: faState.tx2 + '|' + faState.txSat, res }; return res;
+    }
+    function txPlaceRun(S) {
+        const M = S.M, H = S.ref, U = S.used, an = U.map(q => { let a = null; try { a = txAnalyse(q.i.g, q.v ? q.v.x : (S.list.map(z => z.v).find(Boolean) || {}).x); } catch (e) {} return a; }), rush = U.filter((q, j) => an[j] && an[j].inrush), rushT = () => `Energisation or inrush on ${rush.map(q => q.name).join(', ')}, not a fault: 2nd harmonic up to ${Math.max(...rush.map(q => an[U.indexOf(q)].inrush.p2)).toFixed(0)} %`;
+        const na = (why) => rush.length ? { v: 'inrush', why: rushT(), S } : { v: 'na', why, S };
+        if (!M.ok) return na('The record is too short or has too few samples per cycle'); if (U.length < 2 || !U.includes(H)) return na('Needs the currents of Side-1 and at least one more side'); if (new Set(U.map(q => q.i)).size < U.length) return na('One current group is chosen for two sides');
+        const bad = U.find(q => q.i.swap); if (bad) return na(`${bad.name} has the opposite phase order: check its channels first`);
+        if (!M.tm) return { v: 'none', why: 'No fault or energisation found in the currents', S };
+        const N = txCyc(), n = timeData.length, kI = M.tm.kInc, notes = [], live = U.filter(q => q.i.live), kE0 = Math.min(kI + N, n - 1);
+        // 1. the size of each side against Side-1. A tap changer moves it, so the load ratio is used where two sides carry the load
+        const two = live.length === 2 && live.includes(H), other = two ? live.find(q => q !== H) : null, big = (q) => q.i.i1 > 0.1 * q.i.ct;
+        for (const q of U) { q.m = q === H ? 1 : q.kv / H.kv; if (q === other && big(q) && big(H)) { const r = H.i.i1 / q.i.i1; if (!(q.m > 0) || (r / q.m > 0.8 && r / q.m < 1.25)) { q.m = r; q.mHow = 'load'; } } if (!(q.m > 0)) return na(`Enter the rated kV of ${H.name} and ${q.name} (Fault Analysis, Transformer Channels)`); }
+        // 2. how far each side is turned: 30° x clock, and 180° more when its CTs point the other way than those of Side-1
+        const flows = (q) => { let hi = 0; for (let k = kI + N; k <= Math.min(n - 1, kI + 3 * N); k += N >> 2) hi = Math.max(hi, ...txPhasors(q.i.g, k).map(cAbs)); return hi * q.m; }, set = fcState.set.ctd || '', opt = (q) => q.clk !== null ? [30 * q.clk, 30 * q.clk + 180] : Array.from({ length: 12 }, (_, k) => 30 * k), z = (q, t) => { const a = (M.rev ? -1 : 1) * t * Math.PI / 180; return cScale(cMul(q.i.p, cx(Math.cos(a), Math.sin(a))), q.m); };
+        H.turn = 0; let how = '';
+        if (set) { U.slice(1).forEach(q => { q.turn = q.clk === null ? NaN : 30 * q.clk + (set === 'same' ? 180 : 0); }); how = 'set by hand'; }
+        else if (live.includes(H) && live.length > 1) {
+            const L = live.filter(q => q !== H); let best = [], go = (j, sum, ts) => { if (j === L.length) { best.push({ e: cAbs(sum), ts }); return; } opt(L[j]).forEach(t => go(j + 1, cAdd(sum, z(L[j], t)), ts.concat(t))); }; if (L.length < 4) go(0, H.i.p, []);
+            best.sort((a, b) => a.e - b.e); const ref = Math.max(H.i.i1, ...L.map(q => q.i.i1 * q.m));
+            if (best.length && best[0].e < 0.35 * ref && (best.length < 2 || L.length === 1 || best[1].e > 1.5 * best[0].e + 0.05 * ref)) { L.forEach((q, j) => { q.turn = best[0].ts[j]; }); how = 'from the load before the event'; S.resid = best[0].e / ref; }
+            else notes.push('The load before the event does not add up to zero over the sides, so the direction of the CTs is not known from it.');
+        }
+        const left = U.slice(1).filter(q => !isFinite(q.turn)); let guess = false;
+        for (const q of left) { if (flows(q) < 0.05 * Math.max(...U.map(flows))) { q.turn = 0; q.still = true; continue; } if (q.clk === null) return na(`Choose the clock number of ${q.name} (Fault Analysis, Transformer Channels)`); q.turn = 30 * q.clk; guess = true; }
+        if (guess) { notes.push(`${left.filter(q => !q.still).map(q => q.name).join(', ')}: no load before the event, so the CTs are assumed to point into the transformer on every side. Choose CT Direction when this is not so.`); how = how || 'assumed'; }
+        if (S.spare.length) notes.push(`${S.spare.map(q => q.g.name).join(', ')} is not assigned to a side. If it belongs to this transformer, its current is missing here.`);
+        // 3. the changes of each side, in primary amperes of Side-1
+        const b0 = Math.max(0, kI - 2 - N), Y = U.map(q => { const T = txTurn(q.turn, q.m, M.rev), ch = q.i.g.indices.map(i => signalData[i]), pm = q.i.g.indices.map(txPrimMult); return T.map(r => { const y = new Float64Array(n); for (let k = 0; k < n; k++) y[k] = r[0] * ch[0][k] * pm[0] + r[1] * ch[1][k] * pm[1] + r[2] * ch[2][k] * pm[2]; return y; }); });
+        const dY = Y.map(s => s.map(y => { const d = new Float64Array(n); for (let k = kI - N > 0 ? kI - N : 0; k < n; k++) d[k] = y[k] - y[b0 + (((k - b0) % N) + N) % N]; return d; }));
+        const sum = (A) => [0, 1, 2].map(p => { const y = new Float64Array(n); A.forEach(s => { for (let k = 0; k < n; k++) y[k] += s[p][k]; }); return y; }), D = sum(Y), dD = sum(dY);
+        const w = 2 * Math.PI / N, mag = (y, e, h = 1) => { let re = 0, im = 0; for (let k = e - N + 1; k <= e; k++) { re += y[k] * Math.cos(h * w * k); im -= y[k] * Math.sin(h * w * k); } return Math.SQRT2 / N * Math.hypot(re, im); };
+        const kE = Math.min(n - 1, Math.max(kE0, M.tm.kClr - 1)), st = Math.max(1, Math.round(N / 8)), P = [];
+        for (let e = N - 1; e < n; e += st) { const id = D.map(y => mag(y, e)), it = [0, 1, 2].map(p => Y.reduce((a, s) => a + mag(s[p], e), 0) / 2), r = { k: e, id, it }; if (e >= kI + (N >> 1) && e <= kE) { const a = dD.map(y => mag(y, e)), b = [0, 1, 2].map(p => dY.reduce((q, s) => q + mag(s[p], e), 0)); r.dd = a; r.dt = b; r.s = a[0] + a[1] + a[2]; r.t = b[0] + b[1] + b[2]; { const m = Math.max(...b); r.sh = m > 0 ? Math.max(...b.map((x, p) => x > 0.3 * m ? a[p] / x : 0)) : 0; } } P.push(r); }
+        // 5. the first third of a cycle, sample by sample
+        let e1 = 0, e2 = 0; for (let k = kI; k <= Math.min(n - 1, kI + Math.round(N / 3)); k++) for (let p = 0; p < 3; p++) { e1 += Math.abs(dD[p][k]); dY.forEach(s => { e2 += Math.abs(s[p][k]); }); }
+        const early = e2 > 0 ? e1 / e2 : NaN, F = P.filter(r => r.sh !== undefined && r.k >= kI + N - 1), W = F.length ? F : P.filter(r => r.sh !== undefined); if (!W.length) return na('The fault is too short');
+        const med = (a) => a.slice().sort((x, y) => x - y)[a.length >> 1], share = med(W.map(r => r.sh)), first = med(W.slice(0, 4).map(r => r.sh)), last = med(W.slice(-6).map(r => r.sh)), top = W.reduce((a, r) => r.s > a.s ? r : a);
+        // a CT that is still saturated at the end of the fault; a change of the fault itself also distorts the wave, but only for a cycle
+        const sat = U.filter((q, j) => an[j] && an[j].sat), satNow = U.filter((q, j) => { const a = an[j]; if (!a || !a.sat) return false; const T = a.T; return a.sat.phases.some(p => { const z = []; T.k.forEach((k, i) => { if (k <= kE && k > kE - N) z.push(T.ph[p].thd[i]); }); return z.length && med(z) > 0.5 * a.thrS; }); });
+        const lo = 0.25, hi = 0.5, out = { S, U, P, kI, kE, early, share, first, last, notes, how, sat, guess, idMax: Math.max(...top.dd), phases: [0, 1, 2].filter(p => top.dd[p] > 0.6 * Math.max(...top.dd)), h2: 0, side: null };
+        { const p = top.dd.indexOf(Math.max(...top.dd)), f1 = mag(D[p], top.k); out.h2 = f1 > 0 ? 100 * mag(D[p], top.k, 2) / f1 : 0; }
+        // which side an outside fault is on: the voltage that falls most, or with three sides the one that carries what the others bring
+        const vs = S.list.filter(q => q.v && q.v.live).map(q => { const e = W[Math.min(W.length - 1, 4)].k, P0 = q.v.P.map(cAbs), pp = (A) => [[0, 1], [1, 2], [2, 0]].map(([a, b]) => cAbs(cSub(A[a], A[b]))), v = pp(txPhasors(q.v.g, e)), v0 = pp(q.v.P); return { q, r: Math.min(...v.map((x, j) => x / v0[j])) }; }).sort((a, b) => a.r - b.r); out.vs = vs;
+        if (vs.length > 1 && vs[0].r < 0.95 && vs[0].r < 0.93 * vs[1].r) out.side = vs[0].q; else if (U.length > 2) { const c = U.map((q, j) => ({ q, a: [0, 1, 2].reduce((t, p) => t + mag(dY[j][p], W[Math.min(W.length - 1, 4)].k), 0) })).sort((a, b) => b.a - a.a); if (c[0].a > 1.3 * c[1].a) out.side = c[0].q; }
+        out.big = Math.max(...U.map(flows)) > 1.3 * Math.max(...U.map(q => q.i.i1 * q.m));   // a fault current at all, or only a change of the load
+        const pc = (x) => (100 * x).toFixed(0) + ' %', ph = out.phases.map(p => 'ABC'[p]).join(', '), T = (k) => (timeData[k] * (timeUnit === 'ms' ? 1 : 1000)).toFixed(1) + ' ms';
+        // a later start of the inside part: two whole cycles below, then above up to the end
+        let kT = -1; if (first < lo && last > hi) for (let j = W.length - 1; j >= 0; j--) if (W[j].sh < 0.35) { kT = W[Math.min(W.length - 1, j + 1)].k - (N >> 1); break; }
+        if (rush.length) { out.v = 'inrush'; out.why = rushT(); }
+        else if (!out.big) { out.v = 'none'; out.why = share < lo ? 'No fault: the change passes through the transformer and stays near the load current' : 'No clear fault current on any side'; }
+        else if (early < 0.4 && (share < lo && last < hi || last < lo || satNow.length)) { out.v = share < lo ? 'ext' : 'extsat'; out.why = share < lo ? `External fault${out.side ? ` on the ${out.side.name} network` : ''}: ${pc(1 - share)} of the fault current passes through the transformer` : `External fault${out.side ? ` on the ${out.side.name} network` : ''} with a saturated CT${sat.length ? ` on ${sat.map(q => q.name).join(', ')}` : ''}: at first the current passed through, later ${pc(Math.max(...W.map(r => r.sh)))} is missing in the sum`; }
+        else if (kT > 0) { out.v = 'evol'; out.kT = kT; out.why = `The fault began outside the transformer and is inside from about ${T(kT)}`; }
+        else if (share > hi && !(early < 0.4 && first < lo)) { out.v = 'int'; out.why = `Internal fault (phase ${ph} at ${H.name}): ${pc(share)} of the fault current flows into the transformer`; }
+        else if (share < lo && !(early > hi)) { out.v = 'ext'; out.why = `External fault${out.side ? ` on the ${out.side.name} network` : ''}: ${pc(1 - share)} of the fault current passes through the transformer`; }
+        else { out.v = 'unclear'; out.why = `Not clear: ${pc(share)} of the fault current does not pass through the transformer. Check the ratings, clock numbers and CT directions${sat.length ? '; a CT is saturated' : ''}`; }
+        return out;
+    }
+    const TX_PLACE = { int: ['bad', 'fault', 'Internal Fault'], ext: ['ok', 'none', 'External Fault'], extsat: ['warn', 'ctsat', 'External Fault, CT Saturated'], evol: ['bad', 'fault', 'External, then Internal'], inrush: ['info', 'inrush', 'Inrush'], none: ['ok', 'none', 'No Fault'], unclear: ['warn', 'overexc', 'Not Clear'], na: ['na', '', ''] };
+    // one line for the section, the pop-up, the headsup and the event report
+    const txPlaceHTML = () => { const q = txPlace(); return q.v === 'na' ? '' : `<div class="tx-verdict tx-${TX_PLACE[q.v][1]}"><span><b>Fault Place</b>: ${escapeHtml(q.why)}${q.guess ? ' (CT direction assumed)' : ''}</span></div>`; };
+    // the side whose current tells most: an inrush, else the largest fault current against the size of the side
+    function txMainSide() {
+        const L = txAnalyseAll(), S = txSides(), want = fcState.set.side ? L.find(a => a.side && String(a.side.id) === fcState.set.side) : null; if (want) return want;
+        const rush = L.find(a => a.inrush); if (rush) return rush; const pl = txPlace(), sa = pl.v === 'extsat' ? L.find(a => a.sat) : null; if (sa) return sa; const r = (a) => { if (!a.tm) return -1; const m = Math.max(...a.T.ph.map((q, p) => Math.max(...q.f1) * txPrimMult(a.g.indices[p]))); return m * (a.side && a.side.kv > 0 ? a.side.kv : 1); };
+        return L.length ? L.reduce((x, y) => r(y) > 1.02 * r(x) ? y : x) : null;
+    }
+
     const txCache = new Map();
     function txTrend(g) {
         const src = g.indices.map(i => signalData[i]), n = timeData.length, c = txCache.get(g.name);
@@ -9522,6 +9707,8 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         let tm = null; try { tm = faTiming({ g }); } catch (e) {}
         if (tm && !out.inrush) {
             out.tm = tm;
+            // the peaks of a fault record: without the windows that straddle the inception or the clearing
+            phs.forEach((q, p) => { let p2 = 0, p5 = 0, dc = 0; for (let i = 0; i < n; i++) { const a = k[i] - N + 1, b = k[i]; if (!act(p, i) || (a < tm.kInc + 1 && b >= tm.kInc - 1) || (tm.cleared && a <= tm.kClr + N / 4 && b >= tm.kClr - 1)) continue; p2 = Math.max(p2, ph[p].h2[i]); p5 = Math.max(p5, ph[p].h5[i]); dc = Math.max(dc, ph[p].dc[i]); } q.p2 = p2; q.p5 = p5; q.dc = dc; });
             const iPre = k.findIndex(e => e >= tm.kInc - 1), i0 = Math.max(0, iPre - 1);
             ph.forEach((q, p) => {
                 const pre = q.f1[i0] || 0; let fmax = 0;
@@ -9550,17 +9737,18 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
     function txAnalyseSide(e) {
         let a = null; try { a = txAnalyse(e.g, e.vg); } catch (x) {} if (!a) return null; a.side = e.side; a.label = txLabel(e);
         if (a.tm) {
-            const T = a.T, C = Math.max(0, T.k.findIndex(k => k >= a.tm.kInc - 1) - 1); let m = 0, pre = 0; T.ph.forEach((q, p) => { pre = Math.max(pre, q.f1[C] * txPrimMult(e.g.indices[p])); }); T.k.forEach((k, i) => { if (k - T.N + 1 >= a.tm.kInc && k <= a.tm.kClr) T.ph.forEach((q, p) => { m = Math.max(m, q.f1[i] * txPrimMult(e.g.indices[p])); }); });
-            const v = a.verdicts.find(q => q.kind === 'fault'); if (m > 0 && v && m < 1.2 * pre && !a.sat) { a.verdicts = [{ kind: 'none', k: a.tm.kInc, text: `No fault current on this side: from ${(timeData[a.tm.kInc] * (timeUnit === 'ms' ? 1 : 1000)).toFixed(1)} ms its current does not rise above the load` }].concat(a.verdicts.filter(q => q !== v)); a.tm = null; }   // the current of this side falls or only shifts
+            const T = a.T, C = Math.max(0, T.k.findIndex(k => k >= a.tm.kInc - 1) - 1); let m = 0, pre = 0; T.ph.forEach((q, p) => { pre = Math.max(pre, q.f1[C] * txPrimMult(e.g.indices[p])); }); T.k.forEach((k, i) => { if (k - T.N + 1 >= a.tm.kInc && k <= Math.max(a.tm.kClr, a.tm.kInc + Math.ceil(1.25 * T.N))) T.ph.forEach((q, p) => { m = Math.max(m, q.f1[i] * txPrimMult(e.g.indices[p])); }); });
+            const v = a.verdicts.find(q => q.kind === 'fault'); if (v && m < 1.2 * pre && !a.sat) {   // Check T5: at least the first whole cycle after the change is looked at
+                a.verdicts = [{ kind: 'none', k: a.tm.kInc, text: `No fault current on this side: from ${(timeData[a.tm.kInc] * (timeUnit === 'ms' ? 1 : 1000)).toFixed(1)} ms its current does not rise above the load` }].concat(a.verdicts.filter(q => q !== v)); a.tm = null; }   // the current of this side falls or only shifts
             else if (m > 0 && v && e.side && e.side.rated > 0) { a.xRated = m / e.side.rated; v.text += `; up to ${a.xRated.toFixed(1)} × rated current`; }
         }
         return a;
     }
-    function txResultHTML(list) {
+    function txResultHTML(list, inPopup) {
         if (!list.length) return '<div class="fa-warn">The record has no three-phase current group. Group the phase currents first (Tools, Group signals).</div>';
         return list.map(a => `<h4 class="fa-sub">${escapeHtml(a.label || a.g.name)}</h4>${a.verdicts.map(v => `<div class="tx-verdict tx-${v.kind}">${v.text}</div>`).join('')}
 <table class="stats-table fa-table"><thead><tr><th style="text-align:left">Phase</th><th>Peak 2nd (%)</th><th>Peak 5th (%)</th><th>Max DC (% of Peak)</th><th>CT Saturation</th></tr></thead><tbody>${a.phs.map((q, p) => `<tr><td style="text-align:left">${'ABC'[p]}</td><td${q.p2 >= a.thr2 ? ' class="tx-hi"' : ''}>${q.p2.toFixed(1)}</td><td${q.p5 >= a.thr5 ? ' class="tx-hi"' : ''}>${q.p5.toFixed(1)}</td><td>${q.dc.toFixed(0)}</td><td>${q.sat ? `from ${q.sat.after.toFixed(0)} ms (${q.sat.thd.toFixed(0)} %)` : '--'}</td></tr>`).join('')}</tbody></table>`).join('')
-            + `<div class="fa-hint">Levels: 2nd harmonic ${faState.tx2} %, 5th harmonic ${faState.tx5} %, CT saturation distortion ${faState.txSat} %. Peaks are taken over steady cycles where the phase carries current (the cycles of an inception, energisation or clearing are left out). The differential and restraint values come with the relay's own record and are not recalculated.</div>`;
+            + (inPopup ? '' : `<div class="fa-hint">Levels: 2nd harmonic ${faState.tx2} %, 5th harmonic ${faState.tx5} %, CT saturation distortion ${faState.txSat} %. Peaks are taken over steady cycles where the phase carries current (the cycles of an inception, energisation or clearing are left out). The differential and restraint values come with the relay's own record and are not recalculated.</div>`);
     }
     // the transformer section on the page: verdicts, the harmonic trend chart of one group and its table
     let txChart = null;
@@ -9584,7 +9772,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         const row = document.getElementById('row-TransformerAnalysis'); if (!row || faState.txCollapsed) return;
         const list = txGroupList(), sel = row.querySelector('.tx-group'), ent = list.find(x => x.g.name === faState.txGroup) || list[0]; if (!ent) return;
         { const h = list.map(x => `<option value="${escapeHtml(x.g.name)}">${escapeHtml(txLabel(x))}</option>`).join(''); if (sel.dataset.html !== h) { sel.innerHTML = h; sel.dataset.html = h; } sel.value = ent.g.name; }
-        { const h = txChannelsHTML(), el = row.querySelector('.tx-chan'); if (el.dataset.html !== h) { el.innerHTML = h; el.dataset.html = h; } }
+        { const h = txPlaceHTML() + txChannelsHTML(), el = row.querySelector('.tx-chan'); if (el.dataset.html !== h) { el.innerHTML = h; el.dataset.html = h; } }
         // redrawn only when something it shows has changed (not on every cursor move)
         const key = [ent.g.name, ent.g.indices.map(i => signalData[i] && signalData[i].length).join(','), faState.tx2, faState.tx5, faState.txSat, ent.vg ? ent.vg.g.name : '', ent.side ? ent.side.name + ent.side.rated : '', timeUnit, document.body.classList.contains('light-theme'), txChart && txChart.canvas === row.querySelector('.tx-chart canvas')].join('|');
         if (!force && key === txDrawKey) return; txDrawKey = key;
@@ -9622,6 +9810,11 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
     // through its stages. All ohms, volts and amperes are those of the P/S switch unless a unit says otherwise.
     const FC_LIST = [['quality', 'Record Quality'], ['stages', 'Fault Timeline'], ['sig', 'Fault Signature'], ['source', 'Source Impedance and SIR'], ['dist', 'Distance Relay Operation'], ['dir', 'Fault Direction'],
         ['delta', 'Superimposed (Delta) Waveforms'], ['peak', 'Peak Current, DC Offset and X/R'], ['ov', 'Healthy-Phase Overvoltage'], ['swing', 'Power Swing and Out-of-Step'], ['ctsat', 'CT Saturation']];
+    // a transformer record has its own list (RKS, 2026-12-29): the checks of a line (distance relay, direction, source impedance, line fault
+    // signature, power swing) are left out, the common ones stay, and the transformer ones come first
+    const FC_LIST_X = [['quality', 'Record Quality'], ['xplace', 'Internal or External Fault'], ['xrelay', 'Transformer Protection Operation'], ['xinrush', 'Inrush and Harmonic Blocking'], ['xflux', 'Over-Excitation (V/f)'], ['xthru', 'Through-Fault Stress'], ['xearth', 'Earth Fault Current and Neutral'], ['xratio', 'Ratio, Clock and CT Direction'],
+        ['stages', 'Fault Timeline'], ['peak', 'Peak Current, DC Offset and X/R'], ['ctsat', 'CT Saturation'], ['delta', 'Superimposed (Delta) Waveforms'], ['ov', 'Healthy-Phase Overvoltage']];
+    const fcXf = () => !!cfgData && faRecType() === 'xfmr', fcList = () => fcXf() ? FC_LIST_X : FC_LIST;
     // labels, setting names and table headers: the first letter of each word is a capital, small words and units stay (1.65.0, RKS)
     const FC_SMALL = new Set(['a', 'an', 'and', 'as', 'at', 'by', 'for', 'from', 'in', 'of', 'on', 'or', 'per', 'the', 'to', 'up', 'with', 'ms', 'rms', 'cos', 'pu', 'deg', 'km', 'pri', 'sec', 'est', 'kr', 'kx', 'vs']);
     const FC_UNIT0 = new Set(['ms', 'rms', 'pu', 'km', 'cos', 'deg', 'kr', 'kx']);   // these stay small at the start of a label too
@@ -9630,6 +9823,8 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
     const FC_SIG = ['trip'];   // settings that hold a signal name
     // settings of each check: [key, label, unit, default shown while empty, tooltip]
     const FC_INPUTS = {
+        xflux: [['vf', 'V/f limit', 'pu', '1.10', 'Over-excitation above this for five cycles or more. 1.10 at no load and 1.05 at full load are usual limits (IEEE C57.12, IEC 60076-1)']],
+        xthru: [['uk', 'Impedance voltage', '%', 'none', 'Short-circuit impedance of the transformer (uk or Z, in % on its rated MVA), from the nameplate'], ['wst', 'Withstand time', 's', '2', 'Time the transformer must withstand its own largest through current: 2 s in IEC 60076-5']],
         dist: [['top', 'Relay output time', 'ms', '10', 'From the zone picking up to the trip contact. The phasor window already takes about 10 to 20 ms before the zone picks up'], ['tol', 'Tolerance', '± ms', '30', 'A trip this close to the expected time counts as that zone']],
         dir: [['z2f', 'Z2F forward limit', 'Ω', 'auto', 'Forward when z2 is below this. Empty: half the line Z1', 'Sequence impedance method'], ['z2r', 'Z2R reverse limit', 'Ω', 'auto', 'Reverse when z2 is above this. Empty: Z2F + 1 / (2 × CT secondary rating) Ω secondary, as SEL sets it (0.1 Ω at 5 A, 0.5 Ω at 1 A)', 'Sequence impedance method'], ['z0f', 'Z0F forward limit', 'Ω', 'auto', 'Forward when z0 is below this. Empty: half the line Z0 (Z2F without the line Z0)', 'Sequence impedance method'], ['z0r', 'Z0R reverse limit', 'Ω', 'auto', 'Reverse when z0 is above this. Empty: above Z0F by the same margin as Z2R above Z2F', 'Sequence impedance method'], ['dyn', 'Dynamic limits', 'sw', '', 'Sequence impedance method. Off (static): the limits stay as set. On (dynamic): the limits move with the measured |V2 / I2| (|V0 / I0|) as in SEL relays: forward limit 1.25 Z2F − 0.25 |V2 / I2| (0.75 Z2F when Z2F is negative), reverse limit 0.75 Z2R + 0.25 |V2 / I2| (1.25 Z2R when Z2R is negative)', 'Options'], ['hgrid', 'Horizontal Grid', 'sw', '', 'Shows or hides the horizontal grid lines of the impedance chart; the zero line and the limit lines stay', 'Options'], ['rca', 'Phase RCA', '°', '45', 'Conventional 90° connection: the current leads the polarising voltage (Vbc for phase A) by this angle at maximum torque', 'Torque method'], ['roa', 'Phase ROA', '± °', '90', 'Relay operating angle of the phase elements: forward within this angle on either side of the maximum torque line, reverse within it on the opposite side', 'Torque method'], ['mta0', 'Earth MTA', '°', '60', 'The residual current lags −3V0 by this angle at maximum torque', 'Torque method'], ['roa0', 'Earth ROA', '± °', '90', 'Relay operating angle of the earth element (67N)', 'Torque method']],
         delta: [['dn', 'Cycles back (n)', 'cycles', '5', 'The waveform this many cycles earlier is subtracted. The trace is valid for the first n cycles of the fault. Empty: 5 cycles, or fewer when the record has less before the fault']],
@@ -9639,7 +9834,8 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         ctsat: [['vk', 'Knee voltage', 'V', 'none', 'CT knee-point voltage (secondary)'], ['rct', 'CT resistance', 'Ω', '0', 'Secondary winding resistance'], ['rl', 'Lead resistance', 'Ω', '0', 'Both leads of the loop'], ['rb', 'Burden', 'Ω', '0', 'Relay and other burden']]
     };
     // settings that are a choice: [key, label, tooltip, [[value, text]]]
-    const FC_SELECTS = { dist: [['zst', 'Zone timers start', 'When the delay of a zone starts to run: at the entry into that zone, or at the first pickup of any zone (Siemens distance relays start all zone timers with the distance pickup). Auto: each zone entry, or the first pickup when only that fits the trip', [['', 'Auto'], ['each', 'At each zone entry'], ['gen', 'At the first pickup']]]], peak: [['pph', 'Chart shows', 'The phase current drawn with its DC part', [['', 'Most DC offset'], ['A', 'Phase A'], ['B', 'Phase B'], ['C', 'Phase C'], ['all', 'All three phases']]]] };
+    const FC_SELECTS = { xplace: [['ctd', 'CT Direction', 'How the CTs of the other sides point, against those of Side-1. Auto: from the load before the event; without load they are assumed to point into the transformer on every side', [['', 'Auto (From the Load)'], ['in', 'All Into the Transformer'], ['same', 'Side-1 in, Others Out']]]],
+        dist: [['zst', 'Zone timers start', 'When the delay of a zone starts to run: at the entry into that zone, or at the first pickup of any zone (Siemens distance relays start all zone timers with the distance pickup). Auto: each zone entry, or the first pickup when only that fits the trip', [['', 'Auto'], ['each', 'At each zone entry'], ['gen', 'At the first pickup']]]], peak: [['pph', 'Chart shows', 'The phase current drawn with its DC part', [['', 'Most DC offset'], ['A', 'Phase A'], ['B', 'Phase B'], ['C', 'Phase C'], ['all', 'All three phases']]]] };
     const FC_ICON_OPEN = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="7 8 12 3 17 8"/><polyline points="7 16 12 21 17 16"/><line x1="5" y1="12" x2="19" y2="12" stroke-dasharray="2 3"/></svg>';
     const FC_ICON_CLOSE = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="7 3 12 8 17 3"/><polyline points="7 21 12 16 17 21"/><line x1="5" y1="12" x2="19" y2="12"/></svg>';
     // ohm settings typed by the user are in the ohms shown when typed; a P / S switch converts them, and the box says which (1.65.0, bug C36)
@@ -9710,12 +9906,12 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
     // everything the checks share, or null without a current group
     function fcContext(rIn) {
         if (!cfgData || !filesLoaded.dat) return null; faNormalize();
-        const c = faChannels(), vg = faPick(c.V, faState.v), ig = faPick(c.A, faState.i); if (!ig || (!vg && c.V.length)) return null;   // no current group, or the chosen group is gone
+        const c = faChannels(), xm = fcXf() ? txMainSide() : null, xs = xm && xm.side, vg = xm ? (xs ? (xs.v ? xs.v.x : null) : c.V[0] || null) : faPick(c.V, faState.v), ig = xm ? c.A.find(q => q.g === xm.g) : faPick(c.A, faState.i); if (xm) rIn = { err: 'transformer' }; if (!ig || (!vg && c.V.length && !xm)) return null;   // no current group, or the chosen group is gone
         const n = timeData.length, N = Math.max(4, Math.round(cfgData.sampleRate / cfgData.nominalFreq)), msF = timeUnit === 'ms' ? 1 : 1000, dt = 1000 / cfgData.sampleRate;
         let r = rIn || null; if (!r && vg) { try { r = faCompute(); } catch (e) { r = null; } } if (!vg) r = null;
         const tm = faTiming(ig), viewS = document.querySelector('input[name="scalingMode"]:checked').value === 'S';
         const ratio = (g) => { const a = g && cfgData.analogs[g.g.indices[0]]; return a && a.primary > 0 && a.secondary > 0 ? a.primary / a.secondary : 1; }, vr = ratio(vg), ir = ratio(ig), zr = vr / ir;
-        const x = { c, vg, ig, n, N, msF, dt, tm, viewS, vr, ir, zr, kv: viewS ? vr : 1, ki: viewS ? ir : 1, ok: !!r && !r.err, r };
+        const x = { c, vg, ig, n, N, msF, dt, tm, viewS, vr, ir, zr, kv: viewS ? vr : 1, ki: viewS ? ir : 1, ok: !!r && !r.err, r, xf: xm ? (xs ? xs.name : ig.g.name) : '' };
         const pv = vg ? vg.g.indices.map(fcPhasor) : null, pi = ig.g.indices.map(fcPhasor), at = (p, k) => p.map(q => cx(q.r[k], q.i[k]));
         x.V = (k) => pv ? at(pv, k) : [cx(0), cx(0), cx(0)]; x.I = (k) => at(pi, k);
         x.sv = vg ? vg.g.indices.map(i => signalData[i]) : null; x.si = ig.g.indices.map(i => signalData[i]);
@@ -9785,14 +9981,14 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
     function appAlert(msg, title) {
         let m = document.getElementById('appAlertModal'); if (!m) { m = document.createElement('div'); m.className = 'modal'; m.id = 'appAlertModal'; m.style.zIndex = 1300; m.setAttribute('role', 'alertdialog'); m.setAttribute('aria-modal', 'true'); document.body.appendChild(m); }
         m.innerHTML = `<div class="modal-content" style="max-width: 480px;"><div class="modal-header"><h3 style="margin: 0;">${escapeHtml(title || 'Comtrade Analyzer')}</h3><button type="button" class="close-btn" data-a="ok" aria-label="Close">&times;</button></div><div class="modal-body"><p style="font-size: 1.05em; line-height: 1.4; margin: 0 0 20px; overflow-wrap: anywhere;">${escapeHtml(String(msg))}</p><div style="display: flex; justify-content: flex-end;"><button type="button" class="btn-action" data-a="ok">OK</button></div></div></div>`;
-        const close = () => { m.style.display = 'none'; document.removeEventListener('keydown', key, true); }, key = (e) => { if (e.key === 'Escape' || (e.key === 'Enter' && !e.target.closest('#appAlertModal'))) { e.preventDefault(); e.stopPropagation(); close(); } };
+        const close = () => { m.style.display = 'none'; document.removeEventListener('keydown', key, true); }, key = (e) => { if (topModal() !== m) return; if (e.key === 'Escape' || (e.key === 'Enter' && !e.target.closest('#appAlertModal'))) { e.preventDefault(); e.stopImmediatePropagation(); close(); } };
         m.onclick = (e) => { if (e.target.closest('[data-a]') || e.target === m) close(); };
         document.addEventListener('keydown', key, true); m.style.display = 'flex'; setTimeout(() => { const b = m.querySelector('.btn-action'); if (b) b.focus(); }, 0);
     }
     function fcAsk(title, msg, yes, onYes) {
         let m = document.getElementById('fcAskModal'); if (!m) { m = document.createElement('div'); m.className = 'modal'; m.id = 'fcAskModal'; m.style.zIndex = 1200; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); document.body.appendChild(m); }
         m.innerHTML = `<div class="modal-content" style="max-width: 480px;"><div class="modal-header"><h3 style="margin: 0;">${escapeHtml(title)}</h3><button type="button" class="close-btn" data-a="no" aria-label="Close">&times;</button></div><div class="modal-body"><p style="font-size: 1.05em; line-height: 1.4; margin: 0 0 20px;">${escapeHtml(msg)}</p><div style="display: flex; justify-content: flex-end; gap: 8px;"><button type="button" class="btn-action" data-a="no" style="background: var(--border-color); color: var(--text-main);">Cancel</button><button type="button" class="btn-action" data-a="yes">${escapeHtml(yes)}</button></div></div></div>`;
-        const close = () => { m.style.display = 'none'; document.removeEventListener('keydown', key, true); }, key = (e) => { if (e.key === 'Escape') { e.stopPropagation(); close(); } };
+        const close = () => { m.style.display = 'none'; document.removeEventListener('keydown', key, true); }, key = (e) => { if (e.key === 'Escape' && topModal() === m) { e.stopImmediatePropagation(); close(); } };
         m.onclick = (e) => { const b = e.target.closest('[data-a]'); if (!b && e.target !== m) return; close(); if (b && b.dataset.a === 'yes') onYes(); };
         document.addEventListener('keydown', key, true); m.style.display = 'flex'; setTimeout(() => { const b = m.querySelector('[data-a="yes"]'); if (b) b.focus(); }, 0);
     }
@@ -9868,7 +10064,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
             if (Math.max(...I.map(cAbs)) > 0.03 * rI && S3 > 0) {
                 const neg = [0, 1, 2].filter(j => p[j].r * P3 < 0 && Math.abs(p[j].r) > 0.3 * cAbs(p[j]));
                 if (neg.length) add('warn', 'Power per phase', `phase ${neg.map(j => 'ABC'[j]).join(', ')} has the opposite power direction: reversed CT or VT`);
-                add('info', 'Power before the fault', `${(P3 / 1e6).toFixed(1)} MW ${P3 >= 0 ? 'out of the bus into the line' : 'into the bus. Normal when the line was importing, otherwise the CTs point the wrong way'}`);
+                add('info', 'Power before the fault', `${(P3 / 1e6).toFixed(1)} MW ${x.xf ? `through ${escapeHtml(x.xf)}, ${P3 >= 0 ? 'in the direction its CTs point' : 'against the direction its CTs point'}` : P3 >= 0 ? 'out of the bus into the line' : 'into the bus. Normal when the line was importing, otherwise the CTs point the wrong way'}`);
             }
         }
         // VT and CT circuit supervision by sequence components, before the fault: a VT circuit fault unbalances the voltages
@@ -9954,10 +10150,10 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         const types = [...new Set(F.map(s => s.t))];
         return { st: far ? 'warn' : ev || again ? 'info' : 'ok', line: ev ? `Evolving fault: ${txt}` : again ? `${txt} (fault again after the line was dead or healthy)` : `One type throughout: ${txt}`,
             body: fcBars(types.map(t => ({ label: t, segs: F.filter(s => s.t === t).map(s => [x.ms(s.start), x.ms(s.end), col[t], `${t}, ${(x.ms(s.end) - x.ms(s.start)).toFixed(1)} ms`, s.t]) })), x.t0 - 0.04 * (t1 - x.t0), t1, marks)
-                + fcTable(['Type', 'From (ms)', 'To (ms)', 'Lasts (ms)', 'Phase current', '3I0 (calculated)', 'Loop', 'Distance (km)', 'Rf est. (Ω)'], F.map(s => [s.t + (s.again ? ' (again)' : ''), fcN(x.ms(s.start)), fcN(x.ms(s.end)), fcN(x.ms(s.end) - x.ms(s.start)), fcI(s.i), fcI(s.in), s.lp || '--', fcN(s.d, 2), fcN(s.rf, 2)]))
+                + fcTable(['Type', 'From (ms)', 'To (ms)', 'Lasts (ms)', 'Phase current', '3I0 (calculated)'].concat(x.xf ? [] : ['Loop', 'Distance (km)', 'Rf est. (Ω)']), F.map(s => [s.t + (s.again ? ' (again)' : ''), fcN(x.ms(s.start)), fcN(x.ms(s.end)), fcN(x.ms(s.end) - x.ms(s.start)), fcI(s.i), fcI(s.in)].concat(x.xf ? [] : [s.lp || '--', fcN(s.d, 2), fcN(s.rf, 2)])))
                 + (ev && fcPhaseFits(x).some(q => q.sat) ? '<div class="fa-warn">A CT saturates in this fault (see CT saturation), which can look like a change of the fault type.</div>' : '')
                 + (far ? `<div class="fa-warn">The stages are ${(Math.max(...ds) - Math.min(...ds)).toFixed(1)} km apart: possibly two separate faults (cross-country), or a fault resistance that changed.</div>` : '')
-                + `<div class="fa-hint">Times are on the record's own time axis, as the other charts; the fault starts at ${x.t0.toFixed(1)} ms. Middle values of each stage, after its first cycle; the distance is by reactance${x.z1 ? '' : ' (enter the line parameters)'}. A type that lasts under a cycle is not listed.</div>` };
+                + `<div class="fa-hint">Times are on the record's own time axis, as the other charts; the fault starts at ${x.t0.toFixed(1)} ms. Middle values of each stage, after its first cycle${x.xf ? `. The type is the one seen from ${escapeHtml(x.xf)}: a star-delta transformer shows an earth fault of the other side as a phase-phase fault` : `; the distance is by reactance${x.z1 ? '' : ' (enter the line parameters)'}`}. A type that lasts under a cycle is not listed.</div>` };
     }
 
     // ---- D7 fault signature: the sequence components at the fault time against what the fault type found must give
@@ -10234,10 +10430,10 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         const pts = (o, sc) => Array.from(o, (y, j) => ({ x: x.t0 + (a + j - k0) * x.dt, y: y / sc })), pk = (d) => d.map(o => { let m = 0; o.forEach((v, j) => { if (j >= k0 - a) m = Math.max(m, Math.abs(v)); }); return m; }), pI = pk(dI), pV = dV ? pk(dV) : null;
         const sc = (p) => Math.max(...p) >= 1e3 ? 1e3 : 1, sI = sc(pI), sV = pV ? sc(pV) : 1, mk = (d, s) => d.map((o, p) => ({ label: 'ABC'[p], data: pts(o, s), borderColor: FC_COL[p], borderWidth: 1.4 }));
         const o = (y) => ({ x: 'Time (ms)', y, zero: true, vl: [[x.t0, '#dc2626', 'inception']], cur: true });
-        return { st: dir ? (dir > 0 ? 'ok' : 'info') : 'info', dir, line: `The change starts at ${(timeData[kS] * x.msF).toFixed(2)} ms${dir ? `, ${dir > 0 ? 'forward' : 'reverse'} fault${isFinite(tDec) ? ` seen after ${tDec.toFixed(1)} ms` : ''}` : dV ? ', direction not clear' : ''}`,
+        return { st: dir ? (dir > 0 || x.xf ? 'ok' : 'info') : 'info', dir, line: `The change starts at ${(timeData[kS] * x.msF).toFixed(2)} ms${x.xf ? '' : dir ? `, ${dir > 0 ? 'forward' : 'reverse'} fault${isFinite(tDec) ? ` seen after ${tDec.toFixed(1)} ms` : ''}` : dV ? ', direction not clear' : ''}`,
             body: (dV ? '<div class="fc-chart" data-n="0"><canvas></canvas></div>' : '') + `<div class="fc-chart" data-n="${dV ? 1 : 0}"><canvas></canvas></div>`
                 + fcTable(['Phase', 'Largest Δi', 'Largest Δv'], [0, 1, 2].map(p => ['ABC'[p], fcI(pI[p]) + ' peak', pV ? fcV(pV[p]) + ' peak' : '--']))
-                + `<div class="fa-hint">Each sample minus the one ${nc} ${nc === 1 ? 'cycle' : 'cycles'} earlier, so load and normal voltage disappear.${dV ? ` Direction from loop ${lp} over the first quarter cycle: Δv and the replica current have opposite signs for a forward fault (match ${isFinite(cor) ? cor.toFixed(2) : '--'}; −1 is a clear forward, +1 a clear reverse).` : ''} The trace ends after ${nc} ${nc === 1 ? 'cycle' : 'cycles'}, where it would start to subtract the fault from itself.</div>`,
+                + `<div class="fa-hint">Each sample minus the one ${nc} ${nc === 1 ? 'cycle' : 'cycles'} earlier, so load and normal voltage disappear.${dV && !x.xf ? ` Direction from loop ${lp} over the first quarter cycle: Δv and the replica current have opposite signs for a forward fault (match ${isFinite(cor) ? cor.toFixed(2) : '--'}; −1 is a clear forward, +1 a clear reverse).` : ''} The trace ends after ${nc} ${nc === 1 ? 'cycle' : 'cycles'}, where it would start to subtract the fault from itself.</div>`,
             charts: (dV ? [(cv) => fcChart(cv, mk(dV, sV), o(`Δv (${sV === 1 ? 'V' : 'kV'})`))] : []).concat([(cv) => fcChart(cv, mk(dI, sI), o(`Δi (${sI === 1 ? 'A' : 'kA'})`))]) };
     }
 
@@ -10325,7 +10521,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
             body: fcTable(['Phase', 'Fault current (rms)', 'First peak', 'at (ms)', 'Peak / (√2 I)', 'DC at inception', 'DC at inception (%)', 'τ (ms)', 'X/R', 'DC at contact parting (%)'], R.map(r => ['ABC'[r.q.p], fcI(r.I * ki), fcI(r.ip * ki), fcN(x.ms(r.kp)), fcN(r.k, 2), fcI(Math.abs(r.q.fit.C) * ki), fcN(r.dc0, 0), r.ok ? fcN(r.t) : '--', r.ok ? fcN(r.xr) : '--', r.ok ? fcN(r.dcs, 0) : '--']))
                 + (T.length ? fcTable(['Breaker rating', 'This fault', 'Rated', 'Result'], T.map(t => [t[0], t[1], t[2], t[3] ? '<b class="fc-fwd">within</b>' : '<b class="fc-rev">above</b>'])) : '<div class="fa-hint">Enter the breaking current of the breaker to compare it with this fault.</div>') + '<div class="fc-chart" data-n="0"><canvas></canvas></div>'
                 + (odd ? '<div class="fa-warn">The current does not follow a sine wave with one DC part (evolving fault, CT saturation or a filtered record), so these values are approximate.</div>' : '') + (F.some(q => q.sat) ? '<div class="fa-warn">The CT saturated: the values are those of the reconstructed current.</div>' : '')
-                + `<div class="fa-hint">Primary values. The fault current is fitted as a sine wave plus one decaying DC part over up to 8 cycles.${isFinite(kap) ? ` With this X/R a fault at the worst instant would peak at κ = ${kap.toFixed(2)} times √2 I (IEC 60909).` : ''}${isFinite(tcs) ? ` Contacts part ${tcs.toFixed(0)} ms after the inception${auto ? ` (${auto})` : ''}.` : ''} For a phase-phase fault each faulted phase current is fitted on its own (the phase currents, not the loop current). The measured current is this line's share only: the breaker rating should be checked against the full fault level of the bus.</div>`,
+                + `<div class="fa-hint">Primary values. The fault current is fitted as a sine wave plus one decaying DC part over up to 8 cycles.${isFinite(kap) ? ` With this X/R a fault at the worst instant would peak at κ = ${kap.toFixed(2)} times √2 I (IEC 60909).` : ''}${isFinite(tcs) ? ` Contacts part ${tcs.toFixed(0)} ms after the inception${auto ? ` (${auto})` : ''}.` : ''} For a phase-phase fault each faulted phase current is fitted on its own (the phase currents, not the loop current). The measured current is the share of this ${x.xf ? 'side' : 'line'} only: the breaker rating should be checked against the full fault level of the bus.</div>`,
             charts: [(cv) => { const want = fcState.set.pph || '', def = ((best && R.find(r => r.q === best)) || top).q;
                 // a phase without fault current is drawn too (measured, and fitted where a fit is possible)
                 const qOf = (p) => { const r = R.find(r => r.q.p === p); if (r) return r.q; try { return fcFitPhases(x, x.fitSt || null, [p])[0] || null; } catch (e) { return null; } };
@@ -10432,13 +10628,89 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
             charts: [(cv) => { const q = q0, sc = q.pk * x.ki >= 1e3 ? 1e3 : 1, m = x.ki / sc, ln = (f) => Array.from({ length: q.n }, (_, j) => ({ x: x.ms(q.k0 + j * q.s), y: f(j) * m })); return fcChart(cv, [{ label: `I${'ABC'[q.p]} measured`, data: ln(j => q.y[j]), borderColor: FC_COL[q.p] }].concat(q.fit && !q.odd ? [{ label: q.sat ? 'True current (rebuilt)' : 'Fitted', data: ln(j => q.fit.f(j)), borderColor: '#94a3b8', borderDash: [5, 4] }] : []), { x: 'Time (ms)', y: `I${'ABC'[q.p]} (${sc === 1 ? 'A' : 'kA'})`, zero: true, cur: true, shade: q.sat ? q.sat.segs.map(s => [x.ms(s[0]), x.ms(s[1])]) : [] }); }] };
     }
 
-    const FC_RUN = { quality: fcQuality, stages: fcEvolve, sig: fcSignature, source: fcSource, dist: fcDistance, dir: fcDirection, delta: fcDelta, peak: fcPeak, ov: fcOvervoltage, swing: fcSwing, ctsat: fcCtSat };
+    // ---- the checks of a transformer record (RKS, 2026-12-29)
+    const fcPlain = (t) => t.replace(/<[^>]+>/g, ''), fcMsAt = (k) => timeData[k] * (timeUnit === 'ms' ? 1 : 1000);
+    // the inspector: the shares, and the current that flows in against the one that passes through
+    function fcXPlace() {
+        const q = txPlace(); if (q.v === 'na') return fcNA(q.why); const line = q.why + (q.guess ? ' (CT direction assumed)' : ''); if (!q.P) return { st: 'ok', line, body: '' };
+        const pc = (x) => isFinite(x) ? (100 * x).toFixed(0) + ' %' : '--', R = q.S.ref, sat = q.sat.map(z => z.name).join(', '), st = q.guess && TX_PLACE[q.v][0] === 'ok' ? 'info' : TX_PLACE[q.v][0], cl = q.P.filter(r => r.k >= q.kI - txCyc() && r.k <= q.kE + txCyc()), sc = Math.max(...cl.flatMap(r => r.it.concat(r.id))) >= 1e3 ? 1e3 : 1, rt = R.rated;
+        const ln = (f) => cl.map(r => ({ x: fcMsAt(r.k), y: f(r) / sc }));
+        return { st, line, body: fcTable(['Test', 'Value', 'Inside Is', 'Outside Is'], [['Share of the fault current that flows in (whole fault)', `<b>${pc(q.share)}</b>`, 'above 50 %', 'below 25 %'], ['The same in the first third of a cycle, before a CT can saturate', pc(q.early), 'above 50 %', 'below 25 %'], ['CT saturation found on', sat || 'no side', '', ''], ['Largest current that flows in', fcI(q.idMax) + (rt > 0 ? ` (${(q.idMax / rt).toFixed(1)} × rated)` : ''), '', ''], ['2nd harmonic of the current that flows in', q.h2.toFixed(0) + ' %', '', '']])
+            + fcTable(['Side', 'Current Group', 'Size Against Side-1', 'Turned By', 'Voltage in the Fault'], q.U.map(u => { const v = q.vs.find(z => z.q === u); return [u.name, escapeHtml(u.i.g.name), `${u.m.toPrecision(4)}${u === R ? '' : u.mHow ? ' (from the load)' : ' (rated kV)'}`, u.still ? 'no current' : u === R ? 'reference' : `${((u.turn % 360) + 360) % 360}°${u.clk !== null ? `, clock ${u.clk}, CTs ${(((u.turn - 30 * u.clk) % 360) + 360) % 360 === 0 ? 'as Side-1' : 'opposite to Side-1'}` : ''}`, v ? pc(v.r) : '--']; }))
+            + '<div class="fc-chart" data-n="0"><canvas></canvas></div>' + q.notes.map(t => `<div class="fa-warn">${escapeHtml(t)}</div>`).join('')
+            + `<div class="fa-hint">Primary amperes of ${R.name}. Each side is turned to ${R.name} with its ratio and clock number, without zero sequence. For the share the load is taken off, the chart shows the whole current. CT direction ${q.how || '--'}. <b>Flows in</b> is the sum of all sides, <b>passes through</b> half the sum of their sizes less that. A turn-to-turn fault gives only a small current that flows in, so read it together with the gas and pressure relays. This inspects the record after the event. It is not the differential relay: its pickup, slope and blocking are not used.</div>`,
+            charts: [(cv) => fcChart(cv, [0, 1, 2].map(p => ({ label: `Flows in, phase ${'ABC'[p]}`, data: ln(r => r.id[p]), borderColor: FC_COL[p] })).concat([{ label: 'Passes through (largest phase)', data: ln(r => Math.max(...r.it.map((x, p) => Math.max(0, x - r.id[p] / 2)))), borderColor: '#94a3b8', borderDash: [6, 4] }]), { x: 'Time (ms)', y: `Current (${sc === 1 ? 'A' : 'kA'})`, y0: 0, cur: true, vl: [[fcMsAt(q.kI), '#dc2626', 'inception']].concat(q.kT ? [[fcMsAt(q.kT), '#a855f7', 'inside from']] : []) })] };
+    }
+    // the transformer's own relay signals against what the record shows
+    const FC_XSIG = [['diff', 'Differential', /(^|[^a-z0-9])87(?!l)[a-z]{0,3}\d?([^a-z]|$|trip)|diff/i], ['ref', 'Restricted earth fault', /(^|[^0-9])64|(^|[^a-z])REF([^a-z]|$)|restr\w* *e/i], ['mech', 'Gas, pressure or temperature', /buch|(^|[^a-z])(PRD|PRV|SPR)([^a-z]|$)|pressure|sudden|(winding|oil) *temp|(^|[^a-z])(WTI|OTI)([^a-z]|$)/i], ['vf', 'Over-excitation', /(^|[^0-9])24([^0-9]|$)|v\/?hz|v\/f|over.?(flux|exc)/i], ['oc', 'Overcurrent', /(^|[^0-9])(5[01]|67)[a-z]*([^0-9]|$)|over.?current|(^|[^a-z])O\/?C([^a-z]|$)|I>/i], ['blk', 'Harmonic block', /(2nd|5th|harm|inrush).*|restrain/i]];
+    function fcXRelay() {
+        const S = txSides(), tm = S.M.tm, q = txPlace(), D = cfgData.digitals || []; if (!D.length) return fcNA('The record has no digital signals'); if (!tm) return fcNA('No fault or energisation found in the currents');
+        const L = []; D.forEach((d, c) => { const nm = (d.name || '').trim(), a = digitalData[c]; if (!a || /fail|faulty|suprv|superv|healthy|enable/i.test(nm)) return; const t = nm.replace(/_/g, ' '), kd = (FC_XSIG[5][2].test(t) ? FC_XSIG[5] : FC_XSIG.find(z => z[2].test(t))) || (/trip|trp/i.test(t) && !/block|blk|recv/i.test(t) ? ['trip', 'Trip', null] : null); if (!kd) return; let k = -1; for (let j = Math.max(1, tm.kInc - 1); j < a.length; j++) if (a[j] === 1 && a[j - 1] === 0) { k = j; break; } L.push({ nm, kd: kd[0], t: kd[1], k, trip: /trip|trp|oper|(^|[^a-z])op([^a-z]|$)/i.test(t) }); });
+        if (!L.length) return fcNA('No signal of a transformer protection found by name (87T, 64REF, Buchholz, 24, 50/51, Trip)'); const on = L.filter(z => z.k >= 0).sort((a, b) => a.k - b.k), T = (z) => `${(fcMsAt(z.k) - fcMsAt(tm.kInc)).toFixed(0)} ms`;
+        const unit = on.filter(z => ['diff', 'ref', 'mech'].includes(z.kd)), hot = unit.find(z => z.trip) || unit[0], any = on.find(z => z.trip && z.kd !== 'blk') || on.find(z => z.kd === 'trip'), nm = (z) => `${z.nm} ${T(z)} after the inception`, inside = ['int', 'evol'].includes(q.v), out = ['ext', 'extsat'].includes(q.v), has = L.some(z => z.kd === 'diff');
+        const [st, line] = inside && hot ? ['ok', `Correct: ${nm(hot)}, for a fault inside the transformer`] : inside && any ? ['warn', `The fault is inside, but no differential, earth fault or gas signal came; ${nm(any)}`] : inside ? ['bad', 'The fault is inside the transformer, but no trip came in the record'] : out && hot ? ['bad', `Unwanted: ${nm(hot)}, but the fault is outside the transformer${q.v === 'extsat' ? ' (a CT saturated)' : ''}`] : out ? ['ok', `Stable: no differential, earth fault or gas signal for a fault outside the transformer${any ? `; ${nm(any)}` : ''}`]
+            : q.v === 'inrush' && hot ? ['bad', `Unwanted: ${nm(hot)} on an inrush`] : q.v === 'inrush' ? ['ok', `Stable during the inrush${on.some(z => z.kd === 'blk') ? ', with the harmonic block' : ''}`] : [on.length ? 'info' : 'ok', on.length ? `${nm(on[0])}; the place of the fault is not known, so the operation is not judged` : 'No protection signal came'];
+        return { st, line, body: fcTable(['Signal', 'Kind', 'After the Inception (ms)'], on.concat(L.filter(z => z.k < 0)).slice(0, 30).map(z => [escapeHtml(z.nm), z.t, z.k < 0 ? 'did not come' : (fcMsAt(z.k) - fcMsAt(tm.kInc)).toFixed(1)])) + (st === 'bad' && out ? '<div class="fa-warn">Check the CT ratios, the vector group and zero-sequence settings of the relay, and the saturation of the CTs.</div>' : '') + `<div class="fa-hint">Signals are found by their names, and compared with the check Internal or External Fault${has ? '' : '. No differential signal was found by name'}.</div>` };
+    }
+    // the 2nd harmonic of each phase during the inrush: does it hold a relay that blocks phase by phase?
+    function fcXInrush() {
+        const L = txAnalyseAll(), a = L.find(z => z.inrush); if (!a) return L.length ? { st: 'ok', line: 'No inrush found', body: '' } : fcNA('No current group'); const T = a.T, N = T.N, thr = a.thr2, k0 = a.inrush.k, src = a.g.indices.map(i => signalData[i]), pm = a.g.indices.map(txPrimMult), t5 = k0 + 6 * N;
+        const R = T.ph.map((q, p) => { let lo = Infinity, hi = 0, pk = 0; T.k.forEach((k, i) => { if (k < k0 + N || k > t5) return; const top = Math.max(...T.ph.map(z => z.f1[i])); if (q.f1[i] > 0.1 * top) { lo = Math.min(lo, q.h2[i]); hi = Math.max(hi, q.h2[i]); } }); for (let k = k0; k < Math.min(src[p].length, k0 + 2 * N); k++) pk = Math.max(pk, Math.abs(src[p][k]) * pm[p]); return { p, lo, hi, pk }; });
+        const weak = R.filter(r => r.lo < thr), best = Math.max(...R.map(r => isFinite(r.lo) ? r.lo : 0)), top = R.reduce((x, y) => y.pk > x.pk ? y : x), rt = a.side && a.side.rated;
+        return { st: weak.length ? 'warn' : 'info', line: `Inrush on ${fcPlain(a.label)}: first peak ${fcI(top.pk)}${rt > 0 ? ` (${(top.pk / (Math.SQRT2 * rt)).toFixed(1)} × rated peak)` : ''}. ${weak.length ? `Phase ${weak.map(r => 'ABC'[r.p]).join(', ')} falls below ${thr} % 2nd harmonic${best >= thr ? ', so blocking phase by phase could trip and cross-blocking is needed' : ' and no phase holds the block all the time'}` : `All phases stay above ${thr} % 2nd harmonic`}`,
+            body: fcTable(['Phase', 'First Peak', 'Lowest 2nd Harmonic (%)', 'Highest 2nd Harmonic (%)', 'Blocks Alone'], R.map(r => ['ABC'[r.p], fcI(r.pk), isFinite(r.lo) ? r.lo.toFixed(0) : '--', r.hi.toFixed(0), !isFinite(r.lo) ? 'no current' : r.lo < thr ? '<b class="fc-rev">no</b>' : '<b class="fc-fwd">yes</b>'])) + '<div class="fc-chart" data-n="0"><canvas></canvas></div>'
+                + `<div class="fa-hint">From one cycle after the start, over five cycles, where the phase carries current. The level is the 2nd harmonic level of Fault Analysis (${thr} %). The relay measures its own differential current, so its values can differ.${isFinite(a.inrush.decay) ? ` The current halves in ${(a.inrush.decay / 1000).toFixed(2)} s.` : ''}</div>`,
+            charts: [(cv) => fcChart(cv, T.ph.map((q, p) => ({ label: `2nd harmonic ${'ABC'[p]}`, data: T.k.map((k, i) => ({ x: fcMsAt(k), y: q.f1[i] > 0.05 * Math.max(...q.f1) && k > k0 + N ? q.h2[i] : NaN })).filter(z => isFinite(z.y)), borderColor: FC_COL[p] })), { x: 'Time (ms)', y: '2nd harmonic (%)', y0: 0, cur: true, hl: [[thr, `${thr} % level`, '#f59e0b']] })] };
+    }
+    // the flux against rated: highest phase-phase voltage over rated kV, divided by frequency over nominal
+    function fcXFlux() {
+        const S = txSides(), L = S.list.filter(q => q.v && q.v.live && q.kv > 0); if (!L.length) return fcNA('Needs a voltage group and its rated kV'); const N = txCyc(), n = timeData.length, st = Math.max(1, Math.round(N / 4)), lim = fcSet('vf', 1.1), f0 = cfgData.nominalFreq || 50;
+        const R = L.map(q => { const P = q.v.g.indices.map(fcPhasor), pm = q.v.g.indices.map(txPrimMult), at = (k) => P.map((z, p) => cScale(cx(z.r[k], z.i[k]), pm[p])), pts = []; let run = 0, best = null, cur = null, last = null;
+            for (let k = N - 1; k < n; k += st) { const V = at(k), v = Math.max(cAbs(cSub(V[0], V[1])), cAbs(cSub(V[1], V[2])), cAbs(cSub(V[2], V[0]))) / (q.kv * 1e3), s = txSeq(V, S.M.rev); let f = f0; if (last && cAbs(s) > 0.5 * cAbs(last) && cAbs(last) > 0.3 * q.kv * 1e3 / Math.sqrt(3)) { const d = cAng(cDiv(s, last)) * (S.M.rev ? -1 : 1); f = f0 * (1 + d / 360 * N / st); if (Math.abs(f / f0 - 1) > 0.15) f = f0; } last = s; pts.push({ k, v, f, x: v / (f / f0) }); }
+            const sm = pts.map((p, j) => { const a = pts.slice(Math.max(0, j - 2), j + 3).map(z => z.x).sort((x, y) => x - y); return a[a.length >> 1]; }); let hi = 0; sm.forEach((x, j) => { if (x > lim) { if (!cur) cur = { j, m: 0 }; cur.len = pts[j].k - pts[cur.j].k + st; cur.m = Math.max(cur.m, x); if (!best || cur.len > best.len) best = cur; } else cur = null; });
+            // the highest value that lasts five cycles
+            const need = Math.min(sm.length, 5 * Math.round(N / st)); for (let j = 0; j + need <= sm.length; j++) hi = Math.max(hi, Math.min(...sm.slice(j, j + need))); return { q, pts, sm, hi, best: best && best.len >= 5 * N ? best : null }; });
+        const top = R.reduce((a, b) => b.hi > a.hi ? b : a), bad = R.filter(r => r.best), h5 = txAnalyseAll().filter(a => !a.tm).map(a => a.verdicts.find(v => v.kind === 'overexc')).filter(Boolean)[0];
+        return { st: bad.length ? 'warn' : h5 ? 'warn' : 'ok', line: bad.length ? `Over-excited: ${bad[0].q.name} reached V/f ${bad[0].best.m.toFixed(2)} pu, above ${lim.toFixed(2)} for ${((bad[0].best.len) / N).toFixed(0)} cycles` : `V/f up to ${top.hi.toFixed(2)} pu on ${top.q.name}, below ${lim.toFixed(2)}${h5 ? `, but the 5th harmonic is high: ${fcPlain(h5.text).replace(/^Over-Excitation: /, '')}` : ''}`,
+            body: fcTable(['Side', 'Rated kV', 'Highest V/f for 5 Cycles (pu)', 'Above the Limit (cycles)'], R.map(r => [r.q.name, String(+r.q.kv.toFixed(2)), `<b>${r.hi.toFixed(3)}</b>`, r.best ? (r.best.len / N).toFixed(0) : 'no'])) + '<div class="fc-chart" data-n="0"><canvas></canvas></div>' + (h5 ? `<div class="fa-warn">${h5.text}</div>` : '') + '<div class="fa-hint">The highest phase-phase voltage over the rated kV, divided by the frequency over nominal. A wrong rated kV gives a wrong value: set it in Fault Analysis, Transformer Channels.</div>',
+            charts: [(cv) => fcChart(cv, R.map((r, j) => ({ label: `V/f ${r.q.name}`, data: r.pts.map((p, i) => ({ x: fcMsAt(p.k), y: r.sm[i] })), borderColor: ['#0ea5e9', '#f97316', '#10b981', '#a855f7', '#eab308', '#ec4899'][j] })), { x: 'Time (ms)', y: 'V/f (pu)', y0: 0, cur: true, hl: [[lim, `${lim.toFixed(2)} limit`, '#ef4444']] })] };
+    }
+    // the short-circuit current through the windings against what the transformer must withstand, and its impedance from an outside fault
+    function fcXThru() {
+        const L = txAnalyseAll().filter(a => a.side), S = txSides(), tm = S.M.tm, q = txPlace(); if (!tm) return fcNA(FC_NOF); if (q.v === 'inrush') return { st: 'info', line: 'An inrush, not a through fault', body: '' }; const F = L.filter(a => a.tm); if (!F.length) return fcNA('No fault current on any side'); if (!F.some(a => a.side.rated > 0)) return fcNA('Enter the rated MVA and kV (Fault Analysis, Transformer Channels)');
+        const uk = fcSet('uk', NaN), wst = fcSet('wst', 2), max = uk > 0 ? 100 / uk : NaN, lim = max * max * wst, dt = 1 / cfgData.sampleRate, R = F.filter(a => a.side.rated > 0).map(a => { let e = 0; const k1 = a.tm.kClr; a.g.indices.forEach(i => { const y = signalData[i], m = txPrimMult(i) / a.side.rated; let t = 0; for (let k = a.tm.kInc; k <= k1; k++) t += (y[k] * m) ** 2 * dt; e = Math.max(e, t); }); return { a, e, x: a.xRated, t: (k1 - a.tm.kInc) * dt * 1e3, cl: a.tm.cleared }; }), top = R.reduce((x, y) => y.e > x.e ? y : x), use = top.e / lim;
+        // Z from the change of both voltages and the current of Side-1, for an outside fault of a transformer with two sides in use
+        let Z = null; if (['ext', 'none'].includes(q.v) && S.used.length === 2) { const H = S.ref, o = S.used.find(z => z !== H); if (H.v && o.v && o.clk !== null && H.v.live && o.v.live && H.rated > 0) { const N = txCyc(), e = Math.min(tm.kInc + 2 * N, Math.max(tm.kInc + N, tm.kClr - 1), timeData.length - 1), rot = (p, d) => { const t = (S.M.rev ? -1 : 1) * d * Math.PI / 180; return cMul(p, cx(Math.cos(t), Math.sin(t))); }, dv = (z, d, m) => { const f = (k) => txSeq(txPhasors(z.v.g, k), S.M.rev); return cScale(rot(cSub(f(e), z.v.p), d), m); }, dI = cSub(txSeq(txPhasors(H.i.g, e), S.M.rev), H.i.p), U = cSub(dv(H, 0, 1), dv(o, 30 * o.clk, H.kv / o.kv)); if (cAbs(dI) > H.rated && e >= tm.kInc + N - 1) { const zz = cDiv(U, dI), zb = H.kv * 1e3 / Math.sqrt(3) / H.rated; Z = { pc: 100 * cAbs(zz) / zb, xr: Math.abs(zz.i / zz.r) }; } } }
+        const off = Z && uk > 0 ? Math.abs(Z.pc / uk - 1) : 0, st = isFinite(use) ? use > 1 ? 'bad' : use > 0.5 || off > 0.1 ? 'warn' : 'ok' : 'info';
+        return { st, line: `${top.a.side.name}: up to ${top.x.toFixed(1)} × rated for ${top.t.toFixed(0)} ms${top.cl ? '' : ' (not cleared in the record)'}${isFinite(use) ? `, ${(100 * use).toFixed(use < 0.1 ? 1 : 0)} % of the thermal withstand` : '. Enter the impedance voltage to compare it with the withstand'}${Z ? `. Impedance from the record ${Z.pc.toFixed(1)} %${off > 0.1 ? `, not the ${uk} % of the nameplate` : ''}` : ''}`,
+            body: fcTable(['Side', 'Largest Current (× Rated)', 'Lasts (ms)', 'I²t (× Rated², s)', 'Of the Withstand (%)'], R.map(r => [r.a.side.name, r.x.toFixed(1), r.t.toFixed(0) + (r.cl ? '' : ', not cleared'), r.e.toPrecision(3), isFinite(lim) ? (100 * r.e / lim).toFixed(1) : '--']))
+                + fcTable(['Transformer', 'Value'], [['Largest through current its impedance allows (100 / uk)', isFinite(max) ? `${max.toFixed(1)} × rated` : '--'], ['Withstand I²t for that current', isFinite(lim) ? `${lim.toFixed(0)} × rated², s` : '--'], ['Impedance measured from this fault', Z ? `${Z.pc.toFixed(1)} %, X/R ${Z.xr.toFixed(1)}` : 'needs both voltages and an outside fault']])
+                + (['ext', 'extsat'].includes(q.v) && top.x > 1.15 * max ? '<div class="fa-warn">The current is larger than the impedance allows for a fault outside the transformer. Check the rated values, or look for a fault inside.</div>' : '') + (off > 0.1 ? '<div class="fa-warn">The measured impedance is more than 10 % away from the nameplate. When the ratings, tap position and channels are right, this can mean a moved winding: compare with the last impedance or frequency response test.</div>' : '')
+                + `<div class="fa-hint">I²t is summed over the fault for the phase with the most. The withstand is the largest through current for ${wst} s (IEC 60076-5). It covers the heat; the forces of many through faults add up on their own (IEEE C57.109).</div>` };
+    }
+    // the earth fault current of each side against how its neutral is set
+    function fcXEarth() {
+        const S = txSides(), tm = S.M.tm; if (!tm) return fcNA(FC_NOF); if (!S.used.length) return fcNA('No current group'); if (txPlace().v === 'inrush') return { st: 'info', line: 'An inrush: its 3I0 is part of the magnetising current', body: '' }; const N = txCyc(), n = timeData.length, k1 = Math.min(n - 1, Math.max(tm.kInc + N, tm.kClr - 1));
+        const R = S.used.map(q => { let i0 = 0, ph = 0, v0 = NaN; for (let k = tm.kInc + N; k <= k1; k += Math.max(1, N >> 2)) { const P = txPhasors(q.i.g, k), s = cAbs(cAdd(cAdd(P[0], P[1]), P[2])); if (s > i0) i0 = s; ph = Math.max(ph, ...P.map(cAbs)); if (q.v) { const V = txPhasors(q.v.g, k); v0 = Math.max(isFinite(v0) ? v0 : 0, cAbs(cScale(cAdd(cAdd(V[0], V[1]), V[2]), 1 / 3)) / (q.kv * 1e3 / Math.sqrt(3))); } } return { q, i0, ph, v0, on: ph > 0 && i0 > 0.1 * ph && i0 > 0.05 * q.i.ct }; });
+        const pl = txPlace(), satS = (pl.sat || []).map(q => q.id); if (R.some(r => r.on && satS.includes(r.q.id))) return { st: 'info', line: `A CT is saturated on ${pl.sat.map(q => q.name).join(', ')}: the 3I0 of the phase currents is not a real earth fault current`, body: '' };
+        const bad = R.filter(r => r.on && r.q.neu === false), on = R.filter(r => r.on), shift = R.filter(r => !r.on && r.v0 > 0.5);
+        return { st: bad.length ? 'warn' : 'ok', line: bad.length ? `${bad.map(r => r.q.name).join(', ')} is set as ungrounded, but carries ${fcI(bad[0].i0)} earth fault current (3I0)` : on.length ? `Earth fault current on ${on.map(r => `${r.q.name} (3I0 ${fcI(r.i0)})`).join(', ')}` : `No earth fault current on any side${shift.length ? `, but the neutral voltage of ${shift.map(r => r.q.name).join(', ')} is shifted: an earth fault on an ungrounded side` : ''}`,
+            body: fcTable(['Side', 'Neutral', 'Highest 3I0', 'Largest Phase Current', 'V0 (% of Phase-Ground)', 'Fits'], R.map(r => [r.q.name, r.q.neu === null ? 'not set' : r.q.neu ? 'Grounded' : 'Ungrounded', fcI(r.i0), fcI(r.ph), isFinite(r.v0) ? (100 * r.v0).toFixed(0) : '--', r.on && r.q.neu === false ? '<b class="fc-rev">no</b>' : r.q.neu === null ? '--' : '<b class="fc-fwd">yes</b>']))
+                + (bad.length ? '<div class="fa-warn">An ungrounded side carries 3I0 only for an earth fault on its own network that is fed from somewhere else, or when an earthing transformer is inside the CTs. Check the Neutral setting, or look for a phase with a wrong CT ratio.</div>' : '') + '<div class="fa-hint">Primary values, 3I0 is the sum of the three phase currents. A grounded side feeds 3I0 into an earth fault on its network also when the other side carries none: a delta winding does not let it through.</div>' };
+    }
+    function fcXRatio() {
+        const S = txSides(); if (!S.M.ok || !S.used.length) return fcNA('No side with a current group'); const C = txCheck(S), w = C.filter(q => q.st === 'warn'), ok = C.filter(q => q.st === 'ok');
+        return { st: w.length ? 'warn' : ok.length ? 'ok' : 'info', line: fcPlain(w.length ? w[0].t + (w.length > 1 ? ` (${w.length - 1} more)` : '') : ok.length ? `${ok.length} ${ok.length === 1 ? 'test fits' : 'tests fit'} the load before the event` : (C[0] || { t: 'Not enough load to test' }).t), body: txChannelsHTML(true) + '<div class="fa-hint">The load before the event against the ratings, windings and clock numbers set in Fault Analysis, Transformer Channels.</div>' };
+    }
+
+    const FC_RUN = { xplace: fcXPlace, xrelay: fcXRelay, xinrush: fcXInrush, xflux: fcXFlux, xthru: fcXThru, xearth: fcXEarth, xratio: fcXRatio, quality: fcQuality, stages: fcEvolve, sig: fcSignature, source: fcSource, dist: fcDistance, dir: fcDirection, delta: fcDelta, peak: fcPeak, ov: fcOvervoltage, swing: fcSwing, ctsat: fcCtSat };
     // on a power swing the fault checks have nothing to say (the currents rise, but there is no fault)
     function fcRun(id, x) {
+        if (/^x[a-z]/.test(id)) return FC_RUN[id](x);   // the transformer checks look at all sides themselves
         if (x.loadOff && id !== 'quality') return { st: 'info', line: 'The load was switched off, no fault', body: '' };   // 1.65.0 (bug C43)
         if (!x.tm && id !== 'quality') { if (x.short) return { st: 'warn', line: 'Not clear: too little time before the fault (two cycles are needed)', body: '' }; if (x.tripNoTm && id === 'dist') return { st: 'warn', line: `A trip signal (${x.tripNoTm.nm.trim()}) at ${x.ms(x.tripNoTm.k).toFixed(0)} ms, but no fault was found in the currents`, body: '' }; }
-        if (!['quality', 'swing'].includes(id) && x.vg && x.tm) { if (x.swing === undefined) { try { x.swing = fcSwing(x); } catch (e) { x.swing = null; } const ev = (x.swing && x.swing.ev) || []; x.onSwing = ev.some(q => q.kind === 'swing' && q.kO <= x.kEnd && q.kOut >= x.tm.kInc) && !ev.some(q => q.kind === 'fault') && !fcStages(x).some(s => s.t && s.t !== 'ABC'); } if (x.onSwing) return fcNA('A power swing, not a fault (see Power swing)'); }
-        if (!['quality', 'delta', 'peak', 'ctsat'].includes(id) && faRecType() === 'xfmr') return fcNA('For line records (Record type in Fault Analysis)');
+        if (!['quality', 'swing'].includes(id) && x.vg && x.tm && !x.xf) { if (x.swing === undefined) { try { x.swing = fcSwing(x); } catch (e) { x.swing = null; } const ev = (x.swing && x.swing.ev) || []; x.onSwing = ev.some(q => q.kind === 'swing' && q.kO <= x.kEnd && q.kOut >= x.tm.kInc) && !ev.some(q => q.kind === 'fault') && !fcStages(x).some(s => s.t && s.t !== 'ABC'); } if (x.onSwing) return fcNA('A power swing, not a fault (see Power swing)'); }
+        if (x.xf && id !== 'quality' && x.tm && ['peak', 'ctsat', 'stages', 'ov'].includes(id) && txPlace().v === 'inrush') return { st: 'info', line: 'An inrush, not a fault (see Inrush and Harmonic Blocking)', body: '' };
         // with the phases in the wrong order nothing that uses sequence components is right
         if (!['quality', 'stages', 'delta', 'peak', 'ctsat'].includes(id) && x.vg && x.tm && x.pre) { const s = faSeq(x.pre(x.kPre).V).map(cAbs); if (s[2] > 4 * s[1] && s[0] < 0.25 * s[2]) return fcNA('The phase order is wrong (see Record quality)'); if (s[2] > 1.5 * s[1]) return fcNA('The voltages cannot be used: a phase is reversed or missing (see Record quality)'); }   // 1.65.0 (bug C45): one reversed phase is not a wrong phase order
         if (id === 'swing' && x.swing) return x.swing; const q = FC_RUN[id](x);
@@ -10450,18 +10722,18 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
     let fcCharts = [], fcKey = '', fcResize = 0;
     function createFaultChecksRow() {
         const old = document.getElementById('row-FaultChecks'); if (old) old.remove(); fcCharts.forEach(c => c.ch.destroy()); fcCharts = []; fcKey = '';
-        if (!cfgData || !faChannels().A.length) return; const row = document.createElement('div'); row.className = 'chart-row print-new-page analysis-section'; row.id = 'row-FaultChecks'; row.style.flexDirection = 'column';
+        if (!cfgData || !faChannels().A.length) return; const row = document.createElement('div'); row.className = 'chart-row print-new-page analysis-section'; row.id = 'row-FaultChecks'; row.style.flexDirection = 'column'; const xf = fcXf(); row.dataset.xf = xf;
         const one = ([k, l, u, d, t]) => u === 'sw' ? `<label class="bw-f fc-swf" title="${escapeHtml(t)}"><span class="fc-sw"><input type="checkbox" class="fc-${k}" role="switch"><i></i></span><span>${fcTc(l)}</span></label>` : `<label class="bw-f" title="${escapeHtml(t)}"><span>${fcTc(l)}</span><span class="bw-num"><input type="number" step="any" data-fc="${k}" placeholder="${d}"><em>${u}</em></span></label>`;
         // settings with a group name (6th item) go on a line of their own for each group
         const inp = (id) => { const L = FC_INPUTS[id] || [], G = [...new Set(L.map(q => q[5]).filter(Boolean))]; return G.length ? G.map(g => `<div class="fc-grp"><b>${fcTc(g)}</b>${L.filter(q => q[5] === g).map(one).join('')}</div>`).join('') : L.map(one).join(''); };
         const pick = (id) => (FC_SELECTS[id] || []).map(([k, l, t, opts]) => `<label class="bw-f" title="${escapeHtml(t)}"><span>${fcTc(l)}</span><select data-fc="${k}">${opts.map(([v, n]) => `<option value="${v}">${fcTc(n)}</option>`).join('')}</select></label>`).join('');
-        row.innerHTML = `<div class="chart-header"><h3 style="margin:0; color:var(--primary-text);">Fault Checks</h3><div class="section-tools"><button type="button" class="pv-chip chip-icon fc-all"></button><button type="button" class="pv-chip chip-icon fc-gear" title="Signals, fault timing, line parameters and source impedances (Fault Analysis)">${ICON_GEAR}</button><button type="button" class="section-toggle section-toggle-icon fc-tog"></button></div></div>
-<div class="fc-list">${FC_LIST.map(([id, t]) => `<div class="fc-item" data-c="${id}"><button type="button" class="fc-head" aria-expanded="false" aria-controls="fc-b-${id}"><span class="fc-arrow" aria-hidden="true"></span><span class="fc-name">${t}</span><span class="fc-pill"></span><span class="fc-line"></span></button><div class="fc-body" id="fc-b-${id}" hidden><div class="bw-set fc-in">${id === 'dist' ? '<label class="bw-f" title="The relay output that shows the trip"><span>Trip Signal</span><select data-fc="trip"></select></label>' : ''}${pick(id)}${inp(id)}${id === 'dist' ? `<div class="fc-zt"></div><button type="button" class="pv-chip chip-icon fc-zb" title="Zone builder: reach, shape and delay of each zone" aria-label="Zone builder">${ICON_ZONES}<span>Zone Builder</span></button><button type="button" class="pv-chip chip-icon fc-rio" title="Import a RIO file: zones and their delays" aria-label="Import a RIO file">${ICON_UPLOAD}<span>Import RIO File</span></button><span class="bw-f fc-rb"><span>Bars and Times</span><span class="fc-seg"><button type="button" class="pv-chip" data-b="hideDv" title="Derived: the times worked out from V and I against the zone boundaries">Derived</button><button type="button" class="pv-chip" data-b="hideRb" title="Relay: the relay's own zone signals of the record">Relay</button></span></span>` : ''}</div><div class="fc-out"></div></div></div>`).join('')}</div>`;
+        row.innerHTML = `<div class="chart-header"><h3 style="margin:0; color:var(--primary-text);">Fault Checks</h3><div class="section-tools">${xf ? '<select class="tx-group fc-side" data-fc="side" title="The side used by the common checks: Fault Timeline, Peak Current, CT Saturation, Delta Waveforms and Healthy-Phase Overvoltage"></select>' : ''}<button type="button" class="pv-chip chip-icon fc-all"></button><button type="button" class="pv-chip chip-icon fc-gear" title="Signals, fault timing, line parameters and source impedances (Fault Analysis)">${ICON_GEAR}</button><button type="button" class="section-toggle section-toggle-icon fc-tog"></button></div></div>
+<div class="fc-list">${fcList().map(([id, t]) => `<div class="fc-item" data-c="${id}"><button type="button" class="fc-head" aria-expanded="false" aria-controls="fc-b-${id}"><span class="fc-arrow" aria-hidden="true"></span><span class="fc-name">${t}</span><span class="fc-pill"></span><span class="fc-line"></span></button><div class="fc-body" id="fc-b-${id}" hidden><div class="bw-set fc-in">${id === 'dist' ? '<label class="bw-f" title="The relay output that shows the trip"><span>Trip Signal</span><select data-fc="trip"></select></label>' : ''}${pick(id)}${inp(id)}${id === 'dist' ? `<div class="fc-zt"></div><button type="button" class="pv-chip chip-icon fc-zb" title="Zone builder: reach, shape and delay of each zone" aria-label="Zone builder">${ICON_ZONES}<span>Zone Builder</span></button><button type="button" class="pv-chip chip-icon fc-rio" title="Import a RIO file: zones and their delays" aria-label="Import a RIO file">${ICON_UPLOAD}<span>Import RIO File</span></button><span class="bw-f fc-rb"><span>Bars and Times</span><span class="fc-seg"><button type="button" class="pv-chip" data-b="hideDv" title="Derived: the times worked out from V and I against the zone boundaries">Derived</button><button type="button" class="pv-chip" data-b="hideRb" title="Relay: the relay's own zone signals of the record">Relay</button></span></span>` : ''}</div><div class="fc-out"></div></div></div>`).join('')}</div>`;
         const zone = document.getElementById('analysisZone') || document.getElementById('workspaceContainer'); zone.appendChild(row);
-        const sel = row.querySelector('select[data-fc="trip"]'), names = [...new Set((cfgData.digitals || []).map(d => (d.name || '').trim()).filter(Boolean))]; sel.innerHTML = '<option value="">Auto (Distance Trip First)</option>' + names.map(s => `<option>${escapeHtml(s)}</option>`).join('');
+        const sel = row.querySelector('select[data-fc="trip"]'); if (sel) { const names = [...new Set((cfgData.digitals || []).map(d => (d.name || '').trim()).filter(Boolean))]; sel.innerHTML = '<option value="">Auto (Distance Trip First)</option>' + names.map(s => `<option>${escapeHtml(s)}</option>`).join(''); }
         row.querySelectorAll('[data-fc]').forEach(el => { const v = fcState.set[el.dataset.fc]; el.value = v === undefined ? '' : v; if (el.tagName === 'SELECT' && el.selectedIndex < 0) el.value = ''; });
         row.addEventListener('change', (e) => { const el = e.target; if (el.dataset.fc) { if (el.value === '') delete fcState.set[el.dataset.fc]; else fcState.set[el.dataset.fc] = el.value; } else if (el.dataset.zs !== undefined) fcState.zs[el.dataset.zs] = el.value; else return; saveViewState(); drawFaultChecks(); });
-        const paint = () => { row.querySelectorAll('.fc-item').forEach(it => { const on = !!fcState.open[it.dataset.c]; it.classList.toggle('open', on); it.querySelector('.fc-head').setAttribute('aria-expanded', on); it.querySelector('.fc-body').hidden = !on; }); const all = FC_LIST.every(([id]) => fcState.open[id]), b = row.querySelector('.fc-all'); b.innerHTML = all ? FC_ICON_CLOSE : FC_ICON_OPEN; b.title = all ? 'Close all: fold the details of every check' : 'Open all: unfold the details of every check'; b.setAttribute('aria-label', all ? 'Close all' : 'Open all'); };
+        const paint = () => { row.querySelectorAll('.fc-item').forEach(it => { const on = !!fcState.open[it.dataset.c]; it.classList.toggle('open', on); it.querySelector('.fc-head').setAttribute('aria-expanded', on); it.querySelector('.fc-body').hidden = !on; }); const all = fcList().every(([id]) => fcState.open[id]), b = row.querySelector('.fc-all'); b.innerHTML = all ? FC_ICON_CLOSE : FC_ICON_OPEN; b.title = all ? 'Close all: fold the details of every check' : 'Open all: unfold the details of every check'; b.setAttribute('aria-label', all ? 'Close all' : 'Open all'); };
         row.addEventListener('click', (e) => {
             // zones and delays come from the RIO file or the zone builder, whichever was chosen last; a change of the source is asked first
             if (e.target.closest('.fc-zb')) { openZoneBuilder(); return; }
@@ -10470,7 +10742,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
             { const b = e.target.closest('.fc-seg .pv-chip'); if (b) { const k = b.dataset.b, o = k === 'hideRb' ? 'hideDv' : 'hideRb'; if (!fcState[k] && fcState[o]) return; fcState[k] = !fcState[k]; saveViewState(); fcKey = ''; drawFaultChecks(); return; } }   // one of the two stays on
             if (e.target.closest('.fc-rio')) { pickRioFile(); return; }
             const h = e.target.closest('.fc-head'); if (h) { const id = h.parentNode.dataset.c; fcState.open[id] = !fcState.open[id]; paint(); saveViewState(); fcKey = ''; drawFaultChecks(); return; }
-            if (e.target.closest('.fc-all')) { const on = !FC_LIST.every(([id]) => fcState.open[id]); FC_LIST.forEach(([id]) => { fcState.open[id] = on; }); paint(); saveViewState(); fcKey = ''; drawFaultChecks(); }
+            if (e.target.closest('.fc-all')) { const on = !fcList().every(([id]) => fcState.open[id]); fcList().forEach(([id]) => { fcState.open[id] = on; }); paint(); saveViewState(); fcKey = ''; drawFaultChecks(); }
         });
         row.querySelector('.fc-gear').addEventListener('click', () => openFaultAnalysis());
         const tog = row.querySelector('.fc-tog'), apply = () => { row.classList.toggle('section-collapsed', fcState.collapsed); tog.innerHTML = fcState.collapsed ? ICON_EYE : ICON_EYE_OFF; tog.title = fcState.collapsed ? 'Show the Fault Checks' : 'Hide the Fault Checks (they are still printed; switch them off in the View menu to leave them out)'; };
@@ -10479,19 +10751,22 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
     const fcShown = () => { const row = document.getElementById('row-FaultChecks'); return !!row && !fcState.collapsed && viewSecOn(row); };
     // run again only when something the checks depend on has changed (not on every cursor move)
     function drawFaultChecks(r) {
-        const row = document.getElementById('row-FaultChecks'); if (!fcShown()) return; fcOhmSync(row);
+        let row = document.getElementById('row-FaultChecks'); if (!fcShown()) return; const xf = fcXf();
+        if (row.dataset.xf !== String(xf)) { const nx = row.nextSibling, st = row.style.display; createFaultChecksRow(); row = document.getElementById('row-FaultChecks'); if (!row) return; row.style.display = st; if (nx) nx.before(row); }   // the record type changed: the other list
+        fcOhmSync(row);
         const c = faChannels(), sig = c.V.concat(c.A).flatMap(q => q.g.indices), vis = (id) => document.getElementById(id).value, oth = recEnd(recTab === 'L' ? 'R' : 'L');
         const fs = Object.assign({}, faState); BW_KEYS.concat(['bwCollapsed', 'txCollapsed', 'collapsed']).forEach(k => delete fs[k]);
         const key = JSON.stringify([fs, fcState.set, fcState.zs, fcState.src, fcState.hideRb, fcState.hideDv, fcState.open, faState.at === 'auto' ? 0 : [cursor1, cursor2], ['auto', 'start'].includes(faState.pre) ? 0 : [cursor1, cursor2], document.querySelector('input[name="scalingMode"]:checked').value, vis('fftWindowSelect'), vis('calcMethodSelect'), vis('afcSourceSelect'), SEQ.acb, document.body.classList.contains('light-theme'), zvState.zb, zvState.rio ? [zvState.rio.name, zvState.rio.primary, zvState.rio.ratio, zvState.rio.zones.map(z => [z.label, z.loop, z.t, z.trip, z.pts])] : 0, oth ? [oth.name, oth.zs, oth.tF] : 0, customGroups.map(g => g.indices), timeUnit]);
         const same = key === fcKey && row.fcSig && row.fcSig.length === sig.length && sig.every((i, j) => signalData[i] === row.fcSig[j]); if (same) { fcCursors(); return; } fcKey = key; row.fcSig = sig.map(i => signalData[i]);
         fcCharts.forEach(q => q.ch.destroy()); fcCharts = []; let x = null; try { x = fcContext(r && !r.err ? r : null); } catch (e) { console.warn('Fault Checks:', e); }
+        if (xf) { const el = row.querySelector('.fc-side'), mn = txMainSide(), h = `<option value="">Auto (${escapeHtml(mn && mn.side ? mn.side.name : 'Side')})</option>` + txSides().used.map(q => `<option value="${q.id}">${escapeHtml(q.name)} (${escapeHtml(q.i.g.name)})</option>`).join(''); if (el.dataset.html !== h) { const v = fcState.set.side || ''; el.innerHTML = h; el.dataset.html = h; el.value = v; if (el.selectedIndex < 0) { el.value = ''; delete fcState.set.side; } } }
         // zone delays: one box for each zone found
         row.querySelectorAll('.fc-seg .pv-chip').forEach(b => { const on = !fcState[b.dataset.b]; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
         { const c = row.querySelector('.fc-dyn'); if (c) c.checked = !!fcState.set.dyn; const g = row.querySelector('.fc-hgrid'); if (g) g.checked = !fcState.set.nogrid; }
         const zl = x && x.vg ? fcZoneLabels() : [], zt = row.querySelector('.fc-zt'), dn = [...new Set((cfgData.digitals || []).map(d => (d.name || '').trim()).filter(Boolean))], srcT = zvState.rio && fcState.src !== 'zb' ? `RIO file ${zvState.rio.name}` : 'zone builder', ztx = (l) => { const one = (k) => { const v = fcZoneTime(l, k); return v === '' ? '--' : `<b>${v}</b>${fcZoneAssumed(l, k) ? ' (assumed, not in the file)' : ''}`; }, a = one('PP'), b = one('PG'); return a === b ? a : `phase ${a} / earth ${b}`; }, zk = srcT + '|' + rioNoRatio() + '|' + zl.map(l => l + '=' + ztx(l) + '=' + (fcState.zs[l] || '')).join('|');
-        if (zt.dataset.k !== zk) { zt.dataset.k = zk; zt.innerHTML = `<div class="fc-src"><b>${zvState.rio && fcState.src !== 'zb' ? 'Imported RIO' : 'Zone Builder'}</b>${zl.length ? ' &nbsp;·&nbsp; Zone Times (ms): ' + zl.map(l => `${escapeHtml(l)} ${ztx(l)}`).join(', ') : ''}${rioNoRatio() ? ' &nbsp;·&nbsp; No primary ratings in the file: zones scaled with the VT / CT ratio of the record' : ''}</div>`
+        if (zt && zt.dataset.k !== zk) { zt.dataset.k = zk; zt.innerHTML = `<div class="fc-src"><b>${zvState.rio && fcState.src !== 'zb' ? 'Imported RIO' : 'Zone Builder'}</b>${zl.length ? ' &nbsp;·&nbsp; Zone Times (ms): ' + zl.map(l => `${escapeHtml(l)} ${ztx(l)}`).join(', ') : ''}${rioNoRatio() ? ' &nbsp;·&nbsp; No primary ratings in the file: zones scaled with the VT / CT ratio of the record' : ''}</div>`
             + (dn.length ? zl.map(l => `<label class="bw-f" title="The relay signal that shows ${escapeHtml(l)} picked up, for the relay's own pickup and held time. Auto: a signal named after the zone"><span>${escapeHtml(l)} Signal</span><select data-zs="${escapeHtml(l)}">${[['', 'Auto'], ['-', 'None']].concat(dn.map(n => [n, n])).map(([v, t]) => `<option value="${escapeHtml(v)}"${(fcState.zs[l] || '') === v ? ' selected' : ''}>${escapeHtml(t)}</option>`).join('')}</select></label>`).join('') : ''); }
-        FC_LIST.forEach(([id]) => {
+        fcList().forEach(([id]) => {
             const it = row.querySelector(`.fc-item[data-c="${id}"]`); let q; try { q = x ? fcRun(id, x) : fcNA(faChannels().A.length ? 'The voltage or current group chosen in Fault Analysis is no longer in the record view: choose it again there' : 'Needs a three-phase current group'); } catch (e) { console.warn('Fault Checks, ' + id + ':', e); q = fcNA('Could not be worked out for this record'); }
             const p = it.querySelector('.fc-pill'); p.className = 'fc-pill fc-' + q.st; p.textContent = FC_PILL[q.st]; it.querySelector('.fc-line').textContent = q.line;
             const out = it.querySelector('.fc-out'); if (!fcState.open[id]) { out.innerHTML = ''; return; }

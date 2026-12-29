@@ -2,17 +2,24 @@
 
 All notable changes to Comtrade Analyzer. Versions follow `MAJOR.MINOR.PATCH`: a new minor number for new features, a new patch number for fixes only.
 
-## [1.69.0] - 2026-12-27
+## [1.69.0] - 2026-12-29
 
 ### Added
-- **Transformer Channels** (RKS, Transformer Analysis window): in Fault Analysis, the voltage and current group, rated kV, MVA and vector group of the HV, LV and TV side. Every choice is automatic until it is set by hand. Each current is judged with the voltage of its own side, and the results are named by side. With the MVA, fault currents are also given in multiples of the rated current.
-- **Channel Check**: the load before the event against the ratings and vector group (voltage level, phase order, phase shift, current ratio). A misfit is also shown in the headsup.
-- **Transformer records are recognised in more cases**: winding numbers and bay names, transformer signals among the digital names, equal power at two voltage levels, the current ratio and 30° type shift of a transformer, and an inrush current without a voltage dip. The headsup says what the record type was found from and has a button to change it.
-- `examples/transformer`: six records with both sides, one of them two feeders that must not be taken for a transformer.
+- **Transformer Channels** (RKS): in Fault Analysis, one line for each side of the transformer with its voltage and current group, winding (Delta, Wye, Zigzag), clock number, neutral (grounded or ungrounded), rated kV and MVA. Three sides by default, up to six. Side-1 is the reference, its clock is always 0. The clock list has even numbers for the same winding as Side-1 and odd numbers for a different one. Every choice is automatic until it is set by hand.
+- **Internal and External Fault Inspector** (RKS): from the change of the currents on all sides, whether the fault was inside the transformer or outside it, on which side, and whether a CT was saturated. It is shown in the headsup, the Transformer Analysis, the event report and the Fault Checks. It inspects the record and does not copy the relay's differential element.
+- **Fault Checks for transformer records** (RKS): Internal or External Fault, Transformer Protection Operation, Inrush and Harmonic Blocking, Over-Excitation (V/f), Through-Fault Stress, Earth Fault Current and Neutral, and Ratio, Clock and CT Direction. The checks of a line (distance, direction, source impedance, fault signature, power swing) are not shown for a transformer; the common ones stay, for the side chosen.
+- **Channel Check**: the load before the event against the ratings and clock numbers (voltage level, phase order, phase shift, current ratio). A misfit is also shown in the headsup.
+- **Transformer records are recognised in more cases**: winding numbers and bay names, equal power at two voltage levels, and the current ratio and 30° type shift of a transformer. The headsup says what the record type was found from and has a button to change it. Transformer signals among the digital names and an inrush current only offer the change.
+- `examples/transformer`: 19 records with two or three sides and known answers, 13 of them for the inspector.
+
+### Changed
+- **Pop-ups, in the whole app** (RKS): only the pop-up opened last is active. Escape closes one pop-up at a time, the last one first. Only the last one scrolls and takes keys; the page and the pop-ups under it stay where they are.
 
 ### Fixed
 - A record type set by hand stayed for the records opened after it, so a transformer record could be assessed as a line. It is now found again for every new record.
-- Transformer record: a side whose current only falls (LV during a fault inside the transformer) was reported as carrying fault current.
+- Transformer record: a side whose current only falls (Side-2 during a fault inside the transformer) was reported as carrying fault current.
+- Transformer record: the peak 2nd and 5th harmonic of a fault included the cycle of the inception and of the clearing when the load was high.
+- The rated voltage of an over-excited transformer (more than 20 % above rated) was taken from the measured voltage.
 - The event report of a transformer record held line fault results; it now holds the transformer results.
 - Transformer Checks: the setting names were cut off behind their boxes.
 

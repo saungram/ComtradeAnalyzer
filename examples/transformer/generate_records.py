@@ -15,18 +15,21 @@ HV = [('HV IA', 'A', 'A', 400, 1), ('HV IB', 'B', 'A', 400, 1), ('HV IC', 'C', '
 LV = [('LV IA', 'A', 'A', 1600, 1), ('LV IB', 'B', 'A', 1600, 1), ('LV IC', 'C', 'A', 1600, 1)]
 
 
-def write(out, name, chans, data, trig_ms=100):
+def write(out, name, chans, data, trig_ms=100, digs=()):
+    """digs: relay signals as (name, time in s when it comes, or None)."""
     n = len(data[0])
-    cfg = f"Sub T,{name},1999\r\n{len(chans)},{len(chans)}A,0D\r\n"
+    cfg = f"Sub T,{name},1999\r\n{len(chans) + len(digs)},{len(chans)}A,{len(digs)}D\r\n"
     for i, (nm, ph, unit, pri, sec) in enumerate(chans):
         cfg += f"{i + 1},{nm},{ph},,{unit},0.01,0,0,-999999,999999,{pri},{sec},P\r\n"
+    for i, (nm, _) in enumerate(digs):
+        cfg += f"{i + 1},{nm},,,0\r\n"
     cfg += (f"50\r\n1\r\n{FS},{n}\r\n01/12/2026,10:00:00.000000\r\n"
             f"01/12/2026,10:00:00.{trig_ms * 1000:06d}\r\nASCII\r\n1\r\n")
     with open(os.path.join(out, name + '.cfg'), 'w', newline='') as fo:
         fo.write(cfg)
     with open(os.path.join(out, name + '.dat'), 'w', newline='') as fo:
         for k in range(n):
-            vals = ",".join(str(int(round(ch[k] / 0.01))) for ch in data)
+            vals = ",".join([str(int(round(ch[k] / 0.01))) for ch in data] + ['1' if t is not None and k * DT >= t else '0' for _, t in digs])
             fo.write(f"{k + 1},{int(k * 1e6 / FS)},{vals}\r\n")
 
 
@@ -200,6 +203,111 @@ def two_side_records(out):
     write(out, 'two_feeders_not_transformer', vh + vl + ih + il, rec_two_sides(0, 'internal', facing=False, lv_scale=0.5, lv_shift=0.5))
 
 
+# ---- records for the Internal and External Fault Inspector: phasors, so that every kind of fault goes through the vector group.
+# Side-1 132 kV, Side-2 33 kV, Side-3 11 kV, 50 MVA. Every CT points into the transformer unless away says otherwise.
+A = complex(-0.5, math.sqrt(3) / 2)
+KV = (132e3, 33e3, 11e3)
+
+
+def through(i1, i2, i0=0.0):
+    """Phase currents (A at 132 kV) from positive, negative and zero sequence."""
+    return [i1 + i2 + i0, A * A * i1 + A * i2 + i0, A * i1 + A * A * i2 + i0]
+
+
+def pol(m, deg):
+    return m * complex(math.cos(math.radians(deg)), math.sin(math.radians(deg)))
+
+
+def rec_place(clocks, stages, load=(150.0, -20.0), split=(1.0, 0.0), away=(), sat=None, dc=False, seconds=0.4, dead=()):
+    """clocks: clock number of every side, the first is 0. stages: [(from s, to s, {side: (i1, i2, i0)}, voltages)], the currents are
+    those flowing into the transformer in A at 132 kV, before the vector group; voltages: pu of each side
+    (complex for a shift).
+    load: A and degrees, shared by the other sides with split. sat: (side, phase, volt-time limit)."""
+    n, m = int(seconds * FS), len(clocks)
+    d = blank(n, 6 * m)
+    lo = pol(*load)
+    base = {0: (lo, 0, 0)}
+    for j in range(1, m):
+        base[j] = (-lo * split[j - 1], 0, 0)
+    flux = 0.0
+    for k in range(n):
+        t = k * DT
+        cur, volts = base, [1.0] * m
+        t0 = None
+        for a, b, c, v in stages:
+            if a <= t < b:
+                cur, volts, t0 = c, v, a
+        for j in range(m):
+            th = math.radians(30 * clocks[j])
+            i1, i2, i0 = cur.get(j, (0, 0, 0))
+            r = KV[0] / KV[j]
+            i1, i2 = i1 * complex(math.cos(th), -math.sin(th)), i2 * complex(math.cos(th), math.sin(th))
+            ph = through(i1, i2, i0)
+            for p in range(3):
+                v = volts[j][p] if isinstance(volts[j], (list, tuple)) else volts[j]
+                if j in dead and t0 is None:
+                    v = 0.0
+                a = W * t - p * 2 * math.pi / 3 - th
+                d[3 * j + p][k] = KV[j] / math.sqrt(3) * math.sqrt(2) * (complex(v).real * math.cos(a) - complex(v).imag * math.sin(a))
+                w = ph[p] * r * math.sqrt(2) * (-1 if j in away else 1)
+                e = complex(math.cos(W * t), math.sin(W * t))
+                i = (w * e).real
+                if dc and t0 is not None:
+                    e0 = complex(math.cos(W * t0), math.sin(W * t0))
+                    i -= (w * e0).real * math.exp(-(t - t0) / 0.06)
+                if sat and sat[0] == j and sat[1] == p:
+                    if abs(flux) >= sat[2] and i * flux > 0:
+                        i = 0.0
+                    else:
+                        flux = (flux + i * DT) * 0.9995
+                d[3 * (m + j) + p][k] = i
+    return d
+
+
+def side_names(m):
+    out = []
+    for unit, sec, pri in (('V', 110, (132000, 33000, 11000)), ('A', 1, (400, 1600, 3000))):
+        for j in range(m):
+            out += [(f"{('HV', 'LV', 'TV')[j]} {'V' if unit == 'V' else 'I'}{p}", p, unit, pri[j], sec) for p in 'ABC']
+    return out
+
+
+def place_records(out):
+    f3 = pol(1500, -80)                                                # 3-phase, 6.9 x rated
+    ab = (pol(1200, -80), pol(1200, 100), 0)                            # two phases
+    ag = (pol(1000, -80), pol(1000, -80), pol(1000, -80))               # one phase to earth
+    neg = lambda c, i0=None: tuple([-c[0], -c[1], -c[2] if i0 is None else i0])
+    trip = lambda t: [('87T TRIP', t), ('87T 2ND HARM BLOCK', None), ('BUCHHOLZ TRIP', None), ('50/51 HV TRIP', None)]
+    two = side_names(2)
+    a, b = 0.1, 0.2
+    write(out, 'place_external_3ph', two, rec_place((0, 11), [(a, b, {0: (f3, 0, 0), 1: (-f3, 0, 0)}, (0.8, 0.1))]), digs=trip(None))
+    write(out, 'place_external_2ph', two, rec_place((0, 1), [(a, b, {0: ab, 1: neg(ab)}, (0.85, (0.9, 0.5, 0.5)))], away=(1,)), digs=trip(None))
+    # earth fault on the 132 kV network: the zero sequence comes from the transformer neutral, the delta side does not see it
+    write(out, 'place_external_earth', two, rec_place((0, 11), [(a, b, {0: ag, 1: neg(ag, 0)}, ((0.3, 1.0, 1.0), (0.8, 0.8, 0.95)))]), digs=trip(None))
+    write(out, 'place_external_ct_saturation', two, rec_place((0, 11), [(a, 0.3, {0: (f3 * 2, 0, 0), 1: (-f3 * 2, 0, 0)}, (0.7, 0.05))], sat=(1, 0, 8.0), dc=True), digs=trip(0.13))
+    write(out, 'place_internal_one_infeed', two, rec_place((0, 11), [(a, b, {0: ab}, ((0.6, 0.5, 0.9), (0.6, 0.5, 0.9)))]), digs=trip(0.12))
+    write(out, 'place_internal_two_infeeds', two, rec_place((0, 5), [(a, b, {0: (pol(2000, -80), 0, 0), 1: (pol(900, -75), 0, 0)}, (0.3, 0.2))]), digs=trip(0.12))
+    write(out, 'place_internal_no_trip', two, rec_place((0, 11), [(a, b, {0: ag, 1: (pol(200, -70), pol(200, -70), 0)}, ((0.5, 1.0, 1.0), (0.7, 0.8, 1.0)))]), digs=trip(None))
+    # a few turns: 180 A more on Side-1 only, on top of the load
+    lo = pol(150, -20)
+    write(out, 'place_internal_turns', two, rec_place((0, 11), [(a, 0.3, {0: (lo + pol(90, -85), pol(90, -85), 0), 1: (-lo, 0, 0)}, (0.99, 0.98))]), digs=trip(None))
+    write(out, 'place_external_then_internal', two, rec_place((0, 11), [(a, 0.18, {0: (f3, 0, 0), 1: (-f3, 0, 0)}, (0.8, 0.1)), (0.18, 0.28, {0: (pol(5000, -82), 0, 0), 1: (-f3 * 0.2, 0, 0)}, (0.4, 0.05))]), digs=trip(0.2))
+    # voltages and currents that fit an impedance of 12 % at 50 MVA, X/R 20
+    ib = 50e6 / math.sqrt(3) / 132e3
+    zt = pol(0.12, math.degrees(math.atan(20)))
+    il, iff = pol(0.6, -20), pol(5.5, -84)
+    d = rec_place((0, 11), [(0.0, a, {0: (il * ib, 0, 0), 1: (-il * ib, 0, 0)}, (1.0, 1 - zt * il)), (a, b, {0: (iff * ib, 0, 0), 1: (-iff * ib, 0, 0)}, (0.75, 0.75 - zt * iff)),
+                            (b, 1, {0: (il * ib, 0, 0), 1: (-il * ib, 0, 0)}, (1.0, 1 - zt * il))])
+    write(out, 'place_external_impedance_12pc', two, d, digs=trip(None))
+    # no load before: the CT direction cannot be found
+    write(out, 'place_external_no_load', two, rec_place((0, 11), [(a, b, {0: (f3, 0, 0), 1: (-f3, 0, 0)}, (0.8, 0.1))], load=(0, 0)), digs=trip(None))
+    # three sides, the 11 kV one with a third of the load
+    three = side_names(3)
+    sp = (0.7, 0.3)
+    write(out, 'place_three_sides_external', three, rec_place((0, 0, 11), [(a, b, {0: (f3, 0, 0), 1: (f3 * 0.3, 0, 0), 2: (-f3 * 1.3, 0, 0)}, (0.85, 0.7, 0.05))], split=sp), digs=trip(None))
+    write(out, 'place_three_sides_internal', three, rec_place((0, 0, 11), [(a, b, {0: (f3 * 2, 0, 0), 1: (f3 * 0.8, 0, 0), 2: (0, 0, 0)}, (0.4, 0.3, 0.3))], split=sp), digs=trip(0.115))
+
+
 def main(out):
     os.makedirs(out, exist_ok=True)
     write(out, 'inrush', VCH + HV, rec_inrush(0.35))
@@ -212,6 +320,7 @@ def main(out):
     write(out, 'load', VCH + HV, rec_load())
     write(out, 'inrush_hv_lv', VCH + HV + LV, rec_two_windings())
     two_side_records(out)
+    place_records(out)
     print('records written to', out)
 
 

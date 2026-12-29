@@ -2,19 +2,22 @@
    group Current   [2nd 0 % 5th 0 % | 2nd 0 % 5th 0 % | 2nd 0 % 5th 0 %]
       Fault current from 0.0 ms, cleared after 100 ms; 2nd harmonic stays below 15 %
 ## fault_ct_saturation   (record type guessed: xfmr)
-   group Current   [2nd 169 % 5th 61 % | 2nd 0 % 5th 0 % | 2nd 0 % 5th 0 %]
+   group Current   [2nd 147 % 5th 61 % | 2nd 0 % 5th 0 % | 2nd 0 % 5th 0 %]
       Fault current from 0.5 ms, cleared after 199 ms
       Possible CT saturation: phase A from 24 ms after inception (distortion 140 %)
 ## fault_dc   (record type guessed: xfmr)
    group Current   [2nd 0 % 5th 0 % | 2nd 0 % 5th 0 % | 2nd 0 % 5th 0 %]
       Fault current from 0.5 ms, cleared after 100 ms; 2nd harmonic stays below 15 %
 ## inrush   (record type guessed: xfmr)
+   Fault Place: Energisation or inrush on Side-1, not a fault: 2nd harmonic up to 89 %
    group Current   [2nd 50 % 5th 4 % | 2nd 83 % 5th 10 % | 2nd 89 % 5th 28 %]
       Inrush (energisation): 2nd harmonic 89 % on phase C, current halves in 0.19 s
 ## inrush_hv_lv   (record type guessed: xfmr)
+   Fault Place: Energisation or inrush on Side-1, not a fault: 2nd harmonic up to 89 %
    group Current   [2nd 50 % 5th 4 % | 2nd 83 % 5th 10 % | 2nd 89 % 5th 28 %]
       Inrush (energisation): 2nd harmonic 89 % on phase C, current halves in 0.19 s
 ## inrush_slow   (record type guessed: xfmr)
+   Fault Place: Energisation or inrush on Side-1, not a fault: 2nd harmonic up to 72 %
    group Current   [2nd 61 % 5th 9 % | 2nd 72 % 5th 9 % | 2nd 0 % 5th 0 %]
       Inrush (energisation): 2nd harmonic 72 % on phase B, current halves in 0.43 s
 ## load   (record type guessed: xfmr)
@@ -23,15 +26,103 @@
 ## overexcitation   (record type guessed: xfmr)
    group Current   [2nd 0 % 5th 45 % | 2nd 0 % 5th 45 % | 2nd 0 % 5th 45 %]
       Over-Excitation: 5th harmonic up to 45 % on phase A for 28 cycles
+## place_external_2ph   (record type guessed: xfmr)
+   Fault Place: External fault on the Side-2 network: 100 % of the fault current passes through the transformer
+   group Current   [2nd 0 % 5th 0 % | 2nd 0 % 5th 0 % | 2nd 0 % 5th 0 %]
+      Fault current from 0.0 ms, cleared after 100 ms; 2nd harmonic stays below 15 %
+   group Current 1   [2nd 0 % 5th 0 % | 2nd 0 % 5th 0 % | 2nd 0 % 5th 0 %]
+      Fault current from 0.0 ms, cleared after 100 ms; 2nd harmonic stays below 15 %
+## place_external_3ph   (record type guessed: xfmr)
+   Fault Place: External fault on the Side-2 network: 100 % of the fault current passes through the transformer
+   group Current   [2nd 0 % 5th 0 % | 2nd 0 % 5th 0 % | 2nd 1 % 5th 0 %]
+      Fault current from 0.0 ms, cleared after 100 ms; 2nd harmonic stays below 15 %
+   group Current 1   [2nd 0 % 5th 0 % | 2nd 0 % 5th 0 % | 2nd 0 % 5th 0 %]
+      Fault current from 0.0 ms, cleared after 100 ms; 2nd harmonic stays below 15 %
+## place_external_ct_saturation   (record type guessed: xfmr)
+   Fault Place: External fault on the Side-2 network with a saturated CT on Side-2: at first the current passed through, later 36 % is missing in the sum
+   group Current   [2nd 0 % 5th 0 % | 2nd 0 % 5th 0 % | 2nd 0 % 5th 0 %]
+      Fault current from 0.0 ms, cleared after 200 ms; 2nd harmonic stays below 15 %
+   group Current 1   [2nd 104 % 5th 66 % | 2nd 0 % 5th 0 % | 2nd 1 % 5th 0 %]
+      Fault current from 0.0 ms, cleared after 200 ms
+      Over-Excitation: 5th harmonic up to 59 % on phase A for 5 cycles
+      Possible CT saturation: phase A from 10 ms after inception (distortion 129 %)
+## place_external_earth   (record type guessed: xfmr)
+   Fault Place: External fault on the Side-1 network: 100 % of the fault current passes through the transformer
+   group Current   [2nd 0 % 5th 0 % | 2nd 0 % 5th 0 % | 2nd 0 % 5th 0 %]
+      Fault current from 0.0 ms, cleared after 101 ms; 2nd harmonic stays below 15 %
+   group Current 1   [2nd 0 % 5th 0 % | 2nd 0 % 5th 0 % | 2nd 1 % 5th 0 %]
+      Fault current from 0.0 ms, cleared after 101 ms; 2nd harmonic stays below 15 %
+## place_external_impedance_12pc   (record type guessed: xfmr)
+   Fault Place: External fault on the Side-2 network: 100 % of the fault current passes through the transformer
+   group Current   [2nd 0 % 5th 0 % | 2nd 0 % 5th 0 % | 2nd 1 % 5th 0 %]
+      Fault current from 0.0 ms, cleared after 100 ms; 2nd harmonic stays below 15 %
+   group Current 1   [2nd 0 % 5th 0 % | 2nd 0 % 5th 0 % | 2nd 0 % 5th 0 %]
+      Fault current from 0.0 ms, cleared after 100 ms; 2nd harmonic stays below 15 %
+## place_external_no_load   (record type guessed: xfmr)
+   Fault Place: External fault on the Side-2 network: 100 % of the fault current passes through the transformer
+   group Current   [2nd 0 % 5th 0 % | 2nd 0 % 5th 0 % | 2nd 0 % 5th 0 %]
+      Fault current from 0.0 ms, cleared after 100 ms; 2nd harmonic stays below 15 %
+   group Current 1   [2nd 0 % 5th 0 % | 2nd 0 % 5th 0 % | 2nd 0 % 5th 0 %]
+      Fault current from 0.0 ms, cleared after 100 ms; 2nd harmonic stays below 15 %
+## place_external_then_internal   (record type guessed: xfmr)
+   Fault Place: The fault began outside the transformer and is inside from about 74.7 ms
+   group Current   [2nd 32 % 5th 9 % | 2nd 36 % 5th 18 % | 2nd 45 % 5th 15 %]
+      Fault current from 0.0 ms, cleared after 180 ms
+      Possible CT saturation: phase A, B, C from 63 ms after inception (distortion 41 %)
+   group Current 1   [2nd 2 % 5th 1 % | 2nd 7 % 5th 3 % | 2nd 0 % 5th 0 %]
+      Fault current from 0.0 ms, cleared after 80 ms; 2nd harmonic stays below 15 %
+## place_internal_no_trip   (record type guessed: xfmr)
+   Fault Place: Internal fault (phase A at Side-1): 100 % of the fault current flows into the transformer
+   group Current   [2nd 0 % 5th 0 % | 2nd 0 % 5th 0 % | 2nd 0 % 5th 0 %]
+      Fault current from 0.0 ms, cleared after 101 ms; 2nd harmonic stays below 15 %
+   group Current 1   [2nd 14 % 5th 5 % | 2nd 0 % 5th 0 % | 2nd 22 % 5th 9 %]
+      Fault current from 0.0 ms, cleared after 100 ms; 2nd harmonic reaches 15 %
+## place_internal_one_infeed   (record type guessed: xfmr)
+   Fault Place: Internal fault (phase B, C at Side-1): 99 % of the fault current flows into the transformer
+   group Current   [2nd 0 % 5th 0 % | 2nd 0 % 5th 0 % | 2nd 0 % 5th 0 %]
+      Fault current from 0.0 ms, cleared after 100 ms; 2nd harmonic stays below 15 %
+   group Current 1   [2nd 0 % 5th 0 % | 2nd 0 % 5th 0 % | 2nd 0 % 5th 0 %]
+      No fault current on this side: from 0.0 ms its current does not rise above the load
+## place_internal_turns   (record type guessed: xfmr)
+   Fault Place: Internal fault (phase A at Side-1): 100 % of the fault current flows into the transformer
+   group Current   [2nd 5 % 5th 2 % | 2nd 4 % 5th 1 % | 2nd 3 % 5th 1 %]
+      Fault current from 0.0 ms, cleared after 201 ms; 2nd harmonic stays below 15 %
+   group Current 1   [2nd 0 % 5th 0 % | 2nd 0 % 5th 0 % | 2nd 0 % 5th 0 %]
+      No inrush, over-excitation or fault found
+## place_internal_two_infeeds   (record type guessed: xfmr)
+   Fault Place: Internal fault (phase A, B, C at Side-1): 99 % of the fault current flows into the transformer
+   group Current   [2nd 0 % 5th 0 % | 2nd 0 % 5th 0 % | 2nd 0 % 5th 0 %]
+      Fault current from 0.0 ms, cleared after 100 ms; 2nd harmonic stays below 15 %
+   group Current 1   [2nd 0 % 5th 0 % | 2nd 0 % 5th 0 % | 2nd 0 % 5th 0 %]
+      Fault current from 0.0 ms, cleared after 100 ms; 2nd harmonic stays below 15 %
+## place_three_sides_external   (record type guessed: xfmr)
+   Fault Place: External fault on the Side-3 network: 100 % of the fault current passes through the transformer
+   group Current   [2nd 0 % 5th 0 % | 2nd 0 % 5th 0 % | 2nd 1 % 5th 0 %]
+      Fault current from 0.0 ms, cleared after 100 ms; 2nd harmonic stays below 15 %
+   group Current 1   [2nd 6 % 5th 3 % | 2nd 13 % 5th 5 % | 2nd 7 % 5th 3 %]
+      Fault current from 0.0 ms, cleared after 100 ms; 2nd harmonic stays below 15 %
+   group Current 2   [2nd 0 % 5th 0 % | 2nd 0 % 5th 0 % | 2nd 0 % 5th 0 %]
+      Fault current from 0.0 ms, cleared after 100 ms; 2nd harmonic stays below 15 %
+## place_three_sides_internal   (record type guessed: xfmr)
+   Fault Place: Internal fault (phase A, B, C at Side-1): 99 % of the fault current flows into the transformer
+   group Current   [2nd 0 % 5th 0 % | 2nd 0 % 5th 0 % | 2nd 0 % 5th 0 %]
+      Fault current from 0.0 ms, cleared after 100 ms; 2nd harmonic stays below 15 %
+   group Current 1   [2nd 0 % 5th 0 % | 2nd 0 % 5th 0 % | 2nd 0 % 5th 0 %]
+      Fault current from 0.0 ms, cleared after 100 ms; 2nd harmonic stays below 15 %
+   group Current 2   [2nd 0 % 5th 0 % | 2nd 0 % 5th 0 % | 2nd 0 % 5th 0 %]
+      No fault current on this side: from 0.0 ms its current does not rise above the load
 ## sympathetic   (record type guessed: xfmr)
+   Fault Place: Energisation or inrush on Side-1, not a fault: 2nd harmonic up to 56 %
    group Current   [2nd 42 % 5th 10 % | 2nd 55 % 5th 24 % | 2nd 56 % 5th 26 %]
       Inrush: 2nd harmonic 56 % on phase C, current halves in 0.39 s
 ## two_feeders_not_transformer   (record type guessed: line)
+   Fault Place: Internal fault (phase A, B, C at Side-1): 99 % of the fault current flows into the transformer
    group Current   [2nd 0 % 5th 0 % | 2nd 0 % 5th 0 % | 2nd 0 % 5th 0 %]
       Fault current from 0.0 ms, cleared after 100 ms; 2nd harmonic stays below 15 %
    group Current 1   [2nd 0 % 5th 0 % | 2nd 0 % 5th 0 % | 2nd 0 % 5th 0 %]
       No fault current on this side: from 0.0 ms its current does not rise above the load
 ## two_sides_internal_fault   (record type guessed: xfmr)
+   Fault Place: Internal fault (phase A, B, C at Side-1): 99 % of the fault current flows into the transformer
    group Current   [2nd 0 % 5th 0 % | 2nd 0 % 5th 0 % | 2nd 0 % 5th 0 %]
       Fault current from 0.0 ms, cleared after 100 ms; 2nd harmonic stays below 15 %
    group Current 1   [2nd 0 % 5th 0 % | 2nd 0 % 5th 0 % | 2nd 0 % 5th 0 %]
@@ -42,18 +133,20 @@
    group Current 1   [2nd 0 % 5th 0 % | 2nd 0 % 5th 0 % | 2nd 0 % 5th 0 %]
       No inrush, over-excitation or fault found
 ## two_sides_one_vt   (record type guessed: xfmr)
+   Fault Place: External fault: 100 % of the fault current passes through the transformer
    group Current 1   [2nd 0 % 5th 0 % | 2nd 0 % 5th 0 % | 2nd 0 % 5th 0 %]
       Fault current from 0.0 ms, cleared after 100 ms; 2nd harmonic stays below 15 %
    group Current   [2nd 1 % 5th 0 % | 2nd 0 % 5th 0 % | 2nd 0 % 5th 0 %]
       Fault current from 0.0 ms, cleared after 100 ms; 2nd harmonic stays below 15 %
 ## two_sides_through_fault   (record type guessed: xfmr)
+   Fault Place: External fault on the Side-2 network: 100 % of the fault current passes through the transformer
    group Current   [2nd 0 % 5th 0 % | 2nd 0 % 5th 0 % | 2nd 0 % 5th 0 %]
       Fault current from 0.0 ms, cleared after 100 ms; 2nd harmonic stays below 15 %
    group Current 1   [2nd 1 % 5th 0 % | 2nd 0 % 5th 0 % | 2nd 0 % 5th 0 %]
       Fault current from 0.0 ms, cleared after 100 ms; 2nd harmonic stays below 15 %
 ## two_sides_unnamed   (record type guessed: xfmr)
+   Fault Place: External fault on the Side-2 network: 100 % of the fault current passes through the transformer
    group Current 1   [2nd 0 % 5th 0 % | 2nd 0 % 5th 0 % | 2nd 0 % 5th 0 %]
       Fault current from 0.0 ms, cleared after 100 ms; 2nd harmonic stays below 15 %
    group Current   [2nd 1 % 5th 0 % | 2nd 0 % 5th 0 % | 2nd 0 % 5th 0 %]
       Fault current from 0.0 ms, cleared after 100 ms; 2nd harmonic stays below 15 %
-
