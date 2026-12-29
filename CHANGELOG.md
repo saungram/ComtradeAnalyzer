@@ -2,6 +2,13 @@
 
 All notable changes to Comtrade Analyzer. Versions follow `MAJOR.MINOR.PATCH`: a new minor number for new features, a new patch number for fixes only.
 
+## [1.70.0] - 2026-12-29
+
+### Changed
+- **Light and dark theme** (sheet SN 44.7): neutral graphite and paper grey in place of navy blue and white, with one muted petrol accent. Black, white and glaring colours are gone from the surfaces and the text, and the toolbar buttons are quiet; red is kept for Fault Analysis, faults and delete. All text has a contrast of at least 4.5 to 1. The colours of the signals and of the cursor lines are as before, and prints are black on white.
+- **Fault Checks in print** (RKS SN 13.3): a summary on one page (record, fault, and the result and finding of every check with the page of its details), then the details of each check. A check that needs a page or more starts on a new page, short checks share one, and tables and charts are not cut. The details of all checks are printed, also of those closed on the page; a list in the print pop-up limits them to the open checks or to the summary page.
+- L / R synchronisation (C17): offsets and trigger time differences of 1 s or more are shown in seconds, not in ms.
+
 ## [1.68.0] - 2026-12-27
 
 ### Added

@@ -294,7 +294,7 @@ Test records with known answers (inrush, sympathetic inrush, over-excitation, fa
 
 ### 14. Print, reports and export
 
-- **Print to PDF** (Ctrl+P): choose the parts (analog, digital, Signal Timing, SOE, and each analysis section that the record has) and use the browser's *Save as PDF*. A summary page of the record and settings is added.
+- **Print to PDF** (Ctrl+P): choose the parts (analog, digital, Signal Timing, SOE, and each analysis section that the record has) and use the browser's *Save as PDF*. A summary page of the record and settings is added. The Fault Checks print a one-page summary of all checks first, then the details of each check; the list beside their tick limits the details to the open checks or leaves them out.
 - **Event report** (F9): a single HTML file with record information, headsup, fault analysis, chart pictures and SOE.
 - **Export COMTRADE:** write a new record (1991, 1999, 2013 CFG+DAT, or 2013 CFF; ASCII or BINARY) with the chosen channels, including math traces.
 - **Save configuration** (Ctrl+S): groups, math traces, colours and views as JSON, to reuse on this or a similar record.
