@@ -101,7 +101,7 @@
         .tx-body { padding: 6px 12px 12px; }
         .tx-chart { position: relative; height: 300px; margin: 8px 0; }
         .tx-group { max-width: 220px; }
-        .tx-grid { display: grid; grid-template-columns: 44px repeat(2, minmax(110px, 1fr)) 84px 58px 112px minmax(110px, 1fr) 44px 70px 76px 26px; gap: 6px 8px; align-items: center; font-size: 0.85em; overflow-x: auto; }
+        .tx-grid { display: grid; grid-template-columns: 44px repeat(2, minmax(110px, 1fr)) 84px 82px 112px minmax(110px, 1fr) 44px 70px 76px 26px; gap: 6px 8px; align-items: center; font-size: 0.85em; overflow-x: auto; }
         .fa-modal .fa-xf-box { min-width: 0; } .fa-xf-box .fa-row { grid-template-columns: 270px 1fr; }
         @media screen and (max-width: 768px) { .fa-xf-box .fa-row { grid-template-columns: 1fr; } .fa-xf-box .fa-row > span:first-child { max-width: none; white-space: normal; } }
         .tx-grid > b { color: var(--text-muted); font-weight: 600; } .tx-f { min-width: 0; } .fa-modal .tx-grid select, .fa-modal .tx-grid input { width: 100%; max-width: none; min-width: 0; box-sizing: border-box; padding: 5px 6px; } .tx-grid input { font-family: monospace, monospace; } .tx-del { width: 26px; height: 26px; padding: 0; border: none; border-radius: 4px; background: transparent; color: var(--text-muted); font-size: 20px; line-height: 1; cursor: pointer; } .tx-del:hover, .tx-del:focus-visible { color: var(--bad); background: var(--input-bg); }
@@ -1988,7 +1988,7 @@ Phase-ground:  Z<sub>AG</sub> = Va / (Ia + k0&middot;IN [+ k0M&middot;INp])     
 <dt>Sides</dt><dd>Side-1, Side-2 and Side-3 by default. <b>Add Side</b> adds one (up to six), &times; deletes one. <b>Side-1</b> is the reference, normally the high-voltage side: its clock number is always 0 and it cannot be deleted. <b>Reset</b> brings back three sides with everything found from the record.</dd>
 <dt>Voltage and Current Group</dt><dd>The three-phase groups by the names they have on the charts. The app chooses them from the channel names, the voltage levels and the currents; choose another group, or <b>None</b>. Three single channels must be grouped first (Tools &rarr; Group signals). Two CTs of a double breaker: <b>CT Summing&hellip;</b>, then choose the sum. Each current is judged with the voltage of its own side. Once a current is chosen by hand, only the chosen sides are analysed; before that, every current group is.</dd>
 <dt>Winding</dt><dd>Delta, Wye or Zigzag for every side. The app chooses wye where a neutral current belongs to the side or the side carries earth fault current; the others follow from their clock numbers. <b>--</b> means that the record does not tell it: set one winding and the others follow.</dd>
-<dt>Clock</dt><dd>The side lags Side-1 by 30&deg; times this number. The list follows the windings: even numbers when the winding is the same as that of Side-1, odd ones when it is different. A delta with a zigzag winding also has even numbers (Dz0, Dz6 in IEC 60076-1). A number that no longer fits is dropped. Unless you set it, the number comes from the voltages before the event. A nameplate counts from the high-voltage side, so with the low-voltage side as Side-1 a nameplate 11 is 1 here.</dd>
+<dt>Clock</dt><dd>The side lags Side-1 by 30&deg; times this number. The list follows the windings: even numbers when the winding is the same as that of Side-1, odd ones when it is different. A delta with a zigzag winding also has even numbers (Dz0, Dz6 in IEC 60076-1). A number that no longer fits is dropped. Until you choose one, the box shows the number found from the voltages before the event, as <b>1 (auto)</b>. It always agrees with the voltages it came from, so the Channel Check gives it no tick: choose the clock number of the nameplate to have it checked. A nameplate counts from the high-voltage side, so with the low-voltage side as Side-1 a nameplate 11 is 1 here.</dd>
 <dt>Neutral</dt><dd>Grounded or ungrounded, for any winding. Unless you set it: grounded for wye and zigzag, ungrounded for delta. Used by the check Earth Fault Current and Neutral. The vector group shown below the table gets an N for a grounded wye or zigzag (Dyn11); a delta has no neutral of its own, so a delta grounded by an earthing transformer stays D.</dd>
 <dt>Neutral Current</dt><dd>The channel of the CT in the neutral of that winding, used by Restricted Earth Fault, ID and IR and by Earth Fault Current and Neutral. It is found from its name. <b>Invert</b> turns it by 180&deg;: a fault outside the transformer must give a neutral current that cancels the 3I0 of the phases, and the check says so when it does not.</dd>
 <dt>Common Winding</dt><dd>For an auto transformer with one CT in the common neutral: its current is compared with the 3I0 of both sides together.</dd>
@@ -5168,7 +5168,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         if (!xlsxLoading) xlsxLoading = new Promise((ok, fail) => { const sc = document.createElement('script'); sc.src = 'lib/xlsx-0.18.5.full.min.js'; sc.onload = ok; sc.onerror = () => { xlsxLoading = null; fail(); }; document.head.appendChild(sc); });
         return xlsxLoading;
     }
-    const APP_VERSION = '1.71.0', APP_RELEASE = '30 Dec 2026';
+    const APP_VERSION = '1.71.1', APP_RELEASE = '30 Dec 2026';
     document.getElementById('aboutVersion').textContent = APP_VERSION; document.getElementById('aboutDate').textContent = APP_RELEASE;
     // ---- Events headsup (1.49.0, Nahid): a panel listing the binary signals that are high (1) at cursor C1, each with
     // the time it last went high (its last 0 → 1 change at or before C1), in channel order. It follows C1 as it moves.
@@ -9629,7 +9629,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         S.list.slice(1).forEach(q => {
             if (q.lagV !== undefined) {
                 if (q.clock !== null) add(Math.abs(d180(q.lagV - 30 * q.clock)) <= 12 ? 'ok' : 'warn', `${q.name} voltage lags ${R} by ${deg(q.lagV)}; clock ${q.clock} expects ${30 * q.clock}°.`);
-                else if (q.clockV !== null) add('info', `${q.name} voltage lags ${R} by ${deg(q.lagV)}: clock number ${q.clockV}.`);
+                else if (q.clockV !== null) add('info', `${q.name} voltage lags ${R} by ${deg(q.lagV)}. Clock number ${q.clockV} found from the voltages. Choose the nameplate clock to check it.`);   // no tick: it always agrees with the voltages it came from
                 if (q.clockV !== null && q.wSet && H.wSet && !txClocks(H.w, q.w).includes(q.clockV)) add('warn', `${q.name}: the voltages show clock ${q.clockV}, which a ${TX_WIND[H.w]} and a ${TX_WIND[q.w]} winding cannot give. Check the windings.`);
             }
         });
@@ -9674,14 +9674,15 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
                 + f('Rated kV', `<input type="number" step="any" min="0" id="${k}Kv" aria-label="${N} rated voltage in kV" title="Rated phase-phase voltage of ${N} in kV. Empty: taken from the VT primary or the channel name">`) + f('Rated MVA', `<input type="number" step="any" min="0" id="${k}Mva" aria-label="${N} rated power in MVA" title="Rated power of ${N} in MVA${j ? '. Empty: the same as Side-1' : ''}">`)
                 + (j && n > 2 ? `<button type="button" class="tx-del" data-n="${q.id}" title="Delete ${N}" aria-label="Delete ${N}">&times;</button>` : '<span></span>'); }).join('');
         }
-        // the automatic choice is shown as it is (RKS: without the word Auto) and kept in data-auto; '--' where the record does not tell
+        // the automatic choice is shown as it is (RKS: without the word Auto, except for the clock number) and kept in data-auto; '--' where the record does not tell
         const fill = (id, html, v, au) => { const el = m.querySelector(id); if (el.dataset.html !== html) { el.innerHTML = html; el.dataset.html = html; } el.dataset.auto = au; el.value = v === '' ? au : v; }, none = o('-', 'None'), open = o('', '--');
         const neu = (k, cur, au) => fill('#fa-' + k, none + S.neutrals.map(z => o(z.nm, S.neutrals.filter(y => y.show === z.show).length > 1 ? z.nm : z.show)).join('') + (cur && cur !== '-' && !S.neutrals.some(z => z.nm === cur) ? o(cur, cur + ' (not in the record)') : ''), cur, au ? au.nm : '-');
         S.list.forEach((q, j) => {
             const p = 'ts' + q.id, f = '#fa-' + p;
             [['V', S.M.V, 'v'], ['I', S.M.A, 'i']].forEach(([k, list, a]) => { const cur = faState[p + k], au = S.auto[j][a], nm = list.map(z => z.g.name); fill(f + k, none + list.map(z => o(z.g.name, z.g.name)).join('') + (cur && cur !== '-' && !nm.includes(cur) ? o(cur, cur + ' (not in the record)') : ''), cur, au ? au.g.name : '-'); });
             const w = q.wSet ? '' : q.w; fill(f + 'W', (w || q.wSet ? '' : open) + Object.entries(TX_WIND).map(([v, t]) => o(v, t)).join(''), faState[p + 'W'], w);
-            const cl = j ? txClocks(S.ref.w, q.w) : [0], ca = j ? q.clock === null && q.clk !== null ? String(q.clk) : '' : '0'; fill(f + 'C', (j && q.clk === null ? open : '') + cl.map(k => o(k, k)).join(''), j ? faState[p + 'C'] : '0', ca);
+            // a clock number found from the voltages is named as such, beside the same number to be chosen from the nameplate
+            const cl = j ? txClocks(S.ref.w, q.w) : [0]; fill(f + 'C', (j ? q.clockV !== null && cl.includes(q.clockV) ? o('', q.clockV + ' (auto)') : q.clk === null ? open : '' : '') + cl.map(k => o(k, k)).join(''), j ? faState[p + 'C'] : '0', j ? '' : '0');
             const g = faState[p + 'G'] || q.neu === null ? '' : q.neu ? 'E' : 'U'; fill(f + 'G', (g || faState[p + 'G'] ? '' : open) + o('E', 'Grounded') + o('U', 'Ungrounded'), faState[p + 'G'], g);
             neu(p + 'N', faState[p + 'N'], q.nAuto); { const el = m.querySelector(f + 'Ni'); el.checked = q.nInv; el.disabled = !q.nch; }
             [['Kv', isFinite(q.kvAuto) ? String(+q.kvAuto.toFixed(2)) : ''], ['Mva', j ? faState.ts1Mva || '' : '']].forEach(([k, ph]) => { const el = m.querySelector(f + k); el.placeholder = ph; if (el !== act) el.value = faState[p + k]; });

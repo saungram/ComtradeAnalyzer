@@ -2,6 +2,11 @@
 
 All notable changes to Comtrade Analyzer. Versions follow `MAJOR.MINOR.PATCH`: a new minor number for new features, a new patch number for fixes only.
 
+## [1.71.1] - 2026-12-30
+
+### Changed
+- Transformer Channels: a clock number found from the voltages is shown as "1 (auto)" until a number is chosen, and the Channel Check says that it was found from the voltages and asks for the nameplate clock. Only a number chosen by hand gets a tick or a warning against the voltages.
+
 ## [1.71.0] - 2026-12-30
 
 ### Added
