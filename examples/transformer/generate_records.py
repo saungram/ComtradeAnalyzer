@@ -100,8 +100,9 @@ def rec_overexcitation():
     return d
 
 
-def rec_fault(dc=False, saturate=False, t0=0.1, t1=0.2, amps=5000.0):
-    """A-B fault fed through the transformer. dc: full DC offset. saturate: the phase A CT saturates."""
+def rec_fault(dc=False, saturate=False, t0=0.1, t1=0.2, amps=5000.0, dip=0.7, opens=False):
+    """A-B fault fed through the transformer. dc: full DC offset. saturate: the phase A CT saturates.
+    dip: how far the voltage falls (pu). opens: the breaker opens at t1."""
     n = int(0.5 * FS)
     d = blank(n, 6)
     flux, limit = 0.0, 6.0
@@ -109,8 +110,8 @@ def rec_fault(dc=False, saturate=False, t0=0.1, t1=0.2, amps=5000.0):
         t = k * DT
         on = t0 <= t < t1
         for p in range(3):
-            d[p][k] = volt(t, p, 0.3 if (p < 2 and on) else 1.0)
-            i = load(t, p)
+            d[p][k] = volt(t, p, 1 - dip if (p < 2 and on) else 1.0)
+            i = 0.0 if opens and t >= t1 else load(t, p)
             if p < 2 and on:
                 te = t - t0
                 wave = math.sin(W * t - 1.3)
@@ -359,6 +360,63 @@ def ref_records(out):
     write(out, 'ref_auto_internal', auto, e + [neutral(e, (0, 1), 2, (a, b, pol(3000, -80) + 3 * pol(500, -78) * kv[0] / kv[1] + pol(1500, -80)))], digs=sig(ref=0.122, dif=0.118, gnd=0.115, cb=0.195))
 
 
+def rec_inrush_dip(dip):
+    """An energisation that pulls the voltage of a weak network down by dip (pu); it comes back with the inrush."""
+    d = rec_inrush(0.35)
+    for k in range(len(d[0])):
+        for p in range(3):
+            if k * DT >= 0.1:
+                d[p][k] *= 1 - dip * math.exp(-(k * DT - 0.1) / 0.3)
+    return d
+
+
+def rec_inrush_then_fault(t0=0.3, t1=0.4):
+    """Energisation at 0.1 s, an A-B fault at t0 while the inrush still flows, the breaker opens at t1."""
+    d = rec_inrush(0.35, seconds=0.9)
+    for k in range(len(d[0])):
+        t = k * DT
+        for p in range(3):
+            if t >= t1:
+                d[3 + p][k] = 0.0
+            elif t >= t0 and p < 2:
+                d[p][k] *= 0.3
+                d[3 + p][k] += (1 if p == 0 else -1) * 5000 * math.sqrt(2) * math.sin(W * t - 1.3)
+    return d
+
+
+def event_records(out):
+    """Records with the whole row of events: pickup, block, trip, lockout, breakers."""
+    names = ['87T PICKUP', '87T 2ND HARM BLOCK', '87T TRIP', 'BUCHHOLZ ALARM', 'BUCHHOLZ TRIP', '50/51 HV PICKUP', '50/51 HV TRIP', '50/51 LV PICKUP', '50/51 LV TRIP',
+             'LV FEEDER TRIP', '86T LOCKOUT', 'HV CB OPEN', 'LV CB OPEN']
+    ev = lambda q: [(nm, q.get(nm)) for nm in names]
+    two = side_names(2)
+    a, off, back = 0.1, {0: (0, 0, 0), 1: (0, 0, 0)}, (1.0, 1.0)
+    f3 = pol(1500, -80)
+    ab = {0: (pol(2200, -80), pol(2200, 100), 0), 1: (pol(700, -75), pol(700, 105), 0)}
+    write(out, 'events_internal_87t_trip', two, rec_place((0, 11), [(a, 0.185, ab, ((0.98, 0.5, 0.45), (0.98, 0.5, 0.45))), (0.185, 1, off, back)]),
+          digs=ev({'87T PICKUP': (0.108, 0.2), '87T TRIP': (0.118, 0.24), '50/51 HV PICKUP': (0.11, 0.2), '86T LOCKOUT': 0.124, 'HV CB OPEN': 0.185, 'LV CB OPEN': 0.182}))
+    lo = pol(150, -20)
+    write(out, 'events_buchholz_trip', two, rec_place((0, 11), [(a, 0.36, {0: (lo + pol(90, -85), pol(90, -85), 0), 1: (-lo, 0, 0)}, (0.99, 0.98)), (0.36, 1, off, back)], seconds=0.6),
+          digs=ev({'BUCHHOLZ ALARM': 0.18, 'BUCHHOLZ TRIP': (0.29, 0.5), '86T LOCKOUT': 0.296, 'HV CB OPEN': 0.36, 'LV CB OPEN': 0.355}))
+    write(out, 'events_external_feeder_trip', two, rec_place((0, 11), [(a, 0.24, {0: (f3, 0, 0), 1: (-f3, 0, 0)}, (0.8, 0.1))], seconds=0.5),
+          digs=ev({'50/51 HV PICKUP': (0.113, 0.255), '50/51 LV PICKUP': (0.112, 0.255), 'LV FEEDER TRIP': (0.17, 0.27)}))
+    write(out, 'events_external_backup_trip', two, rec_place((0, 11), [(a, 0.56, {0: (f3, 0, 0), 1: (-f3, 0, 0)}, (0.8, 0.1)), (0.56, 1, off, (1.0, 0.0))], seconds=0.8),
+          digs=ev({'50/51 HV PICKUP': (0.113, 0.575), '50/51 LV PICKUP': (0.112, 0.575), '50/51 LV TRIP': (0.5, 0.6), 'LV CB OPEN': 0.56}))
+    write(out, 'events_external_unwanted_trip', two, rec_place((0, 11), [(a, 0.205, {0: (f3 * 2, 0, 0), 1: (-f3 * 2, 0, 0)}, (0.7, 0.05)), (0.205, 1, off, back)], sat=(1, 0, 8.0), dc=True),
+          digs=ev({'87T PICKUP': (0.118, 0.215), '87T TRIP': (0.135, 0.25), '50/51 HV PICKUP': (0.112, 0.215), '50/51 LV PICKUP': (0.112, 0.215), '86T LOCKOUT': 0.141, 'HV CB OPEN': 0.205, 'LV CB OPEN': 0.2}))
+    write(out, 'events_inrush_then_fault', VCH + HV, rec_inrush_then_fault(),
+          digs=ev({'87T 2ND HARM BLOCK': (0.112, 0.309), '87T PICKUP': (0.11, 0.41), '87T TRIP': (0.324, 0.45), '50/51 HV PICKUP': (0.311, 0.41), '86T LOCKOUT': 0.33, 'HV CB OPEN': 0.4}))
+    write(out, 'events_inrush_voltage_dip', VCH + HV, rec_inrush_dip(0.2), digs=ev({'87T 2ND HARM BLOCK': (0.112, 0.9), '87T PICKUP': (0.11, 0.6)}))
+    write(out, 'events_saturated_small_dip', VCH + HV, rec_fault(dc=True, saturate=True, t1=0.3, amps=8000.0, dip=0.1, opens=True),
+          digs=ev({'87T 2ND HARM BLOCK': (0.13, 0.2), '50/51 HV PICKUP': (0.112, 0.31), '50/51 HV TRIP': (0.24, 0.32), '86T LOCKOUT': 0.246, 'HV CB OPEN': 0.298}))
+    d = rec_load()
+    for k in range(len(d[0])):
+        for p in range(3):
+            if k * DT >= a:
+                d[3 + p][k] = 0.0
+    write(out, 'events_load_switched_off', VCH + HV, d, digs=ev({'HV CB OPEN': 0.098}))
+
+
 def main(out):
     os.makedirs(out, exist_ok=True)
     # relay and breaker signals: 87T with its 2nd and 5th harmonic block, over-excitation (24), overcurrent (50/51), breaker
@@ -376,6 +434,7 @@ def main(out):
     two_side_records(out)
     place_records(out)
     ref_records(out)
+    event_records(out)
     print('records written to', out)
 
 

@@ -43,7 +43,7 @@
    dir      ok | Forward fault
    delta    ok | The change starts at 0.00 ms, forward fault seen after 1.0 ms
    peak     ok | 6.69 kA rms, first peak 16.73 kA, X/R 12.6
-   ov       bad | Healthy phase A rose to 139 % of normal; a fault at this bus would give 141 %: not effectively earthed
+   ov       warn | Healthy phase A rose to 139 % of normal; a fault at this bus would give 141 %: at the limit of 140 %, so the earthing is not certain
    swing    ok | Fault, not a swing: the blinders were passed in 2 ms
    ctsat    ok | No saturation found
 ## ct0

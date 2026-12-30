@@ -2,6 +2,46 @@
 
 All notable changes to Comtrade Analyzer. Versions follow `MAJOR.MINOR.PATCH`: a new minor number for new features, a new patch number for fixes only.
 
+## [1.72.0] - 2026-12-30
+
+### Added
+- **Relay characteristics of 87T and 87N / 64REF** (RKS, Transformer Features SN 3): one entry for each relay (Siemens 7UT8, GE T60, SEL-487E, SEL-787, SEL-387 / SEL-587, MiCOM P652, Hitachi RET670) with the shape of its own characteristic. Choosing a relay fills in its default settings under the names the relay uses.
+- **The printed report is a document** (RKS, SN 13.3): a contents page with page numbers, the record and the page number on every page, headings kept with what follows, and tables not cut. Firefox writes PDF bookmarks by itself; for Chrome and Edge the print pop-up has **Add Bookmarks to the Saved PDF…**.
+- `examples/transformer`: nine fault, inrush and switching records with the whole row of relay and breaker events (RKS, SN 3).
+- Dots for the cursors C1 and C2 on the ID over IR chart and on the curves of the Transformer Analysis (RKS, SN 3 and SN 4).
+- Fault Signature: a two-phase fault fits when both faulted phase voltages dip clearly, and a note names a probable arc when they dip by different amounts (C59).
+- A note when the time stamps of a record have a pause, and when a long record with a short fast part is shown at a lower rate.
+
+### Changed
+- ID over time and ID over IR are side by side, narrower and higher, on the page and in print. "ID and IR" is gone from the names of the two checks (RKS).
+- Axis names, numbers and legends are black in every printed chart, and Transformer Analysis fits on one page (RKS, SN 6).
+- The tables of all stages in Fault Signature have the same column widths (RKS, SN 12 D7).
+- The button "C1 Here" is removed from the Transformer Analysis (RKS, SN 4).
+- Cursor times have two decimals when the samples are closer than 1 ms (C80).
+
+### Fixed
+Synchronisation of L and R:
+- GPS stamps marked good but wrong are no longer believed when the phasors or the wave shapes say otherwise (C53). Small clock errors are found (C63), and the notes name the way used and only differences that matter (C67, C72).
+- Remote record that starts during the fault (C54), wrong line data (C55), a far-end fault through a high resistance (C56), a line without load (C49), CTs reversed at both ends (C50).
+
+Fault timing and Fault Checks:
+- The end of a fault is found from its zero and negative sequence, so load that comes back after the fault does not lengthen it, and load flowing in does not cut it short (C32, C52).
+- A record that starts during the fault, a line that is switched off, and a fault without voltage before it get their own answer in place of a wrong one (C33, C43, C61). Shares close to a limit give "Check" (C62), and very small voltages are not judged (C60).
+- Distance Relay Operation: the first trip is taken, not the one of a later fault (C68); a trip of another protection is named as such (C46, C70); an assumed zone delay is said in the result (C40); a reclosing onto the fault is "unsuccessful" (C73).
+- Superimposed (Delta) waveforms with a cycle that is not a whole number of samples (C69). Frequency before the fault more than 2.8 Hz from nominal (C65).
+
+Transformer Analysis:
+- A saturated fault with a small voltage dip was called an inrush, and an inrush with a voltage dip a fault (C51, C57, C58). A fault that starts during an inrush has its own time (C77).
+- A saturated CT gave "Over-Excitation" as well (C78). A load switched off was called a fault (C79). Harmonics at 60 Hz with 1000 samples per second (C71).
+- A pickup of 87T was taken for its trip in the 87T check and in Transformer Protection Operation.
+
+Files, memory and small points:
+- Zones, the R-X lock, the C1 / C2 switches of the R-X plots and the folded sections come back after a refresh, a tab change and with a saved configuration (C47).
+- Records timed by their stamps: no wild values across a pause (C48), no overshoot at a step (C66), and stamps in µs or ns are told apart (C74). A short fast part no longer stretches a long record to millions of points (C76).
+- Every opening of a record left its charts in the memory (C64).
+- The question about different file names also comes for a DAT with a .txt name (C75).
+- The copied summary separates the verdicts (C82); the Help text of Fault Signature is corrected (C81).
+
 ## [1.71.1] - 2026-12-30
 
 ### Changed

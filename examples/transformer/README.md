@@ -44,7 +44,7 @@ Records for the Internal and External Fault Inspector (132/33 kV or 132/33/11 kV
 | `place_three_sides_external` | Three sides, fault on the 11 kV network | External, Side-3 | Stable |
 | `place_three_sides_internal` | Three sides, fault inside | Internal | Correct |
 
-Records with a neutral current, for Restricted Earth Fault, ID and IR (87N / 64REF):
+Records with a neutral current, for Restricted Earth Fault (87N / 64REF):
 
 | Record | What was simulated | Expected Fault Place | 87N / 64REF |
 | --- | --- | --- | --- |
@@ -56,6 +56,20 @@ Records with a neutral current, for Restricted Earth Fault, ID and IR (87N / 64R
 | `ref_delta_wye_internal` | Dyn11, earth fault in the LV winding | Internal | Operates |
 | `ref_auto_external` | Auto transformer 230/132 kV, A-G on the 230 kV network, CT in the common neutral | External, Side-1 | Common Winding: no algorithm operates |
 | `ref_auto_internal` | The same transformer, earth fault inside | Internal | Common Winding: operates |
+
+Records with the whole row of events (pickup, harmonic block, trip, Buchholz, 50/51, feeder, lockout, breakers), for the event charts, the Fault Checks and the headsup:
+
+| Record | What was simulated | Expected |
+| --- | --- | --- |
+| `events_internal_87t_trip` | 2-phase fault inside, fed from both sides, 87T trips after 18 ms, both breakers open | Internal; Correct |
+| `events_buchholz_trip` | A few turns, 180 A more in phase A: Buchholz alarm, then trip after 190 ms | Internal; no fault current on Side-2 |
+| `events_external_feeder_trip` | 3-phase fault on a 33 kV feeder, the feeder protection trips after 70 ms, the load stays | External, Side-2; 87T stable |
+| `events_external_backup_trip` | The same, the feeder does not trip: 50/51 LV trips after 400 ms and the LV breaker opens | External, Side-2; 87T stable |
+| `events_external_unwanted_trip` | 3-phase fault with DC offset on the 33 kV network, a Side-2 CT saturates and 87T trips | External with a saturated CT; Unwanted trip |
+| `events_inrush_then_fault` | Energisation, and an A-B fault 200 ms later, 87T trips | Inrush, then a fault from 200 ms, cleared after 100 ms |
+| `events_inrush_voltage_dip` | Energisation from a weak network, the voltage falls by 20 % | Inrush, not a fault |
+| `events_saturated_small_dip` | A-B fault with DC offset and a saturated CT, the voltage falls by 10 % only | Fault with possible CT saturation of phase A, not an inrush |
+| `events_load_switched_off` | The loaded transformer is switched off | Load switched off, no fault current |
 
 The records have relay and breaker signals (87T, 64REF, harmonic block, 24, 50/51, Buchholz, breaker open) that fit the event.
 

@@ -250,7 +250,7 @@ Test records for the checks, their generator and the expected results are in `ex
 2. Click **R** and open the remote record of the same line.
 3. Synchronise with **⇄**. Green = automatic, amber = manual.
    - *Automatic* takes the first of these that can be trusted: GPS time stamps (both time quality codes good), the phasors over the line, the fault inception. Time stamps without a quality code are used when one of the other two confirms them.
-   - *Phasors over the line* needs the line length, R1 and X1. It works without GPS and with any trigger times: the voltage of one end, carried over the line, must have the angle measured at the other end.
+   - *Phasors over the line* needs the line length, R1 and X1. It works without GPS and with any trigger times: the voltage of one end, carried over the line, must have the angle measured at the other end. Line data that cannot be right are not used, and the note says so.
    - *CFG trigger timestamps*, *Fault inception* and *Manual offset* (ms) can also be chosen. The pop-up shows the offset of each way side by side.
    - Test pairs with known offsets, and the results, are in [examples/synchronisation](examples/synchronisation).
 4. Fault Analysis then adds two-ended results: synchronised positive/negative sequence, unsynchronised (Novosel/Girgis), negative and zero sequence, and fault loop with both-end I2. **Best** (★) picks the steadiest result that agrees with the others.
@@ -278,16 +278,16 @@ The app finds out by itself whether a record is of a transformer: from the chann
 On a transformer record the Fault Location section is replaced by a **Transformer Analysis** section:
 
 - **Harmonic trend:** 2nd, 5th harmonic and DC offset of each phase over the whole record, with the level lines.
-- **Inrush:** 2nd harmonic above its level (default 15 %) for 3 cycles, with energisation or no voltage dip.
+- **Inrush:** 2nd harmonic above its level (default 15 %) for 3 cycles, and a current with lobes on one side of zero only. A fault that starts during the inrush is found with its own time.
 - **Over-excitation:** 5th harmonic above its level (default 30 %) for 5 cycles.
 - **Fault and possible CT saturation:** distortion (harmonics 2–7) above its level (default 20 %) after inception. This check also runs for line records.
-- **C1 here** puts C1 at a verdict and opens the Harmonic View.
+- Dots on the curves mark the cursors C1 and C2.
 
 ![The transformer analysis section with an inrush verdict](docs/manual/transformer.webp)
 
-**Fault Checks** has its own list for a transformer record: internal or external fault, ID and IR of the transformer differential (87T) and of the restricted earth fault protection (87N / 64REF), protection operation, inrush and harmonic blocking, over-excitation (V/f), through-fault stress, earth fault current and neutral, and ratio, clock and CT direction. The checks that only make sense for a line are left out.
+**Fault Checks** has its own list for a transformer record: internal or external fault, transformer differential (87T), restricted earth fault (87N / 64REF), protection operation, inrush and harmonic blocking, over-excitation (V/f), through-fault stress, earth fault current and neutral, and ratio, clock and CT direction. The checks that only make sense for a line are left out.
 
-**ID and IR** are drawn over time and as ID over IR with the characteristic, for the restraint current of several relays: largest side (Siemens 7UT8, GE T60), sum of the sides (SEL-487E, SEL-787), half the sum (SEL-387, MiCOM P652), largest side and phase (Hitachi RET670). 87N / 64REF has the algorithms of Siemens, MiCOM, GE, Hitachi and SEL. Enter the settings of your relay; its filters and logic are not copied.
+**ID and IR** are drawn over time and, beside it, as ID over IR with the characteristic; dots mark C1 and C2. Choose the relay (Siemens 7UT8, GE T60, SEL-487E, SEL-787, SEL-387 / SEL-587, MiCOM P652, Hitachi RET670): its restraint current, characteristic and default settings are filled in under the relay's own setting names. Enter the settings of your relay; its filters and logic are not copied.
 
 ![ID and IR of the transformer differential](docs/manual/transformer-id-ir.webp)
 
@@ -310,7 +310,7 @@ Test records with known answers (inrush, sympathetic inrush, over-excitation, in
 
 ### 14. Print, reports and export
 
-- **Print to PDF** (Ctrl+P): choose the parts (analog, digital, Signal Timing, SOE, and each analysis section that the record has) and use the browser's *Save as PDF*. A summary page of the record and settings is added. The Fault Checks print a one-page summary of all checks first, then the details of each check; the list beside their tick limits the details to the open checks or leaves them out.
+- **Print to PDF** (Ctrl+P): choose the parts (analog, digital, Signal Timing, SOE, and each analysis section that the record has) and use the browser's *Save as PDF*. A cover with the record and settings, a contents page with page numbers, and page numbers on every page are added. Firefox writes PDF bookmarks; for Chrome and Edge the print pop-up has **Add Bookmarks to the Saved PDF…**. The Fault Checks print a one-page summary of all checks first, then the details of each check; the list beside their tick limits the details to the open checks or leaves them out.
 - **Event report** (F9): a single HTML file with record information, headsup, fault analysis, chart pictures and SOE.
 - **Export COMTRADE:** write a new record (1991, 1999, 2013 CFG+DAT, or 2013 CFF; ASCII or BINARY) with the chosen channels, including math traces.
 - **Save configuration** (Ctrl+S): groups, math traces, colours and views as JSON, to reuse on this or a similar record.
