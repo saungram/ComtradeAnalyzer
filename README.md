@@ -102,7 +102,7 @@ These change how every value in the app is calculated.
 The menu bar holds every toolbar action in words, with the same icons. View → Canvas order… (also a header button) sets the order of the sections: select a section and move it with ▲ / ▼, or drag it (print follows it) (on phones the toolbar icons are hidden and the menu bar is used; the settings open from the settings icon at its right end):
 
 - **File:** open, recent records, record information, save/load configuration, export, print, close.
-- **View:** show or hide each section (a section switched off is removed from the page and from printing), presets (*Fault study*, *Timing*, *Show everything*), signals and groups, reset zoom, light/dark theme, fault headsup (F8), events headsup (F4: a panel on the right with the binary signals high at cursor C1 and when each last went high; names stay on one line; docked, the left edge sets the width and the bottom edge the height; dragged off to float, it resizes from any side or corner).
+- **View:** show or hide each section (a section switched off is removed from the page and from printing), presets (*Fault study*, *Timing*, *Show everything*), signals and groups, reset zoom, light/dark theme, theme colours (your own colours or a ready set for each theme), fault headsup (F8), events headsup (F4: a panel on the right with the binary signals high at cursor C1 and when each last went high; names stay on one line; docked, the left edge sets the width and the bottom edge the height; dragged off to float, it resizes from any side or corner).
 - **Tools:** group signals, transformed / scaled / math traces, sequence components, adjust trigger time, box zoom.
 - **Analysis:** Fault Analysis, fault summary, zone characteristics, transformer analysis, remote record and synchronisation.
 - **Report:** HTML event report, print, copy the headsup.
@@ -267,17 +267,33 @@ The practice records: 38.75 km from one end, 40.00 km with both. The true distan
 
 ### 12. Transformer Analysis
 
-Set **Record type → Transformer** at the top of Fault Analysis (it is guessed when the record opens). The Fault Location section is replaced by a **Transformer Analysis** section:
+The app finds out by itself whether a record is of a transformer: from the channel names, equal power at two voltage levels, or the current ratio and phase shift. Weaker signs, such as an 87T signal or an inrush current, only make the headsup offer the change. The headsup then gives no line fault type or distance and says what the record type was found from. Change it with **Record type** at the top of Fault Analysis, or with the button on the headsup.
+
+**Transformer Channels** (Fault Analysis) has a line for each side: voltage and current group, winding (delta, wye, zigzag), clock number, neutral, neutral current (with **Invert**), rated kV and MVA, and the neutral current of the common winding of an auto transformer. There are three sides by default; add or delete sides as needed. Side-1 is the reference with clock 0, and the clock list of the other sides follows the windings. The app fills in what the record shows, and you can change every entry. The **Channel Check** compares the load before the event with the ratings and clock numbers, and points out a wrong group, swapped phases or a wrong clock number.
+
+**Internal and External Fault Inspector:** from the currents of all sides it tells whether the fault was inside or outside the transformer, also with a saturated CT, and shows it as **Fault Place**. It inspects the record after the event and is not a copy of the differential relay.
+
+![The Transformer Channels panel with the channel check](docs/manual/transformer-channels.webp)
+
+On a transformer record the Fault Location section is replaced by a **Transformer Analysis** section:
 
 - **Harmonic trend:** 2nd, 5th harmonic and DC offset of each phase over the whole record, with the level lines.
 - **Inrush:** 2nd harmonic above its level (default 15 %) for 3 cycles, with energisation or no voltage dip.
 - **Over-excitation:** 5th harmonic above its level (default 30 %) for 5 cycles.
 - **Fault and possible CT saturation:** distortion (harmonics 2–7) above its level (default 20 %) after inception. This check also runs for line records.
-- **C1 here** puts C1 at a verdict and opens the Harmonic View. Differential and restraint values are not recalculated, because they come with the relay record.
+- **C1 here** puts C1 at a verdict and opens the Harmonic View.
 
 ![The transformer analysis section with an inrush verdict](docs/manual/transformer.webp)
 
-Test records with known answers (inrush, sympathetic inrush, over-excitation, faults, CT saturation) are in `examples/transformer`.
+**Fault Checks** has its own list for a transformer record: internal or external fault, ID and IR of the transformer differential (87T) and of the restricted earth fault protection (87N / 64REF), protection operation, inrush and harmonic blocking, over-excitation (V/f), through-fault stress, earth fault current and neutral, and ratio, clock and CT direction. The checks that only make sense for a line are left out.
+
+**ID and IR** are drawn over time and as ID over IR with the characteristic, for the restraint current of several relays: largest side (Siemens 7UT8, GE T60), sum of the sides (SEL-487E, SEL-787), half the sum (SEL-387, MiCOM P652), largest side and phase (Hitachi RET670). 87N / 64REF has the algorithms of Siemens, MiCOM, GE, Hitachi and SEL. Enter the settings of your relay; its filters and logic are not copied.
+
+![ID and IR of the transformer differential](docs/manual/transformer-id-ir.webp)
+
+![The Fault Checks of a transformer record](docs/manual/transformer-checks.webp)
+
+Test records with known answers (inrush, sympathetic inrush, over-excitation, internal and external faults, restricted earth faults, CT saturation, with relay signals) are in `examples/transformer`.
 
 ### 13. Digital chart, Signal Timing and Sequence of Events
 
