@@ -44,5 +44,20 @@ Records for the Internal and External Fault Inspector (132/33 kV or 132/33/11 kV
 | `place_three_sides_external` | Three sides, fault on the 11 kV network | External, Side-3 | Stable |
 | `place_three_sides_internal` | Three sides, fault inside | Internal | Correct |
 
+Records with a neutral current, for Restricted Earth Fault, ID and IR (87N / 64REF):
+
+| Record | What was simulated | Expected Fault Place | 87N / 64REF |
+| --- | --- | --- | --- |
+| `ref_external_earth` | YNd11, A-G on the 132 kV network, CT in the HV neutral | External, Side-1 | No algorithm operates; IN and 3I0 are both 7.5 pu (1 pu = 400 A) |
+| `ref_external_earth_neutral_inverted` | The same, the neutral CT the wrong way round | External, Side-1 | Asks to turn on **Invert**; with it as the record above |
+| `ref_external_ct_saturation` | A-G four times larger with DC offset, the HV CT of phase A saturates | External with a saturated CT | 87T operates, 87N stays stable with most algorithms |
+| `ref_internal_earth_near_neutral` | Earth fault close to the HV neutral: 1.2 kA in the neutral, 12 A more in the phases | Internal, close to the neutral of Side-1 | Operates; 87T does not |
+| `ref_delta_wye_external` | Dyn11, A-G on the 33 kV network, CT in the LV neutral | External, Side-2 | No algorithm operates |
+| `ref_delta_wye_internal` | Dyn11, earth fault in the LV winding | Internal | Operates |
+| `ref_auto_external` | Auto transformer 230/132 kV, A-G on the 230 kV network, CT in the common neutral | External, Side-1 | Common Winding: no algorithm operates |
+| `ref_auto_internal` | The same transformer, earth fault inside | Internal | Common Winding: operates |
+
+The records have relay and breaker signals (87T, 64REF, harmonic block, 24, 50/51, Buchholz, breaker open) that fit the event.
+
 `expected-results.txt` has the verdict line the app gives for every record (version 1.71.0), with the highest 2nd and 5th harmonic of each phase.
 `generate_records.py` makes the records again: `python3 generate_records.py records`.

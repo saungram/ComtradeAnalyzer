@@ -2,15 +2,17 @@
 
 All notable changes to Comtrade Analyzer. Versions follow `MAJOR.MINOR.PATCH`: a new minor number for new features, a new patch number for fixes only.
 
-## [1.71.0] - 2026-12-29
+## [1.71.0] - 2026-12-30
 
 ### Added
-- **Transformer Channels** (RKS): in Fault Analysis, one line for each side of the transformer with its voltage and current group, winding (Delta, Wye, Zigzag), clock number, neutral (grounded or ungrounded), rated kV and MVA. Three sides by default, up to six. Side-1 is the reference, its clock is always 0. The clock list has even numbers for the same winding as Side-1 and odd numbers for a different one. Every choice is automatic until it is set by hand.
-- **Internal and External Fault Inspector** (RKS): from the change of the currents on all sides, whether the fault was inside the transformer or outside it, on which side, and whether a CT was saturated. It is shown in the headsup, the Transformer Analysis, the event report and the Fault Checks. It inspects the record and does not copy the relay's differential element. When a clock number set by hand does not fit the voltages or the load before the event, it says so and gives no verdict.
+- **Transformer Channels** (RKS): in Fault Analysis, one line for each side of the transformer with its voltage and current group, winding (Delta, Wye, Zigzag), clock number, neutral (grounded or ungrounded), neutral current with **Invert**, rated kV and MVA, and the neutral current of the common winding of an auto transformer. The lists show the group names of the charts. Three sides by default, up to six. Side-1 is the reference, its clock is always 0. The clock list has even numbers for the same winding as Side-1 and odd numbers for a different one. The app chooses groups, windings and neutral currents from the record; what the record does not tell stays open.
+- **Internal and External Fault Inspector** (RKS): from the change of the currents on all sides, whether the fault was inside the transformer or outside it, on which side, and whether a CT was saturated. It is shown in the headsup, the Transformer Analysis, the event report and the Fault Checks. It inspects the record and does not copy the relay's differential element. An earth fault close to a neutral is found from the neutral current. When a clock number set by hand does not fit the voltages or the load before the event, it says so and gives no verdict.
+- **ID and IR of 87T and of 87N / 64REF** (RKS): two new Fault Checks draw the differential and the restraint current over time, and ID over IR with the characteristic. 87T has four algorithms (largest side, sum of the sides, half the sum, largest side and phase), 87N / 64REF five (Siemens, MiCOM, GE, Hitachi, SEL), with pickup, slopes, high set and harmonic block to be set by the user. A table compares the algorithms, and the result is compared with the recorded relay signal.
+- **Theme colours** (SN 44.7): View, Theme Colours: ready sets, or a colour from a palette for each area, kept apart for the dark and the light theme, with a warning when text would be hard to read.
 - **Fault Checks for transformer records** (RKS): Internal or External Fault, Transformer Protection Operation, Inrush and Harmonic Blocking, Over-Excitation (V/f), Through-Fault Stress, Earth Fault Current and Neutral, and Ratio, Clock and CT Direction. The checks of a line (distance, direction, source impedance, fault signature, power swing) are not shown for a transformer; the common ones stay, for the side chosen.
 - **Channel Check**: the load before the event against the ratings and clock numbers (voltage level, phase order, phase shift, current ratio). A misfit is also shown in the headsup.
 - **Transformer records are recognised in more cases**: winding numbers and bay names, equal power at two voltage levels, and the current ratio and 30° type shift of a transformer. The headsup says what the record type was found from and has a button to change it. Transformer signals among the digital names and an inrush current only offer the change.
-- `examples/transformer`: 19 records with two or three sides and known answers, 13 of them for the inspector.
+- `examples/transformer`: 27 records with two or three sides and known answers, 13 of them for the inspector and 8 with neutral currents. All fault, inrush and over-excitation records have relay and breaker signals.
 
 ### Changed
 - **Pop-ups, in the whole app** (RKS): only the pop-up opened last is active. Escape closes one pop-up at a time, the last one first. Only the last one scrolls and takes keys; the page and the pop-ups under it stay where they are.
@@ -22,6 +24,9 @@ All notable changes to Comtrade Analyzer. Versions follow `MAJOR.MINOR.PATCH`: a
 - The rated voltage of an over-excited transformer (more than 20 % above rated) was taken from the measured voltage.
 - The event report of a transformer record held line fault results; it now holds the transformer results.
 - Transformer Checks: the setting names were cut off behind their boxes.
+- An inrush that dies out within about three cycles was called a fault, sometimes with CT saturation. Noise before the energisation could move its start.
+- CT saturation: a CT that saturates within a few ms of every half wave gave "No saturation found", and the clearing time of such a fault came out too early in the transformer analysis. A clearing of the current was sometimes taken for saturation.
+- Over-Excitation (V/f): up to 2 % too high when the frequency is not nominal. The rated kV of an over-excited transformer could be taken as phase to ground.
 
 ## [1.70.0] - 2026-12-29
 
