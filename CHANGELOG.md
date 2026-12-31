@@ -2,6 +2,12 @@
 
 All notable changes to Comtrade Analyzer. Versions follow `MAJOR.MINOR.PATCH`: a new minor number for new features, a new patch number for fixes only.
 
+## [1.73.3] - 2026-12-31
+
+### Fixed
+- **Transformer Analysis, side without fault current**: with that side chosen, the section said "Load switched off ..., no fault current" although the load was lost by the fault on another side. It now has the same line as Fault Analysis and the report: "No fault current on this side ...".
+- Transformer Analysis: choosing a group without current no longer keeps the chart and table of the group before it.
+
 ## [1.73.2] - 2026-12-31
 
 ### Fixed
