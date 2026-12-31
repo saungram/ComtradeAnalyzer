@@ -64,7 +64,7 @@ The numbers in the picture above:
 <img src="docs/manual/start.webp" alt="The start page with the drop area" width="640">
 
 - **Formats:** ASCII, BINARY, BINARY32 and FLOAT32 data, multi-rate records, and records timed by timestamps (resampled to an even grid at the highest rate, with cubic interpolation).
-- **Saved configuration:** drop a `.json` made with *Save Configuration* together with or after the record to restore groups, math traces, colours, cursors and views.
+- **Saved configuration:** drop a `.json` made with *Save Configuration* together with or after the record to restore groups, math traces, colours, cursors and views (zoom, open sections, sizes and the calculation settings). Line parameters and zones have their own files.
 - **Refresh keeps your work:** a page refresh brings back the same record and view. **Home** closes the record.
 - **Recent records:** *File → Recent records* reopens one of the last 8 records with one click.
 - **Record information** (Ctrl+I): station, device, COMTRADE version, trigger and start time, duration, sampling, channels, CT/VT ratios and the channel list.
@@ -99,20 +99,20 @@ These change how every value in the app is calculated.
 | **6** | Export COMTRADE | **D** | Cursor times T1 and T2 |
 | **7** | Save configuration | **E** | Time between the cursors |
 
-The menu bar holds every toolbar action in words, with the same icons. View → Canvas order… (also a header button) sets the order of the sections: select a section and move it with ▲ / ▼, or drag it (print follows it) (on phones the toolbar icons are hidden and the menu bar is used; the settings open from the settings icon at its right end):
+The menu bar holds every toolbar action in words, with the same icons. View → Canvas order… (also a header button) sets the order of the sections: select a section and move it with ▲ / ▼ or the arrow keys, or drag it. The page and the print follow it. On phones the toolbar icons are hidden and the menu bar is used; the settings open from the settings icon at its right end.
 
 - **File:** open, recent records, record information, save/load configuration, export, print, close.
-- **View:** show or hide each section (a section switched off is removed from the page and from printing), presets (*Fault study*, *Timing*, *Show everything*), signals and groups, reset zoom, light/dark theme, theme colours (your own colours or a ready set for each theme), fault headsup (F8), events headsup (F4: a panel on the right with the binary signals high at cursor C1 and when each last went high; names stay on one line; docked, the left edge sets the width and the bottom edge the height; dragged off to float, it resizes from any side or corner).
-- **Tools:** group signals, transformed / scaled / math traces, sequence components, adjust trigger time, box zoom.
+- **View:** show or hide each section (a section switched off is removed from the page and is unticked in the print pop-up), presets (*Fault study*, *Timing*, *Show everything*), signals and groups, reset zoom, light/dark theme, theme colours (your own colours or a ready set for each theme), fault headsup (F8), events headsup (F4: a panel on the right with the binary signals high at cursor C1 and when each last went high; names stay on one line; docked, the left edge sets the width and the bottom edge the height; dragged off to float, it resizes from any side or corner).
+- **Tools:** group signals, transformed / scaled / math traces, sequence components, sum of two CT currents, edit signals, adjust trigger time, box zoom.
 - **Analysis:** Fault Analysis, fault summary, zone characteristics, transformer analysis, remote record and synchronisation.
 - **Report:** HTML event report, print, copy the headsup.
-- **Help:** user guide, calculations, About.
+- **Help:** user guide, calculations, install as an app, About.
 
-**T1 / T2 / ΔT** in the top bar show the cursor times in ms with one decimal. Type a time in ms and press Enter to move a cursor there.
+**T1 / T2 / ΔT** in the top bar show the cursor times in ms with one decimal (two for records sampled faster than 1 kHz, three above 20 kHz). Type a time in ms and press Enter to move a cursor there.
 
 <img src="docs/manual/view-menu.webp" alt="The View menu, with ticks beside the sections that are on" width="420">
 
-A tick in the View menu means that the section is on the page and in the print.
+A tick in the View menu means that the section is on the page. The print pop-up starts with the same ticks.
 
 **Fault headsup** (F8) and **events headsup** (F4):
 
@@ -193,7 +193,7 @@ The AG loop moves into zone 1 during the fault. The boundary of a zone is drawn 
 
 - **Mouse:** left-drag zooms to a box, right-drag pans, drag an axis to zoom, and double-click or **Fit** sets the standard range: X over 120 % of the largest reactance of the load cut-out edge and zones shown, R along the whole width at the same scale (±100 Ω with no zones). The view never follows the locus or C1 and C2; what lies outside is not shown. R and X always share a scale, so angles are true.
 - **R, X, Z and θ at the mouse** are shown at the bottom right corner of the plot under the mouse, with three decimals.
-- **Side by side** (two-page button in the section header): shows the two plots next to each other; click again for one below the other.
+- **Side by side** (two-page button in the section header): the two plots open next to each other; click the button for one below the other. In print each has a page of its own.
 - **Hand** (hand button on each plot): while it is on, the cursor over that plot is a hand and a left-drag pans the plot. Click it again for the normal cursor.
 - **Keys:** after a click on an R-X plot, hold **Ctrl** to pan and **Shift** to lock the aspect ratio while zooming. A click on any other chart switches these keys off.
 - **Import RIO** (or drop a `.rio`): draws relay zones from an Omicron RIO test file (LINE, ARC, CIRCLE, MHO, LENS…). Phase-ground zones (FAULTLOOP LN) go on the Phase-Ground plot only and phase-phase zones (LL) on the Phase-Phase plot only. Secondary zones are converted with the RIO's ratios.
@@ -261,7 +261,7 @@ Each tab keeps its own signals and settings. Cursors, zoom, line parameters and 
 
 The practice records: 38.75 km from one end, 40.00 km with both. The true distance is 40 km.
 
-**Travelling Wave (Bewley lattice)** sits after the Fault Location, for records sampled at 20 kHz or more. The waves measured at the local bus, the Bewley lattice and the waves measured at the remote bus share one time axis, so a wave in a record and its arrival on the lattice are on the same line. Four cards give the *double-ended* distance, d = (L + v (tL − tR)) / 2, only when both records are on absolute (GPS) time; the *single-ended* distance from each bus, v Δt / 2 (fault reflection) or L − v Δt / 2 (far-bus reflection); and a *reference* (the impedance result, or a known location you type in, which also shows each method's error). All distances are from the local bus. Signal, mode, extraction, sensitivity, wave speed and time window can be set; left empty, the speed comes from X1 and B1.
+**Travelling Wave (Bewley lattice)** sits before the Fault Location, for records sampled at 20 kHz or more. The waves measured at the local bus, the Bewley lattice and the waves measured at the remote bus share one time axis, so a wave in a record and its arrival on the lattice are on the same line. Four cards give the *double-ended* distance, d = (L + v (tL − tR)) / 2, only when both records are on absolute (GPS) time; the *single-ended* distance from each bus, v Δt / 2 (fault reflection) or L − v Δt / 2 (far-bus reflection); and a *reference* (the impedance result, or a known location you type in, which also shows each method's error). All distances are from the local bus. Signal, mode, extraction, sensitivity, wave speed and time window can be set; left empty, the speed comes from X1 and B1.
 
 ![The Bewley lattice between the waves of both ends](docs/manual/travelling-wave.webp)
 
@@ -310,7 +310,7 @@ Test records with known answers (inrush, sympathetic inrush, over-excitation, in
 
 ### 14. Print, reports and export
 
-- **Print to PDF** (Ctrl+P): choose the parts (analog, digital, Signal Timing, SOE, and each analysis section that the record has) then **Next: Page Layout** shows the pages as they will be printed. There you set the height of each chart, half or full page width, page breaks, A4 or Letter, landscape or portrait, or take a quick layout (Standard, Two per Page, Side by Side). **Print / PDF** opens the browser's print dialog; use *Save as PDF*. The last layout is remembered. The ticks count for this print only; the page and the View menu stay as they are. The digital chart, Signal Timing and SOE share a page when they fit. A cover with the record and settings, a contents page with page numbers, and page numbers on every page are added. Firefox writes PDF bookmarks; for Chrome and Edge the print pop-up has **Add Bookmarks to the Saved PDF…**. The Fault Checks print a one-page summary of all checks first, then the details of each check; the list beside their tick limits the details to the open checks or leaves them out.
+- **Print to PDF** (Ctrl+P): choose the parts (analog, digital, Signal Timing, SOE, and each analysis section that the record has) then **Next: Page Layout** shows the pages as they will be printed. There you set the height of each chart, half or full page width, page breaks, A4 or Letter, landscape or portrait, or take a quick layout (Standard, Two per Page, Side by Side), and untick a single chart, check or value table to leave it out. **Print / PDF** opens the browser's print dialog; use *Save as PDF*. The last layout is remembered. The ticks count for this print only; the page and the View menu stay as they are. The digital chart, Signal Timing and SOE share a page when they fit. A cover with the record and settings, a contents page with page numbers, and page numbers on every page are added. Firefox writes PDF bookmarks; for Chrome and Edge the print pop-up has **Add Bookmarks to the Saved PDF…**. The Fault Checks print a one-page summary of all checks first, then the details of each check; the list beside the tick limits the details to the open checks or leaves them out.
 - **Event report** (F9): a single HTML file with record information, headsup, fault analysis, chart pictures and SOE.
 - **Export COMTRADE:** write a new record (1991, 1999, 2013 CFG+DAT, or 2013 CFF; ASCII or BINARY) with the chosen channels, including math traces.
 - **Save configuration** (Ctrl+S): groups, math traces, colours, cursors and views as JSON, to reuse on this or a similar record.
@@ -342,9 +342,10 @@ Test records with known answers (inrush, sympathetic inrush, over-excitation, in
 | Hold <kbd>Ctrl</kbd> | Pan the R-X plots (after a click on one) |
 | Hold <kbd>Shift</kbd> | Lock the aspect ratio of the R-X plots (after a click on one) |
 | <kbd>↑</kbd> <kbd>↓</kbd> in Canvas Order | Move the selected section |
+| <kbd>Ctrl</kbd>+<kbd>Z</kbd> in Print Layout | Take back the last change of the layout |
 | <kbd>↑</kbd> <kbd>↓</kbd> in Manual Offset (L / R synchronisation) | Change the offset by 0.1 ms, or by 1 ms with <kbd>Shift</kbd> |
 
-On a Mac, use <kbd>Cmd</kbd> for <kbd>Ctrl</kbd> with O, S, P and I. On many laptops the F keys need <kbd>Fn</kbd> as well. The F keys do nothing while you type in a box: click a chart first.
+On a Mac, use <kbd>Cmd</kbd> for <kbd>Ctrl</kbd> with O, S, P, I and Z. On many laptops the F keys need <kbd>Fn</kbd> as well. The F keys do nothing while you type in a box: click a chart first.
 
 | Mouse on a chart | Action | Touch | Action |
 |---|---|---|---|
@@ -372,7 +373,8 @@ On a Mac, use <kbd>Cmd</kbd> for <kbd>Ctrl</kbd> with O, S, P and I. On many lap
 
 **Quicker work**
 
-- **Presets:** *View → Fault Study* or *Timing* switches on the right sections in one click. The print follows the View menu.
+- **Presets:** *View → Fault Study* or *Timing* switches on the right sections in one click. The print pop-up starts with the ticks of the View menu; what you change there counts for that print only.
+- **Fewer pages:** in Print Layout take *Two per Page* or *Side by Side*, or use *Shrink to Fit* where a chart just missed the page before.
 - **Enter line data once:** export the line parameters from Fault Analysis as JSON and import them for the next record of that line.
 - **Same relay, same layout:** save the configuration (<kbd>Ctrl</kbd>+<kbd>S</kbd>), then drop the JSON together with the next record.
 - **Share the result:** *Copy* on the headsup gives plain text for a mail, and <kbd>F9</kbd> gives a full report in one file.
@@ -387,6 +389,8 @@ On a Mac, use <kbd>Cmd</kbd> for <kbd>Ctrl</kbd> with O, S, P and I. On many lap
 - **Phasors turn slowly?** The frequency is off nominal: choose a voltage as AFC Source.
 - **Trust a flat line:** the distance is good where the distance-versus-time chart is level. If it slopes, move the fault time.
 - **Both ends are better than one:** with a remote record, fault resistance and load hardly affect the two-ended result.
+- **Wrong clocks show up:** open **⇄** and compare the offsets of the different ways side by side. They should agree within about 1 ms.
+- **Transformer record:** enter the clock numbers and the rated kV and MVA of the nameplate in *Transformer Channels*. The Channel Check then tests them against the load.
 - **Check the record first:** *Fault Checks → Record Quality* finds swapped phases, reversed CTs and clipped channels.
 
 **If something looks wrong**
@@ -395,10 +399,12 @@ On a Mac, use <kbd>Cmd</kbd> for <kbd>Ctrl</kbd> with O, S, P and I. On many lap
 |---|---|
 | Wrong fault type or odd sequence values | Check the phase order (A, B, C) and CT polarity in the groups, and the phase sequence (ABC / ACB) |
 | Values too large or too small | Check P / S, and the ratios in Record Information (<kbd>Ctrl</kbd>+<kbd>I</kbd>) |
+| A line fault for a transformer record, or the other way round | Change **Record type** at the top of Fault Analysis, or use the button on the headsup |
 | No distance | Enter the line parameters in Fault Analysis (<kbd>F2</kbd>) |
 | Phase-ground impedance too high | R0 and X0 are missing, so there is no residual compensation |
 | A section is missing | Switch it on in the **View** menu. Travelling Wave needs 20 kHz sampling or more |
 | A chart is missing | *View → Signals and Groups* |
+| Text is hard to read after a colour change | *View → Theme Colours… → Standard Colours* |
 | The files are not accepted | Open the CFG and the DAT together, unzipped |
 | Start over | **Home** closes the record |
 
