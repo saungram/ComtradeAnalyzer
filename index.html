@@ -715,6 +715,7 @@
             .fa-range-chart { height: 150px !important; } .fa-section-body { overflow: visible !important; }   /* a box that scrolls cannot be divided between pages */
             .pp-break { break-before: page !important; page-break-before: always !important; } .pp-split { break-inside: auto !important; page-break-inside: auto !important; }
             :root {
+                color-scheme: light !important;   /* the paper outside the page box takes it: a dark one prints black margins with "Background graphics" on (1.73.1) */
                 --axis-color: #000000 !important;
             }
             html, body { background-color: #ffffff !important; color: #000000 !important; height: auto !important; margin: 0 !important; padding: 0 !important; overflow: visible !important; }
@@ -798,10 +799,9 @@
 				page-break-inside: auto !important;
 			}
             
-            /* Target only the digital event chart heading to hide the title during print */
-            #row-D h3 {
-                display: none !important;
-            }
+            #row-D .chart-header { margin-bottom: 4px !important; }   /* its title is printed (1.73.1, sheet SN 25.5f) */
+            /* Digital chart, Signal Timing, Sequence of Events: one after another on a page while they fit (1.73.1, SN 25.5g, see printShare) */
+            .print-share.print-new-page:not(.pp-break):not(.pl-brk) { break-before: auto !important; page-break-before: auto !important; }
 			
 			#row-D .chart-header {
 				break-after: avoid !important;
@@ -932,7 +932,7 @@
         body.pl-on .print-cover-page { height: calc(var(--pl-h) * 0.9) !important; max-height: none !important; }
         body.pl-on .print-new-page:not(.pl-brk):not(.pp-break), body.pl-on #row-ImpedanceView .pv-body > .pv-card + .pv-card:not(.pl-brk):not(.pp-break) { break-before: auto !important; page-break-before: auto !important; }
         body.pl-on.print-stack .chart-row.print-break-after { break-after: auto !important; page-break-after: auto !important; }
-        body.pl-on .pl-brk { break-before: page !important; page-break-before: always !important; } body.pl-on .pl-off { display: none !important; }
+        body.pl-on .pl-brk { break-before: page !important; page-break-before: always !important; } body.pl-on .pl-off, body.pl-on #row-D.pl-off, body.pl-on #row-SignalTiming.pl-off, body.pl-on #row-Chronological-SOE.pl-off { display: none !important; }
         body.pl-on .canvas-container { padding-bottom: 0 !important; } body.pl-on .chart-row { box-sizing: border-box; row-gap: 8px !important; } body.pl-on .analysis-section { margin-bottom: 12px; }
         body.pl-on .pl-pair { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 12px; break-inside: avoid; page-break-inside: avoid; } body.pl-on .pl-pair > * { flex: none; width: calc(50% - 6px) !important; margin: 0 !important; min-width: 0; box-sizing: border-box; overflow: hidden; }
         body.pl-on .pl-pair .pv-legend { font-size: 6pt !important; } body.pl-on .pl-pair .stats-table.zv-table { width: 100% !important; font-size: 7pt !important; } body.pl-on .pl-pair .stats-table.zv-table th, body.pl-on .pl-pair .stats-table.zv-table td { padding: 2px 3px !important; } body.pl-on .pl-pair .zv-tables { flex-direction: column; flex-wrap: nowrap; gap: 6px; width: 100%; }
@@ -1811,7 +1811,7 @@ Phasor X = (&radic;2 / N) &Sigma; x[k]&middot;e<sup>&minus;j&theta;[k]</sup>   o
 <figure class="help-fig help-fig-s"><button type="button" class="help-pic" title="Click to enlarge"><img src="docs/manual/theme-colours.webp" width="1364" height="1336" loading="lazy" alt="The Theme Colours pop-up with the areas and the palette"></button><figcaption>View, Theme Colours: choose an area on the left and its colour on the right.</figcaption></figure>
 <p>Each menu item shows the icon of its toolbar button in the same colours, so menu and toolbar read alike. Also in the menus: <b>File &rarr; Recent records</b> (the last 8 records, kept in the browser, open again with one click), <b>File &rarr; Record information</b> (station, device, COMTRADE version, trigger and start time, duration, frequency, sampling, channels, primary or secondary values, CT and VT ratios, and the channel list; signals changed in Tools &rarr; Edit signals are listed with their new name, unit and scale), <b>View presets</b> (Fault study: Phasor, Impedance, Fault Location / Transformer; Timing: Digital, Signal Timing, SOE; Show everything), <b>Analysis &rarr; Transformer analysis</b>, <b>Report</b> (event report as an HTML file with the record information, headsup, fault analysis, charts and SOE; print; copy the headsup) and <b>Help &rarr; About</b>.</p>
 <p>The header bar keeps the everyday buttons; Group signals, Transformed / Scaled / Math trace, Sequence components and Adjust trigger time are in the <b>Tools</b> menu only. <b>View &rarr; Canvas order&hellip;</b> (also a header button) sets the order of the sections below the analog charts: click a section to select it (lightly highlighted) and move it with &#9650; / &#9660; (or the arrow keys), or drag it by its handle; <b>Default Order</b> puts it back; the page and print follow it, and it is kept with the record. Default: Time Line, Phasor View, Harmonic View, Impedance Analysis, Travelling Wave (Bewley), Fault Location, Digital Event Chart, Signal Timing, Sequence of Events.</p>
-<p>A section switched off in the <b>View</b> menu is taken off the page completely (header too) and is not printed; switch it on again in the same menu. A section hidden or folded with its own eye on the page stays ticked in the View menu. The print dialog ticks follow the View menu, and changing a tick there switches that section on or off in the View menu too. A section hidden with its own eye stays ticked and is printed. A newly opened record starts with the analog charts, Digital Event Chart, Signal Timing and Sequence of Events; switch the analysis sections on in the View menu or with a View preset.</p>
+<p>A section switched off in the <b>View</b> menu is taken off the page completely (header too) and is not printed; switch it on again in the same menu. A section hidden or folded with its own eye on the page stays ticked in the View menu. The ticks of the print pop-up start as in the View menu; changing one there counts for the print only and leaves the page as it is. A section hidden with its own eye stays ticked and is printed. A newly opened record starts with the analog charts, Digital Event Chart, Signal Timing and Sequence of Events; switch the analysis sections on in the View menu or with a View preset.</p>
 <p><b>Keyboard shortcuts</b> (<a data-go="shortcuts">full list</a>): Ctrl+O open, Ctrl+S save configuration, Ctrl+P print, Ctrl+I record information, F1 user guide, F2 Fault Analysis, Shift+F2 Fault Checks (shows or hides the section), F4 events headsup, F8 fault headsup, F9 event report. After a click on an R-X plot: hold Ctrl to pan it, hold Shift to lock its aspect ratio.</p>
 <dl>
 <dt>Home</dt><dd>Closes the record (after asking) and returns to the start page.</dd>
@@ -1902,7 +1902,7 @@ X2 = (Xa + a&sup2;&middot;Xb + a&middot;Xc) / 3</span>
 <p>The last layout is remembered for the next record. <b>Standard</b> goes back to the normal pages. A harmonic table too wide for the paper is divided in two parts below each other (more at half width).</p>
 <figure class="help-fig"><button type="button" class="help-pic" title="Click to enlarge"><img src="docs/manual/print-layout.webp" width="2000" height="1250" loading="lazy" alt="The Print Layout window with two charts on a page, handles at the selected chart and the settings at the side"></button><figcaption>Print Layout: the pages as they will be printed.</figcaption></figure>
 <p><b>Bookmarks:</b> Firefox writes the headings into the PDF as bookmarks. Chrome and Edge do not: save the PDF, open the print pop-up again and press <b>Add Bookmarks to the Saved PDF&hellip;</b>, then choose that file. You get a copy with a bookmark for every entry of the contents. The file stays on your computer.</p>
-<p>Choose the parts to print; the list follows the order of the page. Use the browser's <i>Save as PDF</i> printer. The report has a cover, a <b>contents</b> page with page numbers that can be clicked, the page number and the record on every page, and black axis names, numbers and legends in every chart. The digital chart is split over as many pages as it needs (about 31 signals a page). The ticks follow the View menu: a section switched off there is unticked, and a change of tick switches the section on or off in the View menu too. A section hidden with its own eye stays ticked and is printed (it is shown for the print and hidden again after it). The Travelling Wave section prints on one page: the picture, the results and the largest waves (up to 14) of each end.</p>
+<p>Choose the parts to print; the list follows the order of the page. Use the browser's <i>Save as PDF</i> printer. The report has a cover, a <b>contents</b> page with page numbers that can be clicked, the page number and the record on every page, and black axis names, numbers and legends in every chart. The digital chart is split over as many pages as it needs (about 30 signals a page). It shares a page with Signal Timing and Sequence of Events when they fit; one that does not fit starts a new page. The ticks follow the View menu: a section switched off there is unticked. A change of tick counts for this print only: the page and the View menu stay as they are, and a section that is off in the View menu can be printed too. A section hidden with its own eye stays ticked and is printed (it is shown for the print and hidden again after it). The Travelling Wave section prints on one page: the picture, the results and the largest waves (up to 14) of each end.</p>
 <p>The <b>Fault Checks</b> start with a summary on one page: the record, the fault, and the result and finding of every check with the page of its details. The details follow in the same order. A check that needs a whole page or more starts on a new page, and checks that fit together share one. The list beside the tick chooses the details of all checks, of the checks open on the page, or the summary page only.</p>
 <figure class="help-fig help-fig-s"><button type="button" class="help-pic" title="Click to enlarge"><img src="docs/manual/print.webp" width="1044" height="1102" loading="lazy" alt="The print pop-up with a tick for each part"></button><figcaption>Tick the parts to print.</figcaption></figure>
 <figure class="help-fig"><button type="button" class="help-pic" title="Click to enlarge"><img src="docs/manual/event-report.webp" width="2000" height="1935" loading="lazy" alt="The first page of an event report"></button><figcaption>The event report (F9): one HTML file with the record information, headsup, fault analysis, charts and events.</figcaption></figure>
@@ -2532,7 +2532,7 @@ Swing:      Z1 = V1 / I1,  E<sub>S</sub> = V1 + Z<sub>SA</sub>&middot;I1,  E<sub
     // is filled with as many signals as fit (PRINT_DIG_PAGE_PX tall at PRINT_DIG_W wide is about a landscape page)
     // and the rest go on the next page; the last picture is only as tall as its signals. (A long chart used to be
     // shrunk to one unreadable page, and a chart taller than the page left a blank page behind it.)
-    const PRINT_DIG_ROW_PX = 20, PRINT_DIG_AXIS_PX = 66;
+    const PRINT_DIG_ROW_PX = 20, PRINT_DIG_AXIS_PX = 66, PRINT_DIG_HEAD_PX = 44;   // HEAD: the title above the first picture
     let printDigRow = PRINT_DIG_ROW_PX;   // height of a signal (Print Layout)
     function printDigitalPages() {
         clearDigitalPages();
@@ -2542,7 +2542,7 @@ Swing:      Z1 = V1 / I1,  E<sub>S</sub> = V1 + Z<sub>SA</sub>&middot;I1,  E<sub
         const cont = d.canvas.parentElement; // d.options is rebuilt on every update, so it is read afresh each time
         const orig = { w: cont.style.width, h: cont.style.height, min: d.options.scales.y.min, max: d.options.scales.y.max, off: d.options.scales.y.ticks.labelOffset };
         const pages = document.createElement('div'); pages.className = 'print-dig-pages';
-        const digW = PL.on ? printW + 54 : 1100, perPage = Math.max(1, Math.floor(((PL.on ? printH * digW / (printW - 32) - 12 : 690) - PRINT_DIG_AXIS_PX) / printDigRow));
+        const digW = PL.on ? printW + 54 : 1100, perPage = Math.max(1, Math.floor(((PL.on ? (printH - PRINT_DIG_HEAD_PX) * digW / (printW - 32) - 12 : 690 - PRINT_DIG_HEAD_PX) - PRINT_DIG_AXIS_PX) / printDigRow));
         cont.style.width = digW + 'px';
         for (let a = 0; a < numVis; a += perPage) {
             const n = Math.min(perPage, numVis - a); // signals a .. a+n-1, counted from the top
@@ -2566,6 +2566,15 @@ Swing:      Z1 = V1 / I1,  E<sub>S</sub> = V1 + Z<sub>SA</sub>&middot;I1,  E<sub
     function clearDigitalPages() {
         document.querySelectorAll('.print-dig-pages').forEach(el => el.remove());
         document.body.classList.remove('print-dig-split');
+    }
+
+    // 1.73.1 (sheet SN 25.5g): the digital chart and the two event tables share a page when they fit; the first of them starts a new one
+    const PRINT_SHARE = ['row-D', 'row-SignalTiming', 'row-Chronological-SOE'];
+    function printShare(on) {
+        let before = null; document.querySelectorAll('.chart-row').forEach(row => {
+            if (on && !row.getClientRects().length) return; const own = PRINT_SHARE.includes(row.id);
+            row.classList.toggle('print-share', !!on && own && before); before = own;
+        });
     }
 
     window.addEventListener('beforeprint', () => { if (PL.on) plPaper(true); else printEnter(); });
@@ -2677,7 +2686,7 @@ Swing:      Z1 = V1 / I1,  E<sub>S</sub> = V1 + Z<sub>SA</sub>&middot;I1,  E<sub
         st.textContent = `${PL.on ? `@page { size: ${PL.cfg.paper} ${PL.cfg.ori === 'p' ? 'portrait' : 'landscape'}; } ` : ''}@page { @top-left { content: "COMTRADE Analysis Report"; ${box} } @top-right { content: ${css([cfgData.stationName, filesLoaded.baseName, cfgData.triggerTimeStr].filter(Boolean).join('  |  '))}; ${box} } @bottom-right { content: "Page " counter(page) " of " counter(pages); ${box} } } @page :first { @top-left { content: none; } @top-right { content: none; } }`;
         document.head.appendChild(st);
         const toc = document.createElement('section'); toc.className = 'print-toc pp-break'; toc.id = 'print-toc'; toc.innerHTML = '<h2>Contents</h2><div class="print-toc-in"></div>'; cover.after(toc);
-        if (!PL.on) { printMedia(true); document.documentElement.style.width = printW + 'px'; }
+        if (!PL.on) { printMedia(true); document.documentElement.style.width = printW + 'px'; printShare(true); }
         try {
             const seen = (e) => !!e && e.getClientRects().length > 0 && e.getBoundingClientRect().height > 1;
             // a part a little too long for one page: its chart gives the room (Transformer Analysis, Harmonic View). The Print Layout has its own heights
@@ -2710,6 +2719,8 @@ Swing:      Z1 = V1 / I1,  E<sub>S</sub> = V1 + Z<sub>SA</sub>&middot;I1,  E<sub
                 // the first part of a section takes the heading of the section with it
                 { let u = b; while (!u.matches('.chart-row') && u.parentElement && u.parentElement !== ws && ![...u.parentElement.children].slice(0, [...u.parentElement.children].indexOf(u)).some(seen)) u = u.parentElement; if (u !== ws && isHead(u.previousElementSibling) && u.parentElement.matches('.chart-row')) { b = u.parentElement; if (box2(b).top - top < 45) b = el; } else if (u !== ws && u.matches('.chart-row') && u !== el && isHead(b) && box2(u).top - top >= 45) b = u; }
                 const first = b !== el && box2(b).top - top < 45;
+                // a digital chart or event table too long for the rest of the page starts on a page of its own
+                if (!fresh && el.classList.contains('print-share') && r.bottom - top > H && r.height > H) { mark(el); start(r.top, el); }
                 if (!inner && r.bottom - top <= H) put(el);
                 else if (!inner && !fresh && !first && r.height <= H) { mark(b); start(box2(b).top, b); if (b.contains(el) && b !== el) E.forEach(q => { if (q.el === b) q.p = page; }); put(el); }
                 else if (el.tagName === 'TABLE' || el.tagName === 'TBODY') {
@@ -2766,9 +2777,16 @@ Swing:      Z1 = V1 / I1,  E<sub>S</sub> = V1 + Z<sub>SA</sub>&middot;I1,  E<sub
     });
 
     let printUnfolded = [];
+    // 1.73.1 (sheet SN 25.5i): the ticks of the print pop-up count for the print only. Sections ticked there but switched off in the View menu are
+    // shown for the print (printShown) and taken off again after it; printTicks keeps the ticks while Print Layout is open, for its Back button
+    let printShown = [], printTicks = null;
+    function printPartsBack() {
+        [...document.body.classList].filter(c => c.startsWith('print-hide-')).forEach(c => document.body.classList.remove(c));
+        if (printShown.length) { printShown.forEach(id => viewRemoved.add(id)); printShown = []; paintViewRemoved(); }
+    }
     window.addEventListener('afterprint', () => { if (PL.on) plPaper(false); else printLeave(); });
     function printLeave() {
-        printPagesClear(); hvJoinTables(); clearDigitalPages(); printInk(true);
+        printPagesClear(); hvJoinTables(); clearDigitalPages(); printInk(true); printShare(false);
         restorePrintLayout();
         if (printUnfolded.length) { const b = printUnfolded; printUnfolded = []; setTimeout(() => b.forEach(x => x.click()), 0); }
         if (document.body.dataset.revertDark === 'true') {
@@ -2795,6 +2813,7 @@ Swing:      Z1 = V1 / I1,  E<sub>S</sub> = V1 + Z<sub>SA</sub>&middot;I1,  E<sub
             chart.update('none');
         });
         drawAnalysisViews(); refreshFaultResults(true); fcPrint(false); bwPrinting = false; bwPaint();
+        if (!printLeave.keep) printPartsBack();
     }
 
     // ---- Print Layout (1.73.0): after the print pop-up the report is shown as the pages it will have. It is not a copy: the page itself stays in its
@@ -2887,6 +2906,8 @@ Swing:      Z1 = V1 / I1,  E<sub>S</sub> = V1 + Z<sub>SA</sub>&middot;I1,  E<sub
         PL.B.forEach(b => { if (!vis(b)) b.el.classList.add('pl-off'); });
         [...new Set(PL.B.map(b => b.row))].forEach(r => { const L = PL.B.filter(b => b.row === r), v = L.filter(vis); L.forEach(b => { b.first = false; }); if (!v.length) r.classList.add('pl-off'); else if (v[0].el !== r) { v[0].first = true; if (!L[0].first && L[0].nat && L[0] !== v[0]) v[0].nat = true; } });
         const V = PL.V = PL.B.filter(vis);
+        V.forEach((b, i) => { if (i && PRINT_SHARE.includes(b.key) && PRINT_SHARE.includes(V[i - 1].key)) b.nat = false; });
+        V.forEach(b => { if (PRINT_SHARE.includes(b.key)) b.row.classList.toggle('print-share', PL.cfg.q === 'std' && !b.nat && plOf(b).brk === undefined); });
         // two halves that follow each other share a line
         V.forEach(b => { b.pair = null; b.mate = null; });
         for (let i = 0; i < V.length; i++) {
@@ -3058,8 +3079,8 @@ ${top || b.lock ? '' : `<label class="pl-c"><input type="checkbox" class="pl-new
         try { plUngap(); plUndress(); } catch (e) { console.warn('Print Layout:', e); }
         PL.dpr.forEach((v, ch) => { if (!ch.config || !ch.ctx) return; const o = ch.config.options; if (v === undefined) delete o.devicePixelRatio; else o.devicePixelRatio = v; }); PL.dpr.clear();
         document.querySelectorAll('[data-pl-h]').forEach(e => { delete e.dataset.plH; }); document.body.classList.remove('pl-on', 'pl-port'); html.classList.remove('pl-html', 'pl-phone'); html.style.cssText = PL.html || ''; document.body.style.cssText = PL.body || ''; PL.on = false; PL.paper = false; PL.drag = null; printW = PRINT_PAGE_W; printH = PRINT_PAGE_H; printDigRow = PRINT_DIG_ROW_PX;
-        plQuietly(() => { if (failed) { printPagesClear(); const u = printUnfolded; printUnfolded = []; printLeave(); printUnfolded = u; } else { printMedia(false); printLeave(); } });
-        window.scrollTo(...(PL.scroll || [0, 0])); if (back) document.getElementById('printBtn').click();
+        plQuietly(() => { if (failed) { printPagesClear(); const u = printUnfolded; printUnfolded = []; printLeave.keep = true; try { printLeave(); } finally { printLeave.keep = false; } printUnfolded = u; } else { printMedia(false); printLeave(); } });
+        window.scrollTo(...(PL.scroll || [0, 0])); if (back) document.getElementById('printBtn').click(); else printTicks = null;
     }
     // the paper: the same page without the sheets, the scale and the room between the pages. The browser asks for it with beforeprint
     function plPaper(on) {
@@ -3081,15 +3102,15 @@ ${top || b.lock ? '' : `<label class="pl-c"><input type="checkbox" class="pl-new
         const items = [...document.querySelectorAll('#printModal .vis-item[data-row]')], at = (d) => document.getElementById(d.dataset.row);
         items.sort((a, b) => { const x = at(a), y = at(b); if (!x || !y) return (x ? 0 : 1) - (y ? 0 : 1); return x.compareDocumentPosition(y) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1; });
         const after = document.getElementById('printOptAnalog').closest('.vis-item'); let ref = after; items.forEach(d => { ref.after(d); ref = d; });
-        // ticks follow the View menu (1.54.0, SN 56.13: a canvas hidden with its own eye stays ticked); changing one switches
-        // that canvas on or off in the View menu too
-        items.forEach(d => { const row = at(d), cb = d.querySelector('input'); if (row) cb.checked = viewSecOn(row); });
+        // ticks follow the View menu (1.54.0, SN 56.13: a canvas hidden with its own eye stays ticked); changing one leaves the
+        // page as it is (1.73.1). Back from Print Layout: the ticks as they were chosen
+        const was = printTicks; printTicks = null;
+        items.forEach(d => { const row = at(d), cb = d.querySelector('input'); if (row) cb.checked = was && was.has(cb.id) ? was.get(cb.id) : viewSecOn(row); });
         { const f = document.getElementById('printFcDetail'); f.value = fcState.prn; f.disabled = !document.getElementById('printOptFc').checked; }
         document.getElementById('printModal').style.display = 'flex';
     });
     document.getElementById('printFcDetail').addEventListener('change', (e) => { fcState.prn = e.target.value; saveViewState(); });
     document.getElementById('printOptFc').addEventListener('change', (e) => { document.getElementById('printFcDetail').disabled = !e.target.checked; });
-    document.querySelectorAll('#printModal .vis-item[data-row] input').forEach(cb => cb.addEventListener('change', () => { const id = cb.closest('.vis-item').dataset.row; if (document.getElementById(id)) setViewSection(id, cb.checked, true); }));
 
     document.getElementById('execPrintBtn').addEventListener('click', () => {
         const hideAnalog = !document.getElementById('printOptAnalog').checked;
@@ -3104,6 +3125,9 @@ ${top || b.lock ? '' : `<label class="pl-c"><input type="checkbox" class="pl-new
         [['printOptPhasor', 'pv'], ['printOptHarmonic', 'hv'], ['printOptImpedance', 'zv'], ['printOptFaultLoc', 'fl'], ['printOptTx', 'tx'], ['printOptFc', 'fc'], ['printOptTf', 'tf'], ['printOptBewley', 'bw']].forEach(([id, c]) => document.body.classList.toggle('print-hide-' + c, !document.getElementById(id).checked));
 
         document.getElementById('printModal').style.display = 'none';
+        const ticks = [...document.querySelectorAll('#printModal .vis-item[data-row] input')]; printTicks = new Map(ticks.map(cb => [cb.id, cb.checked]));
+        printShown = ticks.filter(cb => cb.checked).map(cb => cb.closest('.vis-item').dataset.row).filter(id => document.getElementById(id) && viewRemoved.has(id));
+        if (printShown.length) { printShown.forEach(id => viewRemoved.delete(id)); paintViewRemoved(); if (printShown.includes('row-FaultChecks')) drawFaultChecks(); }
         // 1.54.0 (SN 56.13): ticked canvases hidden with their own eye are shown for the print and hidden again after it
         printUnfolded = [...document.querySelectorAll('#printModal .vis-item[data-row] input')].filter(cb => cb.checked).map(cb => document.getElementById(cb.closest('.vis-item').dataset.row))
             .filter(row => row && viewSecOn(row) && (row.classList.contains('section-collapsed') || row.classList.contains('fold-collapsed'))).map(viewSecToggleBtn).filter(Boolean);
@@ -4479,12 +4503,12 @@ ${top || b.lock ? '' : `<label class="pl-c"><input type="checkbox" class="pl-new
             hiddenAnalogs: cfgData.analogs.map(ch => ch.hidden), deletedAnalogs: cfgData.originalAnalogs.map(ch => ch.deleted || false), digitalVisible: digitalVisible,
             triggerTimeStr: cfgData.triggerTimeStr, startTimeSec: cfgData.startTimeSec,
             controls: { scalingMode: document.querySelector('input[name="scalingMode"]:checked').value, calcMethod: sel('calcMethodSelect'), afcSource: sel('afcSourceSelect'), rocofWindow: sel('rocofWindowSelect'), rmsWindow: sel('rmsWindowSelect'), fftWindow: sel('fftWindowSelect'), refAngle: sel('refAngleSelect'), phaseSeq: sel('phaseSeqSelect') },
-            zoom: zoom, cursor1: cursor1, cursor2: cursor2, chartOrder: chartOrder, sections: { tl: tlState.sel, tlHidden: tlState.hidden, pv: pvState.collapsed, hv: hvState.collapsed, hvCycles: hvState.cycles, hvShow: hvState.show, hvHeights: hvState.heights, hvTables: hvState.tables, hvVals: hvState.vals, pvSel: pvState.sel ? [...pvState.sel] : null, pvSizes: pvState.sizes, hvSel: hvState.sel ? [...hvState.sel] : null, zv: zvState.collapsed, zvSel: zvState.sel ? [...zvState.sel] : null, zvV: zvState.v, zvI: zvState.i, zvK0m: zvState.k0m, zvK0a: zvState.k0a, zvShow: zvState.show, zvHeights: zvState.heights, zvTables: zvState.tables, zvRio: zvState.rio, zvOff: zvState.off, zvZb: zvState.zb || null, zvCur: zvState.cur, zvLock: zvState.lock, fc: { prn: fcState.prn, collapsed: fcState.collapsed, open: fcState.open, set: fcState.set, zt: fcState.zt, zs: fcState.zs, src: fcState.src, hideRb: fcState.hideRb, hideDv: fcState.hideDv }, zvSide: zvState.side, tf: tfState.collapsed, tfSel: tfState.sel ? [...tfState.sel] : null, tfMode: tfState.mode, fold: Object.assign({}, foldState), removed: [...viewRemoved], order: sectionOrder.slice(), fa: Object.fromEntries(Object.keys(faState).map(k => [k, faState[k]])) },
+            zoom: zoom, cursor1: cursor1, cursor2: cursor2, chartOrder: chartOrder, sections: { tl: tlState.sel, tlHidden: tlState.hidden, pv: pvState.collapsed, hv: hvState.collapsed, hvCycles: hvState.cycles, hvShow: hvState.show, hvHeights: hvState.heights, hvTables: hvState.tables, hvVals: hvState.vals, pvSel: pvState.sel ? [...pvState.sel] : null, pvSizes: pvState.sizes, hvSel: hvState.sel ? [...hvState.sel] : null, zv: zvState.collapsed, zvSel: zvState.sel ? [...zvState.sel] : null, zvV: zvState.v, zvI: zvState.i, zvK0m: zvState.k0m, zvK0a: zvState.k0a, zvShow: zvState.show, zvHeights: zvState.heights, zvTables: zvState.tables, zvRio: zvState.rio, zvOff: zvState.off, zvZb: zvState.zb || null, zvCur: zvState.cur, zvLock: zvState.lock, fc: { prn: fcState.prn, collapsed: fcState.collapsed, open: fcState.open, set: fcState.set, zt: fcState.zt, zs: fcState.zs, src: fcState.src, hideRb: fcState.hideRb, hideDv: fcState.hideDv }, zvSide: zvState.side, tf: tfState.collapsed, tfSel: tfState.sel ? [...tfState.sel] : null, tfMode: tfState.mode, fold: Object.assign({}, foldState), removed: [...viewRemoved, ...printShown], order: sectionOrder.slice(), fa: Object.fromEntries(Object.keys(faState).map(k => [k, faState[k]])) },
             lightTheme: document.body.classList.contains('light-theme'), scrollY: window.scrollY
         };
     }
 
-    // canvases taken off the page from the View menu (or the print dialog): hidden completely, header too, and not printed
+    // canvases taken off the page from the View menu: hidden completely, header too, and not printed
     let viewRemoved = new Set();
     const VIEW_DEFAULT_OFF = ['row-PhasorView', 'row-HarmonicView', 'row-ImpedanceView', 'row-FaultLocation', 'row-Bewley', 'row-TransformerAnalysis', 'row-FaultChecks', 'row-TransformView'];
     // ---- Canvas order (1.45.0, sheet SN 44.2 / 55): the sections below the analog charts always stand in one order, the
@@ -4695,7 +4719,7 @@ ${top || b.lock ? '' : `<label class="pl-c"><input type="checkbox" class="pl-new
     }
     const viewSecToggleBtn = (row) => row.querySelector('.fold-btn') || [...row.querySelectorAll('.chart-header .section-toggle')].find(b => /^(Show|Hide) the/.test(b.title || ''));
     const viewSecShown = (row) => !!row && !viewRemoved.has(row.id) && row.style.display !== 'none' && !row.classList.contains('section-collapsed') && !row.classList.contains('fold-collapsed');
-    // show (unfolded) or take off a canvas; the View menu and the print dialog both use this, so they always agree
+    // show (unfolded) or take off a canvas; used by the View menu
     // 1.54.0 (sheet SN 56.13): the print dialog ticks follow the View menu only (viewSecOn); a canvas hidden with its own eye
     // stays ticked and is printed (it is shown for the print and hidden again after it).
     const viewSecOn = (row) => !!row && !viewRemoved.has(row.id) && row.style.display !== 'none';
@@ -5697,7 +5721,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         if (!xlsxLoading) xlsxLoading = new Promise((ok, fail) => { const sc = document.createElement('script'); sc.src = 'lib/xlsx-0.18.5.full.min.js'; sc.onload = ok; sc.onerror = () => { xlsxLoading = null; fail(); }; document.head.appendChild(sc); });
         return xlsxLoading;
     }
-    const APP_VERSION = '1.73.0', APP_RELEASE = '31 Dec 2026';
+    const APP_VERSION = '1.73.1', APP_RELEASE = '31 Dec 2026';
     document.getElementById('aboutVersion').textContent = APP_VERSION; document.getElementById('aboutDate').textContent = APP_RELEASE;
     // ---- Events headsup (1.49.0, Nahid): a panel listing the binary signals that are high (1) at cursor C1, each with
     // the time it last went high (its last 0 → 1 change at or before C1), in channel order. It follows C1 as it moves.

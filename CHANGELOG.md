@@ -2,6 +2,17 @@
 
 All notable changes to Comtrade Analyzer. Versions follow `MAJOR.MINOR.PATCH`: a new minor number for new features, a new patch number for fixes only.
 
+## [1.73.1] - 2026-12-31
+
+### Changed
+- **Ticks of the print pop-up count for the print only**: unticking or ticking a part no longer switches it off or on on the page and in the View menu. A section that is off in the View menu can be ticked; it is shown for the print and taken off again after it. **Back** from Print Layout keeps the ticks (sheet SN 25.5i).
+- **Digital Event Chart, Signal Timing and Sequence of Events share a page** when they fit. One that does not fit in the rest of the page starts a new one (sheet SN 25.5g).
+
+### Fixed
+- The Digital Event Chart is printed with its title (sheet SN 25.5f).
+- The page margins stay white when "Background graphics" is on in the browser's print dialog; they were printed black.
+- Print Layout: unticking the Digital Event Chart, Signal Timing or Sequence of Events under Parts of the Report now leaves them out; they stayed in the report.
+
 ## [1.73.0] - 2026-12-31
 
 ### Added
