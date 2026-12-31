@@ -5754,7 +5754,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         if (!xlsxLoading) xlsxLoading = new Promise((ok, fail) => { const sc = document.createElement('script'); sc.src = 'lib/xlsx-0.18.5.full.min.js'; sc.onload = ok; sc.onerror = () => { xlsxLoading = null; fail(); }; document.head.appendChild(sc); });
         return xlsxLoading;
     }
-    const APP_VERSION = '1.73.4', APP_RELEASE = '01 Jan 2027';
+    const APP_VERSION = '1.73.5', APP_RELEASE = '01 Jan 2027';
     document.getElementById('aboutVersion').textContent = APP_VERSION; document.getElementById('aboutDate').textContent = APP_RELEASE;
     // ---- Events headsup (1.49.0, Nahid): a panel listing the binary signals that are high (1) at cursor C1, each with
     // the time it last went high (its last 0 → 1 change at or before C1), in channel order. It follows C1 as it moves.
@@ -5978,14 +5978,16 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         const list = txAnalyseAll(); if (!list.length) return null;
         const rows = [], text = [], add = (k, v) => { rows.push([k, v]); text.push(k + ': ' + v.replace(/<br>/g, '; ').replace(/<[^>]+>/g, '')); }, msF = timeUnit === 'ms' ? 1 : 1000;
         const main = list.find(a => a.inrush) || list.find(a => a.sat) || list.find(a => a.tm) || list.find(a => a.verdicts[0].kind === 'overexc') || list[0];
-        const kind = main.inrush && !main.inrush.then ? 'Inrush' : main.tm ? 'Fault' : main.verdicts[0].kind === 'overexc' ? 'Over-exc.' : '';
-        const kAt = main.inrush ? main.inrush.k : main.tm ? main.tm.kInc : -1;
+        // 1.73.5: an earth fault close to a neutral stays below the fault level in every phase group; only the inspector finds it (from the neutral current)
+        const place = txPlace(), found = main.inrush && !main.inrush.then ? 'Inrush' : main.tm ? 'Fault' : main.verdicts[0].kind === 'overexc' ? 'Over-exc.' : '';
+        const near = !found && place.near && place.S.M.tm, kind = near ? 'Fault' : found, tm = near || main.tm;
+        const kAt = main.inrush ? main.inrush.k : tm ? tm.kInc : -1;
         if (kAt >= 0) { const abs = getAbsoluteTimeStr(cfgData.triggerTimeStr, timeData[kAt] * msF), rel = (timeData[kAt] * msF).toFixed(1) + ' ms'; add(main.inrush ? 'Energised' : 'Inception', abs === '--' ? rel : `<span title="${abs}">${abs.split(' ')[1]}</span> (${rel})`); }
-        { const q = txPlace(); if (!['na', 'none'].includes(q.v)) add('Fault place', `<span title="Details: Fault Checks, Internal or External Fault">${escapeHtml(q.why)}${q.guess ? ' (CT direction assumed)' : ''}</span>`); }
+        { const q = place; if (!['na', 'none'].includes(q.v)) add('Fault place', `<span title="Details: Fault Checks, Internal or External Fault">${escapeHtml(q.why)}${q.guess ? ' (CT direction assumed)' : ''}</span>`); }
         list.forEach(a => add(escapeHtml(a.label || a.g.name), a.verdicts.map(v => v.text).join('<br>')));
         { const w = txCheck(txSides()).filter(q => q.st === 'warn'); if (w.length) add('Channel check', `<span style="color:var(--warn)">${w[0].t}${w.length > 1 ? ` (${w.length - 1} more in Fault Analysis)` : ''}</span>`); }
         if (faState.recType === 'auto') add('Record type', `Transformer (found from: ${faGuess().why})`);
-        const r = { type: kind || 'OK' }; if (main.tm) fsProtTimes(main.tm, add, r);
+        const r = { type: kind || 'OK' }; if (tm) fsProtTimes(tm, add, r);
         if (!kind) return { none: true, xf: true, title: 'Transformer record: no fault or inrush found', note: '', rows, text };
         return { r, xf: true, title: (filesLoaded.baseName || 'Record'), rows, text, note: '' };
     }

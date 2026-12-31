@@ -2,6 +2,11 @@
 
 All notable changes to Comtrade Analyzer. Versions follow `MAJOR.MINOR.PATCH`: a new minor number for new features, a new patch number for fixes only.
 
+## [1.73.5] - 2027-01-01
+
+### Fixed
+- **Fault headsup of a transformer record with an earth fault close to a neutral**: the title said "no fault or inrush found" while the line Fault Place below it named the internal earth fault. It is now shown as a fault, with its inception, relay trip and clearing times. The copied summary and the event report follow.
+
 ## [1.73.4] - 2027-01-01
 
 ### Changed
