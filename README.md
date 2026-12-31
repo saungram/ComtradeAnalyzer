@@ -278,7 +278,7 @@ The app finds out by itself whether a record is of a transformer: from the chann
 On a transformer record the Fault Location section is replaced by a **Transformer Analysis** section:
 
 - **Harmonic trend:** 2nd, 5th harmonic and DC offset of each phase over the whole record, with the level lines.
-- **Inrush:** 2nd harmonic above its level (default 15 %) for 3 cycles, and a current with lobes on one side of zero only. A fault that starts during the inrush is found with its own time.
+- **Inrush:** 2nd harmonic above its level (default 15 %) for 3 cycles, and a current with lobes on one side of zero only. One that dies out sooner is found from its first pulses. A fault that starts during the inrush is found with its own time.
 - **Over-excitation:** 5th harmonic above its level (default 30 %) for 5 cycles.
 - **Fault and possible CT saturation:** distortion (harmonics 2–7) above its level (default 20 %) after inception. This check also runs for line records.
 - Dots on the curves mark the cursors C1 and C2.
@@ -313,7 +313,7 @@ Test records with known answers (inrush, sympathetic inrush, over-excitation, in
 - **Print to PDF** (Ctrl+P): choose the parts (analog, digital, Signal Timing, SOE, and each analysis section that the record has) then **Next: Page Layout** shows the pages as they will be printed. There you set the height of each chart, half or full page width, page breaks, A4 or Letter, landscape or portrait, or take a quick layout (Standard, Two per Page, Side by Side). **Print / PDF** opens the browser's print dialog; use *Save as PDF*. The last layout is remembered. The ticks count for this print only; the page and the View menu stay as they are. The digital chart, Signal Timing and SOE share a page when they fit. A cover with the record and settings, a contents page with page numbers, and page numbers on every page are added. Firefox writes PDF bookmarks; for Chrome and Edge the print pop-up has **Add Bookmarks to the Saved PDF…**. The Fault Checks print a one-page summary of all checks first, then the details of each check; the list beside their tick limits the details to the open checks or leaves them out.
 - **Event report** (F9): a single HTML file with record information, headsup, fault analysis, chart pictures and SOE.
 - **Export COMTRADE:** write a new record (1991, 1999, 2013 CFG+DAT, or 2013 CFF; ASCII or BINARY) with the chosen channels, including math traces.
-- **Save configuration** (Ctrl+S): groups, math traces, colours and views as JSON, to reuse on this or a similar record.
+- **Save configuration** (Ctrl+S): groups, math traces, colours, cursors and views as JSON, to reuse on this or a similar record.
 
 <img src="docs/manual/print-layout.webp" alt="The Print Layout window: the pages with handles at the selected chart" width="760">
 

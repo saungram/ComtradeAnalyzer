@@ -2,6 +2,17 @@
 
 All notable changes to Comtrade Analyzer. Versions follow `MAJOR.MINOR.PATCH`: a new minor number for new features, a new patch number for fixes only.
 
+## [1.73.2] - 2026-12-31
+
+### Fixed
+- **Short inrush**: an inrush that dies out within 1 to 3 cycles is no longer called a fault, also on top of a load. It needs the voltages. New record `inrush_short` in `examples/transformer`.
+- L / R synchronisation without line data: a wrong GPS clock with good quality codes is corrected from 1.5 ms (was 2.5 ms) when the fault begins sharply at both ends (C53), and a fault of some hundred ohms close to one end is found within one sample at both ends (C56: 600 ohm, was 1 ms off).
+- The note of the synchronisation says how closely the fault inception confirms the time stamps, because a smaller clock error cannot be told from the travel time without line data (C72).
+- **Save Configuration keeps the cursors and views**: C1 and C2, zoom, open sections, their order and sizes, and the calculation settings of the header come back when it is loaded. Cursors and zoom outside the record are not used, and line parameters and zones stay as they are. Files saved before this version load as before (C83).
+- Canvas Order: the up and down arrow keys move a section chosen with a mouse click (C85).
+- Light theme: the theme button shows one icon, not the sun and the moon together (C86).
+- A group renamed on its chart gets the new name at once in Phasor View, Harmonic View, Transform View and the Time Line list; it took a page refresh (sheet SN 27.10 and 28.10).
+
 ## [1.73.1] - 2026-12-31
 
 ### Changed

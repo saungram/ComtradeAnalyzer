@@ -7,6 +7,7 @@ Open one with **File → Open** (the `.cfg` and `.dat` together). The record typ
 | --- | --- | --- |
 | `inrush` | Energisation at 0 ms, decay time constant 0.35 s | Inrush (energisation) |
 | `inrush_slow` | Energisation, decay time constant 1.0 s, one phase without inrush | Inrush (energisation), slower decay |
+| `inrush_short` | Energisation that dies out within about 2 cycles | Inrush (energisation), not a fault |
 | `inrush_hv_lv` | Energisation from the HV side, LV breaker open (two current groups) | Inrush on Side-1, nothing on Side-2 |
 | `sympathetic` | Load before, then inrush added while the voltage stays | Inrush (not called a fault) |
 | `overexcitation` | 1.25 pu voltage, 45 % 5th harmonic | Over-Excitation |
