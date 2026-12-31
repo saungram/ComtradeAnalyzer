@@ -76,6 +76,21 @@ def rec_inrush(tau, residual=(0.8, -0.5, -0.2), seconds=1.2):
     return d
 
 
+def rec_inrush_short(tau):
+    """An inrush that is over after 1 to 3 cycles: only the offset of the flux dies out."""
+    n, res, t_on = int(0.5 * FS), (0.7, -0.4, -0.3), 0.1
+    d = blank(n, 6)
+    for k in range(n):
+        t = k * DT
+        for p in range(3):
+            a, a0 = ang(t, p), ang(t_on, p)
+            d[p][k] = volt(t, p)
+            if t >= t_on:
+                flux = (res[p] + math.cos(a0)) * math.exp(-(t - t_on) / tau) - math.cos(a)
+                d[3 + p][k] += 3 * math.sin(a - 1.4) + (1500 * (abs(flux) - 1.15) * math.copysign(1, flux) if abs(flux) > 1.15 else 0)
+    return d
+
+
 def rec_sympathetic():
     """The transformer already carries load; a neighbour is energised and the inrush is added, the voltage stays."""
     n = int(1.2 * FS)
@@ -423,6 +438,7 @@ def main(out):
     sig = lambda dif=None, h2=None, h5=None, vf=None, oc=None, pk=None, cb=None: [
         ('87T TRIP', dif), ('87T 2ND HARM BLOCK', h2), ('87T 5TH HARM BLOCK', h5), ('24 V/F ALARM', vf), ('50/51 HV PICKUP', pk), ('50/51 HV TRIP', oc), ('HV CB OPEN', cb)]
     write(out, 'inrush', VCH + HV, rec_inrush(0.35), digs=sig(h2=(0.115, 0.9), cb=(0.0, 0.1)))
+    write(out, 'inrush_short', VCH + HV, rec_inrush_short(0.01), digs=sig(h2=(0.115, 0.14), cb=(0.0, 0.1)))
     write(out, 'inrush_slow', VCH + HV, rec_inrush(1.0, (0.6, -0.7, 0.1), 2.0), digs=sig(h2=(0.115, 1.8), cb=(0.0, 0.1)))
     write(out, 'sympathetic', VCH + HV, rec_sympathetic(), digs=sig(h2=(0.115, 1.0)))
     write(out, 'overexcitation', VCH + HV, rec_overexcitation(), digs=sig(h5=0.02, vf=0.1))

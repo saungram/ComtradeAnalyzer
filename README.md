@@ -278,7 +278,7 @@ The app finds out by itself whether a record is of a transformer: from the chann
 On a transformer record the Fault Location section is replaced by a **Transformer Analysis** section:
 
 - **Harmonic trend:** 2nd, 5th harmonic and DC offset of each phase over the whole record, with the level lines.
-- **Inrush:** 2nd harmonic above its level (default 15 %) for 3 cycles, and a current with lobes on one side of zero only. A fault that starts during the inrush is found with its own time.
+- **Inrush:** 2nd harmonic above its level (default 15 %) for 3 cycles, and a current with lobes on one side of zero only. One that dies out sooner is found from its first pulses. A fault that starts during the inrush is found with its own time.
 - **Over-excitation:** 5th harmonic above its level (default 30 %) for 5 cycles.
 - **Fault and possible CT saturation:** distortion (harmonics 2–7) above its level (default 20 %) after inception. This check also runs for line records.
 - Dots on the curves mark the cursors C1 and C2.
