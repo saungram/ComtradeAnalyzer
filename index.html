@@ -5748,7 +5748,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         if (!xlsxLoading) xlsxLoading = new Promise((ok, fail) => { const sc = document.createElement('script'); sc.src = 'lib/xlsx-0.18.5.full.min.js'; sc.onload = ok; sc.onerror = () => { xlsxLoading = null; fail(); }; document.head.appendChild(sc); });
         return xlsxLoading;
     }
-    const APP_VERSION = '1.73.2', APP_RELEASE = '31 Dec 2026';
+    const APP_VERSION = '1.73.3', APP_RELEASE = '31 Dec 2026';
     document.getElementById('aboutVersion').textContent = APP_VERSION; document.getElementById('aboutDate').textContent = APP_RELEASE;
     // ---- Events headsup (1.49.0, Nahid): a panel listing the binary signals that are high (1) at cursor C1, each with
     // the time it last went high (its last 0 → 1 change at or before C1), in channel order. It follows C1 as it moves.
@@ -10613,7 +10613,9 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         // redrawn only when something it shows has changed (not on every cursor move)
         const key = [ent.g.name, ent.g.indices.map(i => signalData[i] && signalData[i].length).join(','), faState.tx2, faState.tx5, faState.txSat, ent.vg ? ent.vg.g.name : '', ent.side ? ent.side.name + ent.side.rated : '', timeUnit, document.body.classList.contains('light-theme'), document.body.classList.contains('print-prep'), txChart && txChart.canvas === row.querySelector('.tx-chart canvas')].join('|');
         if (!force && key === txDrawKey) { if (txChart) txChart.draw(); return; } txDrawKey = key;   // the cursor dots move
-        const a = txAnalyseSide(ent); if (!a) { row.querySelector('.tx-verdicts').innerHTML = '<div class="fa-warn">No current in this group.</div>'; return; }
+        // all sides together: the line of one side can depend on the fault of another (1.73.3)
+        const a = txAnalyseAll().find(z => z.g.name === ent.g.name); row.querySelector('.tx-chart').hidden = row.querySelector('.tx-table').hidden = !a;
+        if (!a) { row.querySelector('.tx-verdicts').innerHTML = '<div class="fa-warn">No current in this group.</div>'; return; }
         row.querySelector('.tx-verdicts').innerHTML = a.verdicts.map(v => `<div class="tx-verdict tx-${v.kind}">${v.text}</div>`).join('');
         row.querySelector('.tx-table').innerHTML = txResultHTML([a]).replace(/^<h4[^>]*>.*?<\/h4>(<div class="tx-verdict[^]*?<\/div>)*/, '');
         const cols = ['#ef4444', '#eab308', '#3b82f6'], txt = getTextColor(), grid = getGridColor(), f = 1, tAt = (e) => timeData[e - Math.round(a.T.N / 2)] ?? timeData[e];
