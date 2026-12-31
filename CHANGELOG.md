@@ -2,6 +2,14 @@
 
 All notable changes to Comtrade Analyzer. Versions follow `MAJOR.MINOR.PATCH`: a new minor number for new features, a new patch number for fixes only.
 
+## [1.73.2] - 2026-12-31
+
+### Fixed
+- **Save Configuration keeps the cursors and views**: C1 and C2, zoom, open sections, their order and sizes, and the calculation settings of the header come back when it is loaded. Cursors and zoom outside the record are not used, and line parameters and zones stay as they are. Files saved before this version load as before (C83).
+- Canvas Order: the up and down arrow keys move a section chosen with a mouse click (C85).
+- Light theme: the theme button shows one icon, not the sun and the moon together (C86).
+- A group renamed on its chart gets the new name at once in Phasor View, Harmonic View, Transform View and the Time Line list; it took a page refresh (sheet SN 27.10 and 28.10).
+
 ## [1.73.1] - 2026-12-31
 
 ### Changed

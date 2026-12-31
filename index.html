@@ -201,6 +201,7 @@
         .tool-btn svg { width: 18px; height: 18px; }
         .theme-btn { background: transparent !important; color: var(--text-main) !important; border: 1px solid var(--border-color) !important; padding: 5px !important; display: flex; align-items: center; justify-content: center; border-radius: 50% !important; width: 32px; height: 32px; margin-left: 5px; box-shadow: none; flex-shrink: 0; }
         .theme-btn:hover { background-color: var(--input-bg) !important; }
+        body.light-theme .theme-sun, body:not(.light-theme) .theme-moon { display: none; }   /* by the theme itself (1.73.2, C86) */
         
         .header-stats { display: flex; gap: 10px; align-items: center; font-family: monospace; font-size: 1em; }
         .t1-display { color: var(--c1-txt); font-weight: bold; }
@@ -1268,8 +1269,8 @@
         </div>
         <button id="helpBtn" class="theme-btn" type="button" title="Help and user guide">?</button>
         <button id="themeToggleBtn" class="theme-btn" title="Toggle Light/Dark Theme">
-            <svg id="themeIconSun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
-            <svg id="themeIconMoon" style="display:none;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+            <svg class="theme-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+            <svg class="theme-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
         </button>
     </div>
 </div>
@@ -1679,7 +1680,7 @@
 <ul>
 <li><b>Open a record:</b> drop the <code>.cfg</code> and <code>.dat</code> files (both together), or a single <code>.cff</code>, on the page, or click the drop area to browse. ASCII, BINARY, BINARY32 and FLOAT32 data are read, including multi-rate records and records timed by their timestamps (resampled to an even grid at the highest rate).</li>
 <li><b>Reading notes:</b> units mA and mV are read as milli (shown in A and V), MA and MV as mega. Missing samples (the standard's missing-data codes, or blank ASCII values) are bridged by a straight line and counted in a note and in <i>Record Information</i>. Two analog channels with the same name are shown as, for example, <i>IA</i> and <i>IA (2)</i>, so each keeps its own settings. Open one record at a time (one CFG with its DAT, or one CFF); you are asked first when the CFG and DAT names differ. If the CFG gives a channel skew, a note says so: it is not corrected. When the CFG has no usable start or trigger time, time 0 is the first sample. 1991 dates are read month first (mm/dd/yy or mm/dd/yyyy) unless the first number is above 12. Units are recognised in English, German and Russian, as symbols or words (for example <i>кВ</i>, <i>А</i>, <i>Гц</i>, <i>Volt</i>, <i>Ampere</i>, <i>kilovolt</i>); a CFG that is not UTF-8 is read as Windows-1251 (Cyrillic) or Windows-1252. A file that cannot be read gives a message that says what is wrong, and the record already open stays.</li>
-<li><b>Open a saved configuration:</b> drop a <code>.json</code> made with <i>Save Configuration</i> together with (or after) the record to get back groups, math traces, colours, cursors and views. A JSON that is not such a configuration, or that was saved for a record with other channels, is not loaded, and a message says why.</li>
+<li><b>Open a saved configuration:</b> drop a <code>.json</code> made with <i>Save Configuration</i> together with (or after) the record to get back groups, math traces, colours, cursors and views (open sections, sizes, zoom and the calculation settings). Line parameters and zones are not part of it; they have their own files. A JSON that is not such a configuration, or that was saved for a record with other channels, is not loaded, and a message says why.</li>
 <li><b>Refresh keeps the record:</b> the open record and the view (cursors, zoom, sections, settings) are kept in this browser tab, so a page refresh brings you back to the same place. <b>Home</b> closes the record.</li>
 <li><b>Fault headsup:</b> when a record is opened, a card at the top right gives the fault type, the inception (time of day and ms from the trigger), fault current, faulted voltage, distance (once the line parameters are entered in Fault Analysis) and the faulty loop. Then, each on its own line: <b>Relay trip</b> (inception to the first trip signal), <b>CB opening</b> (trip to breaker open, or to the end of the fault current, marked *), <b>Fault clearing</b> (inception to the end of the fault current) and <b>Autoreclose</b> (dead time from breaker open to the close command, and successful / unsuccessful from the 79 signals or a trip after reclosing; the line is shown only when the autoreclose started or a reclosing happened). Without 79 / breaker signals (or without a breaker-open time) the dead time comes from the analog signals: the line voltage disappears (under 20 %) or the line current stops when the breaker opens, and the voltage (back over 80 %) or current comes back when it recloses; a fault current again after reclosing means unsuccessful. A close signal, voltage or current back within 100 ms of the breaker opening or the line going dead is not taken as a reclosure. Signals are found by channel name; hover a time for its signal. <b>Possible CT saturation</b> is added when it is clear. For a transformer record it shows the transformer verdicts instead. <b>Copy</b> copies it as text; <b>Fault Analysis</b> opens the full results; &times; closes it; <b>View &rarr; Fault headsup</b> (F8) shows it again.</li>
 <li><b>Events headsup:</b> <b>View &rarr; Events headsup</b> (F4) opens a panel on the right that lists every binary (digital) signal that is high at cursor C1. Its top line gives the C1 time and how many signals are high (for example <i>C1 103.018 ms &middot; 12 of 134 high</i>); then a table with one row per signal, in channel order, in three columns: <b>Signal number</b> (the binary channel number in the recorder&rsquo;s configuration), <b>Signal Name</b> (in green; in orange only for a signal that is high for the whole record, from its first sample to its last) and <b>Activated since (in ms)</b>, the time it last went high before C1 (whole ms from the trigger; <i>Beginning</i> for a signal that has been high from the start of the record up to C1). The column headings stay on top as the list scrolls. The eye icon in the title bar (orange) hides all orange signals, and shows them again; the top line then says how many are hidden. The choice is kept in the browser. Click the pin beside a signal number to pin that signal: while it is high it is listed at the top, on a blue bar; while it is low it is not listed. Click the pin again to unpin it. Pins are kept in the browser by signal name, so they carry over to the next record from the same relay. The panel opens as wide as it needs to show, on one line, the name of every binary signal that goes high anywhere in the record (up to 85 % of the window; names never wrap, and a longer one scrolls sideways), so its width does not change as C1 moves. Hover a line for the time of day and how long it has been high. The list follows C1 as you move it. Docked, drag the panel&rsquo;s left edge to change its width and its bottom edge to change its height; drag its title bar to take it off the side and move it anywhere. Floating, it resizes from any side or corner (left, right, top, bottom; grips at the bottom-right and bottom-left corners); docked, the bottom-left grip also sets the width, and &#8677; docks it on the right again. A finger works too; its place and size are remembered. &times; or F4 closes it.</li>
@@ -1694,7 +1695,7 @@
 <h3>Keyboard</h3>
 <table class="help-keys"><thead><tr><th>Keys</th><th>What it does</th></tr></thead><tbody>
 <tr><td><kbd>Ctrl</kbd>+<kbd>O</kbd></td><td>Open a record or a saved configuration</td></tr>
-<tr><td><kbd>Ctrl</kbd>+<kbd>S</kbd></td><td>Save the configuration (groups, traces, colours, views)</td></tr>
+<tr><td><kbd>Ctrl</kbd>+<kbd>S</kbd></td><td>Save the configuration (groups, traces, colours, cursors, views)</td></tr>
 <tr><td><kbd>Ctrl</kbd>+<kbd>P</kbd></td><td>Print to PDF</td></tr>
 <tr><td><kbd>Ctrl</kbd>+<kbd>I</kbd></td><td>Record information</td></tr>
 <tr><td><kbd>F1</kbd></td><td>This guide</td></tr>
@@ -1825,7 +1826,7 @@ Phasor X = (&radic;2 / N) &Sigma; x[k]&middot;e<sup>&minus;j&theta;[k]</sup>   o
 <dt>Adjust Trigger Time</dt><dd>Replaces the trigger date and time (DD/MM/YYYY,HH:mm:ss.ffffff), for example to correct a relay clock. The time axis stays relative to the trigger; absolute times (SOE, export) use the new value.</dd>
 <dt>Print to PDF</dt><dd>Prints the chosen parts (analog traces, digital chart, Signal Timing, SOE, Phasor, Harmonic, Impedance, Fault Location) in the order they have on the page, with a summary page of the record and settings. Each chart prints full width with its value tables side by side underneath: a three-phase group chart on a page of its own, single-signal charts two to a page.</dd>
 <dt>Export COMTRADE</dt><dd>Writes a new record (1991, 1999 or 2013 CFG+DAT, or 2013 CFF; ASCII or BINARY) with the chosen analog and digital channels, including math traces, in primary or secondary values.</dd>
-<dt>Save / Load Configuration</dt><dd>Saves the groups, math traces, colours, signal edits, chart order and view settings to a JSON file, to apply again to this or a similar record (Load, or drop the JSON on the page).</dd>
+<dt>Save / Load Configuration</dt><dd>Saves the groups, math traces, colours, signal edits, chart order, cursors and views to a JSON file, to apply again to this or a similar record (Load, or drop the JSON on the page).</dd>
 <dt>Box Zoom / Reset Zoom</dt><dd>Box Zoom: drag a rectangle on any chart to zoom the time axis (Esc cancels). Reset Zoom shows the whole record.</dd>
 <dt>L / R and &#8644;</dt><dd>Tabbed view for a local and a remote record, see <a data-go="tabs">Two-ended analysis</a>. &#8644; is active once both records are open: green = automatic synchronisation, amber = manual offset.</dd>
 <dt>T1, T2, &Delta;T</dt><dd>Cursor times in ms with one decimal (three for records sampled faster than 20 kHz). Type a time in ms into T1 or T2 and press Enter to move the cursor there; &Delta;T = T2 &minus; T1.</dd>
@@ -3275,10 +3276,6 @@ ${top || b.lock ? '' : `<label class="pl-c"><input type="checkbox" class="pl-new
 
     document.getElementById('themeToggleBtn').addEventListener('click', () => {
         document.body.classList.toggle('light-theme'); setTimeout(drawAnalysisViews, 0);
-        const isLight = document.body.classList.contains('light-theme');
-        document.getElementById('themeIconSun').style.display = isLight ? 'none' : 'block';
-        document.getElementById('themeIconMoon').style.display = isLight ? 'block' : 'none';
-        
         themeCharts();
     });
     function themeCharts() {
@@ -3322,12 +3319,33 @@ ${top || b.lock ? '' : `<label class="pl-c"><input type="checkbox" class="pl-new
         handleFiles(files);
     }
 
+    // 1.73.2 (C83): the cursors, zoom and views of a saved configuration. What belongs to one record or line (line parameters, zones, settings of
+    // the checks) and the light or dark theme are left out: they stay as they are when the configuration is loaded
+    function configView() {
+        const st = getWorkspaceState(), sec = Object.assign({}, st.sections), fc = sec.fc, n = timeData.length;
+        ['fa', 'zvRio', 'zvZb', 'zvK0m', 'zvK0a'].forEach(k => { delete sec[k]; });
+        sec.fc = { prn: fc.prn, collapsed: fc.collapsed, open: fc.open, hideRb: fc.hideRb, hideDv: fc.hideDv };
+        const z = st.zoom, eps = (timeData[n - 1] - timeData[0]) * 1e-6, whole = !z || (z.min <= timeData[0] + eps && z.max >= timeData[n - 1] - eps);
+        return { timeUnit: timeUnit, cursor1: st.cursor1, cursor2: st.cursor2, zoom: whole ? null : z, controls: st.controls, sections: sec };
+    }
+    // the open record's state with a configuration on it. Times outside this record are not used
+    function configState(config) {
+        const st = getWorkspaceState(), v = config.view, obj = (x) => x && typeof x === 'object' && !Array.isArray(x) ? x : {}, a = timeData[0], b = timeData[timeData.length - 1];
+        const k = v.timeUnit === timeUnit ? 1 : v.timeUnit === 's' ? 1000 : 0.001, at = (t) => typeof t === 'number' && t * k >= a && t * k <= b ? t * k : null;
+        const c1 = at(v.cursor1), c2 = at(v.cursor2), z = obj(v.zoom), z0 = Math.max(a, z.min * k), z1 = Math.min(b, z.max * k), sec = obj(v.sections);
+        return Object.assign(st, { virtualSignals: config.virtualSignals || [], customGroups: config.customGroups || [], colorMap: config.colorMap || {}, globalIsComplexMap: config.globalIsComplexMap || {} },
+            config.hiddenAnalogs ? { hiddenAnalogs: config.hiddenAnalogs } : {}, config.deletedAnalogs ? { deletedAnalogs: config.deletedAnalogs } : {},
+            Array.isArray(config.chartOrder) ? { chartOrder: config.chartOrder.filter(x => typeof x === 'string') } : {},
+            { cursor1: c1 === null ? st.cursor1 : c1, cursor2: c2 === null ? st.cursor2 : c2, zoom: z1 > z0 ? { min: z0, max: z1 } : { min: a, max: b }, controls: Object.assign({}, st.controls, obj(v.controls)),
+              sections: Object.assign({}, st.sections, sec, { fc: Object.assign({}, st.sections.fc, obj(sec.fc)), fa: st.sections.fa }) });
+    }
     async function saveConfiguration() {
         if (!cfgData) { appAlert("No workspace to save."); return false; }
         const config = { 
             virtualSignals: virtualSignals, customGroups: customGroups, colorMap: colorMap, globalIsComplexMap: globalIsComplexMap,
             hiddenAnalogs: cfgData.analogs.map(ch => ch.hidden), deletedAnalogs: cfgData.originalAnalogs.map(ch => ch.deleted || false), digitalVisible: digitalVisible,
-            sigEdits: sigEdits, chartOrder: chartOrder   // 1.65.1
+            sigEdits: sigEdits, chartOrder: chartOrder,   // 1.65.1
+            view: configView()   // 1.73.2 (C83)
         };
         const json = JSON.stringify(config, null, 2);
         if (window.showSaveFilePicker) {
@@ -3953,6 +3971,12 @@ ${top || b.lock ? '' : `<label class="pl-c"><input type="checkbox" class="pl-new
                 if (back) parseFiles(Object.assign(JSON.parse(back), { sigEdits: ed }));
                 // 1.47.0 (sheet SN 56.8): only a configuration saved by this app, and only for a record with the same channels
                 const bad = configProblem(config); if (bad) { if (back) parseFiles(JSON.parse(back)); showConfigWarning(file, bad); return; }
+                if (cfgData && config.view && typeof config.view === 'object') {   // 1.73.2: with the cursors and views
+                    const was = back || JSON.stringify(getWorkspaceState());
+                    const st = JSON.stringify(configState(config)); clearWorkspace();   // without the charts on the page the zoom of the file counts
+                    try { parseFiles(JSON.parse(st)); } catch (err) { clearWorkspace(); parseFiles(JSON.parse(was)); throw err; }
+                    saveViewState(); return;
+                }
                 virtualSignals = config.virtualSignals || []; customGroups = config.customGroups || []; colorMap = config.colorMap || {}; digitalVisible = true;   // digital events are no longer in the Visibility list (fold the chart instead)
                 globalIsComplexMap = config.globalIsComplexMap || {}; if (Array.isArray(config.chartOrder)) chartOrder = config.chartOrder.filter(k => typeof k === 'string');
                 if (config.hiddenAnalogs && cfgData) { config.hiddenAnalogs.forEach((h, i) => { if (cfgData.analogs[i]) cfgData.analogs[i].hidden = h; if (cfgData.originalAnalogs[i]) cfgData.originalAnalogs[i].hidden = h; }); }
@@ -4558,13 +4582,14 @@ ${top || b.lock ? '' : `<label class="pl-c"><input type="checkbox" class="pl-new
             const close = () => { m.style.display = 'none'; };
             m.querySelector('.close-btn').addEventListener('click', close); m.querySelector('.co-done').addEventListener('click', close);
             m.querySelector('.co-reset').addEventListener('click', () => { sectionOrder = []; orderSections(); saveViewState(); fill(); });
+            const focusSel = () => { const li = ol.querySelector('li.co-sel'); if (li) li.focus(); };   // the list is built again each time, so the arrow keys need the focus back (C85)
             const step = (d) => { if (!coSel) return; const list = sectionOrderNow(); moveSection(coSel, list.indexOf(coSel) + d); fill(); };
             m.querySelector('.co-up').addEventListener('click', () => step(-1));
             m.querySelector('.co-down').addEventListener('click', () => step(1));
-            ol.addEventListener('click', (e) => { const li = e.target.closest('li[data-id]'); if (!li) return; coSel = li.dataset.id; fill(); });
+            ol.addEventListener('click', (e) => { const li = e.target.closest('li[data-id]'); if (!li) return; coSel = li.dataset.id; fill(); focusSel(); });
             ol.addEventListener('keydown', (e) => {
                 if (!coSel) return;
-                if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); step(e.key === 'ArrowUp' ? -1 : 1); const li = ol.querySelector('li.co-sel'); if (li) li.focus(); }
+                if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); step(e.key === 'ArrowUp' ? -1 : 1); focusSel(); }
             });
             // drag and drop with pointer events (works for mouse, pen and touch; HTML5 drag does not work on phones)
             let drag = null;
@@ -4583,7 +4608,7 @@ ${top || b.lock ? '' : `<label class="pl-c"><input type="checkbox" class="pl-new
             const drop = (e) => {
                 if (!drag || e.pointerId !== drag.pid) return;
                 const to = [...ol.querySelectorAll('li[data-id]')].indexOf(drag.li); drag.li.classList.remove('co-dragging');
-                const id = drag.id; drag = null; moveSection(id, to); fill();
+                const id = drag.id; drag = null; moveSection(id, to); fill(); focusSel();
             };
             ol.addEventListener('pointerup', drop); ol.addEventListener('pointercancel', drop);
             var fill = () => {
@@ -5497,7 +5522,7 @@ ${t.warn.map(w => `<div class="fa-warn">${w}</div>`).join('')}<div class="fa-hin
         bar.querySelectorAll('.mb-item').forEach(it => {
             const ico = document.createElement('span'); ico.className = 'mb-ico';
             const b = it.dataset.click && document.getElementById(it.dataset.click), svg = b && b.querySelector('svg');
-            if (svg) { ico.innerHTML = svg.outerHTML; ico.dataset.bg = it.dataset.click; }
+            if (svg) { ico.innerHTML = svg.outerHTML; ico.firstChild.removeAttribute('class'); ico.dataset.bg = it.dataset.click; }
             else { const k = it.dataset.act || (it.dataset.sec ? 'sec' : it.dataset.preset ? 'preset' : ''); ico.classList.add('mb-ico-plain'); if (ACT_ICONS[k]) ico.innerHTML = SV(ACT_ICONS[k]); }
             it.querySelector('.mb-chk').after(ico);
         });
@@ -5721,7 +5746,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         if (!xlsxLoading) xlsxLoading = new Promise((ok, fail) => { const sc = document.createElement('script'); sc.src = 'lib/xlsx-0.18.5.full.min.js'; sc.onload = ok; sc.onerror = () => { xlsxLoading = null; fail(); }; document.head.appendChild(sc); });
         return xlsxLoading;
     }
-    const APP_VERSION = '1.73.1', APP_RELEASE = '31 Dec 2026';
+    const APP_VERSION = '1.73.2', APP_RELEASE = '31 Dec 2026';
     document.getElementById('aboutVersion').textContent = APP_VERSION; document.getElementById('aboutDate').textContent = APP_RELEASE;
     // ---- Events headsup (1.49.0, Nahid): a panel listing the binary signals that are high (1) at cursor C1, each with
     // the time it last went high (its last 0 → 1 change at or before C1), in channel order. It follows C1 as it moves.
@@ -7090,6 +7115,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
             [faState, zvState].forEach(q => { if (q.v === oldName) q.v = newName; if (q.i === oldName) q.i = newName; });
             TX_CH.forEach(k => { if (faState[k] === oldName) faState[k] = newName; }); if (faState.txGroup === oldName) faState.txGroup = newName;
             customGroups[gIdx].name = newName; chartOrder = chartOrder.map(k => k === 'G:' + oldName ? 'G:' + newName : k); row.dataset.orderKey = 'G:' + newName;
+            renameGroupInViews(oldName, newName); saveViewState();
         });
         const colon = document.createElement('span'); colon.textContent = ': '; colon.style.marginRight = '5px';
         titleBox.appendChild(gTitleInput); titleBox.appendChild(colon);
@@ -8095,6 +8121,26 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
     function paintTimeLineOptions() {
         const sel = document.querySelector('#row-TimeLine select'); if (!sel || !tlState.list) return;
         tlState.list.forEach(c => { const o = [...sel.options].find(x => x.value === c.title); if (!o) return; const off = phasorCardHidden(c) && o.value !== sel.value; o.hidden = off; o.disabled = off; });
+    }
+    // 1.73.2 (sheet SN 27.10 / 28.10): a group renamed on its chart gets the new name at once in the analysis sections and the Time Line,
+    // and what was set there for it (picked signals, sizes, tables) stays with it
+    function renameGroupInViews(a, b) {
+        if (a === b) return;
+        [pvState.sizes, hvState.heights, hvState.tables, hvState.vals].forEach(o => { if (a in o) { o[b] = o[a]; delete o[a]; } });
+        [pvState, hvState, tfState].forEach(st => {
+            if (st.sel && st.sel.has(a)) st.sel = new Set([...st.sel].map(t => t === a ? b : t));
+            (st.cards || []).filter(c => c.title === a).forEach(c => {
+                c.title = b; c.key = 'G:' + b;
+                const t = c.el.querySelector('.pv-title'), n = t && [...t.childNodes].find(x => x.nodeType === 3); if (n) n.textContent = b;
+                const h = c.el.querySelector('.hv-hide'); if (h) h.title = `Hide ${b} (show it again with the Show buttons)`;
+            });
+            document.querySelectorAll(`#${st.id} > .pv-pick .pv-chip`).forEach(x => { if (x.dataset.value === a) { x.dataset.value = b; x.textContent = b; } });
+        });
+        if (tlState.sel === a) tlState.sel = b;
+        if (tlState.card && tlState.card.title === a) tlState.card.title = b;
+        (tlState.list || []).filter(c => c.title === a).forEach(c => { c.title = b; c.key = 'G:' + b; });
+        document.querySelectorAll('#row-TimeLine select option').forEach(o => { if (o.value === a) { o.value = b; o.textContent = b; } });
+        drawAnalysisViews();
     }
     function phasorCardHidden(card) { const r = document.getElementById(card.rowId); return !r || r.style.display === 'none'; }
     function phasorColors(card) {
