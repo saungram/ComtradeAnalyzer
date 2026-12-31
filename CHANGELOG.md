@@ -2,6 +2,19 @@
 
 All notable changes to Comtrade Analyzer. Versions follow `MAJOR.MINOR.PATCH`: a new minor number for new features, a new patch number for fixes only.
 
+## [1.73.0] - 2026-12-31
+
+### Added
+- **Print Layout**: after the print pop-up the report is shown as the pages it will have. Charts can be made higher or lower with a handle or a slider (in mm), set to half or full page width, started on a new page, shrunk to fit or made to fill the page, and single charts or checks can be left out. Quick layouts: Standard, Two per Page, Side by Side; A4 or Letter, landscape or portrait. The last layout is remembered, and Undo takes a step back.
+
+### Changed
+- The button of the print pop-up is now "Next: Page Layout"; the browser's print dialog opens from there. Printing from the browser's own menu gives the standard pages as before.
+
+### Fixed
+- A harmonic table too wide for the paper is divided in two parts below each other on the same page, so no column is cut.
+- The heading of a section goes to the next page together with its first part.
+- Contents with long names on two lines keep to their page.
+
 ## [1.72.0] - 2026-12-30
 
 ### Added

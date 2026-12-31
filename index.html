@@ -911,7 +911,7 @@
            The same rules hold on the screen, where the pages are measured, and in print */
         @media screen { .fcp { position: absolute; left: -20000px; top: 0; } }
         @media print { #row-FaultChecks.fc-printing { display: block !important; padding: 0 !important; margin: 0 !important; border: none !important; } #row-FaultChecks.fc-printing > :not(.fcp) { display: none !important; } .fcp-page + .fcp-page { break-before: page; page-break-before: always; } }
-        .fcp { width: 1000px; margin: 0 auto; color: #000; font-size: 13px; line-height: 1.4; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        .fcp { width: var(--fcp-w, 1000px); margin: 0 auto; color: #000; font-size: 13px; line-height: 1.4; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
         .fcp h4 { margin: 0; font-size: 16px; font-weight: 600; } .fcp-title { margin: 0 0 10px; font-size: 21px; font-weight: 600; }
         .fcp-facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid #c3c8c1; border-width: 1px 0 0 1px; margin-bottom: 14px; } .fcp-facts > div { padding: 5px 9px 6px; border: 1px solid #c3c8c1; border-width: 0 1px 1px 0; min-width: 0; overflow-wrap: anywhere; } .fcp-facts span { display: block; font-size: 11px; color: #444b48; } .fcp-facts b { font-weight: 600; }
         .fcp-tally { display: flex; gap: 18px; margin-bottom: 10px; } .fcp-tally > span { display: inline-flex; align-items: center; gap: 7px; }
@@ -921,9 +921,44 @@
         .fcp-sec { display: flow-root; } .fcp-sec + .fcp-sec { margin-top: 14px; padding-top: 12px; border-top: 1px solid #8b928d; }
         .fcp-h { display: flex; align-items: center; gap: 12px; } .fcp-find { margin: 5px 0 8px; font-size: 14px; } .fcp-cont { font-size: 12px; font-weight: normal; color: #444b48; } .fcp-src { margin: 0 0 6px; font-size: 11px; color: #444b48; }
         .fcp .fc-out { display: flow-root; overflow: visible; font-size: 12px; } .fcp .stats-table.fc-table { width: 100%; table-layout: auto; font-size: 11px; margin: 4px 0 8px; border-collapse: collapse; background: #fff; border-radius: 0; } .fcp .stats-table.fa-table.fc-table th, .fcp .stats-table.fa-table.fc-table td { position: static; padding: 3px 7px; line-height: 1.25; border: 1px solid #c3c8c1; color: #000; white-space: normal; overflow-wrap: break-word; } .fcp .stats-table.fc-table th { background: #eceeea; } .fcp .fc-sigt .stats-table.fc-table { width: auto; max-width: 100%; table-layout: fixed; }
-        .fcp tr, .fcp .fc-chart, .fcp .fc-bars, .fcp figure, .fcp .fa-summary { break-inside: avoid; page-break-inside: avoid; } .fcp .fc-chart { height: 200px; width: 1000px; margin: 6px 0; } .fcp .fc-two { grid-template-columns: 1fr 1fr; } .fcp .fc-two .fc-chart { width: 494px; height: 320px; } .fcp .fc-xpair { grid-template-columns: 578px 410px; margin: 6px 0; break-inside: avoid; } .fcp .fc-xpair .fc-chart { width: 100%; height: 330px; margin: 0; } .fcp .fc-polars { grid-template-columns: repeat(5, 189px); } .fcp .fc-chart.fc-pol { width: 189px; height: 190px; margin: 0; }
+        .fcp tr, .fcp .fc-chart, .fcp .fc-bars, .fcp figure, .fcp .fa-summary { break-inside: avoid; page-break-inside: avoid; } .fcp .fc-chart { height: calc(200px * var(--fcf, 1)); width: var(--fcp-w, 1000px); margin: 6px 0; } .fcp .fc-two { grid-template-columns: 1fr 1fr; } .fcp .fc-two .fc-chart { width: calc((var(--fcp-w, 1000px) - 12px) / 2); height: calc(320px * var(--fcf, 1)); } .fcp .fc-xpair { grid-template-columns: calc((var(--fcp-w, 1000px) - 12px) * 0.585) calc((var(--fcp-w, 1000px) - 12px) * 0.415); margin: 6px 0; break-inside: avoid; } .fcp .fc-xpair .fc-chart { width: 100%; height: calc(330px * var(--fcf, 1)); margin: 0; } .fcp .fc-polars { grid-template-columns: repeat(5, 189px); } body.pl-port .fcp .fc-polars { grid-template-columns: repeat(3, 189px); } .fcp .fc-chart.fc-pol { width: 189px; height: 190px; margin: 0; }
         .fcp .fc-brow { grid-template-columns: 90px minmax(0, 1fr); } .fcp .fc-key { margin-left: 98px; } .fcp .fa-summary { grid-template-columns: repeat(4, 1fr); } .fcp .fa-warn { color: #6d440a; } .fcp .fc-swf, .fcp .fc-grp { display: none; }
         .fcp td:has(> .fc-pill) { text-align: center !important; } .fcp .fa-hint { font-size: 10.5px; color: #444b48; margin-top: 4px; }
+        /* Print Layout (1.73.0): the report as real pages, made of the page itself with the print rules on. #plUi stands beside the body, so nothing of it is printed.
+           Phone rules hang on .pl-phone: printMedia switches the max-width rules while the window is open */
+        #plUi { display: none; } html.pl-html #plUi { display: block; }
+        html.pl-html { background: var(--pl-desk) !important; overflow-anchor: none; } html.pl-html body { background: transparent !important; pointer-events: none; position: absolute !important; min-height: 0 !important; z-index: 1; transform-origin: 0 0; }
+        html.pl-html .print-toc a { pointer-events: auto; cursor: pointer; }
+        body.pl-on .print-cover-page { height: calc(var(--pl-h) * 0.9) !important; max-height: none !important; }
+        body.pl-on .print-new-page:not(.pl-brk):not(.pp-break), body.pl-on #row-ImpedanceView .pv-body > .pv-card + .pv-card:not(.pl-brk):not(.pp-break) { break-before: auto !important; page-break-before: auto !important; }
+        body.pl-on.print-stack .chart-row.print-break-after { break-after: auto !important; page-break-after: auto !important; }
+        body.pl-on .pl-brk { break-before: page !important; page-break-before: always !important; } body.pl-on .pl-off { display: none !important; }
+        body.pl-on .canvas-container { padding-bottom: 0 !important; } body.pl-on .chart-row { box-sizing: border-box; row-gap: 8px !important; } body.pl-on .analysis-section { margin-bottom: 12px; }
+        body.pl-on .pl-pair { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 12px; break-inside: avoid; page-break-inside: avoid; } body.pl-on .pl-pair > * { flex: none; width: calc(50% - 6px) !important; margin: 0 !important; min-width: 0; box-sizing: border-box; overflow: hidden; }
+        body.pl-on .pl-pair .pv-legend { font-size: 6pt !important; } body.pl-on .pl-pair .stats-table.zv-table { width: 100% !important; font-size: 7pt !important; } body.pl-on .pl-pair .stats-table.zv-table th, body.pl-on .pl-pair .stats-table.zv-table td { padding: 2px 3px !important; } body.pl-on .pl-pair .zv-tables { flex-direction: column; flex-wrap: nowrap; gap: 6px; width: 100%; }
+        body.pl-on .pl-cond { gap: 0 !important; } body.pl-on:not(.pl-port) .fa-cols4 { flex-wrap: nowrap; gap: 8px; zoom: 0.95; } body.pl-on .pl-pair .tf-low { flex-direction: column; flex-wrap: nowrap; align-items: stretch; } body.pl-on .pl-pair .tf-low .tf-xy { align-self: center; } body.pl-on .pl-pair .tf-low .tf-table { flex: none; } body.pl-on .pl-pair .chart-title-box { flex-wrap: wrap; row-gap: 0; } body.pl-on .pl-pair .chart-header { height: auto !important; min-height: 32px; } body.pl-on .pl-pair .pl-long .chart-title-box > div { font-size: 8pt !important; } body.pl-on .pl-pair .pl-long .chart-title-box > div * { font-size: 8pt !important; line-height: 1.2 !important; } body.pl-on .pl-notab .table-section, body.pl-on .pl-notab .pl-vals { display: none !important; } body.pl-on .pl-cond .table-section { display: none !important; }
+        .pl-vals { width: 100%; border-collapse: collapse; font: 7.5pt/1.25 sans-serif; margin-top: 6px; } .pl-vals th, .pl-vals td { border: 1px solid #c3c8c1; padding: 2px 3px; text-align: right; color: #000; white-space: nowrap; } .pl-vals th { background: #eceeea; font-weight: 600; text-align: center; } .pl-vals td:first-child { text-align: left; } .pl-vals td.long { white-space: normal; min-width: 150px; overflow-wrap: anywhere; }
+        tr.pl-gap > td { border: none !important; padding: 0 !important; background: transparent !important; }
+        .hv-part { margin-top: 6px !important; }
+        #plUi { font: 15px/1.4 'Segoe UI', Tahoma, sans-serif; color: var(--pl-ink); } #plUi * { box-sizing: border-box; }
+        #plUi button { background: var(--pl-in); color: var(--pl-ink); border: 1px solid var(--pl-ln); border-radius: 6px; min-height: 36px; padding: 0 12px; font: inherit; font-weight: 400; box-shadow: none; white-space: nowrap; transform: none; filter: none; } #plUi button:hover { border-color: var(--pl-ac); } #plUi button:disabled { opacity: 0.45; cursor: default; }
+        #plUi button.on, #plUi button.go { background: var(--pl-fill); border-color: var(--pl-fill); color: #fff; } #plUi button.go { font-weight: 600; } #plUi :focus-visible { outline: 2px solid var(--pl-ac); outline-offset: 2px; }
+        #plUi select { background: var(--pl-in); color: var(--pl-ink); border: 1px solid var(--pl-ln); border-radius: 6px; min-height: 36px; padding: 0 8px; font: inherit; }
+        .pl-top { position: fixed; inset: 0 0 auto 0; z-index: 10; background: var(--pl-sf); border-bottom: 1px solid var(--pl-ln); } .pl-top header { display: flex; align-items: center; gap: 10px; padding: 8px 14px; } .pl-top h2 { font-size: 17px; margin: 0; font-weight: 600; } .pl-top p { flex: 1; margin: 0; font-size: 13px; color: var(--pl-mu); min-width: 0; }
+        .pl-top nav { display: flex; gap: 18px; align-items: center; padding: 0 14px 8px; overflow-x: auto; } .pl-top nav > div { display: flex; gap: 6px; align-items: center; flex: none; } .pl-top nav span { font-size: 13px; color: var(--pl-mu); }
+        .pl-side { position: fixed; right: 0; bottom: 0; width: 312px; z-index: 9; background: var(--pl-sf); border-left: 1px solid var(--pl-ln); overflow: auto; padding: 14px; } .pl-side h3 { font-size: 15px; margin: 0 0 10px; font-weight: 600; overflow-wrap: anywhere; } .pl-list { border-top: 1px solid var(--pl-ln); margin-top: 16px; padding-top: 14px; }
+        .pl-f { margin: 0 0 14px; } .pl-f > span { display: flex; justify-content: space-between; color: var(--pl-mu); font-size: 13px; margin-bottom: 5px; } .pl-f > span b { color: var(--pl-ink); font-weight: 600; } .pl-r { display: flex; gap: 6px; } .pl-r button { flex: 1; padding: 0 6px !important; } .pl-r button.sq { flex: 0 0 44px; font-size: 18px !important; } .pl-r input { flex: 1; min-width: 0; accent-color: var(--pl-ac); height: 36px; margin: 0; }
+        .pl-c { display: flex; gap: 9px; align-items: center; min-height: 34px; cursor: pointer; } .pl-c input { width: 18px; height: 18px; accent-color: var(--pl-fill); flex: none; margin: 0; } .pl-c span { min-width: 0; overflow-wrap: anywhere; } .pl-c span + span { margin-left: auto; color: var(--pl-mu); font-size: 13px; white-space: nowrap; } .pl-hint { color: var(--pl-mu); font-size: 13px; margin: 0 0 12px; }
+        .pl-sheets, .pl-over { position: absolute; left: 0; top: 0; } .pl-sheets { z-index: 0; } .pl-over { z-index: 2; } .pl-sheet { position: absolute; background: #fff; }
+        .pl-lab { position: absolute; background: var(--pl-desk); display: flex; flex-wrap: wrap; align-content: center; align-items: center; gap: 2px 10px; font-size: 13px; color: var(--pl-mu); overflow: hidden; } .pl-lab b { color: var(--pl-ink); } .pl-lab .w { color: var(--pl-warn); } #plUi .pl-lab button { min-height: 30px; font-size: 13px; padding: 0 10px; }
+        .pl-mar { position: absolute; background: #fff; pointer-events: none; color: #444b48; display: flex; justify-content: space-between; align-items: center; white-space: nowrap; overflow: hidden; }
+        .pl-hit { position: absolute; cursor: pointer; border-radius: 4px; } .pl-hit:hover { outline: 1px solid #35758a; } .pl-hit.sel { outline: 2px solid #35758a; }
+        .pl-h, .pl-w { position: absolute; display: none; touch-action: none; background: #35758a; border: 2px solid #fff; border-radius: 9px; } .sel > .pl-h, .sel > .pl-w { display: block; } .pl-h { left: 50%; bottom: -9px; width: 64px; height: 18px; margin-left: -32px; cursor: ns-resize; } .pl-w { top: 50%; right: -9px; width: 18px; height: 56px; margin-top: -28px; cursor: ew-resize; } .pl-h::after, .pl-w::after { content: ""; position: absolute; inset: -10px; }
+        .pl-tip { position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); background: #161817; color: #fff; font-size: 13px; padding: 3px 9px; border-radius: 5px; white-space: nowrap; z-index: 3; }
+        #plUi .pl-cut { position: absolute; left: 50%; top: 0; transform: translate(-50%, -50%); display: none; background: #fff; color: #1d4c5b; border-color: #35758a; min-height: 28px; font-size: 13px; z-index: 2; } #plUi .pl-hit:hover > .pl-cut, #plUi .sel > .pl-cut { display: block; }
+        .pl-busy { position: fixed; inset: 0; z-index: 30; display: flex; align-items: center; justify-content: center; background: var(--pl-desk); font-size: 17px; } .pl-foot { position: absolute; left: 0; width: 1px; height: 1px; }
+        #plUi [hidden] { display: none !important; }
+        .pl-phone #plUi button { min-height: 42px; } .pl-phone .pl-top p { visibility: hidden; height: 20px; overflow: hidden; } .pl-phone .pl-side { left: 0; width: auto; border-left: none; border-top: 1px solid var(--pl-ln); max-height: 42vh; padding: 10px 12px; } .pl-phone .pl-f { margin-bottom: 9px; } .pl-phone .pl-side:not(.all) .pl-list { display: none; } .pl-more { display: none; width: 100%; } #plUi .pl-more { display: none; } .pl-phone #plUi .pl-more { display: block; } .pl-phone .pl-h { width: 48px; height: 14px; bottom: -8px; margin-left: -24px; } .pl-phone .pl-w { width: 14px; height: 40px; margin-top: -20px; right: -8px; } .pl-phone #plUi .pl-lab button { min-height: 34px; }
         .pdf-marks { margin-top: 10px; } .pdf-marks button { width: 100%; }
         .fcp-opt { font-size: 0.85em; min-width: 0; max-width: 200px; }
         /* Desktop: dragging on a chart always box-zooms, so the Box Zoom button is only needed on phones */
@@ -1589,7 +1624,7 @@
             <div style="display: flex; gap: 10px; margin-top: 20px;">
                 <button id="execPrintBtn" class="btn-action" style="flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px;">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
-                    Print Report
+                    Next: Page Layout
                 </button>
             </div>
             <div class="pdf-marks"><button type="button" class="btn-action btn-small" id="pdfMarksBtn" title="Chrome and Edge save a PDF without bookmarks. Choose the PDF saved from this report, and a copy with a bookmark for every entry of the contents page is downloaded">Add Bookmarks to the Saved PDF…</button></div>
@@ -1856,6 +1891,16 @@ X2 = (Xa + a&sup2;&middot;Xb + a&middot;Xc) / 3</span>
 
 <section id="help-print" data-toc="Print to PDF" class="help-sub">
 <h3>Print to PDF</h3>
+<p>Printing has two steps. The pop-up asks which parts to print. <b>Next: Page Layout</b> then shows the report as the pages it will have. <b>Print / PDF</b> there opens the browser's own print dialog, and <b>Back</b> returns to the pop-up. The sizes on the page itself stay as they are.</p>
+<ul>
+<li><b>Size:</b> select a chart and drag the handle at its lower edge, or use the slider, &minus; and + at the side. The height is given in mm on paper. Two charts side by side have the same height.</li>
+<li><b>Width:</b> drag the handle at the right edge, or choose Full Page or Half Page. Two half-page charts one after the other stand side by side, with their values in a small table below. The Fault Checks, the Transformer Analysis, the Travelling Wave section, the digital chart and the event tables always have the full width.</li>
+<li><b>Page breaks:</b> <b>Insert Page Break</b> between two charts, <b>Remove Break</b> above a page, or tick <b>Start on a New Page</b>. When a chart did not fit on the page before, <b>Shrink to Fit</b> makes the charts of that page lower until it does. <b>Fill Rest of Page</b> makes the selected chart as high as the page allows.</li>
+<li><b>Quick Layout:</b> Standard, Two per Page or Side by Side for the whole report, on A4 or Letter, landscape or portrait. A quick layout removes the sizes and breaks set by hand; <b>Undo</b> (Ctrl+Z) brings them back.</li>
+<li><b>Parts of the Report:</b> untick a single chart or check to leave it out of this print. The page numbers and the contents follow.</li>
+</ul>
+<p>The last layout is remembered for the next record. <b>Standard</b> goes back to the normal pages. A harmonic table too wide for the paper is divided in two parts below each other (more at half width).</p>
+<figure class="help-fig"><button type="button" class="help-pic" title="Click to enlarge"><img src="docs/manual/print-layout.webp" width="2000" height="1250" loading="lazy" alt="The Print Layout window with two charts on a page, handles at the selected chart and the settings at the side"></button><figcaption>Print Layout: the pages as they will be printed.</figcaption></figure>
 <p><b>Bookmarks:</b> Firefox writes the headings into the PDF as bookmarks. Chrome and Edge do not: save the PDF, open the print pop-up again and press <b>Add Bookmarks to the Saved PDF&hellip;</b>, then choose that file. You get a copy with a bookmark for every entry of the contents. The file stays on your computer.</p>
 <p>Choose the parts to print; the list follows the order of the page. Use the browser's <i>Save as PDF</i> printer. The report has a cover, a <b>contents</b> page with page numbers that can be clicked, the page number and the record on every page, and black axis names, numbers and legends in every chart. The digital chart is split over as many pages as it needs (about 31 signals a page). The ticks follow the View menu: a section switched off there is unticked, and a change of tick switches the section on or off in the View menu too. A section hidden with its own eye stays ticked and is printed (it is shown for the print and hidden again after it). The Travelling Wave section prints on one page: the picture, the results and the largest waves (up to 14) of each end.</p>
 <p>The <b>Fault Checks</b> start with a summary on one page: the record, the fault, and the result and finding of every check with the page of its details. The details follow in the same order. A check that needs a whole page or more starts on a new page, and checks that fit together share one. The list beside the tick chooses the details of all checks, of the checks open on the page, or the summary page only.</p>
@@ -2487,7 +2532,8 @@ Swing:      Z1 = V1 / I1,  E<sub>S</sub> = V1 + Z<sub>SA</sub>&middot;I1,  E<sub
     // is filled with as many signals as fit (PRINT_DIG_PAGE_PX tall at PRINT_DIG_W wide is about a landscape page)
     // and the rest go on the next page; the last picture is only as tall as its signals. (A long chart used to be
     // shrunk to one unreadable page, and a chart taller than the page left a blank page behind it.)
-    const PRINT_DIG_ROW_PX = 20, PRINT_DIG_W = 1100, PRINT_DIG_PAGE_PX = 690, PRINT_DIG_AXIS_PX = 66;
+    const PRINT_DIG_ROW_PX = 20, PRINT_DIG_AXIS_PX = 66;
+    let printDigRow = PRINT_DIG_ROW_PX;   // height of a signal (Print Layout)
     function printDigitalPages() {
         clearDigitalPages();
         const row = document.getElementById('row-D'); if (!row || row.style.display === 'none' || document.body.classList.contains('print-hide-digital')) return;
@@ -2496,11 +2542,11 @@ Swing:      Z1 = V1 / I1,  E<sub>S</sub> = V1 + Z<sub>SA</sub>&middot;I1,  E<sub
         const cont = d.canvas.parentElement; // d.options is rebuilt on every update, so it is read afresh each time
         const orig = { w: cont.style.width, h: cont.style.height, min: d.options.scales.y.min, max: d.options.scales.y.max, off: d.options.scales.y.ticks.labelOffset };
         const pages = document.createElement('div'); pages.className = 'print-dig-pages';
-        const perPage = Math.max(1, Math.floor((PRINT_DIG_PAGE_PX - PRINT_DIG_AXIS_PX) / PRINT_DIG_ROW_PX));
-        cont.style.width = PRINT_DIG_W + 'px';
+        const digW = PL.on ? printW + 54 : 1100, perPage = Math.max(1, Math.floor(((PL.on ? printH * digW / (printW - 32) - 12 : 690) - PRINT_DIG_AXIS_PX) / printDigRow));
+        cont.style.width = digW + 'px';
         for (let a = 0; a < numVis; a += perPage) {
             const n = Math.min(perPage, numVis - a); // signals a .. a+n-1, counted from the top
-            cont.style.height = (n * PRINT_DIG_ROW_PX + PRINT_DIG_AXIS_PX) + 'px';
+            cont.style.height = (n * printDigRow + PRINT_DIG_AXIS_PX) + 'px';
             d.options.scales.y.min = (numVis - a - n) * 2 - 0.5; d.options.scales.y.max = (numVis - 1 - a) * 2 + 1.5;
             d.resize(); d.update('none');
             // each name sits beside the middle of its trace (one y unit below its tick) at this row height
@@ -2522,7 +2568,8 @@ Swing:      Z1 = V1 / I1,  E<sub>S</sub> = V1 + Z<sub>SA</sub>&middot;I1,  E<sub
         document.body.classList.remove('print-dig-split');
     }
 
-    window.addEventListener('beforeprint', () => {
+    window.addEventListener('beforeprint', () => { if (PL.on) plPaper(true); else printEnter(); });
+    function printEnter() {
         preparePrintLayout();
         const wasDark = !document.body.classList.contains('light-theme');
         if (wasDark) {
@@ -2587,41 +2634,57 @@ Swing:      Z1 = V1 / I1,  E<sub>S</sub> = V1 + Z<sub>SA</sub>&middot;I1,  E<sub
         });
         printDigitalPages();
         drawAnalysisViews(); refreshFaultResults(true); fcPrint(true); bwHover = null; bwPrinting = true; bwPaint(); printInk();
-        try { printPages(); } catch (e) { console.warn('Print, contents page:', e); printPagesClear(); }
-    });
+        if (!PL.on) try { hvSplitTables(true); printPages(); } catch (e) { console.warn('Print, contents page:', e); printPagesClear(); }
+    }
 
     // ---- The printed report as a document (1.72.0, RKS SN 13.3): a contents page after the cover, one page numbering for everything, the record
     // named on every page. The browser does not tell on which page something lands, so the page breaks are set here: the print rules are applied to
     // the page for a moment (nothing is painted meanwhile), every part is measured, and what does not fit any more gets a break before it.
     const PRINT_PAGE_W = 1046, PRINT_PAGE_H = 692;   // A4 landscape less the margins is 1047 x 718 px, Letter 980 x 740
+    // the harmonic table is wider than the paper: divided into parts of its columns, one under the other, the signal names in each (1.73.0)
+    function hvJoinTables() { document.querySelectorAll('.hv-part').forEach(e => e.remove()); document.querySelectorAll('.hv-table.hv-cut').forEach(t => { t.classList.remove('hv-cut', 'pp-tight'); [...t.rows].forEach(r => [...r.cells].forEach(c => { c.style.display = ''; })); }); }
+    function hvSplitTables(screen) {
+        hvJoinTables(); if (screen) { printMedia(true); document.documentElement.style.width = printW + 'px'; }
+        try {
+            document.querySelectorAll('#row-HarmonicView .hv-table').forEach(t => {
+                const w = t.parentElement, room = w.clientWidth; if (!room || !t.getClientRects().length || t.offsetWidth <= room) return;
+                const n = t.rows[0].cells.length, k = t.rows[0].cells[1].textContent === 'Cursor' ? 2 : 1, W = [...t.rows[0].cells].map(c => c.offsetWidth), lead = W.slice(0, k).reduce((a, v) => a + v, 0);
+                // as few parts as hold the columns, each with the same number of them
+                let m = 2; const cut = (i) => k + Math.round((n - k) * i / m); for (; m < (PL.on ? 4 : 8); m++) if ([...Array(m).keys()].every(i => lead + W.slice(cut(i), cut(i + 1)).reduce((a, v) => a + v, 0) <= room)) break;
+                const T = [t]; for (let i = 1; i < m; i++) { const c = t.cloneNode(true); c.classList.add('hv-part'); T[i - 1].after(c); T.push(c); }
+                t.classList.add('hv-cut'); T.forEach((q, i) => [...q.rows].forEach(r => [...r.cells].forEach((c, j) => { if (j >= k && (j < cut(i) || j >= cut(i + 1))) c.style.display = 'none'; })));
+            });
+        } finally { if (screen) { printMedia(false); document.documentElement.style.width = ''; } }
+    }
+    let printW = PRINT_PAGE_W, printH = PRINT_PAGE_H, printPg = [];   // the room in use (Print Layout: of the paper chosen), and what each page starts with
     let printToc = [];   // the last contents page: [{ t: name, l: level, id, p: page }], also for the PDF bookmarks
     function printMedia(on) {
         const walk = (L, out) => { [...L].forEach(r => { if (r.media && r.cssRules) out.push(r); if (r.cssRules) walk(r.cssRules, out); }); return out; };
         if (!on) { (printMedia.was || []).forEach(([r, t]) => { r.media.mediaText = t; }); printMedia.was = null; return; }
         printMedia.was = []; const R = []; [...document.styleSheets].forEach(sh => { try { walk(sh.cssRules, R); } catch (e) {} });   // a style sheet of another site cannot be read
-        R.forEach(r => { const t = r.media.mediaText, w = /max-width:\s*(\d+)px/.exec(t), to = /\bprint\b/.test(t) ? 'all' : /\bscreen\b/.test(t) ? 'not all' : w ? +w[1] >= PRINT_PAGE_W ? 'all' : 'not all' : ''; if (to) { printMedia.was.push([r, t]); r.media.mediaText = to; } });
+        R.forEach(r => { const t = r.media.mediaText, w = /max-width:\s*(\d+)px/.exec(t), to = /\bprint\b/.test(t) ? 'all' : /\bscreen\b/.test(t) ? 'not all' : w ? +w[1] >= printW ? 'all' : 'not all' : ''; if (to) { printMedia.was.push([r, t]); r.media.mediaText = to; } });
     }
     function printPagesClear() {
-        if (printMedia.was) printMedia(false); document.documentElement.style.width = '';
+        if (!PL.on) { if (printMedia.was) printMedia(false); document.documentElement.style.width = ''; }
         document.querySelectorAll('.print-toc, #printPageCss').forEach(e => e.remove()); document.querySelectorAll('.pp-break').forEach(e => e.classList.remove('pp-break')); document.querySelectorAll('.pp-split').forEach(e => e.classList.remove('pp-split'));
-        if (printPages.fit) { const [b, css, ch] = printPages.fit; printPages.fit = null; b.style.cssText = css; try { ch.resize(); } catch (e) {} }
+        (printPages.fit || []).forEach(([b, css, ch]) => { b.style.cssText = css; try { ch.resize(); } catch (e) {} }); printPages.fit = [];
         document.querySelectorAll('.pp-tight').forEach(e => { e.style.removeProperty('--pp-f'); e.classList.remove('pp-tight'); });
     }
     function printPages() {
         printPagesClear(); if (!cfgData) return;
         const cover = document.querySelector('.print-cover-page'), ws = document.getElementById('workspaceContainer'), css = (t) => '"' + String(t).replace(/[\\"]/g, '\\$&').replace(/[\r\n]+/g, ' ') + '"';
         const st = document.createElement('style'); st.id = 'printPageCss'; const box = 'font: 8pt sans-serif; color: #444b48;';
-        st.textContent = `@page { @top-left { content: "COMTRADE Analysis Report"; ${box} } @top-right { content: ${css([cfgData.stationName, filesLoaded.baseName, cfgData.triggerTimeStr].filter(Boolean).join('  |  '))}; ${box} } @bottom-right { content: "Page " counter(page) " of " counter(pages); ${box} } } @page :first { @top-left { content: none; } @top-right { content: none; } }`;
+        st.textContent = `${PL.on ? `@page { size: ${PL.cfg.paper} ${PL.cfg.ori === 'p' ? 'portrait' : 'landscape'}; } ` : ''}@page { @top-left { content: "COMTRADE Analysis Report"; ${box} } @top-right { content: ${css([cfgData.stationName, filesLoaded.baseName, cfgData.triggerTimeStr].filter(Boolean).join('  |  '))}; ${box} } @bottom-right { content: "Page " counter(page) " of " counter(pages); ${box} } } @page :first { @top-left { content: none; } @top-right { content: none; } }`;
         document.head.appendChild(st);
         const toc = document.createElement('section'); toc.className = 'print-toc pp-break'; toc.id = 'print-toc'; toc.innerHTML = '<h2>Contents</h2><div class="print-toc-in"></div>'; cover.after(toc);
-        printMedia(true); document.documentElement.style.width = PRINT_PAGE_W + 'px';
+        if (!PL.on) { printMedia(true); document.documentElement.style.width = printW + 'px'; }
         try {
             const seen = (e) => !!e && e.getClientRects().length > 0 && e.getBoundingClientRect().height > 1;
-            // the harmonic table with all its columns on the paper
-            document.querySelectorAll('.hv-table').forEach(t => { const w = t.parentElement; if (!seen(t) || t.offsetWidth <= w.clientWidth) return; t.classList.add('pp-tight'); for (let f = 7.5; f >= 5 && t.offsetWidth > w.clientWidth; f -= 0.25) t.style.setProperty('--pp-f', f + 'pt'); });
-            // Transformer Analysis a little too long for one page: its chart gives the room
-            { const r = document.getElementById('row-TransformerAnalysis'), cv = seen(r) && r.querySelector('canvas'), ov = cv ? r.getBoundingClientRect().height - PRINT_PAGE_H : 0, b = cv && cv.parentElement, ch = cv && Chart.getChart(cv);
-              if (ov > 0 && ov <= 130 && ch) { printPages.fit = [b, b.style.cssText, ch]; b.style.setProperty('height', Math.floor(b.getBoundingClientRect().height - ov - 4) + 'px', 'important'); b.style.minHeight = '0'; ch.resize(); ch.update('none'); } }
+            // a part a little too long for one page: its chart gives the room (Transformer Analysis, Harmonic View). The Print Layout has its own heights
+            if (!PL.on) [document.getElementById('row-TransformerAnalysis'), ...document.querySelectorAll('#row-HarmonicView .pv-card')].forEach(r => {
+                const cv = seen(r) && r.querySelector('canvas'), head = cv && r.matches('.pv-card') && r === r.parentElement.querySelector('.pv-card') ? r.getBoundingClientRect().top - r.closest('.chart-row').getBoundingClientRect().top : 0, ov = cv ? r.getBoundingClientRect().height + head - printH : 0, b = cv && cv.parentElement, ch = cv && Chart.getChart(cv);
+                if (ov > 0 && ov <= 230 && ch) { printPages.fit.push([b, b.style.cssText, ch]); b.style.setProperty('height', Math.floor(b.getBoundingClientRect().height - ov - 6) + 'px', 'important'); b.style.minHeight = '0'; ch.resize(); ch.update('none'); }
+            });
             // what is in the contents
             const E = [], add = (el, t, l) => { t = (t || '').replace(/\s+/g, ' ').trim(); if (!seen(el) || !t) return; if (!el.id) el.id = 'print-p' + E.length; E.push({ el, t, l, id: el.id, p: 0 }); };
             let traces = false;
@@ -2635,35 +2698,40 @@ Swing:      Z1 = V1 / I1,  E<sub>S</sub> = V1 + Z<sub>SA</sub>&middot;I1,  E<sub
             toc.lastElementChild.innerHTML = E.map(q => `<a class="toc-${q.l}" href="#${q.id}" data-p="00">${escapeHtml(q.t)}<i></i></a>`).join('');
             // the pages
             let page = 0, top = 0, fresh = true, pend = false, open = E.slice(), last = null;
-            const H = PRINT_PAGE_H, box2 = (e) => e.getBoundingClientRect(), isHead = (e) => !!e && e.matches && e.matches('.chart-header, .pv-title, .pv-pick, h3, h4, .fc-sub, .fa-sub');
-            const start = (y) => { page++; top = y; fresh = true; pend = false; }, mark = (el) => { if (!el.classList.contains('pp-break')) el.classList.add('pp-break'); };
+            const H = printH, box2 = (e) => e.getBoundingClientRect(), isHead = (e) => !!e && e.matches && e.matches('.chart-header, .pv-title, .pv-pick, h3, h4, .fc-sub, .fa-sub');
+            const start = (y, el, hd) => { page++; top = y; fresh = true; pend = false; printPg.push({ el, hd: hd || 0 }); }, mark = (el) => { if (!el.classList.contains('pp-break')) el.classList.add('pp-break'); };
             const put = (el) => { fresh = false; last = el; open = open.filter(q => { if (q.el === el || q.el.contains(el) || el.contains(q.el)) { q.p = page; return false; } return true; }); };
             const walk = (el) => {
                 if (el.nodeType !== 1 || !seen(el)) return; const cs = getComputedStyle(el); if (['absolute', 'fixed'].includes(cs.position)) return; const r = box2(el);
-                if (pend || !page || cs.breakBefore === 'page' && !(fresh && top >= r.top - 40)) start(r.top);
+                if (pend || !page || cs.breakBefore === 'page' && !(fresh && top >= r.top - 40)) { if (PL.on && pend && ws.contains(el)) mark(el); start(r.top, el); }
                 const inner = el.tagName !== 'TABLE' && !el.matches('canvas, svg, table *') && [...el.querySelectorAll('.pv-card, .fcp-page, .print-dig-page')].some(z => getComputedStyle(z).breakBefore === 'page' && z !== el);
                 // a heading goes with what follows it; when only headings stand above on this page there is nothing to gain from a break
-                let b = el; while (isHead(b.previousElementSibling)) b = b.previousElementSibling; const first = b !== el && box2(b).top - top < 45;
+                let b = el; while (isHead(b.previousElementSibling)) b = b.previousElementSibling;
+                // the first part of a section takes the heading of the section with it
+                { let u = b; while (!u.matches('.chart-row') && u.parentElement && u.parentElement !== ws && ![...u.parentElement.children].slice(0, [...u.parentElement.children].indexOf(u)).some(seen)) u = u.parentElement; if (u !== ws && isHead(u.previousElementSibling) && u.parentElement.matches('.chart-row')) { b = u.parentElement; if (box2(b).top - top < 45) b = el; } else if (u !== ws && u.matches('.chart-row') && u !== el && isHead(b) && box2(u).top - top >= 45) b = u; }
+                const first = b !== el && box2(b).top - top < 45;
                 if (!inner && r.bottom - top <= H) put(el);
-                else if (!inner && !fresh && !first && r.height <= H) { mark(b); start(box2(b).top); put(el); }
+                else if (!inner && !fresh && !first && r.height <= H) { mark(b); start(box2(b).top, b); if (b.contains(el) && b !== el) E.forEach(q => { if (q.el === b) q.p = page; }); put(el); }
                 else if (el.tagName === 'TABLE' || el.tagName === 'TBODY') {
                     const T = el.closest('table'), hd = T.tHead ? box2(T.tHead).height : 0; el.classList.add('pp-split');
-                    [...T.rows].forEach(tr => { if (tr.parentElement.tagName === 'THEAD') return; const q = box2(tr); if (q.bottom - top > H && !fresh) { mark(tr); start(q.top - hd); } put(tr); });
+                    [...T.rows].forEach(tr => { if (tr.parentElement.tagName === 'THEAD') return; const q = box2(tr); if (q.bottom - top > H && !fresh) { mark(tr); start(q.top - hd, tr, hd); } put(tr); });
                 }
                 else if (el.children.length && !el.matches('canvas, svg')) { el.classList.add('pp-split'); [...el.children].forEach(walk); }
-                else { put(el); page += Math.max(0, Math.ceil((r.bottom - top) / H) - 1); }
+                else { put(el); for (let k = Math.ceil((r.bottom - top) / H) - 1; k > 0; k--) { page++; printPg.push({ el: null, hd: 0 }); } }
                 if (cs.breakAfter === 'page') pend = true;
             };
-            page = 1; pend = true; walk(toc.firstElementChild);   // the cover is one page
+            page = 1; pend = true; printPg = [{ el: cover, hd: 0 }]; walk(toc.firstElementChild);   // the cover is one page
             // the contents: two columns, on more pages when long
-            const L = [...toc.querySelectorAll('a')], per = Math.floor((H - 60) / 23) * 2;
-            if (L.length > per) { toc.lastElementChild.remove(); for (let i = 0; i < L.length; i += per) { const d = document.createElement('div'); d.className = 'print-toc-in' + (i ? ' pp-break' : ''); d.append(...L.slice(i, i + per)); toc.appendChild(d); if (i) page++; } }
+            const L = [...toc.querySelectorAll('a')], hs = L.map(a => box2(a).height + (parseFloat(getComputedStyle(a).marginTop) || 0)), per = Math.floor((H - 60) / 23) * 2, long = hs.some(h => h > 34), cap = 2 * (H - 60) - 2 * Math.max(...hs, 0), G = [];
+            // names on two lines take their room: then by height, else by number
+            for (let i = 0, y = 0; i < L.length; i++) { if (!i || (long ? y + hs[i] > cap : i % per === 0)) { G.push([]); y = 0; } G[G.length - 1].push(L[i]); y += hs[i]; }
+            if (G.length > 1) { toc.lastElementChild.remove(); for (let i = 0; i < G.length; i++) { const d = document.createElement('div'); d.className = 'print-toc-in' + (i ? ' pp-break' : ''); d.append(...G[i]); toc.appendChild(d); if (i) { page++; printPg.push({ el: d, hd: 0 }); } } }
             pend = true; [...ws.children].forEach(walk);
             // the first level of a part starts where its first piece is
             L.forEach((a, i) => { a.dataset.p = E[i].p || ''; }); printToc = E.map(({ t, l, id, p }) => ({ t, l, id, p }));
             // the summary of the Fault Checks names the same pages
             document.querySelectorAll('.fcp-sum td[data-id]').forEach(td => { const q = E.find(z => z.el.dataset.c === td.dataset.id); if (q) td.innerHTML = `<a href="#${q.id}" style="color:inherit;text-decoration:none">Page ${q.p}</a>`; });
-        } finally { printMedia(false); document.documentElement.style.width = ''; }
+        } finally { if (!PL.on) { printMedia(false); document.documentElement.style.width = ''; } }
     }
     // every chart in black on paper: names of the axes, numbers and legends, whichever part of the page it belongs to
     function printInk(back) {
@@ -2698,8 +2766,9 @@ Swing:      Z1 = V1 / I1,  E<sub>S</sub> = V1 + Z<sub>SA</sub>&middot;I1,  E<sub
     });
 
     let printUnfolded = [];
-    window.addEventListener('afterprint', () => {
-        printPagesClear(); clearDigitalPages(); printInk(true);
+    window.addEventListener('afterprint', () => { if (PL.on) plPaper(false); else printLeave(); });
+    function printLeave() {
+        printPagesClear(); hvJoinTables(); clearDigitalPages(); printInk(true);
         restorePrintLayout();
         if (printUnfolded.length) { const b = printUnfolded; printUnfolded = []; setTimeout(() => b.forEach(x => x.click()), 0); }
         if (document.body.dataset.revertDark === 'true') {
@@ -2726,7 +2795,281 @@ Swing:      Z1 = V1 / I1,  E<sub>S</sub> = V1 + Z<sub>SA</sub>&middot;I1,  E<sub
             chart.update('none');
         });
         drawAnalysisViews(); refreshFaultResults(true); fcPrint(false); bwPrinting = false; bwPaint();
-    });
+    }
+
+    // ---- Print Layout (1.73.0): after the print pop-up the report is shown as the pages it will have. It is not a copy: the page itself stays in its
+    // print form (printEnter, printMedia), scaled to the window, with room put in where a page ends. So what is seen is what is printed. Every chart
+    // can be made higher or lower, half a page wide, and start a new page; printPages works out the pages again after each change.
+    const PL_KEY = 'comtradePrintLayout', PL_M = 38, PL_ROW_GAP = 12, PL_MM = 25.4 / 96;   // PL_M: the page margin of 10 mm in px
+    const PL_PAPER = { A4: { l: [1046, 692], p: [718, 1020] }, Letter: { l: [980, 714], p: [740, 954] } };   // what fits inside the margins, with some px to spare below
+    const PL = { on: false, cfg: null, off: new Set(), sel: null, past: [], B: [], was: new Map(), pg: [], s: 1, drag: null, dpr: new Map(), fcSig: '', dgSig: '', quiet: null };
+    function plLoad() { let c = null; try { c = JSON.parse(localStorage.getItem(PL_KEY)); } catch (e) {} c = c && typeof c === 'object' ? c : {}; return { q: ['std', 'two', 'side'].includes(c.q) ? c.q : 'std', paper: PL_PAPER[c.paper] ? c.paper : 'A4', ori: c.ori === 'p' ? 'p' : 'l', b: c.b && typeof c.b === 'object' && !Array.isArray(c.b) ? c.b : {} }; }
+    function plSave() { try { localStorage.setItem(PL_KEY, JSON.stringify(PL.cfg)); } catch (e) {} }
+    const plOf = (b) => PL.cfg.b[b.key] || {}, plSet = (b, o) => { PL.cfg.b[b.key] = Object.assign({}, PL.cfg.b[b.key], o); };
+    const plHalf = (b) => b.half && (plOf(b).w === undefined ? PL.cfg.q === 'side' : plOf(b).w < 1), plBrk = (b) => { const v = plOf(b).brk; return v === undefined ? PL.cfg.q === 'std' && b.nat : v; };
+    // the Fault Checks lay out their own pages (fcPrintPages): what the user chose for one check
+    const plFc = (id) => { if (!PL.on) return {}; const c = PL.cfg.b['F:' + id] || {}; return { f: c.f, brk: !!c.brk, off: PL.off.has('F:' + id) }; };
+    // sizes are set several times before a layout stands: the charts of the page are drawn once, at the end (a long record takes seconds otherwise)
+    Chart.register({ id: 'plQuiet', beforeDraw: (ch) => { const r = PL.quiet && ch.canvas && ch.canvas.isConnected && ch.canvas.closest('.chart-row'); if (r && r.id !== 'row-D' && r.id !== 'row-FaultChecks') { PL.quiet.add(ch); return false; } } });
+    function plQuietly(fn) { if (PL.quiet) return fn(); PL.quiet = new Set(); try { return fn(); } finally { plLoud(); } }
+    function plLoud() { const q = PL.quiet || []; PL.quiet = null; q.forEach(ch => { if (ch.ctx && ch.canvas && ch.canvas.isConnected) ch.draw(); }); }
+    // run something that expects the screen rules
+    function plScreen(fn) { printMedia(false); try { fn(); } finally { printMedia(true); } }
+    const plKeep = (e) => { if (e && !PL.was.has(e)) PL.was.set(e, e.style.cssText); return e; };
+    const plCss = (e, k, v) => plKeep(e).style.setProperty(k, v, 'important');
+    function plScan() {
+        const ws = document.getElementById('workspaceContainer'), B = [], used = {}, seen = (e) => !!e && e.getClientRects().length > 0, txt = (e) => e ? [...e.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join(' ').replace(/\s+/g, ' ').trim() || e.textContent.trim() : '';
+        const add = (b) => { let k = b.key; used[k] = (used[k] || 0) + 1; if (used[k] > 1) k += '#' + used[k]; b.key = k; b.C = b.C || []; b.h0 = b.h0 || (b.C[0] ? Math.round(b.C[0].getBoundingClientRect().height) : 0); B.push(b); };
+        let prevT = null;
+        [...ws.querySelectorAll('.chart-row')].filter(seen).forEach(row => {
+            const h = txt(row.querySelector('.chart-header h3, h3')), nat = row.classList.contains('print-new-page');
+            if (/^row-[AG]-/.test(row.id)) {
+                const gi = row.querySelector('.group-title-input'), t = (gi ? gi.value : txt(row.querySelector('.chart-title-box > span:not(.order-grip)'))) || h || 'Trace';
+                add({ key: 'T:' + t, t, k: 'trace', el: row, row, C: [row.querySelector('.canvas-container')].filter(Boolean), min: 80, half: true, vals: !!row.querySelector('.table-section table'), nat: !prevT || prevT.classList.contains('print-break-after') }); prevT = row; return;
+            }
+            if (row.id === 'row-FaultChecks') {
+                const pg = row.querySelectorAll('.fcp-page'); if (!pg.length) { add({ key: row.id, t: 'Fault Checks', k: 'fix', el: row, row, nat }); return; }
+                add({ key: 'F:sum', t: 'Fault Checks Summary', k: 'fix', el: pg[0], row, nat, brkEl: row, lock: true });
+                row.querySelectorAll('.fcp-sec').forEach(s => { if (s.querySelector('.fcp-cont')) return; const c = s.querySelector('.fc-chart:not(.fc-pol)'), f = plFc(s.dataset.c).f || 1; add({ key: 'F:' + s.dataset.c, t: s.querySelector('h4').textContent, k: 'fc', el: s, row, C: c ? [c] : [], h0: c ? Math.round(c.getBoundingClientRect().height / f) : 0, min: 90, nat: false }); });
+                return;
+            }
+            if (row.id === 'row-D') { const p = row.querySelectorAll('.print-dig-page'); add({ key: row.id, t: 'Digital Event Chart', k: p.length ? 'dig' : 'fix', el: row, row, C: p.length ? [p[0]] : [], h0: PL.digH0 = PL.digH0 || (p.length ? Math.round(p[0].getBoundingClientRect().height) : 0), min: 60, nat }); return; }
+            const cards = [...row.querySelectorAll('.pv-card')].filter(seen);
+            if (row.classList.contains('analysis-section') && cards.length) {
+                cards.forEach((c, i) => {
+                    const t = txt(c.querySelector('.pv-title')) || 'Chart ' + (i + 1), pv = row.id === 'row-PhasorView', C = pv ? [...c.querySelectorAll('.pv-canvas')] : [...c.querySelectorAll('canvas')].map(v => v.parentElement);
+                    add({ key: row.id + ':' + t, t: h + ': ' + t, k: pv ? 'ph' : row.id === 'row-HarmonicView' ? 'hv' : row.id === 'row-ImpedanceView' ? 'zv' : 'tf', el: c, row, C, min: pv ? 90 : 110, max: pv ? 330 : 0, half: true, nat: i === 0 ? nat : row.id === 'row-ImpedanceView' });
+                });
+                return;
+            }
+            const bw = row.id === 'row-Bewley' && row.querySelector('.bw-plot canvas'), cv = bw || row.querySelector('.tx-chart canvas, .fa-range-chart canvas');
+            add({ key: row.id, t: h || 'Table', k: bw ? 'bw' : cv ? 'one' : 'fix', el: row, row, C: cv ? [bw ? cv : cv.parentElement] : [], min: bw ? 200 : 80, nat });
+        });
+        PL.B = B;
+    }
+    function plResize(c) { const ch = c && Chart.getChart(c.querySelector('canvas')), o = ch && ch.config.options; if (o && !PL.dpr.has(ch)) { PL.dpr.set(ch, o.devicePixelRatio); o.devicePixelRatio = Math.max(2, window.devicePixelRatio || 1); }   // sharp on paper
+        const s = ch && getComputedStyle(c), w = ch ? c.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight) : 0, h = ch ? c.clientHeight - parseFloat(s.paddingTop) - parseFloat(s.paddingBottom) : 0; if (w > 0 && h > 0) ch.resize(w, h); }
+    // main height h of a block; its other charts keep their share
+    function plHeight(b, h) {
+        b.h = h; const f = h / b.h0;
+        if (b.k === 'ph') b.C.forEach(c => { plCss(c, 'max-width', `min(100%, ${Math.round(h)}px)`); });
+        else if (b.k === 'bw') plCss(b.C[0], 'width', Math.min(100, Math.round(f * 100)) + '%');
+        else if (b.k !== 'fc' && b.k !== 'dig') b.C.forEach((c, i) => { const hh = c.dataset.plH || (c.dataset.plH = Math.round(c.getBoundingClientRect().height)); plCss(c, 'height', Math.round(i ? hh * f : h) + 'px'); if (c.classList.contains('tf-xy')) plCss(c, 'width', Math.round(hh * f) + 'px'); });
+    }
+    // the values of C1 and C2 in one narrow table, for a chart of half a page
+    function plValues(b) {
+        const T = [...b.el.querySelectorAll('.table-section table')]; if (!T.length) return null; const P = [...T[0].tBodies[0].rows].map(r => r.cells[0].textContent.trim()), short = { 'Fund Mag': 'Fund', 'Phase Ang': 'Angle' };
+        const single = b.el.id.startsWith('row-A-'), name = (t) => single ? b.t : t.tHead.rows[0].cells[0].textContent.trim(), head = P.map(p => `<th>${escapeHtml(short[p] || p)}</th>`).join('');
+        const e = document.createElement('table'); e.className = 'pl-vals';
+        const cell = (r, k) => `<td>${r.cells[k] ? escapeHtml(r.cells[k].textContent) : ''}</td>`, nm = (t, x) => `<td${x || ''}${name(t).length > 24 ? ' class="long"' : ''}>${escapeHtml(name(t))}</td>`;
+        // many values (frequency, ROCOF): a line for each cursor
+        if (P.length > 5) { e.innerHTML = `<tr><th>Signal</th><th>Cursor</th>${head}</tr>` + T.map(t => [1, 2].map(k => `<tr>${k === 1 ? nm(t, ' rowspan="2"') : ''}<td>C${k}</td>${[...t.tBodies[0].rows].map(r => cell(r, k)).join('')}</tr>`).join('')).join(''); return e; }
+        e.innerHTML = `<tr><th rowspan="2">Signal</th><th colspan="${P.length}">C1</th><th colspan="${P.length}">C2</th></tr><tr>${head}${head}</tr>` + T.map(t => `<tr>${nm(t)}${[1, 2].map(k => [...t.tBodies[0].rows].map(r => cell(r, k)).join('')).join('')}</tr>`).join('');
+        return e;
+    }
+    function plUngap() { (PL.gap || []).forEach(([e, v, p]) => { if (v === undefined) e.remove(); else e.style.setProperty('margin-top', v, p); }); PL.gap = []; }
+    function plUndress() {
+        plUngap();
+        document.querySelectorAll('.pl-pair').forEach(w => w.replaceWith(...w.childNodes)); document.querySelectorAll('.pl-vals, tr.pl-gap').forEach(e => e.remove());
+        document.querySelectorAll('.pl-brk, .pl-off, .pl-notab, .pl-cond, .pl-long').forEach(e => e.classList.remove('pl-long', 'pl-brk', 'pl-off', 'pl-notab', 'pl-cond'));
+        PL.was.forEach((css, e) => { e.style.cssText = css; }); PL.was.clear();
+    }
+    function plFlat(on) { document.body.style.transform = on ? 'none' : `scale(${PL.s})`; }
+    function plApply() { plQuietly(plApply1); }
+    function plApply1() {
+        const [W, H] = PL_PAPER[PL.cfg.paper][PL.cfg.ori], port = PL.cfg.ori === 'p', root = document.documentElement; printW = W; printH = H;
+        plUndress(); plFlat(true); root.style.setProperty('--pl-h', H + 'px'); root.style.setProperty('--fcp-w', (W - 46) + 'px'); document.body.classList.toggle('pl-port', port); document.body.style.width = W + 'px'; root.style.width = '';
+        // the parts that lay themselves out: made again only when something of theirs has changed
+        const fcSig = JSON.stringify([W, H, Object.entries(PL.cfg.b).filter(([k, v]) => k.startsWith('F:') && (v.f || v.brk)), [...PL.off].filter(k => k.startsWith('F:'))]);
+        if (fcSig !== PL.fcSig && document.querySelector('#row-FaultChecks .fcp')) { plScreen(() => fcPrint(true)); printInk(); } PL.fcSig = fcSig;
+        const df = (PL.cfg.b['row-D'] || {}).f || 1, dgSig = [W, H, df].join(); if (dgSig !== PL.dgSig && document.querySelector('.print-dig-page')) { printDigRow = 20 * df; plScreen(printDigitalPages); } PL.dgSig = dgSig;
+        plScan(); const vis = (b) => !PL.off.has(b.key);
+        PL.B.forEach(b => { if (!vis(b)) b.el.classList.add('pl-off'); });
+        [...new Set(PL.B.map(b => b.row))].forEach(r => { const L = PL.B.filter(b => b.row === r), v = L.filter(vis); L.forEach(b => { b.first = false; }); if (!v.length) r.classList.add('pl-off'); else if (v[0].el !== r) { v[0].first = true; if (!L[0].first && L[0].nat && L[0] !== v[0]) v[0].nat = true; } });
+        const V = PL.V = PL.B.filter(vis);
+        // two halves that follow each other share a line
+        V.forEach(b => { b.pair = null; b.mate = null; });
+        for (let i = 0; i < V.length; i++) {
+            const b = V[i]; if (!plHalf(b)) continue; const w = document.createElement('div'); w.className = 'pl-pair'; b.el.before(w); w.appendChild(b.el); b.pair = w; const n = V[i + 1];
+            if (n && plHalf(n) && !plBrk(n) && (n.row === b.row || n.k === 'trace' && b.k === 'trace')) { w.appendChild(n.el); n.pair = w; b.mate = n; n.mate = b; i++; }
+        }
+        V.forEach(b => {
+            if (b.pair && b.k === 'trace' && b.row.querySelector('.chart-title-box') && b.row.querySelector('.chart-title-box').textContent.length > 60) b.el.classList.add('pl-long');
+            if (plBrk(b) && b.k !== 'fc') (b.brkEl || (b.first ? b.row : b.pair || b.el)).classList.add('pl-brk');
+            if (b.vals && plOf(b).tb === false) b.el.classList.add('pl-notab'); else if (b.vals && b.pair) { const t = plValues(b); if (t) { b.el.classList.add('pl-cond'); b.el.appendChild(t); } }
+            if (!['ph', 'bw', 'fc', 'dig'].includes(b.k)) b.C.forEach(c => { if (!c.classList.contains('tf-xy')) plCss(c, 'width', '100%'); });
+            // half as wide: the phasors a little smaller, so that three stand side by side
+            const c = plOf(b), h = b.k === 'fc' || b.k === 'dig' ? b.h0 * (c.f || 1) : c.h || (b.k === 'ph' && b.pair ? 130 : b.h0); if (b.h0) { if (b.k === 'fc' || b.k === 'dig') b.h = h; else plHeight(b, h); }
+        });
+        hvSplitTables();
+        // a table wider than the paper or its half gets smaller, never cut
+        const hvz = new Map(); V.forEach(b => b.el.querySelectorAll('table').forEach(t => {
+            if (!t.getClientRects().length || t.closest('.zv-tables') || t.parentElement.closest('table')) return; const cs = getComputedStyle(b.el), lim = b.el.getBoundingClientRect().right - (parseFloat(cs.paddingRight) || 0) - 1;
+            let z = 1; for (let k = 0; k < 3; k++) { const r = t.getBoundingClientRect(); if (r.right <= lim + 0.5) break; z *= (lim - r.left) / r.width; plCss(t, 'zoom', (Math.floor(z * 1000) / 1000).toFixed(3)); }
+            if (z < 1 && t.matches('.hv-table')) hvz.set(t.parentElement, Math.min(z, hvz.get(t.parentElement) || 1));
+        }));
+        hvz.forEach((z, w) => w.querySelectorAll('.hv-table').forEach(t => plCss(t, 'zoom', (Math.floor(z * 1000) / 1000).toFixed(3))));   // the parts of one table alike
+        // room beside the chart: title, tables, borders; and the heading of the section for its first part
+        const box = (e) => e.getBoundingClientRect(), n = PL.cfg.q === 'std' ? 0 : port ? 3 : 2;
+        V.forEach(b => { if (!b.h0 || b.k === 'fc' || b.k === 'dig') return; const r = box(b.el), main = b.k === 'ph' || b.k === 'bw' ? box(b.C[0]).height : b.h; b.over = r.height - main + 2; b.head = b.first ? r.top - box(b.row).top : 0;
+            // both cursors at half width: a harmonic table so long gets smaller, so that chart and table stay on one page
+            const Z = b.k === 'hv' ? [...b.el.querySelectorAll('.hv-table')].filter(t => t.getClientRects().length) : []; if (!Z.length) return; const tH = box(Z[Z.length - 1]).bottom - box(Z[0]).top, room = H - b.head - (b.over - tH) - 180;
+            if (tH > room) { const z = Math.max(0.55, room / tH); Z.forEach(t => plCss(t, 'zoom', ((parseFloat(getComputedStyle(t).zoom) || 1) * z).toFixed(3))); b.over = box(b.el).height - main + 2; } });
+        V.forEach(b => {
+            if (!b.over) { b.cap = 0; return; } const m = b.mate, over = Math.max(b.over, m ? m.over : 0) + Math.max(b.head || 0, m && m.head || 0); b.cap = Math.max(b.min, Math.floor(H - over - 4)); if (b.k === 'one' && H - over < b.h0 * 0.6) b.cap = Math.round(H * 0.6);   // too long for one page anyway: its tables go on, the chart keeps its height
+            if (b.max) b.cap = Math.min(b.cap, b.max); if (b.k === 'bw') b.cap = Math.min(b.cap, b.h0);
+            let h = b.h; if (!plOf(b).h && n && (b.k === 'trace' || b.k === 'hv' || b.k === 'zv' || b.k === 'tf' || b.k === 'ph')) { h = Math.floor((H - 14 * (n - 1)) / n - over - 8); if (b.k === 'ph') h = Math.min(h, b.pair ? 145 : 200); else if (h < (b.k === 'zv' ? 150 : b.k === 'hv' ? 130 : 90)) h = b.h0; }   // too low to be read: a page of its own
+            h = Math.max(b.min, Math.min(b.cap, h)); if (h !== b.h) plHeight(b, h);
+        });
+        V.forEach(b => { if (!['ph', 'bw', 'fc', 'dig'].includes(b.k)) b.C.forEach(plResize); });
+        printPages(); plDecor(); plSave();
+    }
+    // the pages on the screen: white sheets under the page, room put in before whatever starts a page, and over it the margins, labels and handles
+    function plDecor() {
+        const [W, H] = [printW, printH], body = document.body, ui = document.getElementById('plUi'), q = (s) => ui.querySelector(s), html = document.documentElement;
+        plUngap();
+        const phone = window.innerWidth < 760; html.classList.toggle('pl-phone', phone); const top = q('.pl-top').offsetHeight, side = q('.pl-side'); side.style.top = phone ? 'auto' : top + 'px';
+        const PW = W + 2 * PL_M, PH = Math.round(H + 26 + 2 * PL_M), room = html.clientWidth - (phone ? 16 : 312 + 36), zm = +q('.pl-zoom').value, s = PL.s = zm || Math.max(0.2, Math.min(1.25, room / PW)), LAB = phone ? 46 : 42, GAP = LAB / s, pitch = PL.pitch = PH + GAP;
+        const L = Math.max(phone ? 8 : 18, (room - PW * s) / 2 + (phone ? 8 : 18)), T = top + LAB;
+        plFlat(true); body.style.left = '0px'; body.style.top = '0px'; const rt = (e) => e.getBoundingClientRect().top - body.getBoundingClientRect().top;
+        PL.pg = printPg;
+        PL.pg.forEach((p, i) => {
+            if (!i || !p.el) return; const want = i * pitch;
+            if (p.el.tagName === 'TR') {
+                const tr = document.createElement('tr'); tr.className = 'pl-gap'; tr.innerHTML = `<td colspan="${[...p.el.cells].reduce((a, c) => a + c.colSpan, 0)}"></td>`; const t0 = rt(p.el), heads = [...((p.el.closest('table').tHead || {}).rows || [])].map(r => { const c = r.cloneNode(true); c.classList.add('pl-gap2'); return c; });
+                tr.firstChild.style.setProperty('height', Math.max(0, want - t0) + 'px', 'important'); p.el.before(tr, ...heads); PL.gap.push([tr], ...heads.map(e => [e])); return;
+            }
+            PL.gap.push([p.el, p.el.style.getPropertyValue('margin-top'), p.el.style.getPropertyPriority('margin-top')]); let m = parseFloat(getComputedStyle(p.el).marginTop) || 0;
+            for (let k = 0; k < 4; k++) { const d = want - rt(p.el); if (Math.abs(d) < 0.5) break; m += d; p.el.style.setProperty('margin-top', m + 'px', 'important'); }
+        });
+        const R = (b) => { const r = b.el.getBoundingClientRect(); return { x: r.left, y: rt(b.el), w: r.width, h: r.height }; };
+        PL.V.forEach(b => { b.r = R(b); b.pn = Math.floor((b.r.y + 1) / pitch); });
+        body.style.left = (L + PL_M * s) + 'px'; body.style.top = (T + PL_M * s) + 'px'; plFlat(false);
+        const N = PL.pg.length, X = L, Y = (i) => T + i * pitch * s, px = (v) => v.toFixed(1) + 'px', st = (x, y, w, h) => `left:${px(x)};top:${px(y)};width:${px(w)};height:${px(h)}`;
+        q('.pl-sheets').innerHTML = PL.pg.map((p, i) => `<div class="pl-sheet" style="${st(X, Y(i), PW * s, PH * s)}"></div>`).join('');
+        const rec = [cfgData.stationName, filesLoaded.baseName, cfgData.triggerTimeStr].filter(Boolean).join('  |  '), fs = `font-size:${px(10.7 * s)};padding:0 ${px(PL_M * s)}`; let h = '';
+        PL.pg.forEach((p, i) => {
+            const b1 = i > 1 && p.el ? PL.V.find(v => v.pn === i) : null, b = b1 && !(b1.el !== p.el && b1.el.contains(p.el)) && !(p.el.closest('.print-toc')) ? b1 : null; p.b = b; let l = i === 0 ? '<span>Cover</span>' : p.el && p.el.closest('.print-toc') ? '<span>Contents</span>' : '';
+            if (b && !b.lock) {
+                const set = plOf(b).brk; if (plBrk(b) && i > 2) l = `<span>${set ? 'Page break set by you' : 'New page'}</span><button type="button" data-un="${escapeHtml(b.key)}">Remove Break</button>`;
+                else if (b.k === 'fc' && PL.pg[i - 1].b && PL.pg[i - 1].b.lock) l = '<span>Fault Checks, details</span>'; else if (!plBrk(b) && i > 1 && !(PL.pg[i - 1].el && PL.pg[i - 1].el.closest('.print-toc'))) l = `<span class="w">${escapeHtml(b.t)} did not fit on page ${i}</span>${plFit(i) ? `<button type="button" data-fit="${i}">Shrink to Fit on Page ${i}</button>` : ''}`;
+            } else if (!b && i > 1 && !l) l = '<span>Continued</span>';
+            h += `<div class="pl-lab" style="${st(0, Y(i) - LAB, html.clientWidth - (phone ? 0 : 312), LAB)};padding-left:${px(X)}"><b>Page ${i + 1} of ${N}</b>${l}</div><div class="pl-mar" style="${st(X, Y(i), PW * s, PL_M * s)};${fs}">${i ? `<span>COMTRADE Analysis Report</span><span>${escapeHtml(rec)}</span>` : ''}</div><div class="pl-mar" style="${st(X, Y(i) + (PH - PL_M) * s, PW * s, PL_M * s)};${fs}"><span></span><span>Page ${i + 1} of ${N}</span></div>`;
+        });
+        PL.V.forEach(b => {
+            const on = b.key === PL.sel, cut = !b.lock && !plBrk(b) && b.pn >= 0 && !PL.pg.some(p => p.b === b) && !(b.mate && b.pair.firstChild !== b.el);
+            h += `<div class="pl-hit${on ? ' sel' : ''}" data-k="${escapeHtml(b.key)}" style="${st(X + (PL_M + b.r.x) * s, Y(0) + (PL_M + b.r.y) * s, b.r.w * s, b.r.h * s)}">${cut ? '<button type="button" class="pl-cut">Insert Page Break</button>' : ''}${b.h0 ? '<div class="pl-h" title="Drag to change the height"></div>' : ''}${b.half ? '<div class="pl-w" title="Drag for half or full width"></div>' : ''}</div>`;
+        });
+        q('.pl-over').innerHTML = h + `<div class="pl-foot" style="top:${px(Y(N) + (phone ? window.innerHeight * 0.42 : 20))}"></div>`;
+        plSide(); q('.pl-undo').disabled = !PL.past.length; q('.pl-paper').value = PL.cfg.paper; q('.pl-ori').value = PL.cfg.ori; ui.querySelectorAll('[data-q]').forEach(e => e.classList.toggle('on', e.dataset.q === PL.cfg.q && !Object.keys(PL.cfg.b).length));
+    }
+    // could the first part of page i stand on the page before when all charts of the two are made lower? The level and the parts
+    function plFit(i) {
+        const p = PL.pg[i], b = p.b; if (!b || b.k === 'fc' || !b.over) return null; const bot = (v) => v.r.y + v.r.h, prev = PL.V.filter(v => v.pn === i - 1), now = [b].concat(b.mate || []); if (!prev.length || prev.some(v => !v.over)) return null;
+                const used = Math.max(...prev.map(bot)) - (i - 1) * PL.pitch, need = Math.max(...now.map(bot)) - i * PL.pitch + 2 * PL_ROW_GAP + 6, all = prev.concat(now), rows = all.filter(v => !(v.mate && v.pair.firstChild !== v.el)), hs = rows.map(v => Math.max(v.h, v.mate ? v.mate.h : 0)).sort((x, y) => x - y);
+        // the highest ones give way first: every chart at most as high as the level at which all fit
+        let room = hs.reduce((a, v) => a + v, 0) - (used + need - printH), n = hs.length, top = 0; for (const v of hs) { top = room / n; if (v >= top) break; room -= v; n--; }
+        return n && top < hs[hs.length - 1] && all.every(v => Math.min(v.h, top) >= v.min) ? { top, all } : null;
+    }
+    function plSide() {
+        const ui = document.getElementById('plUi'), one = ui.querySelector('.pl-one'), b = PL.V.find(v => v.key === PL.sel), mm = (v) => Math.round(v * PL_MM) + ' mm';
+        if (!b) one.innerHTML = '<h3>No Chart Selected</h3><p class="pl-hint">Select a chart on a page to change its size.</p>';
+        else {
+            const cap = b.cap || Math.round(b.h0 * 1.8), top = PL.V[0] === b;
+            one.innerHTML = `<h3>${escapeHtml(b.t)}</h3>${b.h0 ? `<div class="pl-f"><span>Chart Height <b class="pl-mm">${mm(b.h)}</b></span><div class="pl-r"><button type="button" class="sq" data-d="-19" aria-label="Lower">&minus;</button><input type="range" class="pl-range" aria-label="Chart height" min="${b.min}" max="${cap}" value="${Math.round(b.h)}"><button type="button" class="sq" data-d="19" aria-label="Higher">+</button></div></div>` : '<p class="pl-hint">A table keeps the size of its text. Its height follows its rows.</p>'}
+${b.half ? `<div class="pl-f"><span>Width</span><div class="pl-r"><button type="button" data-w="1" class="${plHalf(b) ? '' : 'on'}">Full Page</button><button type="button" data-w="0.5" class="${plHalf(b) ? 'on' : ''}">Half Page</button></div></div>` : ''}${b.h0 ? `<div class="pl-f"><div class="pl-r">${b.over ? '<button type="button" data-fill="1">Fill Rest of Page</button>' : ''}<button type="button" data-rs="1">Reset Size</button></div></div>` : ''}
+${top || b.lock ? '' : `<label class="pl-c"><input type="checkbox" class="pl-new"${plBrk(b) ? ' checked' : ''}><span>Start on a New Page</span></label>`}${b.vals ? `<label class="pl-c"><input type="checkbox" class="pl-tb"${plOf(b).tb === false ? '' : ' checked'}><span>Print the Values Table</span></label>` : ''}`;
+        }
+        ui.querySelector('.pl-rows').innerHTML = PL.B.concat(PL.gone || []).map(v => `<label class="pl-c"><input type="checkbox" data-on="${escapeHtml(v.key)}"${PL.off.has(v.key) ? '' : ' checked'}${v.lock ? ' disabled' : ''}><span>${escapeHtml(v.t)}</span><span>${PL.off.has(v.key) ? 'Not printed' : 'Page ' + (v.pn + 1)}</span></label>`).join('');
+    }
+    const plSel = () => PL.V.find(v => v.key === PL.sel);
+    function plShow(key) { const e = [...document.querySelectorAll('.pl-hit')].find(h => h.dataset.k === key); if (!e) return; const r = e.getBoundingClientRect(), top = document.querySelector('.pl-top').offsetHeight, bot = document.documentElement.classList.contains('pl-phone') ? document.querySelector('.pl-side').getBoundingClientRect().top : window.innerHeight; if (r.top < top + 8 || r.top > bot - 110) window.scrollBy(0, r.top - top - 60); }
+    function plAct(fn, key) {
+        PL.past.push(JSON.stringify([PL.cfg, [...PL.off]])); if (PL.past.length > 60) PL.past.shift(); if (key) PL.sel = key;
+        // a check that is left out is no longer laid out: its line stays in the list
+        fn(); const old = PL.B.concat(PL.gone || []); plApply(); PL.gone = old.filter(b => PL.off.has(b.key) && !PL.B.some(v => v.key === b.key)); plSide(); if (key) plShow(key);
+    }
+    const plSize = (b, h) => { h = Math.round(Math.max(b.min, Math.min(b.cap || b.h0 * 1.8, h))); plSet(b, b.k === 'fc' || b.k === 'dig' ? { f: +(h / b.h0).toFixed(3) } : { h }); };
+    function plVars(ui) {
+        const c = getComputedStyle(document.body), v = (k, d) => c.getPropertyValue(k).trim() || d, S = { '--pl-desk': v('--bg-color', '#161817'), '--pl-sf': v('--surface-color', '#1f2221'), '--pl-in': v('--input-bg', '#2b302d'), '--pl-ln': v('--btn-line', '#444a46'), '--pl-ink': v('--text-main', '#dcdeda'), '--pl-mu': v('--text-muted', '#a3a9a3'), '--pl-ac': v('--primary-color', '#5f9aab'), '--pl-fill': v('--primary-fill', '#2f6676'), '--pl-warn': v('--warn', '#d9a95c') };
+        Object.entries(S).forEach(([k, x]) => document.documentElement.style.setProperty(k, x)); ui.style.colorScheme = document.body.classList.contains('light-theme') ? 'light' : 'dark';
+    }
+    function plUi() {
+        let ui = document.getElementById('plUi'); if (ui) return ui; ui = document.createElement('div'); ui.id = 'plUi'; ui.setAttribute('role', 'dialog'); ui.setAttribute('aria-label', 'Print Layout');
+        ui.innerHTML = `<div class="pl-top"><header><h2>Print Layout</h2><p>Select a chart, then drag its handles.</p><button type="button" class="pl-back">Back</button><button type="button" class="pl-undo">Undo</button><button type="button" class="pl-go go">Print / PDF</button></header>
+<nav><div><span>Quick Layout</span><button type="button" data-q="std">Standard</button><button type="button" data-q="two">Two per Page</button><button type="button" data-q="side">Side by Side</button></div><div><span>Paper</span><select class="pl-paper" aria-label="Paper"><option>A4</option><option>Letter</option></select><select class="pl-ori" aria-label="Orientation"><option value="l">Landscape</option><option value="p">Portrait</option></select></div><div><span>View</span><select class="pl-zoom" aria-label="View"><option value="0">Fit Width</option><option value="0.5">50 %</option><option value="0.75">75 %</option><option value="1">100 %</option></select></div></nav></div>
+<div class="pl-sheets"></div><div class="pl-over"></div><div class="pl-side"><div class="pl-one"></div><button type="button" class="pl-more">Parts of the Report</button><div class="pl-list"><h3>Parts of the Report</h3><div class="pl-rows"></div></div></div><div class="pl-busy" role="status">Preparing the pages…</div>`;
+        document.documentElement.appendChild(ui); const q = (s) => ui.querySelector(s), block = (k) => PL.V.find(v => v.key === k);
+        q('.pl-back').addEventListener('click', () => plClose(true)); q('.pl-go').addEventListener('click', () => plPrint()); q('.pl-undo').addEventListener('click', plUndo);
+        q('.pl-top nav').addEventListener('click', e => { const k = e.target.dataset.q; if (k) { plAct(() => { PL.cfg.q = k; PL.cfg.b = {}; }); window.scrollTo(0, 0); if (PL.V[0]) plShow(PL.V[0].key); } });
+        q('.pl-paper').addEventListener('change', e => plAct(() => { PL.cfg.paper = e.target.value; })); q('.pl-ori').addEventListener('change', e => plAct(() => { PL.cfg.ori = e.target.value; })); q('.pl-zoom').addEventListener('change', () => { plDecor(); plShow(PL.sel); });
+        q('.pl-over').addEventListener('click', e => {
+            const t = e.target, hit = t.closest('.pl-hit'); if (PL.drag) return;
+            if (t.dataset.un) { const b = block(t.dataset.un); plAct(() => plSet(b, { brk: false }), b.key); return; }
+            if (t.dataset.fit) { const i = +t.dataset.fit, z = plFit(i), b = PL.pg[i].b; if (z) { plAct(() => z.all.forEach(v => plSize(v, Math.floor(Math.min(v.h, z.top)))), b.key); for (let k = 0; k < 4 && plSel() && plSel().pn === i; k++) { z.all.forEach(v => { const w = block(v.key); if (w) plSize(w, Math.min(w.h, z.top - 6 * (k + 1))); }); plApply(); } plShow(b.key); } return; }
+            if (!hit) return; const b = block(hit.dataset.k); if (t.classList.contains('pl-cut')) { plAct(() => plSet(b, { brk: true }), b.key); return; }
+            if (PL.sel !== b.key) { PL.sel = b.key; ui.querySelectorAll('.pl-hit').forEach(h => h.classList.toggle('sel', h === hit)); plSide(); }
+        });
+        q('.pl-over').addEventListener('pointerdown', e => {
+            const g = e.target.closest('.pl-h, .pl-w'); if (!g) return; e.preventDefault(); const hit = g.parentElement, b = block(hit.dataset.k), tip = document.createElement('div'); tip.className = 'pl-tip'; hit.appendChild(tip); try { g.setPointerCapture(e.pointerId); } catch (x) {}
+            PL.drag = { hit, b, tip, v: g.classList.contains('pl-h'), x: e.clientX, y: e.clientY, h: b.h, H: hit.offsetHeight, W: hit.offsetWidth, w: plHalf(b) ? 0.5 : 1 }; plDragTip();
+        });
+        const move = (e) => {
+            const d = PL.drag; if (!d) return; d.moved = true;
+            if (d.v) { d.nh = Math.max(d.b.min, Math.min(d.b.cap || d.b.h0 * 1.8, d.h + (e.clientY - d.y) / PL.s)); d.hit.style.height = d.H + (d.nh - d.h) * PL.s + 'px'; } else { const w = d.W + e.clientX - d.x, full = printW * PL.s; d.w = w < full * 0.75 ? 0.5 : 1; d.hit.style.width = Math.max(60, Math.min(full, w)) + 'px'; }
+            plDragTip();
+        };
+        const end = () => { const d = PL.drag; if (!d) return; d.tip.remove(); if (d.moved && d.v && Math.abs((d.nh || d.h) - d.h) >= 1) plAct(() => plSize(d.b, d.nh), d.b.key); else if (d.moved && !d.v && (d.w < 1) !== plHalf(d.b)) plAct(() => plSet(d.b, { w: d.w }), d.b.key); else plDecor(); setTimeout(() => { PL.drag = null; }); };
+        ui.addEventListener('pointermove', move); ui.addEventListener('pointerup', end); ui.addEventListener('pointercancel', () => { if (PL.drag) { PL.drag.moved = false; end(); } });
+        q('.pl-side').addEventListener('click', e => {
+            const t = e.target, b = plSel(), d = t.dataset; if (t.classList.contains('pl-more')) { if (q('.pl-side').classList.toggle('all')) q('.pl-list').scrollIntoView(); return; } if (!b || t.tagName !== 'BUTTON') return;
+            if (d.d) plAct(() => plSize(b, b.h + +d.d), b.key); if (d.w) plAct(() => plSet(b, { w: +d.w }), b.key);
+            if (d.rs) plAct(() => { const c = Object.assign({}, plOf(b)); delete c.h; delete c.f; delete c.w; if (Object.keys(c).length) PL.cfg.b[b.key] = c; else delete PL.cfg.b[b.key]; }, b.key);
+            if (d.fill) plAct(() => { const last = Math.max(...PL.V.filter(v => v.pn === b.pn).map(v => v.r.y + v.r.h)), line = Math.max(b.r.h, b.mate ? b.mate.r.h : 0); plSize(b, b.h + printH - (last - b.pn * PL.pitch) - 6 + line - b.r.h); }, b.key);
+        });
+        q('.pl-side').addEventListener('input', e => { if (e.target.classList.contains('pl-range')) { const b = plSel(), v = +e.target.value, hit = q('.pl-hit.sel'); q('.pl-mm').textContent = Math.round(v * PL_MM) + ' mm'; if (hit) hit.style.height = (b.r.h + v - b.h) * PL.s + 'px'; } });
+        q('.pl-side').addEventListener('change', e => { const t = e.target, b = plSel(); if (t.classList.contains('pl-range')) plAct(() => plSize(b, +t.value), b.key); if (t.classList.contains('pl-new')) plAct(() => plSet(b, { brk: t.checked }), b.key); if (t.classList.contains('pl-tb')) plAct(() => plSet(b, { tb: t.checked }), b.key); if (t.dataset.on) plAct(() => { if (t.checked) PL.off.delete(t.dataset.on); else PL.off.add(t.dataset.on); }); });
+        return ui;
+    }
+    function plDragTip() { const d = PL.drag, h = d.nh || d.h, over = d.v && d.b.over && d.b.r.y - d.b.pn * PL.pitch + d.b.r.h + h - d.h > printH; d.tip.textContent = d.v ? Math.round(h * PL_MM) + ' mm' + (over ? ', goes to the next page' : '') : d.w < 1 ? 'Half page' : 'Full page'; }
+    function plUndo() { if (!PL.past.length) return; const [c, o] = JSON.parse(PL.past.pop()); PL.cfg = c; PL.off = new Set(o); const old = PL.B.concat(PL.gone || []); plApply(); PL.gone = old.filter(b => PL.off.has(b.key) && !PL.B.some(v => v.key === b.key)); plSide(); plShow(PL.sel); }
+    function plKeys(e) {
+        const k = e.key.toLowerCase(), ctl = e.ctrlKey || e.metaKey; e.stopImmediatePropagation();   // the keys of the page wait
+        if (k === 'escape') { e.preventDefault(); if (PL.drag) { PL.drag.tip.remove(); PL.drag = null; plDecor(); } else plClose(true); } else if (ctl && k === 'z') { e.preventDefault(); plUndo(); } else if (ctl && k === 'p') { e.preventDefault(); plPrint(); }
+        else if (k === 'tab') { const F = [...document.querySelectorAll('#plUi button, #plUi select, #plUi input')].filter(x => !x.disabled && x.getClientRects().length), i = F.indexOf(document.activeElement); if (i < 0 || (e.shiftKey ? i === 0 : i === F.length - 1)) { e.preventDefault(); const t = F[e.shiftKey ? F.length - 1 : 0]; if (t) t.focus(); } }
+    }
+    let plSizeT = 0; const plWin = () => { clearTimeout(plSizeT); plSizeT = setTimeout(() => { if (PL.on && !PL.paper && !PL.drag) plDecor(); }, 120); };
+    const plLink = (e) => { const a = e.target.closest && e.target.closest('.print-toc a'); if (!a) return; e.preventDefault(); e.stopPropagation(); const t = document.getElementById(a.getAttribute('href').slice(1)); if (t) window.scrollBy(0, t.getBoundingClientRect().top - document.querySelector('.pl-top').offsetHeight - 50); };
+    // on: the window opens with the parts chosen in the pop-up; the page is put into its print form and stays in it
+    function plOpen() {
+        const ui = plUi(), html = document.documentElement; plVars(ui); PL.scroll = [window.scrollX, window.scrollY]; PL.html = html.style.cssText; PL.body = document.body.style.cssText; ui.querySelector('.pl-busy').hidden = false; PL.quiet = new Set(); html.classList.add('pl-html');
+        setTimeout(() => {
+            try {
+                Object.assign(PL, { on: true, cfg: plLoad(), off: new Set(), past: [], sel: null, fcSig: '', dgSig: '', digH0: 0, gone: [], paper: false }); PL.was.clear(); printPg = []; const [W, H] = PL_PAPER.A4.l; PL.fcSig = ''; PL.dgSig = [W, H, 1].join();
+                printEnter(); printMedia(true); document.body.classList.add('pl-on'); window.addEventListener('keydown', plKeys, true); window.addEventListener('resize', plWin); document.addEventListener('click', plLink, true);
+                plApply(); PL.sel = PL.V[0] ? PL.V[0].key : null; plDecor(); window.scrollTo(0, 0); if (PL.sel) plShow(PL.sel);
+                // the charts hear of their new place a frame later: drawn after that, once
+                let done = false; const show = () => { if (done || !PL.on) return; done = true; plLoud(); ui.querySelector('.pl-busy').hidden = true; ui.querySelector('.pl-go').focus({ preventScroll: true }); }; requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(show, 0))); setTimeout(show, 600);
+            } catch (e) { console.warn('Print Layout:', e); plLoud(); plClose(false, true); window.print(); }   // printed as it always was
+        }, 60);
+    }
+    function plClose(back, failed) {
+        plLoud(); const html = document.documentElement; window.removeEventListener('keydown', plKeys, true); window.removeEventListener('resize', plWin); document.removeEventListener('click', plLink, true); clearTimeout(plSizeT);
+        try { plUngap(); plUndress(); } catch (e) { console.warn('Print Layout:', e); }
+        PL.dpr.forEach((v, ch) => { if (!ch.config || !ch.ctx) return; const o = ch.config.options; if (v === undefined) delete o.devicePixelRatio; else o.devicePixelRatio = v; }); PL.dpr.clear();
+        document.querySelectorAll('[data-pl-h]').forEach(e => { delete e.dataset.plH; }); document.body.classList.remove('pl-on', 'pl-port'); html.classList.remove('pl-html', 'pl-phone'); html.style.cssText = PL.html || ''; document.body.style.cssText = PL.body || ''; PL.on = false; PL.paper = false; PL.drag = null; printW = PRINT_PAGE_W; printH = PRINT_PAGE_H; printDigRow = PRINT_DIG_ROW_PX;
+        plQuietly(() => { if (failed) { printPagesClear(); const u = printUnfolded; printUnfolded = []; printLeave(); printUnfolded = u; } else { printMedia(false); printLeave(); } });
+        window.scrollTo(...(PL.scroll || [0, 0])); if (back) document.getElementById('printBtn').click();
+    }
+    // the paper: the same page without the sheets, the scale and the room between the pages. The browser asks for it with beforeprint
+    function plPaper(on) {
+        if (PL.quiet) plLoud();
+        PL.paper = on; const html = document.documentElement, b = document.body;
+        if (on) { PL.at = window.scrollY; plUngap(); html.classList.remove('pl-html'); b.style.transform = b.style.left = b.style.top = ''; }
+        else { html.classList.add('pl-html'); b.style.width = printW + 'px'; plDecor(); window.scrollTo(0, PL.at || 0); }
+    }
+    function plPrint() { const t = document.title; document.title = 'Comtrade Analysis Report'; window.print(); document.title = t; }
+
 
     // Print Modal Execution Logic
     document.getElementById('faultAnalysisBtn').addEventListener('click', () => openFaultAnalysis());
@@ -2749,8 +3092,6 @@ Swing:      Z1 = V1 / I1,  E<sub>S</sub> = V1 + Z<sub>SA</sub>&middot;I1,  E<sub
     document.querySelectorAll('#printModal .vis-item[data-row] input').forEach(cb => cb.addEventListener('change', () => { const id = cb.closest('.vis-item').dataset.row; if (document.getElementById(id)) setViewSection(id, cb.checked, true); }));
 
     document.getElementById('execPrintBtn').addEventListener('click', () => {
-        const originalTitle = document.title;
-        document.title = "Comtrade Analysis Report";
         const hideAnalog = !document.getElementById('printOptAnalog').checked;
         const hideDigital = !document.getElementById('printOptDigital').checked;
         const hideTiming = !document.getElementById('printOptTiming').checked;
@@ -2767,8 +3108,7 @@ Swing:      Z1 = V1 / I1,  E<sub>S</sub> = V1 + Z<sub>SA</sub>&middot;I1,  E<sub
         printUnfolded = [...document.querySelectorAll('#printModal .vis-item[data-row] input')].filter(cb => cb.checked).map(cb => document.getElementById(cb.closest('.vis-item').dataset.row))
             .filter(row => row && viewSecOn(row) && (row.classList.contains('section-collapsed') || row.classList.contains('fold-collapsed'))).map(viewSecToggleBtn).filter(Boolean);
         printUnfolded.forEach(b => b.click());
-        window.print();
-        document.title = originalTitle;
+        plOpen();
     });
 
     function isNameTaken(proposedName, ignoreGroupIdx = -1) {
@@ -5357,7 +5697,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         if (!xlsxLoading) xlsxLoading = new Promise((ok, fail) => { const sc = document.createElement('script'); sc.src = 'lib/xlsx-0.18.5.full.min.js'; sc.onload = ok; sc.onerror = () => { xlsxLoading = null; fail(); }; document.head.appendChild(sc); });
         return xlsxLoading;
     }
-    const APP_VERSION = '1.72.0', APP_RELEASE = '30 Dec 2026';
+    const APP_VERSION = '1.73.0', APP_RELEASE = '31 Dec 2026';
     document.getElementById('aboutVersion').textContent = APP_VERSION; document.getElementById('aboutDate').textContent = APP_RELEASE;
     // ---- Events headsup (1.49.0, Nahid): a panel listing the binary signals that are high (1) at cursor C1, each with
     // the time it last went high (its last 0 → 1 change at or before C1), in channel order. It follows C1 as it moves.
@@ -5699,7 +6039,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         '#mTypeA': 'Result as a sampled waveform', '#mTypeC': 'Result as a phasor (complex) trace', '#mNameInput': 'Name of the result', '#mUnitInput': 'Unit of the result',
         '#mSig1': 'Signal A', '#mSig2': 'Signal B', '#saveMathBtn': 'Create the math trace', '#unitRequiredInput': 'Unit of the result', '#unitRequiredOkBtn': 'Create the math trace with this unit',
         '#seqGroupSelect': 'Three-phase group for the zero, positive and negative sequence traces', '#saveSeqBtn': 'Create the sequence traces',
-        '#execPrintBtn': 'Open the print dialog with the ticked parts', '#expVersion': 'COMTRADE version of the exported file', '#expFormat': 'Data file format', '#expDigitals': 'Also export the digital channels', '#runExportBtn': 'Write the files',
+        '#execPrintBtn': 'Show the pages of the report with the ticked parts, to set the sizes and page breaks before printing', '#expVersion': 'COMTRADE version of the exported file', '#expFormat': 'Data file format', '#expDigitals': 'Also export the digital channels', '#runExportBtn': 'Write the files',
         '#saveAndHomeBtn': 'Save the configuration as JSON, then close the record', '#confirmHomeBtn': 'Close the record without saving',
         '#fa-v': 'Three-phase voltage group of the line', '#fa-i': 'Three-phase current group of the line', '#fa-type': 'Fault type: detected automatically, or set by hand',
         '#fa-at': 'Time at which the fault values are taken', '#fa-pre': 'Time at which the pre-fault values are taken (for Takagi and fault type)',
@@ -11339,7 +11679,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
     // the Fault Checks on paper (1.70.0, RKS SN 13.3): a summary on one page, then the details of each check. The pages are made
     // here, not by the browser: a check starts on a new page unless it fits under the one before, and one that is longer than a page
     // is divided between its tables and charts, with its name repeated. The section on the screen is not touched.
-    const FCP_H = 690, FCP_DPR = 2;   // room on a page for the content (px; an A4 landscape page has 718), and the sharpness of the charts
+    const fcpRoom = () => PL.on ? printH - 2 : 690, FCP_DPR = 2;   // room on a page for the content (px; an A4 landscape page has 718), and the sharpness of the charts
     let fcpOn = false, fcpCharts = [];
     function fcPrintClear(row) { fcpCharts.forEach(c => c.destroy()); fcpCharts = []; const o = row.querySelector('.fcp'); if (o) o.remove(); row.classList.remove('fc-printing'); }
     function fcPrint(on) {
@@ -11364,9 +11704,9 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         first.appendChild(el(`<div><h3 class="fcp-title">Fault Checks Summary</h3><div class="fcp-facts">${facts.map(([k, v]) => `<div><span>${k}</span><b>${esc(v)}</b></div>`).join('')}</div>
 <div class="fcp-tally">${['bad', 'warn', 'info', 'ok', 'na'].map(st => [st, res.filter(r => r.q.st === st).length]).filter(q => q[1]).map(([st, n]) => `<span>${pill(st)} ${n}</span>`).join('')}</div>
 <table class="fcp-sum"><thead><tr><th style="width:28px">No.</th><th style="width:226px">Check</th><th style="width:86px">Result</th><th>Finding</th><th style="width:62px">Details</th></tr></thead><tbody>${res.map(r => `<tr><td>${r.no}</td><td>${r.name}</td><td>${pill(r.q.st)}</td><td>${esc(r.q.line)}</td><td data-id="${r.id}">--</td></tr>`).join('')}</tbody></table></div>`));
-        if (high(first) > FCP_H) first.classList.add('fcp-tight');
+        if (high(first) > fcpRoom()) first.classList.add('fcp-tight');
         // the details: laid out one by one, charts drawn once each stands on its page
-        const want = fcState.prn === 'sum' ? [] : res.filter(r => r.q.body && (fcState.prn !== 'open' || fcState.open[r.id]));
+        const want = fcState.prn === 'sum' ? [] : res.filter(r => r.q.body && !plFc(r.id).off && (fcState.prn !== 'open' || fcState.open[r.id]));
         const sec = (r, cont) => el(`<article class="fcp-sec" data-c="${r.id}"><div class="fcp-h"><h4>${r.no}. ${r.name}${cont ? ' <span class="fcp-cont">(continued)</span>' : ''}</h4>${cont ? '' : pill(r.q.st)}</div>${cont ? '' : `<p class="fcp-find">${esc(r.q.line)}</p>`}<div class="fc-out"></div></article>`);
         // tables, charts and notes that must not be cut; a wrapper that only styles its tables is kept around each of them
         const units = (nodes, wrap) => [...nodes].flatMap(n => n.nodeType !== 1 ? (n.textContent.trim() ? [el(`<div>${esc(n.textContent)}</div>`)] : []) : n.classList.contains('fc-sigt') ? units(n.childNodes, 'fc-sigt') : [wrap ? (() => { const w = el(`<div class="${wrap}"></div>`); w.appendChild(n); return w; })() : n]);
@@ -11375,20 +11715,21 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         want.forEach(r => {
             const s = sec(r); s.querySelector('.fc-out').innerHTML = r.q.body;
             if (r.id === 'dist') { const src = row.querySelector('.fc-src'); if (src) s.querySelector('.fcp-find').after(el(`<p class="fcp-src">Zones: ${src.innerHTML}</p>`)); }
+            { const c = plFc(r.id); if (c.f) s.style.setProperty('--fcf', c.f); if (c.brk) box = null; }
             const fresh = () => { box = addPage(); };
-            if (box) { box.appendChild(s); if (high(box) > FCP_H) { s.remove(); box = null; } }
+            if (box) { box.appendChild(s); if (high(box) > fcpRoom()) { s.remove(); box = null; } }
             if (!box) { fresh(); box.appendChild(s); }
-            if (high(box) <= FCP_H) return;
+            if (high(box) <= fcpRoom()) return;
             // longer than a page
             let out = s.querySelector('.fc-out'); const U = units(out.childNodes); out.textContent = '';
-            const next = () => { fresh(); const c = sec(r, true); box.appendChild(c); out = c.querySelector('.fc-out'); };
+            const next = () => { fresh(); const c = sec(r, true); c.style.cssText = s.style.cssText; box.appendChild(c); out = c.querySelector('.fc-out'); };
             for (let i = 0; i < U.length; i++) {
                 const u = U[i], had = out.childElementCount; out.appendChild(u);
-                if (high(box) > FCP_H && had) { u.remove(); const back = []; while (out.childElementCount > 1 && isHead(out.lastElementChild)) { back.unshift(out.lastElementChild); out.lastElementChild.remove(); } next(); back.concat(u).forEach(e => out.appendChild(e)); }
+                if (high(box) > fcpRoom() && had) { u.remove(); const back = []; while (out.childElementCount > 1 && isHead(out.lastElementChild)) { back.unshift(out.lastElementChild); out.lastElementChild.remove(); } next(); back.concat(u).forEach(e => out.appendChild(e)); }
                 // a table longer than a page goes on, with its header, on the next one
                 let tb = out.lastElementChild.querySelector('tbody') || null, from = out.lastElementChild;
-                while (tb && high(box) > FCP_H && tb.rows.length > 1) {
-                    const rest = []; while (high(box) > FCP_H && tb.rows.length > 1) { rest.unshift(tb.lastElementChild); tb.lastElementChild.remove(); }
+                while (tb && high(box) > fcpRoom() && tb.rows.length > 1) {
+                    const rest = []; while (high(box) > fcpRoom() && tb.rows.length > 1) { rest.unshift(tb.lastElementChild); tb.lastElementChild.remove(); }
                     const c = from.cloneNode(true); c.querySelector('tbody').textContent = ''; next(); out.appendChild(c); tb = c.querySelector('tbody'); rest.forEach(e => tb.appendChild(e)); from = c;
                 }
             }

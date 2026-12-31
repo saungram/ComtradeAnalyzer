@@ -310,10 +310,12 @@ Test records with known answers (inrush, sympathetic inrush, over-excitation, in
 
 ### 14. Print, reports and export
 
-- **Print to PDF** (Ctrl+P): choose the parts (analog, digital, Signal Timing, SOE, and each analysis section that the record has) and use the browser's *Save as PDF*. A cover with the record and settings, a contents page with page numbers, and page numbers on every page are added. Firefox writes PDF bookmarks; for Chrome and Edge the print pop-up has **Add Bookmarks to the Saved PDF…**. The Fault Checks print a one-page summary of all checks first, then the details of each check; the list beside their tick limits the details to the open checks or leaves them out.
+- **Print to PDF** (Ctrl+P): choose the parts (analog, digital, Signal Timing, SOE, and each analysis section that the record has) then **Next: Page Layout** shows the pages as they will be printed. There you set the height of each chart, half or full page width, page breaks, A4 or Letter, landscape or portrait, or take a quick layout (Standard, Two per Page, Side by Side). **Print / PDF** opens the browser's print dialog; use *Save as PDF*. The last layout is remembered. A cover with the record and settings, a contents page with page numbers, and page numbers on every page are added. Firefox writes PDF bookmarks; for Chrome and Edge the print pop-up has **Add Bookmarks to the Saved PDF…**. The Fault Checks print a one-page summary of all checks first, then the details of each check; the list beside their tick limits the details to the open checks or leaves them out.
 - **Event report** (F9): a single HTML file with record information, headsup, fault analysis, chart pictures and SOE.
 - **Export COMTRADE:** write a new record (1991, 1999, 2013 CFG+DAT, or 2013 CFF; ASCII or BINARY) with the chosen channels, including math traces.
 - **Save configuration** (Ctrl+S): groups, math traces, colours and views as JSON, to reuse on this or a similar record.
+
+<img src="docs/manual/print-layout.webp" alt="The Print Layout window: the pages with handles at the selected chart" width="760">
 
 <img src="docs/manual/print.webp" alt="The print pop-up with a tick for each part" width="380">
 <img src="docs/manual/export.webp" alt="The export pop-up" width="380">
