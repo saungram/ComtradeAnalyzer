@@ -31,6 +31,21 @@ checks(1, 3), checks(2, 3), checks(3, 3),
 } },
 { id: 'transformer', area: 'Transformer analysis', title: 'Transformer records against the expected verdicts', async run(t) {
     const txt = fs.readFileSync(path.join(t.env.examples, 'transformer', 'expected-results.txt'), 'utf8').split(/^## /m).slice(1), u = await t.user();
-    for (const b of txt) { const name = /^\S+/.exec(b)[0], want = b.split(/\r?\n/).filter(l => /^ {6}\S/.test(l)).map(l => l.trim()); await t.part(name, async () => { await u.open(path.join(t.env.examples, 'transformer', 'records', name)); await u.section('row-TransformerAnalysis'); const s = (await u.text('#row-TransformerAnalysis')).replace(/ :/g, ':'); for (const w of want) t.check(`${name}: ${w}`, s.toLowerCase().includes(w.toLowerCase()), s.includes(w) ? '' : s.slice(0, 260)); await t.shot(u, name); }); }
+    // the section shows one current group at a time, the expected results have them all: each group is chosen and read
+    const same = (x) => x.replace(/ :/g, ':').toLowerCase(), sel = '#row-TransformerAnalysis .tx-group';
+    for (const b of txt) {
+        const name = /^\S+/.exec(b)[0], line = /^[^\r\n]*guessed: line/.test(b), groups = b.split(/^ {3}group /m).slice(1).map(g => ({ name: g.split(/\s*\[|\r?\n/)[0].trim(), want: g.split(/\r?\n/).filter(l => /^ {6}\S/.test(l)).map(l => l.trim()) }));
+        await t.part(name, async () => {
+            await u.open(path.join(t.env.examples, 'transformer', 'records', name)); const offered = await u.ev(() => !!document.getElementById('row-TransformerAnalysis'));
+            if (line) { t.check(`${name}: taken as a line record, without Transformer Analysis`, !offered); await t.shot(u, name); return; }
+            await u.section('row-TransformerAnalysis'); const list = await u.page.locator(sel).count() ? await u.page.locator(sel + ' option').evaluateAll(o => o.map(x => x.value)) : [];
+            for (const g of list.filter(x => !groups.some(q => q.name === x))) { await u.page.locator(sel).selectOption(g); await u.wait(200); t.check(`${name} (${g}): no result expected, no current in this group`, /No current in this group/.test(await u.text('#row-TransformerAnalysis'))); }
+            for (const g of groups) {
+                if (list.length) { await u.page.locator(sel).selectOption(g.name); await u.wait(200); }
+                const s = await u.text('#row-TransformerAnalysis'), of = groups.length > 1 ? ` (${g.name})` : ''; for (const w of g.want) { const ok = same(s).includes(same(w)); t.check(`${name}${of}: ${w}`, ok, ok ? '' : s.slice(0, 260)); }
+            }
+            await t.shot(u, name);
+        });
+    }
 } }
 ];
