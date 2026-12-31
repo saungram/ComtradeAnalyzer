@@ -2,6 +2,12 @@
 
 All notable changes to Comtrade Analyzer. Versions follow `MAJOR.MINOR.PATCH`: a new minor number for new features, a new patch number for fixes only.
 
+## [1.73.4] - 2027-01-01
+
+### Changed
+- **User manual, weekly review** (Help guide and README, no change to the app itself): the default Canvas Order with all its sections, the place of the Travelling Wave section, the decimals of the cursor times, the sections of the Fault Study preset, the menu lists, and how the View menu and the ticks of the print pop-up belong together. New are the Ctrl+Z key of Print Layout, tips for shorter prints, wrong clocks and transformer records, and two lines in the troubleshooting table.
+- Four manual pictures taken again: start page, View menu, Events headsup and phone.
+
 ## [1.73.3] - 2026-12-31
 
 ### Fixed
