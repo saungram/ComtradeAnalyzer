@@ -1,0 +1,9 @@
+{
+  "name": "comtrade-analyzer-tester",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Runs Comtrade Analyzer in a real desktop browser, checks its features and results, and writes a report with screenshots",
+  "scripts": { "test": "node run.js", "quick": "node run.js --quick" },
+  "engines": { "node": ">=18" },
+  "dependencies": { "playwright-core": "1.63.0" }
+}

@@ -1,0 +1,17 @@
+const path = require('path'), fs = require('fs');
+const A = 'Both ends of the line', num = (re, s) => { const m = re.exec(s); return m ? parseFloat(m[1]) : NaN; };
+const both = async (u, l, r, line) => { await u.open(l); await u.line(line); await u.page.locator('#recTabs button[data-tab="R"]').click(); await u.wait(300); await u.open(r); await u.page.locator('#recTabs button[data-tab="L"]').click(); await u.page.waitForFunction(() => recTab === 'L' && charts.length); await u.wait(500); };
+const sync = (part, of) => ({ id: 'sync-' + part, area: A, long: true, title: `Synchronisation of the example pairs, part ${part} of ${of}`, async run(t) {
+    const L = fs.readFileSync(path.join(t.env.examples, 'synchronisation', 'expected-offsets.csv'), 'utf8').trim().split(/\r?\n/), H = L[0].split(','), rows = L.slice(1).map(l => Object.fromEntries(l.match(/("[^"]*"|[^,]*)(,|$)/g).slice(0, H.length).map((v, i) => [H[i], v.replace(/,$/, '').replace(/^"|"$/g, '')])));
+    for (const r of rows.filter((x, i) => i % of === part - 1 && (!t.env.quick || i % 6 === 0))) await t.part(r.name, async () => { const u = await t.user(); await both(u, path.join(t.env.examples, 'synchronisation/records', r.name + '_L'), path.join(t.env.examples, 'synchronisation/records', r.name + '_R'), { len: r.length_km, R1: r.R1, X1: r.X1, B1: r.B1, R0: r.R0, X0: r.X0, B0: r.B0 }); const o = await u.ev(() => { const o = recOffset(); return [o.off * 1000, o.how]; }); t.near(`${r.scenario} (${o[1]})`, o[0], +r.offset_ms, 0.1, ' ms'); await u.close(); });
+} });
+module.exports = [
+{ id: 'sync-popup', area: A, title: 'Synchronisation pop-up', async run(t) {
+    const u = await t.user(), d = path.join(t.env.examples, 'getting-started', 'demo_'); await both(u, d + 'local', d + 'remote'); await u.page.locator('#recSyncBtn').click(); await u.wait(250); await t.shot(u, 'Synchronisation'); await u.page.locator('#rs-mode').selectOption('manual'); const i = u.page.locator('#rs-ms'); await i.fill('5'); await i.press('ArrowUp'); t.is('↑ adds 0.1 ms', await i.inputValue(), '5.1'); await i.press('Shift+ArrowDown'); t.is('Shift and ↓ take 1 ms away', await i.inputValue(), '4.1'); t.near('the manual offset is used', await u.ev(() => recOffset().off * 1000), 4.1, 0.001, ' ms'); await u.page.locator('#rs-mode').selectOption('auto'); t.near('Automatic goes back to the right offset', await u.ev(() => recOffset().off * 1000), 0, 0.1, ' ms'); await u.page.keyboard.press('Escape');
+    await u.type(1, 100); await u.page.locator('#recTabs button[data-tab="R"]').click(); await u.wait(900); t.near('the other tab keeps the cursor at the same instant', (await u.cursors()).c1, 100, 0.3, ' ms');
+} },
+...[1, 2, 3, 4].map(p => sync(p, 4)),
+...[1, 2].map(p => ({ id: 'travelling-' + p, area: A, long: true, title: `Travelling wave location of the example pairs, part ${p} of 2`, async run(t) {
+    const dir = path.join(t.env.examples, 'travelling-wave'), n = [...new Set(fs.readdirSync(dir).filter(f => /_L\.cfg$/.test(f)).map(f => f.slice(0, -6)))]; for (const r of n.filter((x, i) => i % 2 === p - 1 && (!t.env.quick || i < 2))) await t.part(r, async () => { const u = await t.user(); await both(u, path.join(dir, r + '_L'), path.join(dir, r + '_R')); await u.section('row-Bewley'); await u.wait(1500); const s = await u.text('#row-Bewley'); t.near(`${r}: double-ended`, num(/DOUBLE-ENDED ([\d.]+) km/i, s), +/_(\d+)km/.exec(r)[1], 0.75, ' km'); if (r === n[p - 1]) await t.shot(u, 'Travelling Wave of ' + r); await u.close(); });
+} }))
+];
