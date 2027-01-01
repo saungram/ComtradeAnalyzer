@@ -2,6 +2,14 @@
 
 All notable changes to Comtrade Analyzer. Versions follow `MAJOR.MINOR.PATCH`: a new minor number for new features, a new patch number for fixes only.
 
+## [1.73.6] - 2027-01-01
+
+### Changed
+- **User manual, full revision** (Help guide and README, no change to the app itself): every menu, button and setting of the app was listed and compared with the manual.
+  - New: the parts of the chart header, the settings and default values of all Fault Checks for lines and transformers, zone delays and default zones, the theme sets, and the remaining options of Print Layout, Export and Travelling Wave.
+  - Corrected: the Harmonic View shows C1, C2 or both, not only C1.
+  - Six new pictures: all menus, chart header, Edit Signals, light theme, Fault Direction, and Peak Current.
+
 ## [1.73.5] - 2027-01-01
 
 ### Fixed
