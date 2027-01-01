@@ -14,7 +14,7 @@ All notable changes to Comtrade Analyzer. Versions follow `MAJOR.MINOR.PATCH`: a
 ### Fixed
 - **Refresh with the app open in two browser tabs**: a duplicated tab shared its storage with the first one, so a record opened in one replaced the record, line data and zones of the other at its next refresh. Each tab now has its own. The record of a tab that stays open is also no longer cleared after 12 hours by another tab (C83).
 - **View menu on phones**: the canvases ticked in the menu are now switched when the menu closes, so the page is no longer rebuilt and scrolled under the open menu, where an iPhone showed the menu empty. The page does not move under an open menu. The ticks change at once. Transform View and Transformer Analysis no longer make the page, and the menu with it, wider than the phone (C84).
-- Fault Signature: the results are shown in full on narrow windows and phones; they were cut to dots. All rows of a table have the same height, a long text is a little smaller instead of taking a second line, and the columns of the sequence currents and voltages fit their values (sheet D7.5).
+- Fault Signature: the results are shown in full on narrow windows and phones; they were cut to dots. All rows of a table have the same height, a long text is a little smaller instead of taking a second line, and the columns of the sequence currents and voltages fit their values, on the screen and in print (sheet D7.5).
 - The T1, T2 and ΔT boxes keep one size and place, however many digits the times have and whatever font the device uses (C80).
 
 ## [1.73.5] - 2027-01-01
