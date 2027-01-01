@@ -79,7 +79,7 @@
         .tc-pick { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; } .tc-pal { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; width: 100%; } .tc-pal button { aspect-ratio: 1; min-width: 0; padding: 0; border: 1px solid var(--text-muted); border-radius: 4px; cursor: pointer; } .tc-pal button.tc-on { outline: 2px solid var(--primary-text); outline-offset: 1px; }
         .tc-own { display: flex; align-items: center; gap: 8px; font-size: 0.88em; } .tc-own input[type="color"] { width: 44px; height: 30px; padding: 2px; cursor: pointer; } .tc-own input[type="text"] { width: 84px; font-family: monospace; } .tc-warn { color: var(--warn); font-size: 0.88em; min-height: 1.4em; }
         @media screen and (max-width: 640px) { .tc-two { grid-template-columns: 1fr; } }
-        .co-tools { display: flex; gap: 6px; justify-content: flex-end; margin-top: 10px; } .co-tools .icon-btn { width: 34px; height: 30px; font-size: 12px; } .co-tools .icon-btn:disabled { opacity: 0.3; }
+        .co-tools { display: flex; gap: 6px; justify-content: flex-end; margin-top: 10px; } .co-tools .icon-btn { width: 34px; height: 30px; font-size: 12px; } .co-tools .icon-btn:disabled, .hide-sig:disabled { opacity: 0.3; cursor: default; }
         .mb-item { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; background: transparent !important; color: var(--text-main) !important; border: 0 !important; box-shadow: none !important; border-radius: 0 !important; padding: 6px 14px 6px 10px !important; font-size: 1em; transform: none !important; cursor: pointer; white-space: nowrap; }
         .mb-item:hover:not(:disabled) { background: var(--input-bg) !important; }
         .mb-item:disabled { opacity: 0.4; cursor: default; }
@@ -163,8 +163,13 @@
             .mb-menu.open .mb-drop { animation: mbDrop 0.14s ease-out; }
             @keyframes mbDrop { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
             .mb-backdrop { position: fixed; inset: 34px 0 0 0; background: rgba(0, 0, 0, 0.35); z-index: 101; }   /* under the menu bar (z 102), whose own drop sits inside it */
+            /* C84: the dimmed page can never lie over the open menu: the bar is no scrolling box while a menu is open, and
+               the page is not dimmed once a canvas was switched, so that it can be seen to come and go */
+            .menu-bar:has(.mb-menu.open) { overflow: visible; }
+            .mb-backdrop.mb-clear { background: transparent; }
             .mb-item { padding: 10px 14px 10px 10px !important; }
             .mb-item:active:not(:disabled) { background: var(--input-bg) !important; }
+            .tf-table, .tx-table, .tx-chan { overflow-x: auto; max-width: 100%; }   /* wide tables scroll in their card; they made the page, and the menu with it, wider than the phone (C84) */
             .mb-top { -webkit-tap-highlight-color: transparent; }
         }
         @media print { .menu-bar { display: none !important; } }
@@ -206,7 +211,8 @@
         .header-stats { display: flex; gap: 10px; align-items: center; font-family: monospace; font-size: 1em; }
         .t1-display { color: var(--c1-txt); font-weight: bold; }
         /* T1 / T2 time fields: a box like the ΔT box, in the cursor's colour */
-        .header-stats .cursor-time-input { font: inherit; color: inherit; background: var(--table-bg); border: 1px solid currentColor; border-radius: 4px; width: 8ch; min-width: 0; max-width: none; padding: 3px 6px; text-align: right; outline: none; box-sizing: content-box; cursor: text; }
+        .header-stats .cursor-time-input { font: inherit; color: inherit; background: var(--table-bg); border: 1px solid currentColor; border-radius: 4px; width: var(--tw, 8ch); min-width: 0; max-width: none; padding: 3px 6px; text-align: right; outline: none; box-sizing: content-box; cursor: text; }
+        .delta-display { min-width: calc(var(--dw, 2ch) + 7ch); justify-content: flex-end; text-align: right; white-space: nowrap; box-sizing: content-box; }
         .header-stats .cursor-time-input:hover { border-color: var(--text-main); }
         .header-stats .cursor-time-input:focus { box-shadow: 0 0 0 2px rgba(83, 143, 161, 0.35); }
         .t2-display { color: var(--c2-txt); font-weight: bold; }
@@ -640,7 +646,8 @@
         @media (prefers-reduced-motion: reduce) { .fc-sw i, .fc-sw i::after { transition: none; } }
         .stats-table.fa-table.fc-table th, .stats-table.fa-table.fc-table td { padding: 7px 10px; line-height: 1.35; }
         .fc-seg { display: inline-flex; gap: 4px; align-items: center; height: 34px; } .fc-in .bw-f.fc-swf { flex: 0 0 auto; cursor: pointer; flex-direction: row; align-items: center; gap: 8px; margin-right: 14px; font-size: 0.85em; color: var(--text-main); } .fc-swf .fc-sw { height: 28px; }
-        .fc-sigt .stats-table.fc-table { max-width: 100%; table-layout: fixed; overflow-wrap: break-word; } .fc-sub.fc-line-top { border-top: 1px dashed var(--border-color); padding-top: 12px; margin-top: 14px; }
+        .fc-sigt .stats-table.fc-table { max-width: 100%; table-layout: fixed; overflow-wrap: break-word; } .stats-table.fc-table td:has(> .fc-pill) { overflow: visible; text-overflow: clip; }   /* a result that does not fit was shown as dots (D7.5) */
+        @media screen and (max-width: 1000px) { .fc-sigt .stats-table.fc-table { table-layout: auto; } .fc-sigt .stats-table.fc-table td:has(> .fc-pill) { padding-left: 6px; padding-right: 6px; } } .fc-sub.fc-line-top { border-top: 1px dashed var(--border-color); padding-top: 12px; margin-top: 14px; }
         .fc-key { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 2px 0 8px 98px; font-size: 0.8em; color: var(--text-muted); } .fc-key i { display: inline-block; height: 11px; border-left: 2px dashed; margin-right: 6px; vertical-align: -1px; }
         @media screen and (max-width: 768px) { .fc-head { grid-template-columns: 12px minmax(0, 1fr) auto; min-height: 44px; padding: 8px 10px; } .fc-line { grid-column: 2 / -1; } .fc-body { padding: 4px 10px 12px; } .fc-in .bw-f { flex: 1 1 130px; } .fc-two { grid-template-columns: 1fr; } .fc-sq { height: 300px; } .fc-brow { grid-template-columns: 58px minmax(0, 1fr); } .fc-key { margin-left: 66px; } }
         .fa-hint { font-size: 0.75em; color: var(--text-muted); margin-top: 6px; }
@@ -978,8 +985,8 @@
             .control-panel .tool-btn { width: 32px; height: 32px; }
             .control-panel .header-stats { font-family: inherit; font-size: 13px; font-variant-numeric: tabular-nums; align-items: center; height: 32px; }
             .control-panel .t1-display, .control-panel .t2-display { font-weight: 600; display: flex; align-items: center; gap: 4px; }
-            .control-panel .header-stats .cursor-time-input { font-weight: 600; height: 32px; box-sizing: border-box; padding: 0 8px; width: calc(8ch + 16px); }
-            .control-panel .delta-display { font-weight: 600; height: 32px; box-sizing: border-box; display: flex; align-items: center; padding: 0 10px; }
+            .control-panel .header-stats .cursor-time-input { font-weight: 600; height: 32px; box-sizing: border-box; padding: 0 8px; width: calc(var(--tw, 8ch) + 16px); }
+            .control-panel .delta-display { font-weight: 600; height: 32px; box-sizing: border-box; display: flex; align-items: center; padding: 0 10px; min-width: calc(var(--dw, 2ch) + 5ch + 22px); }
             .control-panel .theme-btn { width: 32px; height: 32px; box-sizing: border-box; }
         }
         /* the phone bottom bar on upright phones: P / S, phase sequence, C1 / C2, L / R, help and theme on one line (1.47.1; 1.59.0, sheet SN 5.4) */
@@ -1765,6 +1772,7 @@
 <tr><td>Phase-ground impedance too high</td><td>R0 and X0 are missing, so there is no residual compensation</td></tr>
 <tr><td>A section is missing</td><td>Switch it on in the <b>View</b> menu. Travelling Wave needs 20 kHz sampling or more</td></tr>
 <tr><td>A chart is missing</td><td><i>View &rarr; Signals and Groups</i></td></tr>
+<tr><td>A chart cannot be hidden</td><td>Fault Analysis uses it. Choose another group there, or switch the analysis sections off</td></tr>
 <tr><td>Text is hard to read after a colour change</td><td><i>View &rarr; Theme Colours&hellip; &rarr; Standard Colours</i></td></tr>
 <tr><td>The files are not accepted</td><td>Open the CFG and the DAT together, unzipped</td></tr>
 <tr><td>Start over</td><td><b>Home</b> closes the record</td></tr>
@@ -1946,7 +1954,7 @@ X2 = (Xa + a&sup2;&middot;Xb + a&middot;Xc) / 3</span>
 <li>Colour of a trace: click the square.</li>
 <li>Ungroup: each signal gets its own chart again. The signals stay.</li>
 <li>C / A: shows the group or signal as a phasor trace (C, complex) or as a waveform (A, analog). The letter on the button is what a click changes it to.</li>
-<li>Hide the chart. View &rarr; Signals and Groups shows it again.</li>
+<li>Hide the chart. View &rarr; Signals and Groups shows it again. A signal that Fault Analysis uses (voltage group, current group, parallel line IN, transformer sides) cannot be hidden; choose another one there first. Hidden signals are not offered in the lists of Fault Analysis.</li>
 <li>Delete the group and its traces from the workspace. The files are not changed.</li>
 </ol>
 <p>On a phone, a table button in the same row shows or hides the values under the chart.</p>
@@ -3262,7 +3270,32 @@ ${top || b.lock ? '' : `<label class="pl-c"><input type="checkbox" class="pl-new
         m.fill(); m.style.display = 'flex';
     }
 
+    // sheet SN 29.31: the voltage group, current group and parallel line IN that the analysis uses cannot be hidden: the ones chosen in
+    // Fault Analysis, and the automatic ones while a section that uses them is on the page. Gives what the chart is used as, or ''.
+    const FA_ROWS = ['row-ImpedanceView', 'row-FaultLocation', 'row-Bewley', 'row-TransformerAnalysis', 'row-FaultChecks'];
+    function faUses() {
+        const g = new Map(), ch = new Map(); if (!cfgData || !timeData || !timeData.length) return { g, ch };
+        try {
+            const c = faChannels(), on = FA_ROWS.some(id => viewSecOn(document.getElementById(id))), addCh = (i, t) => { ch.set(i, t); customGroups.forEach(q => { if (q.indices.includes(i)) g.set(q.name, t); }); };
+            if (faRecType() === 'xfmr') {
+                const S = on ? txSides() : null;
+                for (let n = 1; n <= txN(); n++) [['V', 'v', 'voltage'], ['I', 'i', 'current']].forEach(([k, a, t]) => { const x = S && S.list[n - 1] && S.list[n - 1][a], nm = faState['ts' + n + k] || (x ? x.g.name : ''); if (nm && nm !== '-') g.set(nm, `the ${t} of Side-${n}`); });
+                for (let n = 1; n <= txN(); n++) { const nm = faState['ts' + n + 'N'], x = S && S.list[n - 1] && S.list[n - 1].nch, q = nm && nm !== '-' ? c.N.find(z => cfgData.analogs[z.i].name === nm) : x; if (q) addCh(q.i, `the neutral current of Side-${n}`); }
+            } else {
+                [['V', 'v', 'line voltage'], ['A', 'i', 'line current']].forEach(([k, a, t]) => { const x = faState[a] || on ? faPick(c[k], faState[a]) : null; if (x) g.set(x.g.name, 'the ' + t); });
+                const ip = faIpCh(c.N); if (ip) addCh(ip.i, 'the parallel line neutral current');
+            }
+        } catch (e) { console.warn('Signals in use:', e); }
+        return { g, ch };
+    }
+    const hideLockOf = (U, idPrefix, index) => (idPrefix === 'row-G-' ? customGroups[index] && U.g.get(customGroups[index].name) : U.ch.get(index)) || '';
+    const hideLockTip = (why) => `Used as ${why} in Fault Analysis. Choose another signal there to hide this one`;
+    function paintHideLocks() {
+        const bs = document.querySelectorAll('.hide-sig'); if (!bs.length) return; const U = faUses();
+        bs.forEach(b => { const why = hideLockOf(U, b.dataset.pre, +b.dataset.i); b.disabled = !!why; b.title = why ? hideLockTip(why) : b.dataset.pre === 'row-G-' ? 'Hide Group' : 'Hide Signal'; });
+    }
     window.toggleVisibility = function(idPrefix, index, state, isDigital = false) {
+        if (!state && !isDigital) { const why = hideLockOf(faUses(), idPrefix, index); if (why) { showToast(`<b>Not hidden.</b> ${escapeHtml(hideLockTip(why))}.`, 'toast-manual'); return; } }
         if (isDigital) { 
             digitalVisible = state; 
             const rD = document.getElementById('row-D'); if (rD) rD.style.display = state ? 'flex' : 'none'; 
@@ -3289,7 +3322,7 @@ ${top || b.lock ? '' : `<label class="pl-c"><input type="checkbox" class="pl-new
         return shown;
     }
     function fillAfcRefSelects() {
-        if (!cfgData) return;
+        if (!cfgData) return; setTimeout(paintHideLocks, 0);
         const shown = analogShownSet();
         const offer = (ch, i, cur) => !(ch.deleted || ch.name === 'AFC Frequency' || ch.units === 'Hz/s') && (shown.has(i) || String(i) === cur);   // 1.46.0: ROCOF charts are not offered (SN 56.5)
         const afcSelect = document.getElementById('afcSourceSelect'); 
@@ -3315,8 +3348,10 @@ ${top || b.lock ? '' : `<label class="pl-c"><input type="checkbox" class="pl-new
         if (sameRef) refSelect.value = sameRef.value; else if (Array.from(refSelect.options).some(o => o.value === currentRef)) refSelect.value = currentRef; else refSelect.value = "-1";
     }
     window.toggleAllVis = function(type, state) {
-        if (type === 'groups') { customGroups.forEach((g, i) => { toggleVisibility('row-G-', i, state); }); }
-        else if (type === 'analogs') { cfgData.analogs.forEach((ch, i) => { toggleVisibility('row-A-', i, state); }); }
+        const U = state ? null : faUses(), go = (pre) => (_, i) => { if (state || !hideLockOf(U, pre, i)) toggleVisibility(pre, i, state); };
+        if (type === 'groups') customGroups.forEach(go('row-G-'));
+        else if (type === 'analogs') cfgData.analogs.forEach(go('row-A-'));
+        document.getElementById('openVisModalBtn').click();   // the ticks follow
     };
 
     document.getElementById('themeToggleBtn').addEventListener('click', () => {
@@ -3943,13 +3978,13 @@ ${top || b.lock ? '' : `<label class="pl-c"><input type="checkbox" class="pl-new
 
     document.getElementById('openVisModalBtn').addEventListener('click', () => {
         if (!cfgData) { appAlert("Please load a COMTRADE file first."); return; }
-        const body = document.getElementById('visModalBody'); body.innerHTML = '';
+        const body = document.getElementById('visModalBody'); body.innerHTML = ''; const U = faUses(), lock = (pre, i) => { const why = hideLockOf(U, pre, i); return why ? ` disabled title="${escapeHtml(hideLockTip(why))}"` : ''; }, used = (pre, i) => { const why = hideLockOf(U, pre, i); return why ? ` <small style="color:var(--text-muted)">(used as ${escapeHtml(why)})</small>` : ''; };
         if (customGroups.length > 0) {
             let hasValidGroups = false;
             let groupHtml = `<div class="section-header"><h4 style="margin:0;">Custom Groups</h4><div><button onclick="toggleAllVis('groups', true)" class="btn-action btn-small">All</button><button onclick="toggleAllVis('groups', false)" class="btn-danger btn-small">None</button></div></div>`;
             customGroups.forEach((g, i) => { 
                 const allDeleted = g.indices.every(cIdx => cfgData.analogs[cIdx] && cfgData.analogs[cIdx].deleted);
-                if (!allDeleted) { hasValidGroups = true; groupHtml += `<div class="vis-item"><input type="checkbox" id="visG_${i}" ${!g.hidden ? 'checked' : ''} onchange="toggleVisibility('row-G-', ${i}, this.checked);"><label for="visG_${i}">${escapeHtml(g.name)}</label></div>`; }
+                if (!allDeleted) { hasValidGroups = true; groupHtml += `<div class="vis-item"><input type="checkbox" id="visG_${i}" ${!g.hidden ? 'checked' + lock('row-G-', i) : ''} onchange="toggleVisibility('row-G-', ${i}, this.checked);"><label for="visG_${i}">${escapeHtml(g.name)}${used('row-G-', i)}</label></div>`; }
             });
             if (hasValidGroups) body.innerHTML += groupHtml;
         }
@@ -3958,7 +3993,7 @@ ${top || b.lock ? '' : `<label class="pl-c"><input type="checkbox" class="pl-new
         cfgData.analogs.forEach((ch, i) => {
             if (ch.deleted || groupedChannels.has(i)) return;
             const cleanName = chLabel(ch.name);
-            html += `<div class="vis-item"><input type="checkbox" id="visA_${i}" ${!ch.hidden ? 'checked' : ''} onchange="toggleVisibility('row-A-', ${i}, this.checked);"><label for="visA_${i}">${escapeHtml(cleanName)}</label></div>`;
+            html += `<div class="vis-item"><input type="checkbox" id="visA_${i}" ${!ch.hidden ? 'checked' + lock('row-A-', i) : ''} onchange="toggleVisibility('row-A-', ${i}, this.checked);"><label for="visA_${i}">${escapeHtml(cleanName)}${used('row-A-', i)}</label></div>`;
         });
         body.innerHTML += html; document.getElementById('visModal').style.display = 'flex';
     });
@@ -4520,14 +4555,33 @@ ${top || b.lock ? '' : `<label class="pl-c"><input type="checkbox" class="pl-new
     // the tab or browser is closed, so a fresh visit always starts at the home page.
     // The small view state goes to sessionStorage, written when the page is hidden or unloaded.
     const PERSIST_DB = 'comtradeAnalyzer', PERSIST_STORE = 'session', STATE_KEY = 'comtradeAnalyzer.viewState', TAB_KEY = 'comtradeAnalyzer.tabId';
-    const STALE_RECORD_MS = 12 * 60 * 60 * 1000;
+    const STALE_RECORD_MS = 3 * 24 * 60 * 60 * 1000, SEEN_KEY = 'comtradeAnalyzer.tabsSeen', tabLock = (id) => 'comtradeAnalyzer.tab.' + id;
     let persistDisabled = false, isNewSession = false;
-    const PERSIST_KEY = (() => {
+    let PERSIST_KEY = (() => {
         try {
             let id = sessionStorage.getItem(TAB_KEY);
             if (!id) { isNewSession = true; id = Date.now().toString(36) + Math.random().toString(36).slice(2, 8); sessionStorage.setItem(TAB_KEY, id); }
             return 'record_' + id;
         } catch (e) { persistDisabled = true; return null; }
+    })();
+    // C83: one browser tab, one id. A duplicated tab starts with a copy of the other one's sessionStorage, so both had the same id and the
+    // record opened in one replaced that of the other. Every tab holds a lock on its id; a tab that finds its id in use takes a
+    // new one, with a copy of the stored records. The lock of a page being refreshed can still be there for a moment, so it is tried twice.
+    const holdTab = (id) => new Promise(done => navigator.locks.request(tabLock(id), { ifAvailable: true }, lock => { done(!!lock); return lock ? new Promise(() => {}) : undefined; }).catch(() => done(true)));
+    function tabSeen() {   // when this tab was last used: its record is not cleared away from another tab
+        try { const m = JSON.parse(localStorage.getItem(SEEN_KEY) || '{}'); m[PERSIST_KEY.slice(7)] = Date.now(); Object.keys(m).forEach(k => { if (!(Date.now() - m[k] < STALE_RECORD_MS)) delete m[k]; }); localStorage.setItem(SEEN_KEY, JSON.stringify(m)); } catch (e) {}
+    }
+    const tabClaim = (async () => {
+        if (persistDisabled) return;
+        try {
+            const id = PERSIST_KEY.slice(7);
+            if (navigator.locks && !await holdTab(id) && (await new Promise(ok => setTimeout(ok, 400)), !await holdTab(id))) {
+                const own = Date.now().toString(36) + Math.random().toString(36).slice(2, 8), from = PERSIST_KEY;
+                for (const end of ['', '_R']) { const rec = await persistDbRequest('readonly', st => st.get(from + end)); if (rec) await persistDbRequest('readwrite', st => st.put(rec, 'record_' + own + end)); }
+                PERSIST_KEY = 'record_' + own; sessionStorage.setItem(TAB_KEY, own); await holdTab(own);
+            }
+        } catch (e) { console.warn('Tab check:', e); }
+        tabSeen();
     })();
 
     function openPersistDb() {
@@ -4554,11 +4608,11 @@ ${top || b.lock ? '' : `<label class="pl-c"><input type="checkbox" class="pl-new
         if (persistDisabled || !filesLoaded.cfg || !filesLoaded.dat) return;
         const record = { cfg: filesLoaded.cfg, dat: filesLoaded.dat, baseName: filesLoaded.baseName, savedAt: Date.now(), fileHandle: lastFileHandle || null };
         try { sessionStorage.removeItem(recStateKey(recTab)); } catch (e) {}
-        const key = recKey(recTab);
-        persistDbRequest('readwrite', store => store.put(record, key))
+        const end = recTab; let key;
+        tabClaim.then(() => { key = recKey(end); return persistDbRequest('readwrite', store => store.put(record, key)); })
             .catch(err => { if (!record.fileHandle) throw err; record.fileHandle = null; return persistDbRequest('readwrite', store => store.put(record, key)); })
             .then(() => { filesLoaded.savedAt = record.savedAt; if (openedRecord && openedRecord.dat === record.dat) openedRecord.savedAt = record.savedAt; saveViewState(); })
-            .catch(err => console.warn('Could not keep the record for refresh:', err));
+            .catch(err => { console.warn('Could not keep the record for refresh:', err); persistDbRequest('readwrite', store => store.delete(key)).catch(() => {}); });   // not the record before it, without its settings
     }
 
     function getWorkspaceState() {
@@ -4800,11 +4854,15 @@ ${top || b.lock ? '' : `<label class="pl-c"><input type="checkbox" class="pl-new
             if (!keepFold && (row.classList.contains('section-collapsed') || row.classList.contains('fold-collapsed'))) { const b = viewSecToggleBtn(row); if (b) b.click(); }
             if (id === 'row-FaultChecks') drawFaultChecks();
         } else { viewRemoved.add(id); paintViewRemoved(); }
+        if (FA_ROWS.includes(id)) paintHideLocks();
         saveViewState();
     }
     function saveViewState() {
         if (persistDisabled || !cfgData || !filesLoaded.savedAt) return;
-        try { sessionStorage.setItem(recStateKey(recTab), JSON.stringify(getWorkspaceState())); } catch (e) { console.warn('Could not save view state:', e); }
+        const put = () => sessionStorage.setItem(recStateKey(recTab), JSON.stringify(getWorkspaceState()));
+        try { put(); } catch (e) {   // the storage is full: the travelling wave windows can be worked out again, the settings cannot
+            try { ['L', 'R'].forEach(t => sessionStorage.removeItem(BW_WIN_KEY(t))); put(); } catch (e2) { console.warn('Could not save view state:', e2); }
+        }
     }
 
     function applyWorkspaceState(state) {
@@ -4838,13 +4896,17 @@ ${top || b.lock ? '' : `<label class="pl-c"><input type="checkbox" class="pl-new
         if (state.scrollY) requestAnimationFrame(() => requestAnimationFrame(() => window.scrollTo(0, state.scrollY)));
     }
 
-    function pruneOldRecords() {
-        // Records left behind by closed tabs or browsers are never restored; remove them.
+    async function pruneOldRecords() {
+        // Records left behind by closed tabs or browsers are never restored; remove them. Not those of a tab that is still open (C83).
+        let live = new Set(), seen = {};
+        try { if (navigator.locks) live = new Set((await navigator.locks.query()).held.map(l => l.name)); } catch (e) {}
+        try { seen = JSON.parse(localStorage.getItem(SEEN_KEY) || '{}') || {}; } catch (e) {}
+        const tabOf = (k) => String(k).replace(/^record_/, '').replace(/_R$/, '');
         return persistDbRequest('readwrite', store => {
             const req = store.openCursor();
             req.onsuccess = () => {
                 const cur = req.result; if (!cur) return;
-                const stale = cur.key !== PERSIST_KEY && cur.key !== recKey('R') && (!cur.value || !cur.value.savedAt || Date.now() - cur.value.savedAt > STALE_RECORD_MS || !String(cur.key).startsWith('record_'));
+                const stale = cur.key !== PERSIST_KEY && cur.key !== recKey('R') && (!cur.value || !cur.value.savedAt || (!live.has(tabLock(tabOf(cur.key))) && Date.now() - Math.max(cur.value.savedAt, seen[tabOf(cur.key)] || 0) > STALE_RECORD_MS) || !String(cur.key).startsWith('record_'));
                 if (stale) cur.delete();
                 cur.continue();
             };
@@ -4854,7 +4916,7 @@ ${top || b.lock ? '' : `<label class="pl-c"><input type="checkbox" class="pl-new
 
     function restoreSession() {
         if (persistDisabled) return;
-        const cleanup = pruneOldRecords();
+        const cleanup = tabClaim.then(pruneOldRecords);
         if (isNewSession) return;
         cleanup.then(() => persistDbRequest('readonly', store => store.get(recKey(recTab)))).then(record => {
             if (!record || !record.cfg || !record.dat || cfgData) return;
@@ -5376,11 +5438,11 @@ ${t.warn.map(w => `<div class="fa-warn">${w}</div>`).join('')}<div class="fa-hin
     function goHome() {
         persistDisabled = true;
         try { ['L', 'R'].forEach(t => sessionStorage.removeItem(recStateKey(t))); [REC_TAB_KEY, REC_INFO_KEY, REC_SYNC_KEY, REC_END_KEY('L'), REC_END_KEY('R'), 'comtradeAnalyzer.syncToast'].forEach(k => sessionStorage.removeItem(k)); } catch (e) {}
-        persistDbRequest('readwrite', store => { store.delete(recKey('R')); return store.delete(PERSIST_KEY); }).catch(() => {}).finally(() => location.reload());
+        tabClaim.then(() => persistDbRequest('readwrite', store => { store.delete(recKey('R')); return store.delete(PERSIST_KEY); })).catch(() => {}).finally(() => location.reload());
     }
 
     window.addEventListener('pagehide', saveViewState);
-    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveViewState(); });
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveViewState(); if (!persistDisabled) tabSeen(); });
     document.getElementById('homeBtn').addEventListener('click', () => {
         if (!cfgData) return;
         document.getElementById('homeConfirmModal').style.display = 'flex';
@@ -5594,9 +5656,9 @@ ${t.warn.map(w => `<div class="fa-warn">${w}</div>`).join('')}<div class="fa-hin
         };
         bar.addEventListener('click', (e) => {
             const top = e.target.closest('.mb-menu > .mb-top');
-            if (top) { const m = top.parentNode, was = m.classList.contains('open'); closeAll(); if (!was) { paint(m); paintIcons(m); m.classList.add('open'); if (m.querySelector('#mbRecent')) fillRecentMenu(); } return; }
+            if (top) { backdrop.classList.remove('mb-clear'); const m = top.parentNode, was = m.classList.contains('open'); closeAll(); if (!was) { paint(m); paintIcons(m); m.classList.add('open'); if (m.querySelector('#mbRecent')) fillRecentMenu(); } return; }
             const it = e.target.closest('.mb-item'); if (!it || it.disabled) return;
-            if (it.dataset.sec) { const row = secRow(it.dataset.sec); if (row) { setViewSection(row.id, !secShown(row)); if (secShown(row)) row.scrollIntoView({ behavior: 'smooth', block: 'start' }); paint(it.closest('.mb-menu')); } return; }   // 1.65.0 (sheet SN 56.14): the menu stays open
+            if (it.dataset.sec) { backdrop.classList.add('mb-clear'); const row = secRow(it.dataset.sec); if (row) { setViewSection(row.id, !secShown(row)); if (secShown(row)) row.scrollIntoView({ behavior: 'smooth', block: 'start' }); paint(it.closest('.mb-menu')); } return; }   // 1.65.0 (sheet SN 56.14): the menu stays open
             closeAll();
             if (it.dataset.preset) { applyViewPreset(it.dataset.preset); return; }
             if (it.dataset.click) { document.getElementById(it.dataset.click).click(); return; }
@@ -7085,7 +7147,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
             globalIsComplexMap[channel.name] = targetState; processDataAndRender(true);
         };
 
-        const hideBtn = document.createElement('button'); hideBtn.className = 'icon-btn'; hideBtn.title = 'Hide Signal';
+        const hideBtn = document.createElement('button'); hideBtn.className = 'icon-btn hide-sig'; hideBtn.title = 'Hide Signal'; hideBtn.dataset.pre = 'row-A-'; hideBtn.dataset.i = idx;
         hideBtn.innerHTML = `<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><line x1="3" y1="3" x2="21" y2="21"></line></svg>`;
         hideBtn.onclick = () => { toggleVisibility('row-A-', idx, false); };
         
@@ -7209,7 +7271,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
             }); processDataAndRender(true);
         };
         
-        const hideBtn = document.createElement('button'); hideBtn.className = 'icon-btn'; hideBtn.title = 'Hide Group';
+        const hideBtn = document.createElement('button'); hideBtn.className = 'icon-btn hide-sig'; hideBtn.title = 'Hide Group'; hideBtn.dataset.pre = 'row-G-'; hideBtn.dataset.i = gIdx;
         hideBtn.innerHTML = `<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><line x1="3" y1="3" x2="21" y2="21"></line></svg>`;
         hideBtn.onclick = () => { toggleVisibility('row-G-', gIdx, false); };
         
@@ -7901,6 +7963,8 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         const cm = curMs(), t1Str = cursor1 !== null ? (cursor1 * cm.f).toFixed(cm.d) : '--', t2Str = cursor2 !== null ? (cursor2 * cm.f).toFixed(cm.d) : '--';   // 1.65.0 (sheet SN 56.16): always ms
         [['t1Input', t1Str], ['t2Input', t2Str]].forEach(([id, v]) => { const el = document.getElementById(id); if (document.activeElement !== el) el.value = v; });
         document.querySelectorAll('.cursor-time-unit').forEach(el => { el.textContent = 'ms'; });
+        // C80 (RKS): the boxes keep one width for the whole record, wide enough for its longest time
+        { const n = timeData.length, w = n ? Math.max(8, ...[timeData[0], timeData[n - 1], timeData[n - 1] - timeData[0]].map(t => (t * cm.f).toFixed(cm.d).length)) : 8, hs = document.querySelector('.header-stats'); const key = w + '|' + (n ? ((timeData[n - 1] - timeData[0]) * cm.f).toFixed(cm.d) : ''); if (hs.dataset.w !== key) { hs.dataset.w = key; hs.style.setProperty('--tw', w + 'ch'); hs.style.setProperty('--dw', (n ? ((timeData[n - 1] - timeData[0]) * cm.f).toFixed(cm.d).length : 2) + 'ch'); } }
         document.getElementById('headerDeltaTime').innerHTML = (cursor1 !== null && cursor2 !== null) ? `&Delta;T: ${(Math.abs(cursor1 - cursor2) * cm.f).toFixed(cm.d)} ms` : `&Delta;T: --`;
         const rmsCycles = parseInt(document.getElementById('rmsWindowSelect').value); const fftCycles = parseInt(document.getElementById('fftWindowSelect').value);
         const refChIdx = parseInt(document.getElementById('refAngleSelect').value); 
@@ -9973,7 +10037,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
                 if (e && e.target && e.target.name === 'fa-rt') { faState.recType = e.target.value; m.querySelector('.fa-modal').classList.toggle('fa-xf', faState.recType === 'xfmr'); saveViewState(); rebuildTypeSections(); hideFaultSummary(); return; }
                 // the Side-1 groups chosen for the transformer are also the ones of the Impedance Analysis (1.71.0)
                 if (e && e.target && /^fa-ts1[VI]$/.test(e.target.id) && e.target.value && e.target.value !== '-') { const k = e.target.id.slice(-1) === 'V' ? 'v' : 'i'; faState[k] = e.target.value; m.querySelector('#fa-' + k).value = e.target.value; }
-                readFaultForm();
+                readFaultForm(); paintHideLocks();
                 saveViewState(); refreshFaultResults();
                 // Impedance Analysis uses the same voltage / current groups and line parameters
                 if ((faState.v && faState.v !== zvState.v) || (faState.i && faState.i !== zvState.i)) rebuildImpedanceView(); else drawImpedanceView();
@@ -9995,7 +10059,9 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
             const s = m.querySelector(id); s.innerHTML = (none ? `<option value="">${none}</option>` : '') + list.map(x => `<option>${escapeHtml(x)}</option>`).join('');
             if (list.includes(val)) s.value = val; else if (!none && list.length) s.value = list[0]; else s.value = '';
         };
-        fill('#fa-v', c.V.map(x => x.g.name), faState.v || zvState.v); fill('#fa-i', c.A.map(x => x.g.name), faState.i || zvState.i);
+        // sheet SN 29.31: hidden signals are not offered; one that is in use stays in its list
+        const offer = (list, val) => { const cur = val && list.some(x => x.g.name === val) ? val : val || !list.length ? '' : list[0].g.name; return list.filter(x => !x.g.hidden || x.g.name === cur).map(x => x.g.name); }, shown = analogShownSet(); c.N = c.N.filter((x) => shown.has(x.i) || x === faIpCh(c.N));
+        fill('#fa-v', offer(c.V, faState.v || zvState.v), faState.v || zvState.v); fill('#fa-i', offer(c.A, faState.i || zvState.i), faState.i || zvState.i);
         { const s = m.querySelector('#fa-ip'), sel = faIpCh(c.N), lab = c.N.map(x => cleanChName(x.i));   // two channels with the same short name are listed with their full names
           s.innerHTML = '<option value="">None</option>' + c.N.map((x, k) => { const nm = cfgData.analogs[x.i].name; return `<option value="${escapeHtml(nm)}">${escapeHtml(lab.filter(t => t === lab[k]).length > 1 ? nm : lab[k])}</option>`; }).join(''); s.value = sel ? cfgData.analogs[sel.i].name : ''; }
         ['at', 'pre', 'type', 'locPP', 'locPG', 'impPP', 'impPG', 'rmdRef', 'rmdAngPP', 'rmdAngPG'].forEach(k => { const s = m.querySelector('#fa-' + k); if (s && faState[k] !== undefined) s.value = String(faState[k]); });
@@ -10348,10 +10414,10 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         }
         // the automatic choice is shown as it is (RKS: without the word Auto, except for the clock number) and kept in data-auto; '--' where the record does not tell
         const fill = (id, html, v, au) => { const el = m.querySelector(id); if (el.dataset.html !== html) { el.innerHTML = html; el.dataset.html = html; } el.dataset.auto = au; el.value = v === '' ? au : v; }, none = o('-', 'None'), open = o('', '--');
-        const neu = (k, cur, au) => fill('#fa-' + k, none + S.neutrals.map(z => o(z.nm, S.neutrals.filter(y => y.show === z.show).length > 1 ? z.nm : z.show)).join('') + (cur && cur !== '-' && !S.neutrals.some(z => z.nm === cur) ? o(cur, cur + ' (not in the record)') : ''), cur, au ? au.nm : '-');
+        const shownCh = analogShownSet(), neu = (k, cur, au) => fill('#fa-' + k, none + S.neutrals.filter(z => shownCh.has(z.i) || z.nm === cur || z === au).map(z => o(z.nm, S.neutrals.filter(y => y.show === z.show).length > 1 ? z.nm : z.show)).join('') + (cur && cur !== '-' && !S.neutrals.some(z => z.nm === cur) ? o(cur, cur + ' (not in the record)') : ''), cur, au ? au.nm : '-');
         S.list.forEach((q, j) => {
             const p = 'ts' + q.id, f = '#fa-' + p;
-            [['V', S.M.V, 'v'], ['I', S.M.A, 'i']].forEach(([k, list, a]) => { const cur = faState[p + k], au = S.auto[j][a], nm = list.map(z => z.g.name); fill(f + k, none + list.map(z => o(z.g.name, z.g.name)).join('') + (cur && cur !== '-' && !nm.includes(cur) ? o(cur, cur + ' (not in the record)') : ''), cur, au ? au.g.name : '-'); });
+            [['V', S.M.V, 'v'], ['I', S.M.A, 'i']].forEach(([k, list, a]) => { const cur = faState[p + k], au = S.auto[j][a], nm = list.map(z => z.g.name); fill(f + k, none + list.filter(z => !z.g.hidden || z.g.name === cur || z === au).map(z => o(z.g.name, z.g.name)).join('') + (cur && cur !== '-' && !nm.includes(cur) ? o(cur, cur + ' (not in the record)') : ''), cur, au ? au.g.name : '-'); });
             const w = q.wSet ? '' : q.w; fill(f + 'W', (w || q.wSet ? '' : open) + Object.entries(TX_WIND).map(([v, t]) => o(v, t)).join(''), faState[p + 'W'], w);
             // a clock number found from the voltages is named as such, beside the same number to be chosen from the nameplate
             const cl = j ? txClocks(S.ref.w, q.w) : [0]; fill(f + 'C', (j ? q.clockV !== null && cl.includes(q.clockV) ? o('', q.clockV + ' (auto)') : q.clk === null ? open : '' : '') + cl.map(k => o(k, k)).join(''), j ? faState[p + 'C'] : '0', j ? '' : '0');

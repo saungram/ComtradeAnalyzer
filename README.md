@@ -65,7 +65,7 @@ The numbers in the picture above:
 
 - **Formats:** ASCII, BINARY, BINARY32 and FLOAT32 data, multi-rate records, and records timed by timestamps (resampled to an even grid at the highest rate, with cubic interpolation).
 - **Saved configuration:** drop a `.json` made with *Save Configuration* together with or after the record to restore groups, math traces, colours, cursors and views (zoom, open sections, sizes and the calculation settings). Line parameters and zones have their own files.
-- **Refresh keeps your work:** a page refresh brings back the same record and view. **Home** closes the record.
+- **Refresh keeps your work:** a page refresh brings back the same record and view, also with several records open in several browser tabs. **Home** closes the record.
 - **Recent records:** *File → Recent records* reopens one of the last 8 records with one click.
 - **Record information** (Ctrl+I): station, device, COMTRADE version, trigger and start time, duration, sampling, channels, CT/VT ratios and the channel list.
 
@@ -155,7 +155,7 @@ A tick in the View menu means that the section is on the page. The print pop-up 
 | **3** | Colour of a trace |
 | **4** | Ungroup: each signal gets its own chart again |
 | **5** | C / A: show the group or signal as a phasor trace (C, complex) or as a waveform (A, analog) |
-| **6** | Hide the chart (*View → Signals and Groups* shows it again) |
+| **6** | Hide the chart (*View → Signals and Groups* shows it again). Not possible while Fault Analysis uses the signal |
 | **7** | Delete the group and its traces from the workspace; the files are not changed |
 
 On a phone, a table button in the same row shows or hides the values. Drag a chart's bottom edge to make it taller. The dashed line is the trigger (t = 0). Hover it for the absolute trigger time.
