@@ -1,5 +1,1 @@
-[
-  { "match": "^fault-zones: the zones are still there after a refresh", "bug": "C47" },
-  { "match": "^open-kinds: a pause in the time stamps adds no false peak", "bug": "C48" },
-  { "match": "^open-memory: old charts are thrown away", "bug": "C64" }
-]
+[]
