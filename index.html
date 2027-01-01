@@ -79,7 +79,7 @@
         .tc-pick { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; } .tc-pal { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; width: 100%; } .tc-pal button { aspect-ratio: 1; min-width: 0; padding: 0; border: 1px solid var(--text-muted); border-radius: 4px; cursor: pointer; } .tc-pal button.tc-on { outline: 2px solid var(--primary-text); outline-offset: 1px; }
         .tc-own { display: flex; align-items: center; gap: 8px; font-size: 0.88em; } .tc-own input[type="color"] { width: 44px; height: 30px; padding: 2px; cursor: pointer; } .tc-own input[type="text"] { width: 84px; font-family: monospace; } .tc-warn { color: var(--warn); font-size: 0.88em; min-height: 1.4em; }
         @media screen and (max-width: 640px) { .tc-two { grid-template-columns: 1fr; } }
-        .co-tools { display: flex; gap: 6px; justify-content: flex-end; margin-top: 10px; } .co-tools .icon-btn { width: 34px; height: 30px; font-size: 12px; } .co-tools .icon-btn:disabled { opacity: 0.3; }
+        .co-tools { display: flex; gap: 6px; justify-content: flex-end; margin-top: 10px; } .co-tools .icon-btn { width: 34px; height: 30px; font-size: 12px; } .co-tools .icon-btn:disabled, .hide-sig:disabled { opacity: 0.3; cursor: default; }
         .mb-item { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; background: transparent !important; color: var(--text-main) !important; border: 0 !important; box-shadow: none !important; border-radius: 0 !important; padding: 6px 14px 6px 10px !important; font-size: 1em; transform: none !important; cursor: pointer; white-space: nowrap; }
         .mb-item:hover:not(:disabled) { background: var(--input-bg) !important; }
         .mb-item:disabled { opacity: 0.4; cursor: default; }
@@ -159,13 +159,17 @@
                its own scrolling, and a sideways swipe on it moves to the next / previous menu */
             .menu-bar { position: sticky; top: 0; height: 34px; overflow-x: auto; padding: 0 4px; scrollbar-width: none; }
             .menu-bar::-webkit-scrollbar { display: none; }
-            .mb-drop { position: fixed; top: 34px; left: 8px; right: 8px; min-width: 0; max-height: 75vh; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; }
+            .mb-menu { position: static; } .mb-drop { top: 34px; left: 8px; right: 8px; min-width: 0; max-height: 75vh; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; }
             .mb-menu.open .mb-drop { animation: mbDrop 0.14s ease-out; }
             @keyframes mbDrop { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
-            .mb-backdrop { position: fixed; inset: 34px 0 0 0; background: rgba(0, 0, 0, 0.35); z-index: 101; }   /* under the menu bar (z 102), whose own drop sits inside it */
+            .mb-backdrop { position: fixed; inset: 34px 0 0 0; background: rgba(0, 0, 0, 0.35); z-index: 101; touch-action: none; }   /* under the menu bar (z 102), whose own drop sits inside it */
+            /* C84: the open menu is a plain part of the bar (no fixed box inside a scrolling one), and the bar is no scrolling
+               box while a menu is open, so the dimmed page can never lie over it */
+            .menu-bar.mb-on { overflow: visible; }
             .mb-item { padding: 10px 14px 10px 10px !important; }
             .mb-item:active:not(:disabled) { background: var(--input-bg) !important; }
-            .mb-top { -webkit-tap-highlight-color: transparent; }
+            .tf-table, .tx-table, .tx-chan { overflow-x: auto; max-width: 100%; }   /* wide tables scroll in their card; they made the page, and the menu with it, wider than the phone (C84) */
+            .mb-top, .mb-item { -webkit-tap-highlight-color: transparent; }
         }
         @media print { .menu-bar { display: none !important; } }
         .control-group { display: flex; flex-direction: column; gap: 4px; justify-content: center; }
@@ -206,7 +210,8 @@
         .header-stats { display: flex; gap: 10px; align-items: center; font-family: monospace; font-size: 1em; }
         .t1-display { color: var(--c1-txt); font-weight: bold; }
         /* T1 / T2 time fields: a box like the ΔT box, in the cursor's colour */
-        .header-stats .cursor-time-input { font: inherit; color: inherit; background: var(--table-bg); border: 1px solid currentColor; border-radius: 4px; width: 8ch; min-width: 0; max-width: none; padding: 3px 6px; text-align: right; outline: none; box-sizing: content-box; cursor: text; }
+        .header-stats .cursor-time-input { font: inherit; color: inherit; background: var(--table-bg); border: 1px solid currentColor; border-radius: 4px; width: var(--tw, 8ch); min-width: 0; max-width: none; padding: 3px 6px; text-align: right; outline: none; box-sizing: content-box; cursor: text; }
+        .delta-display { white-space: nowrap; } #headerDeltaTime { display: inline-block; width: var(--tw, 8ch); text-align: right; box-sizing: content-box; }
         .header-stats .cursor-time-input:hover { border-color: var(--text-main); }
         .header-stats .cursor-time-input:focus { box-shadow: 0 0 0 2px rgba(83, 143, 161, 0.35); }
         .t2-display { color: var(--c2-txt); font-weight: bold; }
@@ -640,7 +645,13 @@
         @media (prefers-reduced-motion: reduce) { .fc-sw i, .fc-sw i::after { transition: none; } }
         .stats-table.fa-table.fc-table th, .stats-table.fa-table.fc-table td { padding: 7px 10px; line-height: 1.35; }
         .fc-seg { display: inline-flex; gap: 4px; align-items: center; height: 34px; } .fc-in .bw-f.fc-swf { flex: 0 0 auto; cursor: pointer; flex-direction: row; align-items: center; gap: 8px; margin-right: 14px; font-size: 0.85em; color: var(--text-main); } .fc-swf .fc-sw { height: 28px; }
-        .fc-sigt .stats-table.fc-table { max-width: 100%; table-layout: fixed; overflow-wrap: break-word; } .fc-sub.fc-line-top { border-top: 1px dashed var(--border-color); padding-top: 12px; margin-top: 14px; }
+        @media screen { .fc-item .fc-sigt { overflow-x: auto; } .fc-item .fc-sigt .stats-table.fc-table { max-width: none; table-layout: auto; } .fc-item .stats-table.fa-table.fc-table tr > .fc-sm { font-size: 0.88em; }
+            .fc-item .fc-sigt .stats-table.fa-table.fc-table th, .fc-item .fc-sigt .stats-table.fa-table.fc-table td { white-space: nowrap; height: 32px; padding-top: 0; padding-bottom: 0; box-sizing: border-box; } .fc-item .fc-sigt .fc-pill { line-height: 18px; padding-top: 0; padding-bottom: 0; } }   /* D7.5: one line per row, all rows alike; long texts a little smaller */
+        .stats-table.fc-table td:has(> .fc-pill) { overflow: visible; text-overflow: clip; }   /* a result that does not fit was shown as dots (D7.5) */
+        @media screen and (max-width: 1000px) { .fc-item .fc-sigt .stats-table.fa-table.fc-table { font-size: 0.74em; } .fc-item .fc-sigt .stats-table.fc-table.fc-res { width: 100% !important; table-layout: fixed; } .fc-item .fc-res col:nth-child(1) { width: 23% !important; } .fc-item .fc-res col:nth-child(2) { width: 29% !important; } .fc-item .fc-res col:nth-child(3) { width: 27% !important; } .fc-item .fc-res col:nth-child(4) { width: 21% !important; }
+            .fc-item .fc-sigt .stats-table.fc-table.fc-res td { white-space: normal; height: 42px; padding-left: 5px; padding-right: 5px; line-height: 1.2; font-family: inherit; } .fc-item .fc-sigt .fc-pill { min-width: 0; } .fc-item .stats-table.fa-table.fc-table tr > .fc-sm { font-size: 0.86em; } }
+        @media screen and (max-width: 768px) { .fc-item .fc-sigt .stats-table.fa-table.fc-table.fc-res th { white-space: normal; padding-left: 4px; padding-right: 4px; line-height: 1.15; } .fc-item .fc-sigt .stats-table.fc-table:not(.fc-res) { width: 100% !important; } .fc-item .fc-sigt .stats-table.fa-table.fc-table:not(.fc-res) :is(th, td) { padding-left: 5px; padding-right: 5px; } .fc-item .stats-table.fa-table.fc-table tr > .fc-sm { font-size: 0.78em; line-height: 1.15; } .fc-item .fc-sigt .stats-table.fa-table.fc-table.fc-res td { font-size: 0.95em; } .fc-item .fc-sigt .stats-table.fa-table.fc-table.fc-res td.fc-sm { font-size: 0.8em; } }
+        .fc-item .fc-sigt .stats-table.fc-table:not(.fc-res) td:last-child { text-align: right; font-family: monospace, monospace; } .fc-sub.fc-line-top { border-top: 1px dashed var(--border-color); padding-top: 12px; margin-top: 14px; }
         .fc-key { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 2px 0 8px 98px; font-size: 0.8em; color: var(--text-muted); } .fc-key i { display: inline-block; height: 11px; border-left: 2px dashed; margin-right: 6px; vertical-align: -1px; }
         @media screen and (max-width: 768px) { .fc-head { grid-template-columns: 12px minmax(0, 1fr) auto; min-height: 44px; padding: 8px 10px; } .fc-line { grid-column: 2 / -1; } .fc-body { padding: 4px 10px 12px; } .fc-in .bw-f { flex: 1 1 130px; } .fc-two { grid-template-columns: 1fr; } .fc-sq { height: 300px; } .fc-brow { grid-template-columns: 58px minmax(0, 1fr); } .fc-key { margin-left: 66px; } }
         .fa-hint { font-size: 0.75em; color: var(--text-muted); margin-top: 6px; }
@@ -922,6 +933,9 @@
         .fcp-sec { display: flow-root; } .fcp-sec + .fcp-sec { margin-top: 14px; padding-top: 12px; border-top: 1px solid #8b928d; }
         .fcp-h { display: flex; align-items: center; gap: 12px; } .fcp-find { margin: 5px 0 8px; font-size: 14px; } .fcp-cont { font-size: 12px; font-weight: normal; color: #444b48; } .fcp-src { margin: 0 0 6px; font-size: 11px; color: #444b48; }
         .fcp .fc-out { display: flow-root; overflow: visible; font-size: 12px; } .fcp .stats-table.fc-table { width: 100%; table-layout: auto; font-size: 11px; margin: 4px 0 8px; border-collapse: collapse; background: #fff; border-radius: 0; } .fcp .stats-table.fa-table.fc-table th, .fcp .stats-table.fa-table.fc-table td { position: static; padding: 3px 7px; line-height: 1.25; border: 1px solid #c3c8c1; color: #000; white-space: normal; overflow-wrap: break-word; } .fcp .stats-table.fc-table th { background: #eceeea; } .fcp .fc-sigt .stats-table.fc-table { width: auto; max-width: 100%; table-layout: fixed; }
+        /* D7.5: on paper too, one line per row and all rows alike; a long text is smaller instead of taking a second line */
+        .fcp .fc-sigt .stats-table.fa-table.fc-table th, .fcp .fc-sigt .stats-table.fa-table.fc-table td { white-space: nowrap; height: 24px; padding-top: 0; padding-bottom: 0; box-sizing: border-box; } .fcp .fc-sigt .stats-table.fc-table:not(.fc-res) { table-layout: auto; } .fcp .fc-sigt .stats-table.fa-table.fc-table:not(.fc-res) td:last-child { text-align: right; font-family: monospace, monospace; } .fcp .fc-sigt .fc-pill { display: block; width: 66px; box-sizing: border-box; }
+        .fcp .fc-sigt .stats-table.fc-table.fc-res { width: 100% !important; } .fcp .fc-res col:nth-child(1) { width: 24% !important; } .fcp .fc-res col:nth-child(2) { width: 33% !important; } .fcp .fc-res col:nth-child(3) { width: 30% !important; } .fcp .fc-res col:nth-child(4) { width: 13% !important; } .fcp .fc-sigt .stats-table.fa-table.fc-table.fc-res td { font-family: inherit; padding-left: 5px; padding-right: 5px; } .fcp .fc-sigt .stats-table.fa-table.fc-table.fc-res td.fc-sm { font-size: 0.86em; }
         .fcp tr, .fcp .fc-chart, .fcp .fc-bars, .fcp figure, .fcp .fa-summary { break-inside: avoid; page-break-inside: avoid; } .fcp .fc-chart { height: calc(200px * var(--fcf, 1)); width: var(--fcp-w, 1000px); margin: 6px 0; } .fcp .fc-two { grid-template-columns: 1fr 1fr; } .fcp .fc-two .fc-chart { width: calc((var(--fcp-w, 1000px) - 12px) / 2); height: calc(320px * var(--fcf, 1)); } .fcp .fc-xpair { grid-template-columns: calc((var(--fcp-w, 1000px) - 12px) * 0.585) calc((var(--fcp-w, 1000px) - 12px) * 0.415); margin: 6px 0; break-inside: avoid; } .fcp .fc-xpair .fc-chart { width: 100%; height: calc(330px * var(--fcf, 1)); margin: 0; } .fcp .fc-polars { grid-template-columns: repeat(5, 189px); } body.pl-port .fcp .fc-polars { grid-template-columns: repeat(3, 189px); } .fcp .fc-chart.fc-pol { width: 189px; height: 190px; margin: 0; }
         .fcp .fc-brow { grid-template-columns: 90px minmax(0, 1fr); } .fcp .fc-key { margin-left: 98px; } .fcp .fa-summary { grid-template-columns: repeat(4, 1fr); } .fcp .fa-warn { color: #6d440a; } .fcp .fc-swf, .fcp .fc-grp { display: none; }
         .fcp td:has(> .fc-pill) { text-align: center !important; } .fcp .fa-hint { font-size: 10.5px; color: #444b48; margin-top: 4px; }
@@ -978,8 +992,9 @@
             .control-panel .tool-btn { width: 32px; height: 32px; }
             .control-panel .header-stats { font-family: inherit; font-size: 13px; font-variant-numeric: tabular-nums; align-items: center; height: 32px; }
             .control-panel .t1-display, .control-panel .t2-display { font-weight: 600; display: flex; align-items: center; gap: 4px; }
-            .control-panel .header-stats .cursor-time-input { font-weight: 600; height: 32px; box-sizing: border-box; padding: 0 8px; width: calc(8ch + 16px); }
-            .control-panel .delta-display { font-weight: 600; height: 32px; box-sizing: border-box; display: flex; align-items: center; padding: 0 10px; }
+            .control-panel .header-stats .cursor-time-input { font-weight: 600; height: 32px; box-sizing: border-box; padding: 0 6px; width: calc(var(--tw, 8ch) + 14px); }
+            .control-panel .delta-display { font-weight: 600; height: 32px; box-sizing: border-box; display: flex; align-items: center; padding: 0 7px; }
+            .control-panel #headerDeltaTime { padding-left: 1px; padding-right: 1px; }
             .control-panel .theme-btn { width: 32px; height: 32px; box-sizing: border-box; }
         }
         /* the phone bottom bar on upright phones: P / S, phase sequence, C1 / C2, L / R, help and theme on one line (1.47.1; 1.59.0, sheet SN 5.4) */
@@ -1019,7 +1034,7 @@
             .header-right { position: fixed; left: 0; right: 0; bottom: 0; z-index: 900; min-width: 0; justify-content: space-between;
                 padding: 8px 10px calc(8px + env(safe-area-inset-bottom)); background: var(--surface-color); border-top: 1px solid var(--border-color); gap: 8px; }
             .header-stats { gap: 8px; font-size: 0.8em; flex-wrap: wrap; min-width: 0; }
-            .header-stats .cursor-time-input { width: 7.5ch; padding: 2px 4px; }
+            .header-stats .cursor-time-input { padding: 2px 4px; }
             .delta-display { padding: 2px 6px; }
             .tap-cursor-toggle { gap: 0; border: 1px solid var(--border-color); border-radius: 6px; overflow: hidden; flex-shrink: 0; }
             .tap-cursor-toggle button { border-radius: 0; box-shadow: none; padding: 8px 12px; background: var(--input-bg); color: var(--text-muted); transform: none; font-size: 0.85em; }
@@ -1265,7 +1280,7 @@
         <div class="header-stats">
             <div class="t1-display" id="headerTime1">T1: <input type="text" inputmode="decimal" class="cursor-time-input" id="t1Input" aria-label="Cursor C1 time" value="--" title="Type a time for cursor C1 in ms and press Enter" autocomplete="off" spellcheck="false"> <span class="cursor-time-unit">--</span></div>
             <div class="t2-display" id="headerTime2">T2: <input type="text" inputmode="decimal" class="cursor-time-input" id="t2Input" aria-label="Cursor C2 time" value="--" title="Type a time for cursor C2 in ms and press Enter" autocomplete="off" spellcheck="false"> <span class="cursor-time-unit">--</span></div>
-            <div class="delta-display" id="headerDeltaTime">&Delta;T: --</div>
+            <div class="delta-display">&Delta;T: <span id="headerDeltaTime">--</span> ms</div>
         </div>
         <button id="helpBtn" class="theme-btn" type="button" title="Help and user guide">?</button>
         <button id="themeToggleBtn" class="theme-btn" title="Toggle Light/Dark Theme">
@@ -1765,6 +1780,7 @@
 <tr><td>Phase-ground impedance too high</td><td>R0 and X0 are missing, so there is no residual compensation</td></tr>
 <tr><td>A section is missing</td><td>Switch it on in the <b>View</b> menu. Travelling Wave needs 20 kHz sampling or more</td></tr>
 <tr><td>A chart is missing</td><td><i>View &rarr; Signals and Groups</i></td></tr>
+<tr><td>A chart cannot be hidden</td><td>It is selected in the lists of Fault Analysis. Choose another signal there first</td></tr>
 <tr><td>Text is hard to read after a colour change</td><td><i>View &rarr; Theme Colours&hellip; &rarr; Standard Colours</i></td></tr>
 <tr><td>The files are not accepted</td><td>Open the CFG and the DAT together, unzipped</td></tr>
 <tr><td>Start over</td><td><b>Home</b> closes the record</td></tr>
@@ -1814,7 +1830,9 @@ Phasor X = (&radic;2 / N) &Sigma; x[k]&middot;e<sup>&minus;j&theta;[k]</sup>   o
 <h2>Menu Bar and Toolbar</h2>
 <p>The <b>menu bar</b> at the top holds every action of the toolbar in words: <b>File</b> (open, save configuration, export, print, close), <b>View</b> (switch each section on or off, ticked while it is on, also when hidden with its own eye; headsups; canvas order; presets; signals and groups; reset zoom; theme and its colours), <b>Tools</b> (groups, traces, math, sequence components, sum of CT currents, edit signals, trigger time, box zoom), <b>Analysis</b> (Fault Analysis, fault summary, zone characteristics, remote record and synchronisation, transformer analysis), <b>Report</b> (event report, print, copy the headsup) and <b>Help</b> (this guide, the calculations, install as an app on a phone or tablet, About). Items that need a record are greyed out until one is open.</p>
 <figure class="help-fig"><button type="button" class="help-pic" title="Click to enlarge"><img src="docs/manual/toolbar.webp" width="2000" height="191" loading="lazy" alt="The toolbar with its buttons numbered 1 to 9 and lettered A to E"></button><figcaption>1 Home &middot; 2 Fault Analysis &middot; 3 Views &amp; Visibility &middot; 4 Canvas order &middot; 5 Print &middot; 6 Export COMTRADE &middot; 7 Save configuration &middot; 8 Load configuration &middot; 9 Reset zoom &middot; A Primary / Secondary &middot; B Phase sequence &middot; C Local / Remote and synchronisation &middot; D Cursor times &middot; E Time between the cursors</figcaption></figure>
+<figure class="help-fig"><button type="button" class="help-pic" title="Click to enlarge"><img src="docs/manual/menus.webp" width="2000" height="955" loading="lazy" alt="The File, Tools, Analysis, Report and Help menus opened side by side"></button><figcaption>The other menus. The icons are those of the toolbar buttons.</figcaption></figure>
 <figure class="help-fig help-fig-s"><button type="button" class="help-pic" title="Click to enlarge"><img src="docs/manual/view-menu.webp" width="1280" height="1474" loading="lazy" alt="The View menu open, with ticks beside the sections that are on"></button><figcaption>The View menu: a tick means that the section is on.</figcaption></figure>
+<figure class="help-fig"><button type="button" class="help-pic" title="Click to enlarge"><img src="docs/manual/light-theme.webp" width="2000" height="1281" loading="lazy" alt="The same record in the light theme"></button><figcaption>The light theme (sun / moon button). Prints are always black on white.</figcaption></figure>
 <figure class="help-fig help-fig-s"><button type="button" class="help-pic" title="Click to enlarge"><img src="docs/manual/theme-colours.webp" width="1364" height="1336" loading="lazy" alt="The Theme Colours pop-up with the areas and the palette"></button><figcaption>View, Theme Colours: choose an area on the left and its colour on the right.</figcaption></figure>
 <p>Each menu item shows the icon of its toolbar button in the same colours, so menu and toolbar read alike. Also in the menus: <b>File &rarr; Recent records</b> (the last 8 records, kept in the browser, open again with one click), <b>File &rarr; Record information</b> (station, device, COMTRADE version, trigger and start time, duration, frequency, sampling, channels, primary or secondary values, CT and VT ratios, and the channel list; signals changed in Tools &rarr; Edit signals are listed with their new name, unit and scale), <b>View presets</b> (Fault study: Phasor, Impedance, Travelling Wave, Fault Location / Transformer, Fault Checks; Timing: Digital, Signal Timing, SOE; Show everything), <b>Analysis &rarr; Transformer analysis</b>, <b>Report</b> (event report as an HTML file with the record information, headsup, fault analysis, charts and SOE; print; copy the headsup) and <b>Help &rarr; About</b>.</p>
 <p>The header bar keeps the everyday buttons; Group signals, Transformed / Scaled / Math trace, Sequence components and Adjust trigger time are in the <b>Tools</b> menu only. <b>View &rarr; Canvas order&hellip;</b> (also a header button) sets the order of the sections below the analog charts: click a section to select it (lightly highlighted) and move it with &#9650; / &#9660; (or the arrow keys), or drag it by its handle; <b>Default Order</b> puts it back; the page and print follow it, and it is kept with the record. Default: Time Line, Phasor View, Harmonic View, Impedance Analysis, Travelling Wave (Bewley), Fault Location, Transformer Analysis, Fault Checks, Transform View, Digital Event Chart, Signal Timing, Sequence of Events.</p>
@@ -1837,7 +1855,7 @@ Phasor X = (&radic;2 / N) &Sigma; x[k]&middot;e<sup>&minus;j&theta;[k]</sup>   o
 <dt>L / R and &#8644;</dt><dd>Tabbed view for a local and a remote record, see <a data-go="tabs">Two-ended analysis</a>. &#8644; is active once both records are open: green = automatic synchronisation, amber = manual offset.</dd>
 <dt>T1, T2, &Delta;T</dt><dd>Cursor times in ms with one decimal (two for records sampled faster than 1 kHz, three above 20 kHz). Type a time in ms into T1 or T2 and press Enter to move the cursor there; &Delta;T = T2 &minus; T1.</dd>
 <dt>Sun / Moon</dt><dd>Light or dark theme.</dd>
-<dt>Theme Colours</dt><dd><b>View &rarr; Theme Colours&hellip;</b> Choose an area (page background, panels, tables, headings, boxes, lines, text, accents, main buttons) and a colour from the palette or of your own, or take a ready set. The dark and the light theme have their own colours. They are kept in this browser; <b>Standard Colours</b> brings the original ones back. A line warns when a text would be hard to read. Prints stay black on white.</dd>
+<dt>Theme Colours</dt><dd><b>View &rarr; Theme Colours&hellip;</b> Choose an area (page background, panels, tables, headings, boxes, lines, text, accents, main buttons) and a colour from the palette or of your own, or take a ready set. The dark and the light theme have their own colours. Dark sets: Graphite (standard), Midnight Blue, Forest, and Black with high contrast. Light sets: Paper (standard), White, Warm Sand, and White with high contrast. They are kept in this browser; <b>Standard Colours</b> brings the original ones back. A line warns when a text would be hard to read. Prints stay black on white.</dd>
 </dl>
 <figure class="help-fig help-fig-s"><button type="button" class="help-pic" title="Click to enlarge"><img src="docs/manual/canvas-order.webp" width="924" height="1228" loading="lazy" alt="The Canvas Order pop-up"></button><figcaption>Canvas Order: drag a section, or select it and use the arrows.</figcaption></figure>
 <figure class="help-fig help-fig-s"><button type="button" class="help-pic" title="Click to enlarge"><img src="docs/manual/record-information.webp" width="1364" height="842" loading="lazy" alt="The Record Information pop-up"></button><figcaption>Record Information (Ctrl+I).</figcaption></figure>
@@ -1880,6 +1898,7 @@ Phasor X = (&radic;2 / N) &Sigma; x[k]&middot;e<sup>&minus;j&theta;[k]</sup>   o
 <section id="help-sigedit" data-toc="Edit signals" class="help-sub">
 <h3>Edit Signals (Name, Unit, Scale)</h3>
 <p><b>Tools &rarr; Edit signals&hellip;</b> lists every analog signal of the record with its original name and unit from the CFG. Type a new name, a new unit, or a scale factor (default 1) and press <b>Apply</b>: the signal itself is changed, no new trace is made. A unit with a prefix works as in a CFG: changing <i>V</i> to <i>kV</i> multiplies the values by 1000. After a unit change the signal's kind (voltage, current ...) is checked again, and a 3-phase group that no longer fits is regrouped. A signal that a calculation already uses (math, scaled or transformed trace, sequence components, summed CTs, the AFC source or the angle reference) is locked until that calculation is removed. <b>Original Values</b> fills in the CFG names and units again. The changes are kept with the record (refresh, L / R tabs) and a new record starts without them; exports write the changed names and values.</p>
+<figure class="help-fig help-fig-s"><button type="button" class="help-pic" title="Click to enlarge"><img src="docs/manual/edit-signals.webp" width="1604" height="902" loading="lazy" alt="The Edit Signals pop-up with name, unit and scale factor of six signals"></button><figcaption>Edit Signals: the CFG values stay beside the new ones.</figcaption></figure>
 </section>
 
 <section id="help-seq" data-toc="Sequence components" class="help-sub">
@@ -1902,8 +1921,8 @@ X2 = (Xa + a&sup2;&middot;Xb + a&middot;Xc) / 3</span>
 <ul>
 <li><b>Size:</b> select a chart and drag the handle at its lower edge, or use the slider, &minus; and + at the side. The height is given in mm on paper. Two charts side by side have the same height.</li>
 <li><b>Width:</b> drag the handle at the right edge, or choose Full Page or Half Page. Two half-page charts one after the other stand side by side, with their values in a small table below. The Fault Checks, the Transformer Analysis, the Travelling Wave section, the digital chart and the event tables always have the full width.</li>
-<li><b>Page breaks:</b> <b>Insert Page Break</b> between two charts, <b>Remove Break</b> above a page, or tick <b>Start on a New Page</b>. When a chart did not fit on the page before, <b>Shrink to Fit</b> makes the charts of that page lower until it does. <b>Fill Rest of Page</b> makes the selected chart as high as the page allows.</li>
-<li><b>Quick Layout:</b> Standard, Two per Page or Side by Side for the whole report, on A4 or Letter, landscape or portrait. A quick layout removes the sizes and breaks set by hand; <b>Undo</b> (Ctrl+Z) brings them back.</li>
+<li><b>Page breaks:</b> <b>Insert Page Break</b> between two charts, <b>Remove Break</b> above a page, or tick <b>Start on a New Page</b>. When a chart did not fit on the page before, <b>Shrink to Fit</b> makes the charts of that page lower until it does. <b>Fill Rest of Page</b> makes the selected chart as high as the page allows. <b>Reset Size</b> gives one chart its standard size again.</li>
+<li><b>Quick Layout:</b> Standard, Two per Page or Side by Side for the whole report, on A4 or Letter, landscape or portrait. <b>View</b> sets how large the pages are on the screen: Fit Width, 50, 75 or 100&nbsp;%. A quick layout removes the sizes and breaks set by hand; <b>Undo</b> (Ctrl+Z) brings them back.</li>
 <li><b>Parts of the Report:</b> untick a single chart or check to leave it out of this print. The page numbers and the contents follow. <b>Print the Values Table</b> takes the values of the selected chart off or on.</li>
 </ul>
 <p>The last layout is remembered for the next record. <b>Standard</b> goes back to the normal pages. A harmonic table too wide for the paper is divided in two parts below each other (more at half width).</p>
@@ -1917,7 +1936,7 @@ X2 = (Xa + a&sup2;&middot;Xb + a&middot;Xc) / 3</span>
 
 <section id="help-export" data-toc="Export COMTRADE" class="help-sub">
 <h3>Export COMTRADE</h3>
-<p>Pick the version, the data format and the analog and digital channels (All / None). The file name is the record name. 2013 adds the time code and time-quality lines; CFF puts the CFG and DAT parts in one file. The record's station and device names and each channel's phase, circuit and (digital) normal-state fields are kept; 1991 files follow the 1991 layout (3-field digital lines, no time-multiplier line).</p>
+<p>Pick the version (1991, 1999, 2013, or 2013 CFF in one file), the data format and the analog channels (All / None). <b>Include Digital Events</b> adds the digital channels. The file name is the record name. 2013 adds the time code and time-quality lines; CFF puts the CFG and DAT parts in one file. The record's station and device names and each channel's phase, circuit and (digital) normal-state fields are kept; 1991 files follow the 1991 layout (3-field digital lines, no time-multiplier line).</p>
 <figure class="help-fig help-fig-s"><button type="button" class="help-pic" title="Click to enlarge"><img src="docs/manual/export.webp" width="1044" height="1036" loading="lazy" alt="The export pop-up"></button><figcaption>Export COMTRADE.</figcaption></figure>
 </section>
 
@@ -1933,8 +1952,20 @@ X2 = (Xa + a&sup2;&middot;Xb + a&middot;Xc) / 3</span>
 <li>One chart per signal or group; all time axes are linked (zoom and pan move them together). The black dashed line is the trigger (t = 0); hover on it to see the absolute trigger time.</li>
 <li><b>Mouse (desktop):</b> left click sets C1, right click sets C2, drag a cursor line to move it, left-drag draws a zoom box, right-drag pans. On the time axis drag right to zoom in and left to zoom out (all charts follow); on a value axis drag up or down (this chart only); double-click an axis to reset it. The mouse wheel scrolls the page. Hover a moment to read every value at that time (the nearest trace is highlighted). On an instantaneous (A) chart each voltage and current shows its sample value and its true RMS (RMS Win) side by side.</li>
 <li><b>Touch:</b> tap moves the cursor chosen with the C1 / C2 switch, pinch zooms, horizontal swipe pans; vertical swipes scroll the page; drag the grey grip at the bottom right of a chart to change its height.</li>
-<li><b>Chart header:</b> colour picker, title, show / hide values table, hide signal, wipe (delete) a math trace. The grip (&#8942;&#8942;) drags the chart to a new place; the order is kept. Drag the bottom edge of a chart to make it taller.</li>
+<li>Drag the bottom edge of a chart to make it taller.</li>
 </ul>
+<h3>The Chart Header</h3>
+<figure class="help-fig"><button type="button" class="help-pic" title="Click to enlarge"><img src="docs/manual/chart-parts.webp" width="2000" height="769" loading="lazy" alt="A voltage chart with the seven parts of its header numbered"></button><figcaption>The parts of a chart header.</figcaption></figure>
+<ol>
+<li>Grip: drag the chart to a new place. The order is kept.</li>
+<li>Name of the group: click it and type a new one. It is used everywhere in the app.</li>
+<li>Colour of a trace: click the square.</li>
+<li>Ungroup: each signal gets its own chart again. The signals stay.</li>
+<li>C / A: shows the group or signal as a phasor trace (C, complex) or as a waveform (A, analog). The letter on the button is what a click changes it to.</li>
+<li>Hide the chart. View &rarr; Signals and Groups shows it again. A signal selected in the lists of Fault Analysis, by hand or automatically (voltage group, current group, parallel line IN, transformer sides) cannot be hidden; choose another one there first. Hidden signals are not offered in the lists of Fault Analysis.</li>
+<li>Delete the group and its traces from the workspace. The files are not changed.</li>
+</ol>
+<p>On a phone, a table button in the same row shows or hides the values under the chart.</p>
 <figure class="help-fig"><button type="button" class="help-pic" title="Click to enlarge"><img src="docs/manual/cursors.webp" width="2000" height="749" loading="lazy" alt="A current chart with both cursors, the hover values and the value table"></button><figcaption>C1 (pink) before the fault, C2 (blue) in the fault, and the values under the mouse. The table on the right gives the values at both cursors.</figcaption></figure>
 <h3>Value Tables</h3>
 <p>Beside each chart: one row per signal with values at C1, at C2 and C1 &minus; C2.</p>
@@ -1960,7 +1991,8 @@ X2 = (Xa + a&sup2;&middot;Xb + a&middot;Xc) / 3</span>
 
 <section id="help-harmonic" data-toc="Harmonic View">
 <h2>Harmonic View</h2>
-<p>Harmonic spectrum at cursor C1 for each signal: bars in % of the fundamental (each bar carries its value on top; the <b>%</b> button beside the Table button hides or shows these values for that chart, and the print follows it), the THD above the bars, and a table (Table button) with fundamental, DC, THD, I2/I1 and each harmonic: one row per signal, the harmonics in columns (on screen and in print). The window is 1, 2, 4 or 10 cycles; longer windows separate harmonics better.</p>
+<p>Harmonic spectrum of each signal at the cursors: bars in % of the fundamental (each bar carries its value on top; the <b>%</b> button beside the Table button hides or shows these values for that chart, and the print follows it), the THD above the bars, and a table (Table button) with fundamental, DC, THD, I2/I1 and each harmonic: one row per signal, the harmonics in columns (on screen and in print). The window is 1, 2, 4 or 10 cycles; longer windows separate harmonics better.</p>
+<p><b>C1</b> and <b>C2</b> in the header choose the cursor: C1 is on when the section opens, and with both on, the bars of C2 stand beside those of C1 in a paler colour, so two moments can be compared. One of them always stays on. <b>Show</b> chooses the groups (All, or one or more of them), and the eye on a card hides it.</p>
 <figure class="help-fig"><button type="button" class="help-pic" title="Click to enlarge"><img src="docs/manual/harmonic.webp" width="2000" height="589" loading="lazy" alt="Harmonic bars of three transformer currents"></button><figcaption>Transformer inrush: a high 2nd harmonic in all three phases.</figcaption></figure>
 <span class="help-f">H<sub>h</sub> = (&radic;2 / N) | &Sigma; x[k]&middot;e<sup>&minus;j h &theta;[k]</sup> |      h = 1 &hellip; 31 (or up to half the sample rate)
 DC = &Sigma; x[k] / N
@@ -1977,6 +2009,7 @@ Phase-ground:  Z<sub>AG</sub> = Va / (Ia + k0&middot;IN [+ k0M&middot;INp])     
 <figure class="help-fig"><button type="button" class="help-pic" title="Click to enlarge"><img src="docs/manual/impedance.webp" width="2000" height="1381" loading="lazy" alt="The phase-ground R-X plot with four zones and the AG locus"></button><figcaption>The AG loop moves into zone 1 during the fault. C1 is inside Z1, Z2 and Z3, so their boundaries are drawn thick.</figcaption></figure>
 <h3>Using the R-X Plot</h3>
 <ul>
+<li><b>C1</b> and <b>C2</b> in the header show or hide the points and the table of that cursor; one always stays on. <b>Show</b> chooses the plots: All, Phase-Phase or Phase-Ground.</li>
 <li>Left-drag: zoom to a box. Right-drag: pan. Drag on the R or X axis: zoom. Double-click or <b>Fit</b>: the standard range. The X axis runs over 120&nbsp;% of the largest reactance of the load cut-out edge and the zones shown (for example &plusmn;15&nbsp;&Omega; when the load cut-out edge is at 12.5&nbsp;&Omega;), and R runs on along the whole width at the same scale. With no zones it is &plusmn;100&nbsp;&Omega;. The plot never zooms in or out to follow the locus or the C1 and C2 points; parts outside the range are not shown (the tables still give the values). Pinch on a touch screen. R and X always have the same scale, so angles are true.</li>
 <li><b>Hand</b> (hand button, left of the padlock of each plot): click it and the cursor over that plot becomes a hand; drag to pan the plot in any direction. The button is filled blue while it is on. Click it again for the normal cursor, where a drag zooms to a box. The R and X axes, double-click and <b>Fit</b> work as usual with the hand on.</li>
 <li><b>Lock</b> (padlock button, left of the table button of each plot) keeps the aspect ratio: zooming the R or X axis then zooms the other axis with it. Unlocked, each axis zooms on its own.</li>
@@ -1997,7 +2030,8 @@ Phase-ground:  Z<sub>AG</sub> = Va / (Ia + k0&middot;IN [+ k0M&middot;INp])     
 <p>Makes quadrilateral distance zones from the line parameters and draws them on both R-X plots; they can be exported as a RIO file for a test set.</p>
 <figure class="help-fig"><button type="button" class="help-pic" title="Click to enlarge"><img src="docs/manual/zone-builder.webp" width="2000" height="890" loading="lazy" alt="The zone builder with four zones"></button><figcaption>The zone builder.</figcaption></figure>
 <ul>
-<li>Per zone: on/off, name, direction (Forward / Reverse), reach in % of the line impedance, R reach PP and PG (&Omega;; empty = the zone reach impedance), angle (empty = line angle) and top-line tilt.</li>
+<li>Per zone: on/off, name, direction (Forward / Reverse), reach in % of the line impedance, R reach PP and PG (&Omega;; empty = the zone reach impedance), angle (empty = line angle), top-line tilt, and <b>Delay</b> in ms, which <a data-go="checks">Distance Relay Operation</a> uses for the expected trip time. The &times; removes a zone.</li>
+<li><b>Default Zones:</b> Z1 80&nbsp;% at once, Z2 120&nbsp;% after 400 ms, Z3 200&nbsp;% after 800 ms, all forward, and Z4 20&nbsp;% reverse after 1200 ms. These are only a start: enter the settings of your relay. <b>Add Zone</b> adds one, and <b>P / S</b> chooses primary or secondary ohms.</li>
 <li>Shape: top line through the reach point (tilted by the tilt angle), right side at the characteristic angle through R reach, left side at half the R reach, 4th-quadrant line (default 15&deg; below the R axis) and 2nd-quadrant line (default 115&deg;). Reverse zones are the forward shape turned by 180&deg;.</li>
 <li><b>Load encroachment:</b> with Load R and Load angle set, the area beyond &plusmn;Load R within &plusmn;Load angle is cut out (dotted load lines). Load angle is used only when Load R is set.</li>
 </ul>
@@ -2155,8 +2189,8 @@ I<sub>ref</sub> = &Delta;I<sub>loop</sub> (Takagi), IN (modified Takagi), I2 of 
 <h3>Settings</h3>
 <ul>
 <li><b>Signal</b>: the current group (preferred) or voltage group chosen in Fault Analysis &rarr; Line Signals.</li>
-<li><b>Modal component</b>: Clarke mode. <i>Aerial, auto</i> takes &alpha; or &beta;, whichever has the larger waves (a B&ndash;C fault has none in &alpha;).</li>
-<li><b>TW extraction</b>: the differentiator-smoother turns each wave front into a peak and removes the 50/60 Hz signal. 50 &micro;s is steadier on noisy records; 20 &micro;s separates waves better.</li>
+<li><b>Modal component</b>: Clarke mode. <i>Aerial, auto</i> takes &alpha; or &beta;, whichever has the larger waves (a B&ndash;C fault has none in &alpha;). &alpha;, &beta; and Ground (0) can also be chosen by hand.</li>
+<li><b>TW extraction</b>: the differentiator-smoother turns each wave front into a peak and removes the 50/60 Hz signal. 50 &micro;s is steadier on noisy records; 20 &micro;s separates waves better. The sample-to-sample change uses no smoothing and suits only clean records.</li>
 <li><b>Detection sensitivity</b>: the threshold, 8 % (high), 15 % (normal) or 30 % (low) of the largest wave, and never below 5 times the noise before the fault.</li>
 <li><b>Single-ended choice</b>: the reading closest to the double-ended result (or to the impedance result when there is none), closest to the impedance result, or always the fault or the far-bus reflection.</li>
 <li><b>Wave speed</b> (km/s): empty, it comes from the line's X1 and B1, v = 1/&radic;(L1&middot;C1); without them it is 294 000. A value typed in is always used. <b>Time window</b>: empty, 3.2 line transit times. <b>Auto Speed and Window</b> clears both.</li>
@@ -2167,7 +2201,7 @@ I<sub>ref</sub> = &Delta;I<sub>loop</sub> (Takagi), IN (modified Takagi), I2 of 
 
 <section id="help-checks" data-toc="Fault Checks">
 <h2>Fault Checks</h2>
-<p>One line for each check: its name, a result (<b>OK</b>, <b>Note</b>, <b>Check</b>, <b>Problem</b> or <b>No result</b>) and what it found. Click a line to open its settings, tables and charts. Switch the section on with <b>View &rarr; Fault Checks</b>. The checks use the voltage and current groups, line parameters and fault timing of <a data-go="fault">Fault Analysis</a> (gear button). Values follow the P / S switch, except where a unit says primary. Times are in ms on the record's own time axis, as the other charts, and the cursors C1 and C2 are drawn on the time bars and charts. Empty settings take the value shown in grey. The report prints a one-page summary first, then the details of each check, open or not, on pages of their own; short checks share a page (see <a data-go="print">Print to PDF</a>).</p>
+<p>One line for each check: its name, a result (<b>OK</b>, <b>Note</b>, <b>Check</b>, <b>Problem</b> or <b>No result</b>) and what it found. Click a line to open its settings, tables and charts. In the header, the arrows button opens or folds all checks, the gear opens Fault Analysis, and the eye hides the section. Switch the section on with <b>View &rarr; Fault Checks</b>. The checks use the voltage and current groups, line parameters and fault timing of <a data-go="fault">Fault Analysis</a> (gear button). Values follow the P / S switch, except where a unit says primary. Times are in ms on the record's own time axis, as the other charts, and the cursors C1 and C2 are drawn on the time bars and charts. Empty settings take the value shown in grey. The report prints a one-page summary first, then the details of each check, open or not, on pages of their own; short checks share a page (see <a data-go="print">Print to PDF</a>).</p>
 <figure class="help-fig"><button type="button" class="help-pic" title="Click to enlarge"><img src="docs/manual/fault-checks.webp" width="2000" height="1866" loading="lazy" alt="The Fault Checks list with the distance relay check open"></button><figcaption>One line for each check. Here Distance Relay Operation is open: the relay tripped in zone 1, as expected.</figcaption></figure>
 <dl>
 <dt>Record Quality</dt><dd>Tests the channels: dead or missing phases, phase order, reversed polarity, power direction of each phase before the fault, VT and CT circuit supervision by sequence components (unbalanced voltages with balanced currents point to the VT circuit, the other way round to the CT circuit), a measured neutral voltage against the sum of the phase voltages, clipped peaks, a constant offset, missing samples and time before the fault. Hidden groups are not tested, and a measured IN is not compared with 3I0. When something is found, the fault headsup also says so.</dd>
@@ -2182,6 +2216,19 @@ I<sub>ref</sub> = &Delta;I<sub>loop</sub> (Takagi), IN (modified Takagi), I2 of 
 <dt>Power Swing and Out-of-Step</dt><dd>The path of V1 / I1 between two blinders. A balanced change that takes longer than the set time is a swing, a faster one a fault. Leaving on the opposite side is a pole slip (out of step). A trip during the swing is reported. V and I coherency is tested too: on a swing all three phases move together, I1 changes smoothly and V1 falls as I1 rises, so a swing that stays outside the blinders is still reported, and a change in one step is taken as a fault. Swings need long records.</dd>
 <dt>CT Saturation</dt><dd>Finds the parts where the measured current falls below the sine wave plus DC part fitted to the healthy samples, and shows the current the CT should have given. With the knee voltage and resistances it also checks the size of the CT: V<sub>k</sub> &ge; (1 + X/R)&middot;I<sub>F</sub>&middot;(R<sub>CT</sub> + R<sub>L</sub> + R<sub>B</sub>).</dd>
 </dl>
+<h3>Settings of the Line Checks</h3>
+<p>Open a check to see its settings. An empty box uses the value shown in grey. Record Quality, Fault Timeline, Fault Signature and Source Impedance have no settings of their own.</p>
+<table class="help-keys"><thead><tr><th>Check</th><th>Settings (value while empty)</th></tr></thead><tbody>
+<tr><td>Distance Relay Operation</td><td><b>Trip Signal</b> (Auto: the distance trip first), <b>Zone Timers Start</b> (Auto, at each zone entry, at the first pickup), <b>Relay Output Time</b> (10 ms), <b>Tolerance</b> (&plusmn;30 ms), and the <b>Signal</b> of each zone (Auto, None or a binary signal). Buttons: Zone Builder, Import RIO File, Derived, Relay.</td></tr>
+<tr><td>Fault Direction</td><td>Sequence method: <b>Z2F</b>, <b>Z2R</b>, <b>Z0F</b>, <b>Z0R</b> limits (auto), <b>Dynamic Limits</b> (off), <b>Horizontal Grid</b> (on). Torque method: <b>Phase RCA</b> (45&deg;), <b>Phase ROA</b> (&plusmn;90&deg;), <b>Earth MTA</b> (60&deg;), <b>Earth ROA</b> (&plusmn;90&deg;).</td></tr>
+<tr><td>Superimposed (Delta) Waveforms</td><td><b>Cycles Back</b> (5): how many cycles earlier the waveform is that is taken off.</td></tr>
+<tr><td>Peak Current, DC Offset and X/R</td><td><b>Chart Shows</b> (the phase with the most DC offset), <b>Breaking Current Rating</b> in kA, <b>Making Current Rating</b> in kA peak (auto: 2.5 times the breaking current at 50 Hz, 2.6 times at 60 Hz), <b>Rated DC Time Constant</b> (45 ms), <b>Contacts Part After</b> (auto: the breaker open signal, or the end of the fault current).</td></tr>
+<tr><td>Healthy-Phase Overvoltage</td><td><b>Effectively Earthed up to</b> (1.4 times).</td></tr>
+<tr><td>Power Swing and Out-of-Step</td><td><b>Inner Blinder</b> and <b>Outer Blinder</b> (auto: where the two systems are 120&deg; and 90&deg; apart), <b>Slowest Fault</b> (30 ms).</td></tr>
+<tr><td>CT Saturation</td><td><b>Knee Voltage</b> in V, <b>CT Resistance</b>, <b>Lead Resistance</b> (both leads) and <b>Burden</b> in &Omega;. Needed only for the check of the CT size.</td></tr>
+</tbody></table>
+<figure class="help-fig"><button type="button" class="help-pic" title="Click to enlarge"><img src="docs/manual/fault-direction.webp" width="2000" height="2211" loading="lazy" alt="The Fault Direction check with its settings, tables, impedance chart and torque plots"></button><figcaption>Fault Direction: both methods and the relay agree on a forward fault. The lower plots follow the cursors C1 and C2.</figcaption></figure>
+<figure class="help-fig"><button type="button" class="help-pic" title="Click to enlarge"><img src="docs/manual/peak-current.webp" width="2000" height="817" loading="lazy" alt="The Peak Current check with its settings, one table row and the fitted current"></button><figcaption>Peak Current: the measured current and its DC part.</figcaption></figure>
 <h3>Checks of a Transformer Record</h3>
 <p>When the record type is Transformer, the checks that only make sense for a line are not in the list: Distance Relay Operation, Fault Direction, Source Impedance, Fault Signature and Power Swing. Record Quality, Fault Timeline, Peak Current, CT Saturation, Delta Waveforms and Healthy-Phase Overvoltage stay, for the side chosen at the top right (Auto: the side with the largest fault current). These come in addition:</p>
 <figure class="help-fig"><button type="button" class="help-pic" title="Click to enlarge"><img src="docs/manual/transformer-checks.webp" width="2000" height="1953" loading="lazy" alt="The Fault Checks of a transformer record with the internal or external fault check open"></button><figcaption>An external fault with a saturated CT: the differential relay tripped, but the fault is outside the transformer.</figcaption></figure>
@@ -2197,6 +2244,14 @@ I<sub>ref</sub> = &Delta;I<sub>loop</sub> (Takagi), IN (modified Takagi), I2 of 
 <dt>Earth Fault Current and Neutral</dt><dd>3I0 and V0 of each side against its Neutral setting, and the recorded neutral currents.</dd>
 <dt>Ratio, Clock and CT Direction</dt><dd>The Channel Check of Fault Analysis: the load before the event against ratings and clock numbers.</dd>
 </dl>
+<h3>Settings of the Transformer Checks</h3>
+<table class="help-keys"><thead><tr><th>Check</th><th>Settings (value while empty)</th></tr></thead><tbody>
+<tr><td>Internal or External Fault</td><td><b>CT Direction</b>: Auto (from the load), all into the transformer, or Side-1 in and the others out.</td></tr>
+<tr><td>Transformer Differential (87T)</td><td><b>Relay</b>, its settings under its own names, and <b>Harmonic Block</b>: as the relay default, each phase on its own, cross-blocking (one blocks all), or off. An emptied box goes back to the default of the relay.</td></tr>
+<tr><td>Restricted Earth Fault (87N / 64REF)</td><td><b>Relay</b> and its settings, for example pickup and slope.</td></tr>
+<tr><td>Over-Excitation (V/f)</td><td><b>V/f Limit</b> (1.10 pu).</td></tr>
+<tr><td>Through-Fault Stress</td><td><b>Impedance Voltage</b> in % from the nameplate, <b>Withstand Time</b> (2 s).</td></tr>
+</tbody></table>
 <p><b>What the checks take care of.</b> The fault end is taken from the current really stopping, so the changed load after clearing is not counted as fault. A record with less than two cycles before the fault gives <b>Check</b>, not a verdict. A trip that comes after the fault current ended is not judged, and a second fault later in the record is named but not checked. The trip signal on <b>Auto</b> is the distance trip when the record has one, and the line names the signal used. Zone delays that are not in the RIO file or zone builder are marked <b>assumed</b>, and phase and earth zones with the same name keep their own delays. Without CT and VT ratios in the RIO file its zones are taken as secondary ohms, with a note. Ohm settings follow the P / S switch. The measured frequency is used for the cycles, the DC fit and the X/R. When the CT saturated by more than 10 %, the checks that depend on the current show <b>Check</b>. A drop of the load without a fault is named as such.</p>
 <p>The formulas are in <a data-go="formulas">Calculations</a>.</p>
 </section>
@@ -3223,7 +3278,31 @@ ${top || b.lock ? '' : `<label class="pl-c"><input type="checkbox" class="pl-new
         m.fill(); m.style.display = 'flex';
     }
 
+    // sheet SN 29.31: the voltage group, current group and parallel line IN that the analysis uses cannot be hidden: the ones
+    // selected in the lists of Fault Analysis, chosen by hand or automatically. Gives what the chart is used as, or ''.
+    function faUses() {
+        const g = new Map(), ch = new Map(); if (!cfgData || !timeData || !timeData.length) return { g, ch };
+        try {
+            const c = faChannels(), addCh = (i, t) => { ch.set(i, t); customGroups.forEach(q => { if (q.indices.includes(i)) g.set(q.name, t); }); };
+            if (faRecType() === 'xfmr') {
+                const S = txSides();
+                for (let n = 1; n <= txN(); n++) [['V', 'v', 'voltage'], ['I', 'i', 'current']].forEach(([k, a, t]) => { const x = S && S.list[n - 1] && S.list[n - 1][a], nm = faState['ts' + n + k] || (x ? x.g.name : ''); if (nm && nm !== '-') g.set(nm, `the ${t} of Side-${n}`); });
+                for (let n = 1; n <= txN(); n++) { const nm = faState['ts' + n + 'N'], x = S && S.list[n - 1] && S.list[n - 1].nch, q = nm && nm !== '-' ? c.N.find(z => cfgData.analogs[z.i].name === nm) : x; if (q) addCh(q.i, `the neutral current of Side-${n}`); }
+            } else {
+                [['V', 'v', 'line voltage'], ['A', 'i', 'line current']].forEach(([k, a, t]) => { const x = c[k].find(z => z.g.name === (faState[a] || zvState[a])) || c[k][0]; if (x) g.set(x.g.name, 'the ' + t); });
+                const ip = faIpCh(c.N); if (ip) addCh(ip.i, 'the parallel line neutral current');
+            }
+        } catch (e) { console.warn('Signals in use:', e); }
+        return { g, ch };
+    }
+    const hideLockOf = (U, idPrefix, index) => (idPrefix === 'row-G-' ? customGroups[index] && U.g.get(customGroups[index].name) : U.ch.get(index)) || '';
+    const hideLockTip = (why) => `Used as ${why} in Fault Analysis. Choose another signal there to hide this one`;
+    function paintHideLocks() {
+        const bs = document.querySelectorAll('.hide-sig'); if (!bs.length) return; const U = faUses();
+        bs.forEach(b => { const why = hideLockOf(U, b.dataset.pre, +b.dataset.i); b.disabled = !!why; b.title = why ? hideLockTip(why) : b.dataset.pre === 'row-G-' ? 'Hide Group' : 'Hide Signal'; });
+    }
     window.toggleVisibility = function(idPrefix, index, state, isDigital = false) {
+        if (!state && !isDigital) { const why = hideLockOf(faUses(), idPrefix, index); if (why) { showToast(`<b>Not hidden.</b> ${escapeHtml(hideLockTip(why))}.`, 'toast-manual'); return; } }
         if (isDigital) { 
             digitalVisible = state; 
             const rD = document.getElementById('row-D'); if (rD) rD.style.display = state ? 'flex' : 'none'; 
@@ -3250,7 +3329,7 @@ ${top || b.lock ? '' : `<label class="pl-c"><input type="checkbox" class="pl-new
         return shown;
     }
     function fillAfcRefSelects() {
-        if (!cfgData) return;
+        if (!cfgData) return; setTimeout(paintHideLocks, 0);
         const shown = analogShownSet();
         const offer = (ch, i, cur) => !(ch.deleted || ch.name === 'AFC Frequency' || ch.units === 'Hz/s') && (shown.has(i) || String(i) === cur);   // 1.46.0: ROCOF charts are not offered (SN 56.5)
         const afcSelect = document.getElementById('afcSourceSelect'); 
@@ -3276,8 +3355,10 @@ ${top || b.lock ? '' : `<label class="pl-c"><input type="checkbox" class="pl-new
         if (sameRef) refSelect.value = sameRef.value; else if (Array.from(refSelect.options).some(o => o.value === currentRef)) refSelect.value = currentRef; else refSelect.value = "-1";
     }
     window.toggleAllVis = function(type, state) {
-        if (type === 'groups') { customGroups.forEach((g, i) => { toggleVisibility('row-G-', i, state); }); }
-        else if (type === 'analogs') { cfgData.analogs.forEach((ch, i) => { toggleVisibility('row-A-', i, state); }); }
+        const U = state ? null : faUses(), go = (pre) => (_, i) => { if (state || !hideLockOf(U, pre, i)) toggleVisibility(pre, i, state); };
+        if (type === 'groups') customGroups.forEach(go('row-G-'));
+        else if (type === 'analogs') cfgData.analogs.forEach(go('row-A-'));
+        document.getElementById('openVisModalBtn').click();   // the ticks follow
     };
 
     document.getElementById('themeToggleBtn').addEventListener('click', () => {
@@ -3904,13 +3985,13 @@ ${top || b.lock ? '' : `<label class="pl-c"><input type="checkbox" class="pl-new
 
     document.getElementById('openVisModalBtn').addEventListener('click', () => {
         if (!cfgData) { appAlert("Please load a COMTRADE file first."); return; }
-        const body = document.getElementById('visModalBody'); body.innerHTML = '';
+        const body = document.getElementById('visModalBody'); body.innerHTML = ''; const U = faUses(), lock = (pre, i) => { const why = hideLockOf(U, pre, i); return why ? ` disabled title="${escapeHtml(hideLockTip(why))}"` : ''; }, used = (pre, i) => { const why = hideLockOf(U, pre, i); return why ? ` <small style="color:var(--text-muted)">(used as ${escapeHtml(why)})</small>` : ''; };
         if (customGroups.length > 0) {
             let hasValidGroups = false;
             let groupHtml = `<div class="section-header"><h4 style="margin:0;">Custom Groups</h4><div><button onclick="toggleAllVis('groups', true)" class="btn-action btn-small">All</button><button onclick="toggleAllVis('groups', false)" class="btn-danger btn-small">None</button></div></div>`;
             customGroups.forEach((g, i) => { 
                 const allDeleted = g.indices.every(cIdx => cfgData.analogs[cIdx] && cfgData.analogs[cIdx].deleted);
-                if (!allDeleted) { hasValidGroups = true; groupHtml += `<div class="vis-item"><input type="checkbox" id="visG_${i}" ${!g.hidden ? 'checked' : ''} onchange="toggleVisibility('row-G-', ${i}, this.checked);"><label for="visG_${i}">${escapeHtml(g.name)}</label></div>`; }
+                if (!allDeleted) { hasValidGroups = true; groupHtml += `<div class="vis-item"><input type="checkbox" id="visG_${i}" ${!g.hidden ? 'checked' + lock('row-G-', i) : ''} onchange="toggleVisibility('row-G-', ${i}, this.checked);"><label for="visG_${i}">${escapeHtml(g.name)}${used('row-G-', i)}</label></div>`; }
             });
             if (hasValidGroups) body.innerHTML += groupHtml;
         }
@@ -3919,7 +4000,7 @@ ${top || b.lock ? '' : `<label class="pl-c"><input type="checkbox" class="pl-new
         cfgData.analogs.forEach((ch, i) => {
             if (ch.deleted || groupedChannels.has(i)) return;
             const cleanName = chLabel(ch.name);
-            html += `<div class="vis-item"><input type="checkbox" id="visA_${i}" ${!ch.hidden ? 'checked' : ''} onchange="toggleVisibility('row-A-', ${i}, this.checked);"><label for="visA_${i}">${escapeHtml(cleanName)}</label></div>`;
+            html += `<div class="vis-item"><input type="checkbox" id="visA_${i}" ${!ch.hidden ? 'checked' + lock('row-A-', i) : ''} onchange="toggleVisibility('row-A-', ${i}, this.checked);"><label for="visA_${i}">${escapeHtml(cleanName)}${used('row-A-', i)}</label></div>`;
         });
         body.innerHTML += html; document.getElementById('visModal').style.display = 'flex';
     });
@@ -4481,14 +4562,33 @@ ${top || b.lock ? '' : `<label class="pl-c"><input type="checkbox" class="pl-new
     // the tab or browser is closed, so a fresh visit always starts at the home page.
     // The small view state goes to sessionStorage, written when the page is hidden or unloaded.
     const PERSIST_DB = 'comtradeAnalyzer', PERSIST_STORE = 'session', STATE_KEY = 'comtradeAnalyzer.viewState', TAB_KEY = 'comtradeAnalyzer.tabId';
-    const STALE_RECORD_MS = 12 * 60 * 60 * 1000;
+    const STALE_RECORD_MS = 3 * 24 * 60 * 60 * 1000, SEEN_KEY = 'comtradeAnalyzer.tabsSeen', tabLock = (id) => 'comtradeAnalyzer.tab.' + id;
     let persistDisabled = false, isNewSession = false;
-    const PERSIST_KEY = (() => {
+    let PERSIST_KEY = (() => {
         try {
             let id = sessionStorage.getItem(TAB_KEY);
             if (!id) { isNewSession = true; id = Date.now().toString(36) + Math.random().toString(36).slice(2, 8); sessionStorage.setItem(TAB_KEY, id); }
             return 'record_' + id;
         } catch (e) { persistDisabled = true; return null; }
+    })();
+    // C83: one browser tab, one id. A duplicated tab starts with a copy of the other one's sessionStorage, so both had the same id and the
+    // record opened in one replaced that of the other. Every tab holds a lock on its id; a tab that finds its id in use takes a
+    // new one, with a copy of the stored records. The lock of a page being refreshed can still be there for a moment, so it is tried twice.
+    const holdTab = (id) => new Promise(done => navigator.locks.request(tabLock(id), { ifAvailable: true }, lock => { done(!!lock); return lock ? new Promise(() => {}) : undefined; }).catch(() => done(true)));
+    function tabSeen() {   // when this tab was last used: its record is not cleared away from another tab
+        try { const m = JSON.parse(localStorage.getItem(SEEN_KEY) || '{}'); m[PERSIST_KEY.slice(7)] = Date.now(); Object.keys(m).forEach(k => { if (!(Date.now() - m[k] < STALE_RECORD_MS)) delete m[k]; }); localStorage.setItem(SEEN_KEY, JSON.stringify(m)); } catch (e) {}
+    }
+    const tabClaim = (async () => {
+        if (persistDisabled) return;
+        try {
+            const id = PERSIST_KEY.slice(7);
+            if (navigator.locks && !await holdTab(id) && (await new Promise(ok => setTimeout(ok, 400)), !await holdTab(id))) {
+                const own = Date.now().toString(36) + Math.random().toString(36).slice(2, 8), from = PERSIST_KEY;
+                for (const end of ['', '_R']) { const rec = await persistDbRequest('readonly', st => st.get(from + end)); if (rec) await persistDbRequest('readwrite', st => st.put(rec, 'record_' + own + end)); }
+                PERSIST_KEY = 'record_' + own; sessionStorage.setItem(TAB_KEY, own); await holdTab(own);
+            }
+        } catch (e) { console.warn('Tab check:', e); }
+        tabSeen();
     })();
 
     function openPersistDb() {
@@ -4515,11 +4615,11 @@ ${top || b.lock ? '' : `<label class="pl-c"><input type="checkbox" class="pl-new
         if (persistDisabled || !filesLoaded.cfg || !filesLoaded.dat) return;
         const record = { cfg: filesLoaded.cfg, dat: filesLoaded.dat, baseName: filesLoaded.baseName, savedAt: Date.now(), fileHandle: lastFileHandle || null };
         try { sessionStorage.removeItem(recStateKey(recTab)); } catch (e) {}
-        const key = recKey(recTab);
-        persistDbRequest('readwrite', store => store.put(record, key))
+        const end = recTab; let key;
+        tabClaim.then(() => { key = recKey(end); return persistDbRequest('readwrite', store => store.put(record, key)); })
             .catch(err => { if (!record.fileHandle) throw err; record.fileHandle = null; return persistDbRequest('readwrite', store => store.put(record, key)); })
             .then(() => { filesLoaded.savedAt = record.savedAt; if (openedRecord && openedRecord.dat === record.dat) openedRecord.savedAt = record.savedAt; saveViewState(); })
-            .catch(err => console.warn('Could not keep the record for refresh:', err));
+            .catch(err => { console.warn('Could not keep the record for refresh:', err); persistDbRequest('readwrite', store => store.delete(key)).catch(() => {}); });   // not the record before it, without its settings
     }
 
     function getWorkspaceState() {
@@ -4765,7 +4865,10 @@ ${top || b.lock ? '' : `<label class="pl-c"><input type="checkbox" class="pl-new
     }
     function saveViewState() {
         if (persistDisabled || !cfgData || !filesLoaded.savedAt) return;
-        try { sessionStorage.setItem(recStateKey(recTab), JSON.stringify(getWorkspaceState())); } catch (e) { console.warn('Could not save view state:', e); }
+        const put = () => sessionStorage.setItem(recStateKey(recTab), JSON.stringify(getWorkspaceState()));
+        try { put(); } catch (e) {   // the storage is full: the travelling wave windows can be worked out again, the settings cannot
+            try { ['L', 'R'].forEach(t => sessionStorage.removeItem(BW_WIN_KEY(t))); put(); } catch (e2) { console.warn('Could not save view state:', e2); }
+        }
     }
 
     function applyWorkspaceState(state) {
@@ -4799,13 +4902,17 @@ ${top || b.lock ? '' : `<label class="pl-c"><input type="checkbox" class="pl-new
         if (state.scrollY) requestAnimationFrame(() => requestAnimationFrame(() => window.scrollTo(0, state.scrollY)));
     }
 
-    function pruneOldRecords() {
-        // Records left behind by closed tabs or browsers are never restored; remove them.
+    async function pruneOldRecords() {
+        // Records left behind by closed tabs or browsers are never restored; remove them. Not those of a tab that is still open (C83).
+        let live = new Set(), seen = {};
+        try { if (navigator.locks) live = new Set((await navigator.locks.query()).held.map(l => l.name)); } catch (e) {}
+        try { seen = JSON.parse(localStorage.getItem(SEEN_KEY) || '{}') || {}; } catch (e) {}
+        const tabOf = (k) => String(k).replace(/^record_/, '').replace(/_R$/, '');
         return persistDbRequest('readwrite', store => {
             const req = store.openCursor();
             req.onsuccess = () => {
                 const cur = req.result; if (!cur) return;
-                const stale = cur.key !== PERSIST_KEY && cur.key !== recKey('R') && (!cur.value || !cur.value.savedAt || Date.now() - cur.value.savedAt > STALE_RECORD_MS || !String(cur.key).startsWith('record_'));
+                const stale = cur.key !== PERSIST_KEY && cur.key !== recKey('R') && (!cur.value || !cur.value.savedAt || (!live.has(tabLock(tabOf(cur.key))) && Date.now() - Math.max(cur.value.savedAt, seen[tabOf(cur.key)] || 0) > STALE_RECORD_MS) || !String(cur.key).startsWith('record_'));
                 if (stale) cur.delete();
                 cur.continue();
             };
@@ -4815,7 +4922,7 @@ ${top || b.lock ? '' : `<label class="pl-c"><input type="checkbox" class="pl-new
 
     function restoreSession() {
         if (persistDisabled) return;
-        const cleanup = pruneOldRecords();
+        const cleanup = tabClaim.then(pruneOldRecords);
         if (isNewSession) return;
         cleanup.then(() => persistDbRequest('readonly', store => store.get(recKey(recTab)))).then(record => {
             if (!record || !record.cfg || !record.dat || cfgData) return;
@@ -5337,11 +5444,11 @@ ${t.warn.map(w => `<div class="fa-warn">${w}</div>`).join('')}<div class="fa-hin
     function goHome() {
         persistDisabled = true;
         try { ['L', 'R'].forEach(t => sessionStorage.removeItem(recStateKey(t))); [REC_TAB_KEY, REC_INFO_KEY, REC_SYNC_KEY, REC_END_KEY('L'), REC_END_KEY('R'), 'comtradeAnalyzer.syncToast'].forEach(k => sessionStorage.removeItem(k)); } catch (e) {}
-        persistDbRequest('readwrite', store => { store.delete(recKey('R')); return store.delete(PERSIST_KEY); }).catch(() => {}).finally(() => location.reload());
+        tabClaim.then(() => persistDbRequest('readwrite', store => { store.delete(recKey('R')); return store.delete(PERSIST_KEY); })).catch(() => {}).finally(() => location.reload());
     }
 
     window.addEventListener('pagehide', saveViewState);
-    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveViewState(); });
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveViewState(); if (!persistDisabled) tabSeen(); });
     document.getElementById('homeBtn').addEventListener('click', () => {
         if (!cfgData) return;
         document.getElementById('homeConfirmModal').style.display = 'flex';
@@ -5516,9 +5623,21 @@ ${t.warn.map(w => `<div class="fa-warn">${w}</div>`).join('')}<div class="fa-hin
         const bar = document.getElementById('menuBar'); if (!bar) return;
         // phones: a dimmed backdrop under an open menu; a tap on it closes the menu without reaching the chart below
         const backdrop = document.createElement('div'); backdrop.className = 'mb-backdrop'; backdrop.hidden = true; document.body.appendChild(backdrop);
-        const syncBackdrop = () => { backdrop.hidden = !(bar.querySelector('.mb-menu.open') && isPhoneLayout()); };
+        const syncBackdrop = () => { const open = !!bar.querySelector('.mb-menu.open'); if (bar.classList.contains('mb-on') !== open) bar.classList.toggle('mb-on', open); backdrop.hidden = !(open && isPhoneLayout()); if (!open) applyPending(); };
+        // C84: on a phone the canvases ticked in the View menu are switched when the menu closes. Building and scrolling the page
+        // under the open menu made the iPhone show the menu empty; the ticks themselves change at once.
+        const pending = new Map();
+        const applyPending = () => {
+            if (!pending.size) return; const todo = [...pending]; pending.clear(); let last = null;
+            todo.forEach(([id, on]) => { const row = secRow(id); if (!row || secShown(row) === on) return; setViewSection(id, on); if (on) last = row; });
+            if (last) last.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        };
         const closeAll = () => { bar.querySelectorAll('.mb-menu.open').forEach(m => m.classList.remove('open')); syncBackdrop(); };
         backdrop.addEventListener('click', closeAll);
+        // nor does a finger move the page under an open menu (C84): only a menu longer than the screen scrolls, in itself
+        const holdPage = (e) => { const d = e.target.closest('.mb-drop'); if (e.cancelable && e.touches.length === 1 && (!d || d.scrollHeight <= d.clientHeight)) e.preventDefault(); };
+        backdrop.addEventListener('touchmove', holdPage, { passive: false });
+        bar.addEventListener('touchmove', (e) => { if (e.target.closest('.mb-drop') && isPhoneLayout()) holdPage(e); }, { passive: false });
         new MutationObserver(syncBackdrop).observe(bar, { subtree: true, attributes: true, attributeFilter: ['class'] });
         // design consistency: every item has an icon slot after the tick; an item that runs a toolbar button shows that
         // button in miniature (same icon, same colour), other actions a plain outline icon, so menu and toolbar read alike
@@ -5542,7 +5661,7 @@ ${t.warn.map(w => `<div class="fa-warn">${w}</div>`).join('')}<div class="fa-hin
             menu.querySelectorAll('.mb-item').forEach(it => {
                 if (it.dataset.never) return;
                 const has = !!cfgData;
-                if (it.dataset.sec) { const row = secRow(it.dataset.sec), btn = row && secToggleBtn(row); it.disabled = !btn; it.querySelector('.mb-chk').textContent = row && secShown(row) ? '✓' : ''; return; }
+                if (it.dataset.sec) { const row = secRow(it.dataset.sec), btn = row && secToggleBtn(row); it.disabled = !btn; it.querySelector('.mb-chk').textContent = row && (pending.has(row.id) ? pending.get(row.id) : secShown(row)) ? '✓' : ''; return; }
                 if (it.dataset.click) { const b = document.getElementById(it.dataset.click); it.disabled = !b || b.disabled || (!has && !it.dataset.free) || (it.dataset.click === 'recSyncBtn' && b.closest('#recTabs').style.display === 'none'); return; }
                 if (it.dataset.act === 'zones') { it.disabled = !document.querySelector('.zb-open'); return; }
                 if (it.dataset.act === 'recent' || it.dataset.act === 'themecolors') { it.disabled = false; return; }
@@ -5557,8 +5676,8 @@ ${t.warn.map(w => `<div class="fa-warn">${w}</div>`).join('')}<div class="fa-hin
             const top = e.target.closest('.mb-menu > .mb-top');
             if (top) { const m = top.parentNode, was = m.classList.contains('open'); closeAll(); if (!was) { paint(m); paintIcons(m); m.classList.add('open'); if (m.querySelector('#mbRecent')) fillRecentMenu(); } return; }
             const it = e.target.closest('.mb-item'); if (!it || it.disabled) return;
-            if (it.dataset.sec) { const row = secRow(it.dataset.sec); if (row) { setViewSection(row.id, !secShown(row)); if (secShown(row)) row.scrollIntoView({ behavior: 'smooth', block: 'start' }); paint(it.closest('.mb-menu')); } return; }   // 1.65.0 (sheet SN 56.14): the menu stays open
-            closeAll();
+            if (it.dataset.sec) { const row = secRow(it.dataset.sec); if (row && isPhoneLayout()) { pending.set(row.id, !(pending.has(row.id) ? pending.get(row.id) : secShown(row))); paint(it.closest('.mb-menu')); } else if (row) { setViewSection(row.id, !secShown(row)); if (secShown(row)) row.scrollIntoView({ behavior: 'smooth', block: 'start' }); paint(it.closest('.mb-menu')); } return; }   // 1.65.0 (sheet SN 56.14): the menu stays open
+            closeAll(); applyPending();
             if (it.dataset.preset) { applyViewPreset(it.dataset.preset); return; }
             if (it.dataset.click) { document.getElementById(it.dataset.click).click(); return; }
             if (it.dataset.sec) { const row = secRow(it.dataset.sec); if (row) { setViewSection(row.id, !secShown(row)); if (secShown(row)) row.scrollIntoView({ behavior: 'smooth', block: 'start' }); } return; }
@@ -5754,7 +5873,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         if (!xlsxLoading) xlsxLoading = new Promise((ok, fail) => { const sc = document.createElement('script'); sc.src = 'lib/xlsx-0.18.5.full.min.js'; sc.onload = ok; sc.onerror = () => { xlsxLoading = null; fail(); }; document.head.appendChild(sc); });
         return xlsxLoading;
     }
-    const APP_VERSION = '1.73.4', APP_RELEASE = '01 Jan 2027';
+    const APP_VERSION = '1.73.6', APP_RELEASE = '01 Jan 2027';
     document.getElementById('aboutVersion').textContent = APP_VERSION; document.getElementById('aboutDate').textContent = APP_RELEASE;
     // ---- Events headsup (1.49.0, Nahid): a panel listing the binary signals that are high (1) at cursor C1, each with
     // the time it last went high (its last 0 → 1 change at or before C1), in channel order. It follows C1 as it moves.
@@ -5978,14 +6097,16 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         const list = txAnalyseAll(); if (!list.length) return null;
         const rows = [], text = [], add = (k, v) => { rows.push([k, v]); text.push(k + ': ' + v.replace(/<br>/g, '; ').replace(/<[^>]+>/g, '')); }, msF = timeUnit === 'ms' ? 1 : 1000;
         const main = list.find(a => a.inrush) || list.find(a => a.sat) || list.find(a => a.tm) || list.find(a => a.verdicts[0].kind === 'overexc') || list[0];
-        const kind = main.inrush && !main.inrush.then ? 'Inrush' : main.tm ? 'Fault' : main.verdicts[0].kind === 'overexc' ? 'Over-exc.' : '';
-        const kAt = main.inrush ? main.inrush.k : main.tm ? main.tm.kInc : -1;
+        // 1.73.5: an earth fault close to a neutral stays below the fault level in every phase group; only the inspector finds it (from the neutral current)
+        const place = txPlace(), found = main.inrush && !main.inrush.then ? 'Inrush' : main.tm ? 'Fault' : main.verdicts[0].kind === 'overexc' ? 'Over-exc.' : '';
+        const near = !found && place.near && place.S.M.tm, kind = near ? 'Fault' : found, tm = near || main.tm;
+        const kAt = main.inrush ? main.inrush.k : tm ? tm.kInc : -1;
         if (kAt >= 0) { const abs = getAbsoluteTimeStr(cfgData.triggerTimeStr, timeData[kAt] * msF), rel = (timeData[kAt] * msF).toFixed(1) + ' ms'; add(main.inrush ? 'Energised' : 'Inception', abs === '--' ? rel : `<span title="${abs}">${abs.split(' ')[1]}</span> (${rel})`); }
-        { const q = txPlace(); if (!['na', 'none'].includes(q.v)) add('Fault place', `<span title="Details: Fault Checks, Internal or External Fault">${escapeHtml(q.why)}${q.guess ? ' (CT direction assumed)' : ''}</span>`); }
+        { const q = place; if (!['na', 'none'].includes(q.v)) add('Fault place', `<span title="Details: Fault Checks, Internal or External Fault">${escapeHtml(q.why)}${q.guess ? ' (CT direction assumed)' : ''}</span>`); }
         list.forEach(a => add(escapeHtml(a.label || a.g.name), a.verdicts.map(v => v.text).join('<br>')));
         { const w = txCheck(txSides()).filter(q => q.st === 'warn'); if (w.length) add('Channel check', `<span style="color:var(--warn)">${w[0].t}${w.length > 1 ? ` (${w.length - 1} more in Fault Analysis)` : ''}</span>`); }
         if (faState.recType === 'auto') add('Record type', `Transformer (found from: ${faGuess().why})`);
-        const r = { type: kind || 'OK' }; if (main.tm) fsProtTimes(main.tm, add, r);
+        const r = { type: kind || 'OK' }; if (tm) fsProtTimes(tm, add, r);
         if (!kind) return { none: true, xf: true, title: 'Transformer record: no fault or inrush found', note: '', rows, text };
         return { r, xf: true, title: (filesLoaded.baseName || 'Record'), rows, text, note: '' };
     }
@@ -7044,7 +7165,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
             globalIsComplexMap[channel.name] = targetState; processDataAndRender(true);
         };
 
-        const hideBtn = document.createElement('button'); hideBtn.className = 'icon-btn'; hideBtn.title = 'Hide Signal';
+        const hideBtn = document.createElement('button'); hideBtn.className = 'icon-btn hide-sig'; hideBtn.title = 'Hide Signal'; hideBtn.dataset.pre = 'row-A-'; hideBtn.dataset.i = idx;
         hideBtn.innerHTML = `<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><line x1="3" y1="3" x2="21" y2="21"></line></svg>`;
         hideBtn.onclick = () => { toggleVisibility('row-A-', idx, false); };
         
@@ -7168,7 +7289,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
             }); processDataAndRender(true);
         };
         
-        const hideBtn = document.createElement('button'); hideBtn.className = 'icon-btn'; hideBtn.title = 'Hide Group';
+        const hideBtn = document.createElement('button'); hideBtn.className = 'icon-btn hide-sig'; hideBtn.title = 'Hide Group'; hideBtn.dataset.pre = 'row-G-'; hideBtn.dataset.i = gIdx;
         hideBtn.innerHTML = `<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><line x1="3" y1="3" x2="21" y2="21"></line></svg>`;
         hideBtn.onclick = () => { toggleVisibility('row-G-', gIdx, false); };
         
@@ -7860,7 +7981,9 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         const cm = curMs(), t1Str = cursor1 !== null ? (cursor1 * cm.f).toFixed(cm.d) : '--', t2Str = cursor2 !== null ? (cursor2 * cm.f).toFixed(cm.d) : '--';   // 1.65.0 (sheet SN 56.16): always ms
         [['t1Input', t1Str], ['t2Input', t2Str]].forEach(([id, v]) => { const el = document.getElementById(id); if (document.activeElement !== el) el.value = v; });
         document.querySelectorAll('.cursor-time-unit').forEach(el => { el.textContent = 'ms'; });
-        document.getElementById('headerDeltaTime').innerHTML = (cursor1 !== null && cursor2 !== null) ? `&Delta;T: ${(Math.abs(cursor1 - cursor2) * cm.f).toFixed(cm.d)} ms` : `&Delta;T: --`;
+        // C80 (RKS): the boxes keep one width, whatever the cursors show: 8 characters, more only for a record with longer times
+        { const n = timeData.length, w = n ? Math.max(8, ...[timeData[0], timeData[n - 1], timeData[n - 1] - timeData[0]].map(t => (t * cm.f).toFixed(cm.d).length)) : 8, hs = document.querySelector('.header-stats'); if (hs.dataset.w !== String(w)) { hs.dataset.w = w; hs.style.setProperty('--tw', w + 'ch'); } }
+        document.getElementById('headerDeltaTime').textContent = cursor1 !== null && cursor2 !== null ? (Math.abs(cursor1 - cursor2) * cm.f).toFixed(cm.d) : '--';
         const rmsCycles = parseInt(document.getElementById('rmsWindowSelect').value); const fftCycles = parseInt(document.getElementById('fftWindowSelect').value);
         const refChIdx = parseInt(document.getElementById('refAngleSelect').value); 
         const idx1 = getIndexForTime(cursor1), idx2 = getIndexForTime(cursor2); let refPhase1 = 0, refPhase2 = 0;
@@ -9932,7 +10055,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
                 if (e && e.target && e.target.name === 'fa-rt') { faState.recType = e.target.value; m.querySelector('.fa-modal').classList.toggle('fa-xf', faState.recType === 'xfmr'); saveViewState(); rebuildTypeSections(); hideFaultSummary(); return; }
                 // the Side-1 groups chosen for the transformer are also the ones of the Impedance Analysis (1.71.0)
                 if (e && e.target && /^fa-ts1[VI]$/.test(e.target.id) && e.target.value && e.target.value !== '-') { const k = e.target.id.slice(-1) === 'V' ? 'v' : 'i'; faState[k] = e.target.value; m.querySelector('#fa-' + k).value = e.target.value; }
-                readFaultForm();
+                readFaultForm(); paintHideLocks();
                 saveViewState(); refreshFaultResults();
                 // Impedance Analysis uses the same voltage / current groups and line parameters
                 if ((faState.v && faState.v !== zvState.v) || (faState.i && faState.i !== zvState.i)) rebuildImpedanceView(); else drawImpedanceView();
@@ -9954,7 +10077,9 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
             const s = m.querySelector(id); s.innerHTML = (none ? `<option value="">${none}</option>` : '') + list.map(x => `<option>${escapeHtml(x)}</option>`).join('');
             if (list.includes(val)) s.value = val; else if (!none && list.length) s.value = list[0]; else s.value = '';
         };
-        fill('#fa-v', c.V.map(x => x.g.name), faState.v || zvState.v); fill('#fa-i', c.A.map(x => x.g.name), faState.i || zvState.i);
+        // sheet SN 29.31: hidden signals are not offered; one that is in use stays in its list
+        const offer = (list, val) => { const cur = val && list.some(x => x.g.name === val) ? val : val || !list.length ? '' : list[0].g.name; return list.filter(x => !x.g.hidden || x.g.name === cur).map(x => x.g.name); }, shown = analogShownSet(); c.N = c.N.filter((x) => shown.has(x.i) || x === faIpCh(c.N));
+        fill('#fa-v', offer(c.V, faState.v || zvState.v), faState.v || zvState.v); fill('#fa-i', offer(c.A, faState.i || zvState.i), faState.i || zvState.i);
         { const s = m.querySelector('#fa-ip'), sel = faIpCh(c.N), lab = c.N.map(x => cleanChName(x.i));   // two channels with the same short name are listed with their full names
           s.innerHTML = '<option value="">None</option>' + c.N.map((x, k) => { const nm = cfgData.analogs[x.i].name; return `<option value="${escapeHtml(nm)}">${escapeHtml(lab.filter(t => t === lab[k]).length > 1 ? nm : lab[k])}</option>`; }).join(''); s.value = sel ? cfgData.analogs[sel.i].name : ''; }
         ['at', 'pre', 'type', 'locPP', 'locPG', 'impPP', 'impPG', 'rmdRef', 'rmdAngPP', 'rmdAngPG'].forEach(k => { const s = m.querySelector('#fa-' + k); if (s && faState[k] !== undefined) s.value = String(faState[k]); });
@@ -10307,10 +10432,10 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         }
         // the automatic choice is shown as it is (RKS: without the word Auto, except for the clock number) and kept in data-auto; '--' where the record does not tell
         const fill = (id, html, v, au) => { const el = m.querySelector(id); if (el.dataset.html !== html) { el.innerHTML = html; el.dataset.html = html; } el.dataset.auto = au; el.value = v === '' ? au : v; }, none = o('-', 'None'), open = o('', '--');
-        const neu = (k, cur, au) => fill('#fa-' + k, none + S.neutrals.map(z => o(z.nm, S.neutrals.filter(y => y.show === z.show).length > 1 ? z.nm : z.show)).join('') + (cur && cur !== '-' && !S.neutrals.some(z => z.nm === cur) ? o(cur, cur + ' (not in the record)') : ''), cur, au ? au.nm : '-');
+        const shownCh = analogShownSet(), neu = (k, cur, au) => fill('#fa-' + k, none + S.neutrals.filter(z => shownCh.has(z.i) || z.nm === cur || z === au).map(z => o(z.nm, S.neutrals.filter(y => y.show === z.show).length > 1 ? z.nm : z.show)).join('') + (cur && cur !== '-' && !S.neutrals.some(z => z.nm === cur) ? o(cur, cur + ' (not in the record)') : ''), cur, au ? au.nm : '-');
         S.list.forEach((q, j) => {
             const p = 'ts' + q.id, f = '#fa-' + p;
-            [['V', S.M.V, 'v'], ['I', S.M.A, 'i']].forEach(([k, list, a]) => { const cur = faState[p + k], au = S.auto[j][a], nm = list.map(z => z.g.name); fill(f + k, none + list.map(z => o(z.g.name, z.g.name)).join('') + (cur && cur !== '-' && !nm.includes(cur) ? o(cur, cur + ' (not in the record)') : ''), cur, au ? au.g.name : '-'); });
+            [['V', S.M.V, 'v'], ['I', S.M.A, 'i']].forEach(([k, list, a]) => { const cur = faState[p + k], au = S.auto[j][a], nm = list.map(z => z.g.name); fill(f + k, none + list.filter(z => !z.g.hidden || z.g.name === cur || z === au).map(z => o(z.g.name, z.g.name)).join('') + (cur && cur !== '-' && !nm.includes(cur) ? o(cur, cur + ' (not in the record)') : ''), cur, au ? au.g.name : '-'); });
             const w = q.wSet ? '' : q.w; fill(f + 'W', (w || q.wSet ? '' : open) + Object.entries(TX_WIND).map(([v, t]) => o(v, t)).join(''), faState[p + 'W'], w);
             // a clock number found from the voltages is named as such, beside the same number to be chosen from the nameplate
             const cl = j ? txClocks(S.ref.w, q.w) : [0]; fill(f + 'C', (j ? q.clockV !== null && cl.includes(q.clockV) ? o('', q.clockV + ' (auto)') : q.clk === null ? open : '' : '') + cl.map(k => o(k, k)).join(''), j ? faState[p + 'C'] : '0', j ? '' : '0');
@@ -11064,8 +11189,8 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         const box = document.createElement('div'), by = {}, r3 = (t) => t.querySelector('.fc-pill'); box.innerHTML = html;
         box.querySelectorAll('.fc-sigt table').forEach(t => { const k = t.rows[0].cells[0].textContent; (by[k] = by[k] || []).push(t); });
         Object.values(by).forEach(T => {
-            const w = [...T[0].rows[0].cells].map((_, j) => Math.max(...T.flatMap(t => [...t.rows].map((r, i) => Math.min(r.cells[j].textContent.length * (i ? 0.98 : 1.1), 31)))) + (j === 3 && r3(T[0]) ? 6 : 3.5)), sum = w.reduce((a, b) => a + b, 0);
-            T.forEach(t => { t.style.width = `${sum.toFixed(1)}ch`; t.insertAdjacentHTML('afterbegin', `<colgroup>${w.map(v => `<col style="width:${(100 * v / sum).toFixed(2)}%">`).join('')}</colgroup>`); });
+            const w = [...T[0].rows[0].cells].map((_, j) => Math.max(...T.flatMap(t => [...t.rows].map((r, i) => r.cells[j].textContent.length * (!i ? 1.1 : r.cells[j].textContent.length > 31 ? 0.9 : 1)))) + (j === 3 && r3(T[0]) ? 6 : 4)), sum = w.reduce((a, b) => a + b, 0);
+            T.forEach(t => { t.classList.toggle('fc-res', !!r3(T[0])); t.querySelectorAll('td').forEach(d => { if (d.textContent.length > 31) d.classList.add('fc-sm'); }); t.style.width = `${sum.toFixed(1)}ch`; t.insertAdjacentHTML('afterbegin', `<colgroup>${w.map(v => `<col style="width:${(100 * v / sum).toFixed(2)}%">`).join('')}</colgroup>`); });
         });
         return box.innerHTML;
     }
@@ -11107,7 +11232,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
                 else { const w = PR.findIndex(([a, b]) => p.includes(a) && p.includes(b)), d = Math.abs(rel[p[0]] - rel[p[1]]);
                     // 1.72.0 (C59, RKS): both phases clearly dipped but not alike still fits: the resistance of an arc pulls the two apart
                     arc = d > ALIKE && rel[p[0]] <= 1 - DIP && rel[p[1]] <= 1 - DIP && pp[w] <= 1 - FALL;
-                    rows.push(['Faulty phase-phase voltage', `phases ${nm(ps)} alike, V${n2[w]} lower than before the fault`, `${'ABC'[ps[0]]} ${pct(rel[ps[0]])}, ${'ABC'[ps[1]]} ${pct(rel[ps[1]])}, V${n2[w]} ${pct(pp[w])} of pre-fault${arc ? '; both dipped, not alike: probable arc' : ''}`, arc ? true : d > ALIKE ? 'unlike' : pp[w] <= 1 - FALL ? true : null]); }
+                    rows.push(['Faulty phase-phase voltage', `phases ${nm(ps)} alike, V${n2[w]} lower than before the fault`, `${'ABC'[ps[0]]} ${pct(rel[ps[0]])}, ${'ABC'[ps[1]]} ${pct(rel[ps[1]])}, V${n2[w]} ${pct(pp[w])} of pre-fault${arc ? '; probable arc' : ''}`, arc ? true : d > ALIKE ? 'unlike' : pp[w] <= 1 - FALL ? true : null]); }
             }
         }
         const n = rows.filter(r => r[3] !== null).length, fails = rows.filter(r => r[3] === false || r[3] === 'unlike').length, better = key(cand.t) !== key(type) && cand.r.bad < own.bad;
@@ -11839,6 +11964,8 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
                 }
             }
         });
+        // a text that is still too long for its cell gets a smaller font, never a second line (D7.5)
+        root.querySelectorAll('.fc-sigt td:not(:has(.fc-pill))').forEach(c => { for (let f = parseFloat(getComputedStyle(c).fontSize); c.scrollWidth > c.clientWidth && f > 6.5;) { f -= 0.25; c.style.fontSize = f + 'px'; } });
         // the pages of the details are filled in by printPages, with the numbers of the whole report
         want.forEach(r => (r.q.charts || []).forEach((mk, i) => { const cv = [...root.querySelectorAll(`.fcp-page .fc-chart[data-n="${i}"] canvas`)].find(c => c.closest('.fcp-sec').dataset.c === r.id); if (cv) fcpCharts.push(mk(cv)); }));
         fcCursors();

@@ -65,7 +65,7 @@ The numbers in the picture above:
 
 - **Formats:** ASCII, BINARY, BINARY32 and FLOAT32 data, multi-rate records, and records timed by timestamps (resampled to an even grid at the highest rate, with cubic interpolation).
 - **Saved configuration:** drop a `.json` made with *Save Configuration* together with or after the record to restore groups, math traces, colours, cursors and views (zoom, open sections, sizes and the calculation settings). Line parameters and zones have their own files.
-- **Refresh keeps your work:** a page refresh brings back the same record and view. **Home** closes the record.
+- **Refresh keeps your work:** a page refresh brings back the same record and view, also with several records open in several browser tabs. **Home** closes the record.
 - **Recent records:** *File → Recent records* reopens one of the last 8 records with one click.
 - **Record information** (Ctrl+I): station, device, COMTRADE version, trigger and start time, duration, sampling, channels, CT/VT ratios and the channel list.
 
@@ -108,11 +108,20 @@ The menu bar holds every toolbar action in words, with the same icons. View → 
 - **Report:** HTML event report, print, copy the headsup.
 - **Help:** user guide, calculations, install as an app, About.
 
+![The File, Tools, Analysis, Report and Help menus opened side by side](docs/manual/menus.webp)
+
 **T1 / T2 / ΔT** in the top bar show the cursor times in ms with one decimal (two for records sampled faster than 1 kHz, three above 20 kHz). Type a time in ms and press Enter to move a cursor there.
 
 <img src="docs/manual/view-menu.webp" alt="The View menu, with ticks beside the sections that are on" width="420">
 
 A tick in the View menu means that the section is on the page. The print pop-up starts with the same ticks.
+
+<img src="docs/manual/canvas-order.webp" alt="The Canvas Order pop-up with the list of sections" width="380">
+
+**Themes:** the sun / moon button changes between the dark and the light theme. *View → Theme Colours…* has ready sets (dark: Graphite, Midnight Blue, Forest, Black with high contrast; light: Paper, White, Warm Sand, White with high contrast) and your own colour for each area. Prints are always black on white.
+
+<img src="docs/manual/light-theme.webp" alt="The same record in the light theme" width="760">
+<img src="docs/manual/theme-colours.webp" alt="The Theme Colours pop-up: areas on the left, the palette on the right" width="420">
 
 **Fault headsup** (F8) and **events headsup** (F4):
 
@@ -135,7 +144,21 @@ A tick in the View menu means that the section is on the page. The print pop-up 
 
 **Touch (phone/tablet):** tap moves the cursor chosen with the C1/C2 switch, pinch zooms, swipe sideways pans, swipe up/down scrolls.
 
-**Chart header:** colour, show/hide value table, hide, delete a math trace. Drag the grip (⋮⋮) to reorder charts, and drag a chart's bottom edge to make it taller. The dashed line is the trigger (t = 0). Hover it for the absolute trigger time.
+**Chart header:**
+
+![A voltage chart with the seven parts of its header numbered](docs/manual/chart-parts.webp)
+
+| | Part |
+|---|---|
+| **1** | Grip: drag the chart to a new place |
+| **2** | Name of the group: click it and type a new one |
+| **3** | Colour of a trace |
+| **4** | Ungroup: each signal gets its own chart again |
+| **5** | C / A: show the group or signal as a phasor trace (C, complex) or as a waveform (A, analog) |
+| **6** | Hide the chart (*View → Signals and Groups* shows it again). Not possible while Fault Analysis uses the signal |
+| **7** | Delete the group and its traces from the workspace; the files are not changed |
+
+On a phone, a table button in the same row shows or hides the values. Drag a chart's bottom edge to make it taller. The dashed line is the trigger (t = 0). Hover it for the absolute trigger time.
 
 **Value tables** (beside each chart, at C1, at C2 and C1 − C2):
 
@@ -162,6 +185,7 @@ The **Time Line** is a small chart pinned under the header while you scroll thro
 
 <img src="docs/manual/group-signals.webp" alt="The pop-up that creates a three-phase group" width="380">
 <img src="docs/manual/math-trace.webp" alt="The math trace pop-up set to power" width="380">
+<img src="docs/manual/edit-signals.webp" alt="The Edit Signals pop-up with name, unit and scale factor of six signals" width="560">
 
 ### 7. Phasor View
 
@@ -173,7 +197,7 @@ An A-G fault: before it (C1), during it (C2), and the change that it made (C1 �
 
 ### 8. Harmonic View
 
-The harmonic spectrum at C1 for each signal, in % of the fundamental (each bar shows its value on top), with THD. The **Table** button lists the fundamental, DC, THD, I2/I1 and each harmonic (one row per signal, harmonics in columns). The window is 1, 2, 4 or 10 cycles. Use it for inrush (high 2nd harmonic), over-excitation (5th), CT saturation (DC and even harmonics) and arcing faults.
+The harmonic spectrum of each signal in % of the fundamental (each bar shows its value on top), with THD. **C1** and **C2** in the header choose the cursor. With both on, the bars of C2 stand beside those of C1 in a paler colour. **%** hides the values on the bars. The **Table** button lists the fundamental, DC, THD, I2/I1 and each harmonic (one row per signal, harmonics in columns). The window is 1, 2, 4 or 10 cycles. Use it for inrush (high 2nd harmonic), over-excitation (5th), CT saturation (DC and even harmonics) and arcing faults.
 
 ![Harmonic bars of three transformer currents](docs/manual/harmonic.webp)
 
@@ -191,13 +215,14 @@ Two R-X plots: **Phase-Phase** (AB, BC, CA) and **Phase-Ground** (AG, BG, CG). E
 
 The AG loop moves into zone 1 during the fault. The boundary of a zone is drawn thick while C1 is inside it.
 
+- **C1 / C2** in the header show or hide the points and the table of that cursor. **Show** chooses the plots.
 - **Mouse:** left-drag zooms to a box, right-drag pans, drag an axis to zoom, and double-click or **Fit** sets the standard range: X over 120 % of the largest reactance of the load cut-out edge and zones shown, R along the whole width at the same scale (±100 Ω with no zones). The view never follows the locus or C1 and C2; what lies outside is not shown. R and X always share a scale, so angles are true.
 - **R, X, Z and θ at the mouse** are shown at the bottom right corner of the plot under the mouse, with three decimals.
 - **Side by side** (two-page button in the section header): the two plots open next to each other; click the button for one below the other. In print each has a page of its own.
 - **Hand** (hand button on each plot): while it is on, the cursor over that plot is a hand and a left-drag pans the plot. Click it again for the normal cursor.
 - **Keys:** after a click on an R-X plot, hold **Ctrl** to pan and **Shift** to lock the aspect ratio while zooming. A click on any other chart switches these keys off.
 - **Import RIO** (or drop a `.rio`): draws relay zones from an Omicron RIO test file (LINE, ARC, CIRCLE, MHO, LENS…). Phase-ground zones (FAULTLOOP LN) go on the Phase-Ground plot only and phase-phase zones (LL) on the Phase-Phase plot only. Secondary zones are converted with the RIO's ratios.
-- **Zones:** the zone builder makes quadrilateral zones (reach %, R reach PP/PG, angle, tilt, forward/reverse, load encroachment) from the line parameters, and can export them as RIO.
+- **Zones:** the zone builder makes quadrilateral zones (reach %, R reach PP/PG, angle, tilt, delay, forward/reverse, load encroachment) from the line parameters, in primary or secondary ohms, and can export them as RIO. The default zones (Z1 80 % at once, Z2 120 % after 400 ms, Z3 200 % after 800 ms, Z4 20 % reverse after 1200 ms) are only a start: enter the settings of your relay.
 - The impedance method (Traditional k0, Classical kr-kx, Reactance RMD, Separate RF/SARC), k0 and mutual compensation come from Fault Analysis.
 
 ![The zone builder with four zones](docs/manual/zone-builder.webp)
@@ -240,9 +265,25 @@ Panels: **1** line signals, **2** fault timing and type, **3** parallel line eff
 | Power swing and out-of-step | Swing or fault by blinders and V / I coherency, pole slips, trips on a swing |
 | CT saturation | Saturated parts and the rebuilt true current |
 
+Open a check to see its settings. An empty box uses the value shown in grey:
+
+| Check | Settings (value while empty) |
+| --- | --- |
+| Distance relay operation | Trip signal (auto), start of the zone timers (auto), relay output time (10 ms), tolerance (±30 ms), signal of each zone (auto) |
+| Fault direction | Z2F, Z2R, Z0F, Z0R limits (auto), dynamic limits (off), phase RCA (45°) and ROA (±90°), earth MTA (60°) and ROA (±90°) |
+| Superimposed (delta) waveforms | Cycles back (5) |
+| Peak current, DC offset and X/R | Phase shown, breaking and making current of the breaker, rated DC time constant (45 ms), time until the contacts part (auto) |
+| Healthy-phase overvoltage | Limit for effectively earthed (1.4 times) |
+| Power swing and out-of-step | Inner and outer blinder (auto), slowest fault (30 ms) |
+| CT saturation | Knee voltage, CT resistance, lead resistance, burden |
+
 Test records for the checks, their generator and the expected results are in `examples/fault-checks`.
 
 ![The Fault Checks list with the distance relay check open](docs/manual/fault-checks.webp)
+
+![The Fault Direction check: settings, tables, impedance chart and torque plots](docs/manual/fault-direction.webp)
+
+![The Peak Current check: the measured current and its DC part](docs/manual/peak-current.webp)
 
 ### 11. Two-ended analysis (L / R tabs)
 
@@ -254,6 +295,8 @@ Test records for the checks, their generator and the expected results are in `ex
    - *CFG trigger timestamps*, *Fault inception* and *Manual offset* (ms) can also be chosen. The pop-up shows the offset of each way side by side.
    - Test pairs with known offsets, and the results, are in [examples/synchronisation](examples/synchronisation).
 4. Fault Analysis then adds two-ended results: synchronised positive/negative sequence, unsynchronised (Novosel/Girgis), negative and zero sequence, and fault loop with both-end I2. **Best** (★) picks the steadiest result that agrees with the others.
+
+<img src="docs/manual/sync.webp" alt="The synchronisation pop-up with the offset of each way" width="560">
 
 Each tab keeps its own signals and settings. Cursors, zoom, line parameters and the method choice are shared.
 
@@ -285,7 +328,7 @@ On a transformer record the Fault Location section is replaced by a **Transforme
 
 ![The transformer analysis section with an inrush verdict](docs/manual/transformer.webp)
 
-**Fault Checks** has its own list for a transformer record: internal or external fault, transformer differential (87T), restricted earth fault (87N / 64REF), protection operation, inrush and harmonic blocking, over-excitation (V/f), through-fault stress, earth fault current and neutral, and ratio, clock and CT direction. The checks that only make sense for a line are left out.
+**Fault Checks** has its own list for a transformer record: internal or external fault, transformer differential (87T), restricted earth fault (87N / 64REF), protection operation, inrush and harmonic blocking, over-excitation (V/f), through-fault stress, earth fault current and neutral, and ratio, clock and CT direction. The checks that only make sense for a line are left out. Settings: CT direction, relay and harmonic block (87T), relay (87N / 64REF), V/f limit (1.10 pu), impedance voltage and withstand time (2 s). The list at the top right chooses the side for the common checks.
 
 **ID and IR** are drawn over time and, beside it, as ID over IR with the characteristic; dots mark C1 and C2. Choose the relay (Siemens 7UT8, GE T60, SEL-487E, SEL-787, SEL-387 / SEL-587, MiCOM P652, Hitachi RET670): its restraint current, characteristic and default settings are filled in under the relay's own setting names. Enter the settings of your relay; its filters and logic are not copied.
 
@@ -312,7 +355,7 @@ Test records with known answers (inrush, sympathetic inrush, over-excitation, in
 
 - **Print to PDF** (Ctrl+P): choose the parts (analog, digital, Signal Timing, SOE, and each analysis section that the record has) then **Next: Page Layout** shows the pages as they will be printed. There you set the height of each chart, half or full page width, page breaks, A4 or Letter, landscape or portrait, or take a quick layout (Standard, Two per Page, Side by Side), and untick a single chart, check or value table to leave it out. **Print / PDF** opens the browser's print dialog; use *Save as PDF*. The last layout is remembered. The ticks count for this print only; the page and the View menu stay as they are. The digital chart, Signal Timing and SOE share a page when they fit. A cover with the record and settings, a contents page with page numbers, and page numbers on every page are added. Firefox writes PDF bookmarks; for Chrome and Edge the print pop-up has **Add Bookmarks to the Saved PDF…**. The Fault Checks print a one-page summary of all checks first, then the details of each check; the list beside the tick limits the details to the open checks or leaves them out.
 - **Event report** (F9): a single HTML file with record information, headsup, fault analysis, chart pictures and SOE.
-- **Export COMTRADE:** write a new record (1991, 1999, 2013 CFG+DAT, or 2013 CFF; ASCII or BINARY) with the chosen channels, including math traces.
+- **Export COMTRADE:** write a new record (1991, 1999, 2013 CFG+DAT, or 2013 CFF; ASCII or BINARY) with the chosen analog channels, including math traces, and with or without the digital events.
 - **Save configuration** (Ctrl+S): groups, math traces, colours, cursors and views as JSON, to reuse on this or a similar record.
 
 <img src="docs/manual/print-layout.webp" alt="The Print Layout window: the pages with handles at the selected chart" width="760">

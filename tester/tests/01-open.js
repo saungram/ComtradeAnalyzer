@@ -22,6 +22,16 @@ module.exports = [
     await u.page.locator('#homeBtn').click(); await u.page.locator('#confirmHomeBtn').click(); await u.wait(600); t.check('Home closes the record', await u.ev(() => !document.querySelector('.chart-row')));
     await t.part('recent records', async () => { await u.page.locator('#menuBar .mb-top', { hasText: 'File' }).click(); await u.wait(500); const it = u.page.locator('#mbRecent').getByText('demo_local').first(); await it.click(); await u.page.waitForFunction(() => cfgData && charts.length); t.check('File, Recent records opens it again', true); });
 } },
+{ id: 'open-two-tabs', area: A, title: 'Two browser tabs with different records, refresh', async run(t) {
+    const u = await t.user(), b = demo(t), other = b.replace(/demo_local$/, 'demo_remote'), ready = (p) => p.waitForFunction(() => typeof cfgData !== 'undefined' && cfgData && charts.length);
+    const state = (p) => p.evaluate(() => `${filesLoaded.baseName}, ${faState.len} km, Phasor View ${viewRemoved.has('row-PhasorView') ? 'off' : 'on'}`);
+    await u.open(b); await u.ev(() => { faState.len = '77'; setViewSection('row-PhasorView', true); }); const was = await state(u.page);
+    // window.open copies the session storage, as Duplicate in the tab menu of the browser does
+    const [p2] = await Promise.all([u.page.context().waitForEvent('page'), u.ev(() => { window.open(location.href); })]); await ready(p2); t.is('a duplicated tab shows the same record and settings', await state(p2), was);
+    await p2.setInputFiles('#fileInput', [other + '.cfg', other + '.dat']); await p2.waitForFunction(() => filesLoaded.baseName === 'demo_remote' && filesLoaded.savedAt); await p2.waitForTimeout(300);
+    await u.page.bringToFront(); await u.page.reload(); await ready(u.page); await u.wait(400); t.is('refresh keeps the record and settings of the first tab (C83)', await state(u.page), was);
+    await p2.reload(); await ready(p2); t.check('refresh keeps the record of the second tab', /^demo_remote/.test(await state(p2)), await state(p2)); await p2.close();
+} },
 { id: 'open-again', area: A, title: 'The same record opened again after Home', async run(t) {
     const u = await t.user(), f = [demo(t) + '.cfg', demo(t) + '.dat'], pick = async () => { const [fc] = await Promise.all([u.page.waitForEvent('filechooser'), u.page.locator('#dropOverlay').click()]); await fc.setFiles(f); };
     await pick(); await u.page.waitForFunction(() => cfgData && charts.length); await u.wait(400); await u.closeSummary(); await u.page.locator('#homeBtn').click(); await u.page.locator('#confirmHomeBtn').click(); await u.wait(600);
