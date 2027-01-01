@@ -9,13 +9,13 @@ All notable changes to Comtrade Analyzer. Versions follow `MAJOR.MINOR.PATCH`: a
   - New: the parts of the chart header, the settings and default values of all Fault Checks for lines and transformers, zone delays and default zones, the theme sets, and the remaining options of Print Layout, Export and Travelling Wave.
   - Corrected: the Harmonic View shows C1, C2 or both, not only C1.
   - Six new pictures: all menus, chart header, Edit Signals, light theme, Fault Direction, and Peak Current.
-- **Hidden signals** are not offered in the voltage, current and neutral current lists of Fault Analysis. The signals it uses cannot be hidden while they are chosen, or while an analysis section that uses them is on the page (sheet SN 29.31).
+- **Hidden signals** are not offered in the voltage, current and neutral current lists of Fault Analysis. The signals selected in those lists, by hand or automatically, cannot be hidden in the chart view; choose another one there first (sheet SN 29.31).
 
 ### Fixed
 - **Refresh with the app open in two browser tabs**: a duplicated tab shared its storage with the first one, so a record opened in one replaced the record, line data and zones of the other at its next refresh. Each tab now has its own. The record of a tab that stays open is also no longer cleared after 12 hours by another tab (C83).
-- **View menu on phones**: the dimmed page can no longer lie over the open menu, and the page is not dimmed once a canvas was switched on or off. Transform View and Transformer Analysis no longer make the page, and the menu with it, wider than the phone (C84).
-- Fault Signature: the results are shown in full on narrow windows and phones; they were cut to dots (sheet D7.5).
-- The T1, T2 and ΔT boxes keep one width for the whole record (C80).
+- **View menu on phones**: the canvases ticked in the menu are now switched when the menu closes, so the page is no longer rebuilt and scrolled under the open menu, where an iPhone showed the menu empty. The page does not move under an open menu. The ticks change at once. Transform View and Transformer Analysis no longer make the page, and the menu with it, wider than the phone (C84).
+- Fault Signature: the results are shown in full on narrow windows and phones; they were cut to dots. All rows of a table have the same height, a long text is a little smaller instead of taking a second line, and the columns of the sequence currents and voltages fit their values (sheet D7.5).
+- The T1, T2 and ΔT boxes keep one size and place, however many digits the times have and whatever font the device uses (C80).
 
 ## [1.73.5] - 2027-01-01
 

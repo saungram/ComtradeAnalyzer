@@ -23,7 +23,7 @@ module.exports = [
     await t.part('recent records', async () => { await u.page.locator('#menuBar .mb-top', { hasText: 'File' }).click(); await u.wait(500); const it = u.page.locator('#mbRecent').getByText('demo_local').first(); await it.click(); await u.page.waitForFunction(() => cfgData && charts.length); t.check('File, Recent records opens it again', true); });
 } },
 { id: 'open-two-tabs', area: A, title: 'Two browser tabs with different records, refresh', async run(t) {
-    const u = await t.user(), b = demo(t), other = b.replace(/demo_local$/, 'demo_remote'), ready = (p) => p.waitForFunction(() => cfgData && charts.length);
+    const u = await t.user(), b = demo(t), other = b.replace(/demo_local$/, 'demo_remote'), ready = (p) => p.waitForFunction(() => typeof cfgData !== 'undefined' && cfgData && charts.length);
     const state = (p) => p.evaluate(() => `${filesLoaded.baseName}, ${faState.len} km, Phasor View ${viewRemoved.has('row-PhasorView') ? 'off' : 'on'}`);
     await u.open(b); await u.ev(() => { faState.len = '77'; setViewSection('row-PhasorView', true); }); const was = await state(u.page);
     // window.open copies the session storage, as Duplicate in the tab menu of the browser does

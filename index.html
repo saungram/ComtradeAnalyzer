@@ -159,18 +159,17 @@
                its own scrolling, and a sideways swipe on it moves to the next / previous menu */
             .menu-bar { position: sticky; top: 0; height: 34px; overflow-x: auto; padding: 0 4px; scrollbar-width: none; }
             .menu-bar::-webkit-scrollbar { display: none; }
-            .mb-drop { position: fixed; top: 34px; left: 8px; right: 8px; min-width: 0; max-height: 75vh; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; }
+            .mb-menu { position: static; } .mb-drop { top: 34px; left: 8px; right: 8px; min-width: 0; max-height: 75vh; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; }
             .mb-menu.open .mb-drop { animation: mbDrop 0.14s ease-out; }
             @keyframes mbDrop { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
-            .mb-backdrop { position: fixed; inset: 34px 0 0 0; background: rgba(0, 0, 0, 0.35); z-index: 101; }   /* under the menu bar (z 102), whose own drop sits inside it */
-            /* C84: the dimmed page can never lie over the open menu: the bar is no scrolling box while a menu is open, and
-               the page is not dimmed once a canvas was switched, so that it can be seen to come and go */
-            .menu-bar:has(.mb-menu.open) { overflow: visible; }
-            .mb-backdrop.mb-clear { background: transparent; }
+            .mb-backdrop { position: fixed; inset: 34px 0 0 0; background: rgba(0, 0, 0, 0.35); z-index: 101; touch-action: none; }   /* under the menu bar (z 102), whose own drop sits inside it */
+            /* C84: the open menu is a plain part of the bar (no fixed box inside a scrolling one), and the bar is no scrolling
+               box while a menu is open, so the dimmed page can never lie over it */
+            .menu-bar.mb-on { overflow: visible; }
             .mb-item { padding: 10px 14px 10px 10px !important; }
             .mb-item:active:not(:disabled) { background: var(--input-bg) !important; }
             .tf-table, .tx-table, .tx-chan { overflow-x: auto; max-width: 100%; }   /* wide tables scroll in their card; they made the page, and the menu with it, wider than the phone (C84) */
-            .mb-top { -webkit-tap-highlight-color: transparent; }
+            .mb-top, .mb-item { -webkit-tap-highlight-color: transparent; }
         }
         @media print { .menu-bar { display: none !important; } }
         .control-group { display: flex; flex-direction: column; gap: 4px; justify-content: center; }
@@ -212,7 +211,7 @@
         .t1-display { color: var(--c1-txt); font-weight: bold; }
         /* T1 / T2 time fields: a box like the ΔT box, in the cursor's colour */
         .header-stats .cursor-time-input { font: inherit; color: inherit; background: var(--table-bg); border: 1px solid currentColor; border-radius: 4px; width: var(--tw, 8ch); min-width: 0; max-width: none; padding: 3px 6px; text-align: right; outline: none; box-sizing: content-box; cursor: text; }
-        .delta-display { min-width: calc(var(--dw, 2ch) + 7ch); justify-content: flex-end; text-align: right; white-space: nowrap; box-sizing: content-box; }
+        .delta-display { white-space: nowrap; } #headerDeltaTime { display: inline-block; width: var(--tw, 8ch); text-align: right; box-sizing: content-box; }
         .header-stats .cursor-time-input:hover { border-color: var(--text-main); }
         .header-stats .cursor-time-input:focus { box-shadow: 0 0 0 2px rgba(83, 143, 161, 0.35); }
         .t2-display { color: var(--c2-txt); font-weight: bold; }
@@ -646,8 +645,13 @@
         @media (prefers-reduced-motion: reduce) { .fc-sw i, .fc-sw i::after { transition: none; } }
         .stats-table.fa-table.fc-table th, .stats-table.fa-table.fc-table td { padding: 7px 10px; line-height: 1.35; }
         .fc-seg { display: inline-flex; gap: 4px; align-items: center; height: 34px; } .fc-in .bw-f.fc-swf { flex: 0 0 auto; cursor: pointer; flex-direction: row; align-items: center; gap: 8px; margin-right: 14px; font-size: 0.85em; color: var(--text-main); } .fc-swf .fc-sw { height: 28px; }
-        .fc-sigt .stats-table.fc-table { max-width: 100%; table-layout: fixed; overflow-wrap: break-word; } .stats-table.fc-table td:has(> .fc-pill) { overflow: visible; text-overflow: clip; }   /* a result that does not fit was shown as dots (D7.5) */
-        @media screen and (max-width: 1000px) { .fc-sigt .stats-table.fc-table { table-layout: auto; } .fc-sigt .stats-table.fc-table td:has(> .fc-pill) { padding-left: 6px; padding-right: 6px; } } .fc-sub.fc-line-top { border-top: 1px dashed var(--border-color); padding-top: 12px; margin-top: 14px; }
+        @media screen { .fc-item .fc-sigt { overflow-x: auto; } .fc-item .fc-sigt .stats-table.fc-table { max-width: none; table-layout: auto; } .fc-item .stats-table.fa-table.fc-table tr > .fc-sm { font-size: 0.88em; }
+            .fc-item .fc-sigt .stats-table.fa-table.fc-table th, .fc-item .fc-sigt .stats-table.fa-table.fc-table td { white-space: nowrap; height: 32px; padding-top: 0; padding-bottom: 0; box-sizing: border-box; } .fc-item .fc-sigt .fc-pill { line-height: 18px; padding-top: 0; padding-bottom: 0; } }   /* D7.5: one line per row, all rows alike; long texts a little smaller */
+        .stats-table.fc-table td:has(> .fc-pill) { overflow: visible; text-overflow: clip; }   /* a result that does not fit was shown as dots (D7.5) */
+        @media screen and (max-width: 1000px) { .fc-item .fc-sigt .stats-table.fa-table.fc-table { font-size: 0.74em; } .fc-item .fc-sigt .stats-table.fc-table.fc-res { width: 100% !important; table-layout: fixed; } .fc-item .fc-res col:nth-child(1) { width: 23% !important; } .fc-item .fc-res col:nth-child(2) { width: 29% !important; } .fc-item .fc-res col:nth-child(3) { width: 27% !important; } .fc-item .fc-res col:nth-child(4) { width: 21% !important; }
+            .fc-item .fc-sigt .stats-table.fc-table.fc-res td { white-space: normal; height: 42px; padding-left: 5px; padding-right: 5px; line-height: 1.2; font-family: inherit; } .fc-item .fc-sigt .fc-pill { min-width: 0; } .fc-item .stats-table.fa-table.fc-table tr > .fc-sm { font-size: 0.86em; } }
+        @media screen and (max-width: 768px) { .fc-item .fc-sigt .stats-table.fa-table.fc-table.fc-res th { white-space: normal; padding-left: 4px; padding-right: 4px; line-height: 1.15; } .fc-item .fc-sigt .stats-table.fc-table:not(.fc-res) { width: 100% !important; } .fc-item .fc-sigt .stats-table.fa-table.fc-table:not(.fc-res) :is(th, td) { padding-left: 5px; padding-right: 5px; } .fc-item .stats-table.fa-table.fc-table tr > .fc-sm { font-size: 0.78em; line-height: 1.15; } .fc-item .fc-sigt .stats-table.fa-table.fc-table.fc-res td { font-size: 0.95em; } .fc-item .fc-sigt .stats-table.fa-table.fc-table.fc-res td.fc-sm { font-size: 0.8em; } }
+        .fc-item .fc-sigt .stats-table.fc-table:not(.fc-res) td:last-child { text-align: right; font-family: monospace, monospace; } .fc-sub.fc-line-top { border-top: 1px dashed var(--border-color); padding-top: 12px; margin-top: 14px; }
         .fc-key { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 2px 0 8px 98px; font-size: 0.8em; color: var(--text-muted); } .fc-key i { display: inline-block; height: 11px; border-left: 2px dashed; margin-right: 6px; vertical-align: -1px; }
         @media screen and (max-width: 768px) { .fc-head { grid-template-columns: 12px minmax(0, 1fr) auto; min-height: 44px; padding: 8px 10px; } .fc-line { grid-column: 2 / -1; } .fc-body { padding: 4px 10px 12px; } .fc-in .bw-f { flex: 1 1 130px; } .fc-two { grid-template-columns: 1fr; } .fc-sq { height: 300px; } .fc-brow { grid-template-columns: 58px minmax(0, 1fr); } .fc-key { margin-left: 66px; } }
         .fa-hint { font-size: 0.75em; color: var(--text-muted); margin-top: 6px; }
@@ -985,8 +989,9 @@
             .control-panel .tool-btn { width: 32px; height: 32px; }
             .control-panel .header-stats { font-family: inherit; font-size: 13px; font-variant-numeric: tabular-nums; align-items: center; height: 32px; }
             .control-panel .t1-display, .control-panel .t2-display { font-weight: 600; display: flex; align-items: center; gap: 4px; }
-            .control-panel .header-stats .cursor-time-input { font-weight: 600; height: 32px; box-sizing: border-box; padding: 0 8px; width: calc(var(--tw, 8ch) + 16px); }
-            .control-panel .delta-display { font-weight: 600; height: 32px; box-sizing: border-box; display: flex; align-items: center; padding: 0 10px; min-width: calc(var(--dw, 2ch) + 5ch + 22px); }
+            .control-panel .header-stats .cursor-time-input { font-weight: 600; height: 32px; box-sizing: border-box; padding: 0 6px; width: calc(var(--tw, 8ch) + 14px); }
+            .control-panel .delta-display { font-weight: 600; height: 32px; box-sizing: border-box; display: flex; align-items: center; padding: 0 7px; }
+            .control-panel #headerDeltaTime { padding-left: 1px; padding-right: 1px; }
             .control-panel .theme-btn { width: 32px; height: 32px; box-sizing: border-box; }
         }
         /* the phone bottom bar on upright phones: P / S, phase sequence, C1 / C2, L / R, help and theme on one line (1.47.1; 1.59.0, sheet SN 5.4) */
@@ -1026,7 +1031,7 @@
             .header-right { position: fixed; left: 0; right: 0; bottom: 0; z-index: 900; min-width: 0; justify-content: space-between;
                 padding: 8px 10px calc(8px + env(safe-area-inset-bottom)); background: var(--surface-color); border-top: 1px solid var(--border-color); gap: 8px; }
             .header-stats { gap: 8px; font-size: 0.8em; flex-wrap: wrap; min-width: 0; }
-            .header-stats .cursor-time-input { width: 7.5ch; padding: 2px 4px; }
+            .header-stats .cursor-time-input { padding: 2px 4px; }
             .delta-display { padding: 2px 6px; }
             .tap-cursor-toggle { gap: 0; border: 1px solid var(--border-color); border-radius: 6px; overflow: hidden; flex-shrink: 0; }
             .tap-cursor-toggle button { border-radius: 0; box-shadow: none; padding: 8px 12px; background: var(--input-bg); color: var(--text-muted); transform: none; font-size: 0.85em; }
@@ -1272,7 +1277,7 @@
         <div class="header-stats">
             <div class="t1-display" id="headerTime1">T1: <input type="text" inputmode="decimal" class="cursor-time-input" id="t1Input" aria-label="Cursor C1 time" value="--" title="Type a time for cursor C1 in ms and press Enter" autocomplete="off" spellcheck="false"> <span class="cursor-time-unit">--</span></div>
             <div class="t2-display" id="headerTime2">T2: <input type="text" inputmode="decimal" class="cursor-time-input" id="t2Input" aria-label="Cursor C2 time" value="--" title="Type a time for cursor C2 in ms and press Enter" autocomplete="off" spellcheck="false"> <span class="cursor-time-unit">--</span></div>
-            <div class="delta-display" id="headerDeltaTime">&Delta;T: --</div>
+            <div class="delta-display">&Delta;T: <span id="headerDeltaTime">--</span> ms</div>
         </div>
         <button id="helpBtn" class="theme-btn" type="button" title="Help and user guide">?</button>
         <button id="themeToggleBtn" class="theme-btn" title="Toggle Light/Dark Theme">
@@ -1772,7 +1777,7 @@
 <tr><td>Phase-ground impedance too high</td><td>R0 and X0 are missing, so there is no residual compensation</td></tr>
 <tr><td>A section is missing</td><td>Switch it on in the <b>View</b> menu. Travelling Wave needs 20 kHz sampling or more</td></tr>
 <tr><td>A chart is missing</td><td><i>View &rarr; Signals and Groups</i></td></tr>
-<tr><td>A chart cannot be hidden</td><td>Fault Analysis uses it. Choose another group there, or switch the analysis sections off</td></tr>
+<tr><td>A chart cannot be hidden</td><td>It is selected in the lists of Fault Analysis. Choose another signal there first</td></tr>
 <tr><td>Text is hard to read after a colour change</td><td><i>View &rarr; Theme Colours&hellip; &rarr; Standard Colours</i></td></tr>
 <tr><td>The files are not accepted</td><td>Open the CFG and the DAT together, unzipped</td></tr>
 <tr><td>Start over</td><td><b>Home</b> closes the record</td></tr>
@@ -1954,7 +1959,7 @@ X2 = (Xa + a&sup2;&middot;Xb + a&middot;Xc) / 3</span>
 <li>Colour of a trace: click the square.</li>
 <li>Ungroup: each signal gets its own chart again. The signals stay.</li>
 <li>C / A: shows the group or signal as a phasor trace (C, complex) or as a waveform (A, analog). The letter on the button is what a click changes it to.</li>
-<li>Hide the chart. View &rarr; Signals and Groups shows it again. A signal that Fault Analysis uses (voltage group, current group, parallel line IN, transformer sides) cannot be hidden; choose another one there first. Hidden signals are not offered in the lists of Fault Analysis.</li>
+<li>Hide the chart. View &rarr; Signals and Groups shows it again. A signal selected in the lists of Fault Analysis, by hand or automatically (voltage group, current group, parallel line IN, transformer sides) cannot be hidden; choose another one there first. Hidden signals are not offered in the lists of Fault Analysis.</li>
 <li>Delete the group and its traces from the workspace. The files are not changed.</li>
 </ol>
 <p>On a phone, a table button in the same row shows or hides the values under the chart.</p>
@@ -3270,19 +3275,18 @@ ${top || b.lock ? '' : `<label class="pl-c"><input type="checkbox" class="pl-new
         m.fill(); m.style.display = 'flex';
     }
 
-    // sheet SN 29.31: the voltage group, current group and parallel line IN that the analysis uses cannot be hidden: the ones chosen in
-    // Fault Analysis, and the automatic ones while a section that uses them is on the page. Gives what the chart is used as, or ''.
-    const FA_ROWS = ['row-ImpedanceView', 'row-FaultLocation', 'row-Bewley', 'row-TransformerAnalysis', 'row-FaultChecks'];
+    // sheet SN 29.31: the voltage group, current group and parallel line IN that the analysis uses cannot be hidden: the ones
+    // selected in the lists of Fault Analysis, chosen by hand or automatically. Gives what the chart is used as, or ''.
     function faUses() {
         const g = new Map(), ch = new Map(); if (!cfgData || !timeData || !timeData.length) return { g, ch };
         try {
-            const c = faChannels(), on = FA_ROWS.some(id => viewSecOn(document.getElementById(id))), addCh = (i, t) => { ch.set(i, t); customGroups.forEach(q => { if (q.indices.includes(i)) g.set(q.name, t); }); };
+            const c = faChannels(), addCh = (i, t) => { ch.set(i, t); customGroups.forEach(q => { if (q.indices.includes(i)) g.set(q.name, t); }); };
             if (faRecType() === 'xfmr') {
-                const S = on ? txSides() : null;
+                const S = txSides();
                 for (let n = 1; n <= txN(); n++) [['V', 'v', 'voltage'], ['I', 'i', 'current']].forEach(([k, a, t]) => { const x = S && S.list[n - 1] && S.list[n - 1][a], nm = faState['ts' + n + k] || (x ? x.g.name : ''); if (nm && nm !== '-') g.set(nm, `the ${t} of Side-${n}`); });
                 for (let n = 1; n <= txN(); n++) { const nm = faState['ts' + n + 'N'], x = S && S.list[n - 1] && S.list[n - 1].nch, q = nm && nm !== '-' ? c.N.find(z => cfgData.analogs[z.i].name === nm) : x; if (q) addCh(q.i, `the neutral current of Side-${n}`); }
             } else {
-                [['V', 'v', 'line voltage'], ['A', 'i', 'line current']].forEach(([k, a, t]) => { const x = faState[a] || on ? faPick(c[k], faState[a]) : null; if (x) g.set(x.g.name, 'the ' + t); });
+                [['V', 'v', 'line voltage'], ['A', 'i', 'line current']].forEach(([k, a, t]) => { const x = c[k].find(z => z.g.name === (faState[a] || zvState[a])) || c[k][0]; if (x) g.set(x.g.name, 'the ' + t); });
                 const ip = faIpCh(c.N); if (ip) addCh(ip.i, 'the parallel line neutral current');
             }
         } catch (e) { console.warn('Signals in use:', e); }
@@ -4854,7 +4858,6 @@ ${top || b.lock ? '' : `<label class="pl-c"><input type="checkbox" class="pl-new
             if (!keepFold && (row.classList.contains('section-collapsed') || row.classList.contains('fold-collapsed'))) { const b = viewSecToggleBtn(row); if (b) b.click(); }
             if (id === 'row-FaultChecks') drawFaultChecks();
         } else { viewRemoved.add(id); paintViewRemoved(); }
-        if (FA_ROWS.includes(id)) paintHideLocks();
         saveViewState();
     }
     function saveViewState() {
@@ -5617,9 +5620,21 @@ ${t.warn.map(w => `<div class="fa-warn">${w}</div>`).join('')}<div class="fa-hin
         const bar = document.getElementById('menuBar'); if (!bar) return;
         // phones: a dimmed backdrop under an open menu; a tap on it closes the menu without reaching the chart below
         const backdrop = document.createElement('div'); backdrop.className = 'mb-backdrop'; backdrop.hidden = true; document.body.appendChild(backdrop);
-        const syncBackdrop = () => { backdrop.hidden = !(bar.querySelector('.mb-menu.open') && isPhoneLayout()); };
+        const syncBackdrop = () => { const open = !!bar.querySelector('.mb-menu.open'); if (bar.classList.contains('mb-on') !== open) bar.classList.toggle('mb-on', open); backdrop.hidden = !(open && isPhoneLayout()); if (!open) applyPending(); };
+        // C84: on a phone the canvases ticked in the View menu are switched when the menu closes. Building and scrolling the page
+        // under the open menu made the iPhone show the menu empty; the ticks themselves change at once.
+        const pending = new Map();
+        const applyPending = () => {
+            if (!pending.size) return; const todo = [...pending]; pending.clear(); let last = null;
+            todo.forEach(([id, on]) => { const row = secRow(id); if (!row || secShown(row) === on) return; setViewSection(id, on); if (on) last = row; });
+            if (last) last.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        };
         const closeAll = () => { bar.querySelectorAll('.mb-menu.open').forEach(m => m.classList.remove('open')); syncBackdrop(); };
         backdrop.addEventListener('click', closeAll);
+        // nor does a finger move the page under an open menu (C84): only a menu longer than the screen scrolls, in itself
+        const holdPage = (e) => { const d = e.target.closest('.mb-drop'); if (e.cancelable && e.touches.length === 1 && (!d || d.scrollHeight <= d.clientHeight)) e.preventDefault(); };
+        backdrop.addEventListener('touchmove', holdPage, { passive: false });
+        bar.addEventListener('touchmove', (e) => { if (e.target.closest('.mb-drop') && isPhoneLayout()) holdPage(e); }, { passive: false });
         new MutationObserver(syncBackdrop).observe(bar, { subtree: true, attributes: true, attributeFilter: ['class'] });
         // design consistency: every item has an icon slot after the tick; an item that runs a toolbar button shows that
         // button in miniature (same icon, same colour), other actions a plain outline icon, so menu and toolbar read alike
@@ -5643,7 +5658,7 @@ ${t.warn.map(w => `<div class="fa-warn">${w}</div>`).join('')}<div class="fa-hin
             menu.querySelectorAll('.mb-item').forEach(it => {
                 if (it.dataset.never) return;
                 const has = !!cfgData;
-                if (it.dataset.sec) { const row = secRow(it.dataset.sec), btn = row && secToggleBtn(row); it.disabled = !btn; it.querySelector('.mb-chk').textContent = row && secShown(row) ? '✓' : ''; return; }
+                if (it.dataset.sec) { const row = secRow(it.dataset.sec), btn = row && secToggleBtn(row); it.disabled = !btn; it.querySelector('.mb-chk').textContent = row && (pending.has(row.id) ? pending.get(row.id) : secShown(row)) ? '✓' : ''; return; }
                 if (it.dataset.click) { const b = document.getElementById(it.dataset.click); it.disabled = !b || b.disabled || (!has && !it.dataset.free) || (it.dataset.click === 'recSyncBtn' && b.closest('#recTabs').style.display === 'none'); return; }
                 if (it.dataset.act === 'zones') { it.disabled = !document.querySelector('.zb-open'); return; }
                 if (it.dataset.act === 'recent' || it.dataset.act === 'themecolors') { it.disabled = false; return; }
@@ -5656,10 +5671,10 @@ ${t.warn.map(w => `<div class="fa-warn">${w}</div>`).join('')}<div class="fa-hin
         };
         bar.addEventListener('click', (e) => {
             const top = e.target.closest('.mb-menu > .mb-top');
-            if (top) { backdrop.classList.remove('mb-clear'); const m = top.parentNode, was = m.classList.contains('open'); closeAll(); if (!was) { paint(m); paintIcons(m); m.classList.add('open'); if (m.querySelector('#mbRecent')) fillRecentMenu(); } return; }
+            if (top) { const m = top.parentNode, was = m.classList.contains('open'); closeAll(); if (!was) { paint(m); paintIcons(m); m.classList.add('open'); if (m.querySelector('#mbRecent')) fillRecentMenu(); } return; }
             const it = e.target.closest('.mb-item'); if (!it || it.disabled) return;
-            if (it.dataset.sec) { backdrop.classList.add('mb-clear'); const row = secRow(it.dataset.sec); if (row) { setViewSection(row.id, !secShown(row)); if (secShown(row)) row.scrollIntoView({ behavior: 'smooth', block: 'start' }); paint(it.closest('.mb-menu')); } return; }   // 1.65.0 (sheet SN 56.14): the menu stays open
-            closeAll();
+            if (it.dataset.sec) { const row = secRow(it.dataset.sec); if (row && isPhoneLayout()) { pending.set(row.id, !(pending.has(row.id) ? pending.get(row.id) : secShown(row))); paint(it.closest('.mb-menu')); } else if (row) { setViewSection(row.id, !secShown(row)); if (secShown(row)) row.scrollIntoView({ behavior: 'smooth', block: 'start' }); paint(it.closest('.mb-menu')); } return; }   // 1.65.0 (sheet SN 56.14): the menu stays open
+            closeAll(); applyPending();
             if (it.dataset.preset) { applyViewPreset(it.dataset.preset); return; }
             if (it.dataset.click) { document.getElementById(it.dataset.click).click(); return; }
             if (it.dataset.sec) { const row = secRow(it.dataset.sec); if (row) { setViewSection(row.id, !secShown(row)); if (secShown(row)) row.scrollIntoView({ behavior: 'smooth', block: 'start' }); } return; }
@@ -7963,9 +7978,9 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         const cm = curMs(), t1Str = cursor1 !== null ? (cursor1 * cm.f).toFixed(cm.d) : '--', t2Str = cursor2 !== null ? (cursor2 * cm.f).toFixed(cm.d) : '--';   // 1.65.0 (sheet SN 56.16): always ms
         [['t1Input', t1Str], ['t2Input', t2Str]].forEach(([id, v]) => { const el = document.getElementById(id); if (document.activeElement !== el) el.value = v; });
         document.querySelectorAll('.cursor-time-unit').forEach(el => { el.textContent = 'ms'; });
-        // C80 (RKS): the boxes keep one width for the whole record, wide enough for its longest time
-        { const n = timeData.length, w = n ? Math.max(8, ...[timeData[0], timeData[n - 1], timeData[n - 1] - timeData[0]].map(t => (t * cm.f).toFixed(cm.d).length)) : 8, hs = document.querySelector('.header-stats'); const key = w + '|' + (n ? ((timeData[n - 1] - timeData[0]) * cm.f).toFixed(cm.d) : ''); if (hs.dataset.w !== key) { hs.dataset.w = key; hs.style.setProperty('--tw', w + 'ch'); hs.style.setProperty('--dw', (n ? ((timeData[n - 1] - timeData[0]) * cm.f).toFixed(cm.d).length : 2) + 'ch'); } }
-        document.getElementById('headerDeltaTime').innerHTML = (cursor1 !== null && cursor2 !== null) ? `&Delta;T: ${(Math.abs(cursor1 - cursor2) * cm.f).toFixed(cm.d)} ms` : `&Delta;T: --`;
+        // C80 (RKS): the boxes keep one width, whatever the cursors show: 8 characters, more only for a record with longer times
+        { const n = timeData.length, w = n ? Math.max(8, ...[timeData[0], timeData[n - 1], timeData[n - 1] - timeData[0]].map(t => (t * cm.f).toFixed(cm.d).length)) : 8, hs = document.querySelector('.header-stats'); if (hs.dataset.w !== String(w)) { hs.dataset.w = w; hs.style.setProperty('--tw', w + 'ch'); } }
+        document.getElementById('headerDeltaTime').textContent = cursor1 !== null && cursor2 !== null ? (Math.abs(cursor1 - cursor2) * cm.f).toFixed(cm.d) : '--';
         const rmsCycles = parseInt(document.getElementById('rmsWindowSelect').value); const fftCycles = parseInt(document.getElementById('fftWindowSelect').value);
         const refChIdx = parseInt(document.getElementById('refAngleSelect').value); 
         const idx1 = getIndexForTime(cursor1), idx2 = getIndexForTime(cursor2); let refPhase1 = 0, refPhase2 = 0;
@@ -11171,8 +11186,8 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         const box = document.createElement('div'), by = {}, r3 = (t) => t.querySelector('.fc-pill'); box.innerHTML = html;
         box.querySelectorAll('.fc-sigt table').forEach(t => { const k = t.rows[0].cells[0].textContent; (by[k] = by[k] || []).push(t); });
         Object.values(by).forEach(T => {
-            const w = [...T[0].rows[0].cells].map((_, j) => Math.max(...T.flatMap(t => [...t.rows].map((r, i) => Math.min(r.cells[j].textContent.length * (i ? 0.98 : 1.1), 31)))) + (j === 3 && r3(T[0]) ? 6 : 3.5)), sum = w.reduce((a, b) => a + b, 0);
-            T.forEach(t => { t.style.width = `${sum.toFixed(1)}ch`; t.insertAdjacentHTML('afterbegin', `<colgroup>${w.map(v => `<col style="width:${(100 * v / sum).toFixed(2)}%">`).join('')}</colgroup>`); });
+            const w = [...T[0].rows[0].cells].map((_, j) => Math.max(...T.flatMap(t => [...t.rows].map((r, i) => r.cells[j].textContent.length * (!i ? 1.1 : r.cells[j].textContent.length > 31 ? 0.9 : 1)))) + (j === 3 && r3(T[0]) ? 6 : 4)), sum = w.reduce((a, b) => a + b, 0);
+            T.forEach(t => { t.classList.toggle('fc-res', !!r3(T[0])); t.querySelectorAll('td').forEach(d => { if (d.textContent.length > 31) d.classList.add('fc-sm'); }); t.style.width = `${sum.toFixed(1)}ch`; t.insertAdjacentHTML('afterbegin', `<colgroup>${w.map(v => `<col style="width:${(100 * v / sum).toFixed(2)}%">`).join('')}</colgroup>`); });
         });
         return box.innerHTML;
     }
@@ -11214,7 +11229,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
                 else { const w = PR.findIndex(([a, b]) => p.includes(a) && p.includes(b)), d = Math.abs(rel[p[0]] - rel[p[1]]);
                     // 1.72.0 (C59, RKS): both phases clearly dipped but not alike still fits: the resistance of an arc pulls the two apart
                     arc = d > ALIKE && rel[p[0]] <= 1 - DIP && rel[p[1]] <= 1 - DIP && pp[w] <= 1 - FALL;
-                    rows.push(['Faulty phase-phase voltage', `phases ${nm(ps)} alike, V${n2[w]} lower than before the fault`, `${'ABC'[ps[0]]} ${pct(rel[ps[0]])}, ${'ABC'[ps[1]]} ${pct(rel[ps[1]])}, V${n2[w]} ${pct(pp[w])} of pre-fault${arc ? '; both dipped, not alike: probable arc' : ''}`, arc ? true : d > ALIKE ? 'unlike' : pp[w] <= 1 - FALL ? true : null]); }
+                    rows.push(['Faulty phase-phase voltage', `phases ${nm(ps)} alike, V${n2[w]} lower than before the fault`, `${'ABC'[ps[0]]} ${pct(rel[ps[0]])}, ${'ABC'[ps[1]]} ${pct(rel[ps[1]])}, V${n2[w]} ${pct(pp[w])} of pre-fault${arc ? '; probable arc' : ''}`, arc ? true : d > ALIKE ? 'unlike' : pp[w] <= 1 - FALL ? true : null]); }
             }
         }
         const n = rows.filter(r => r[3] !== null).length, fails = rows.filter(r => r[3] === false || r[3] === 'unlike').length, better = key(cand.t) !== key(type) && cand.r.bad < own.bad;
