@@ -12,6 +12,8 @@ Nothing to install. Records are read inside your browser and are never uploaded.
 
 ## User manual
 
+This page shows how to use the app. **How each value is calculated**, with equations, pictures, worked examples and the standards and papers behind it, is in the Help guide inside the app (<kbd>F1</kbd>): see its pages for each topic, *Line Checks: How They Work*, *Transformer Checks: How They Work*, *Calculations Reference* and *References*.
+
 1. [Quick start](#1-quick-start)
 2. [Opening records](#2-opening-records)
 3. [Header settings](#3-header-settings)
@@ -169,7 +171,7 @@ On a phone, a table button in the same row shows or hides the values. Drag a cha
 | Fund Mag ∠ Phase Ang | Fundamental phasor (RMS value) and angle against the Ref Angle |
 | C1 − C2 | Numbers subtracted for Inst/RMS; phasors subtracted as vectors (the superimposed phasor when C1 is pre-fault and C2 in the fault) |
 
-The **Time Line** is a small chart pinned under the header while you scroll through the analysis sections, so you can move the cursors while watching phasors, harmonics or impedances.
+The **Time Line** is a small chart pinned under the header while you scroll through the analysis sections, so you can move the cursors while watching phasors, harmonics or impedances. The eye icon folds it away and unpins it. On a phone it is pinned right below the menu bar.
 
 ### 6. Groups, math and sequence components
 
@@ -197,7 +199,7 @@ An A-G fault: before it (C1), during it (C2), and the change that it made (C1 �
 
 ### 8. Harmonic View
 
-The harmonic spectrum of each signal in % of the fundamental (each bar shows its value on top), with THD. **C1** and **C2** in the header choose the cursor. With both on, the bars of C2 stand beside those of C1 in a paler colour. **%** hides the values on the bars. The **Table** button lists the fundamental, DC, THD, I2/I1 and each harmonic (one row per signal, harmonics in columns). The window is 1, 2, 4 or 10 cycles. Use it for inrush (high 2nd harmonic), over-excitation (5th), CT saturation (DC and even harmonics) and arcing faults.
+The harmonic spectrum of each signal in % of the fundamental (with **%** on, each bar shows its value on top), with THD. **C1** and **C2** in the header choose the cursor. With both on, the bars of C2 stand beside those of C1 in a paler colour. **%** shows or hides the values on the bars; it is off by default. The **Table** button lists the fundamental, DC, THD, I2/I1 and each harmonic (one row per signal, harmonics in columns). The window is 1, 2, 4 or 10 cycles. Use it for inrush (high 2nd harmonic), over-excitation (5th), CT saturation (DC and even harmonics) and arcing faults.
 
 ![Harmonic bars of three transformer currents](docs/manual/harmonic.webp)
 
@@ -321,12 +323,31 @@ The app finds out by itself whether a record is of a transformer: from the chann
 On a transformer record the Fault Location section is replaced by a **Transformer Analysis** section:
 
 - **Harmonic trend:** 2nd, 5th harmonic and DC offset of each phase over the whole record, with the level lines.
-- **Inrush:** 2nd harmonic above its level (default 15 %) for 3 cycles, and a current with lobes on one side of zero only. One that dies out sooner is found from its first pulses. A fault that starts during the inrush is found with its own time.
+- **Inrush:** 2nd harmonic above its level (default 15 %) for 3 cycles, and a current with lobes on one side of zero only. The wave shape is tested too: the current rests near zero for at least a sixth of every cycle. It finds an inrush with little 2nd harmonic, and keeps a fault with a saturated CT from being taken for one. An inrush that dies out sooner is found from its first pulses. A fault that starts during the inrush is found with its own time. See [Inrush recognition](#inrush-recognition) below.
 - **Over-excitation:** 5th harmonic above its level (default 30 %) for 5 cycles.
 - **Fault and possible CT saturation:** distortion (harmonics 2–7) above its level (default 20 %) after inception. This check also runs for line records.
 - Dots on the curves mark the cursors C1 and C2.
 
 ![The transformer analysis section with an inrush verdict](docs/manual/transformer.webp)
+
+#### Inrush recognition
+
+![An inrush, a fault with DC offset and a fault with a saturated CT](docs/manual/inrush-shapes.webp)
+
+Only the inrush rests near zero in every cycle (thick parts) and keeps its pulses on one side.
+
+| Test | Inrush | Fault |
+| --- | --- | --- |
+| 2nd harmonic | above the level (default 15 %) for 3 cycles | below it, unless a CT saturates |
+| Gap near zero | at least a sixth of every cycle (3.3 ms at 50 Hz) | short or none in some cycles |
+| Smaller / larger half wave | below 30 % | 50 % or more once the DC offset fades |
+| Voltage | hardly falls | falls |
+
+An inrush with little 2nd harmonic is found from its wave shape alone, when the voltage falls by less than 15 %. **Fault Checks → Inrush and Harmonic Blocking** shows these values for each phase, and a chart with the gaps drawn thick. To try it, open `inrush_low_2nd_harmonic` and `fault_ct_saturation` from `examples/transformer/records`. All rules and limits are in the Help guide of the app, under *Inrush Recognition*.
+
+![The Inrush and Harmonic Blocking check](docs/manual/inrush-check.webp)
+
+#### Fault Checks of a transformer record
 
 **Fault Checks** has its own list for a transformer record: internal or external fault, transformer differential (87T), restricted earth fault (87N / 64REF), protection operation, inrush and harmonic blocking, over-excitation (V/f), through-fault stress, earth fault current and neutral, and ratio, clock and CT direction. The checks that only make sense for a line are left out. Settings: CT direction, relay and harmonic block (87T), relay (87N / 64REF), V/f limit (1.10 pu), impedance voltage and withstand time (2 s). The list at the top right chooses the side for the common checks.
 

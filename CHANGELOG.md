@@ -2,6 +2,23 @@
 
 All notable changes to Comtrade Analyzer. Versions follow `MAJOR.MINOR.PATCH`: a new minor number for new features, a new patch number for fixes only.
 
+## [1.74.0] - 2027-01-02
+
+### Added
+- **Wave shape recognition for the inrush** (sheet Transformer Features 3.3), beside the 2nd harmonic: in an inrush the current rests near zero for at least a sixth of every cycle, and its pulses have one sign. An inrush with less 2nd harmonic than the level is now found from its wave shape, when the voltage stays. A fault with both half waves and no such gaps, often behind a saturated CT, is no longer taken for an inrush because of its 2nd harmonic. The verdict says when the wave shape fits.
+- **Inrush and Harmonic Blocking** shows for each phase the shortest gap, the smaller against the larger half wave and the result of the wave shape, and a chart of the first cycles with the gaps marked.
+- New record `inrush_low_2nd_harmonic` in `examples/transformer`.
+
+### Changed
+- **Harmonic View**: the values on top of the bars are off by default; the % button turns them on for a chart (sheet SN 28.11).
+- **Help guide and README**: a new page *Inrush Recognition* with the rules, pictures of the wave shapes, the columns of the check, records to try and the limits. More detail for the Harmonic View, the Time Line, the results of Distance Relay Operation and the troubleshooting table.
+- **Help guide, deeper explanations in every topic on signals, analysis and checks**: how each value is calculated, with equations, worked examples, limits and tables for reading a result. 28 new pictures explain the principles, such as the fault loop, sequence components, fault timing, two-ended location, the differential characteristic and CT saturation. New pages *Line Checks: How They Work*, *Transformer Checks: How They Work* and *References* with the standards and papers; *Calculations Reference* now covers all calculations. On a phone, a wide equation scrolls sideways.
+
+### Fixed
+- **Time Line on phones**: it was pinned under the menu bar, which covered its title and its hide button. It is now pinned below the menu bar (sheet SN 5.5).
+- **Results in print**: the last column with the result, such as "left before its time", stays on one line in the tables of all Fault Checks, so the rows keep their height (sheet R1.15).
+- Print Layout: choosing another View size while the pages are still being laid out no longer gives a script error.
+
 ## [1.73.6] - 2027-01-01
 
 ### Changed

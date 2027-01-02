@@ -25,12 +25,12 @@
       Possible CT saturation: phase A from 10 ms after inception (distortion 129 %)
 ## events_inrush_then_fault   (record type guessed: xfmr)
    group Current   [2nd 2 % 5th 0 % | 2nd 0 % 5th 0 % | 2nd 0 % 5th 0 %]
-      Inrush (energisation): 2nd harmonic 37 % on phase A, then a fault 196 ms later
+      Inrush (energisation): 2nd harmonic 37 % on phase A, then a fault 196 ms later; wave shape fits: one-sided, near zero for 7.0 ms or more of every cycle
       Fault current from 200.0 ms, cleared after 101 ms; 2nd harmonic stays below 15 %
 ## events_inrush_voltage_dip   (record type guessed: xfmr)
    Fault Place: Energisation or inrush on Side-1, not a fault: 2nd harmonic up to 89 %
    group Current   [2nd 50 % 5th 4 % | 2nd 83 % 5th 10 % | 2nd 89 % 5th 28 %]
-      Inrush (energisation): 2nd harmonic 89 % on phase C, current halves in 0.19 s
+      Inrush (energisation): 2nd harmonic 89 % on phase C, current halves in 0.19 s; wave shape fits: one-sided, near zero for 7.0 ms or more of every cycle
 ## events_internal_87t_trip   (record type guessed: xfmr)
    Fault Place: Internal fault (phase B, C at Side-1): 100 % of the fault current flows into the transformer
    group Current   [2nd 0 % 5th 0 % | 2nd 0 % 5th 0 % | 2nd 0 % 5th 0 %]
@@ -57,11 +57,15 @@
 ## inrush   (record type guessed: xfmr)
    Fault Place: Energisation or inrush on Side-1, not a fault: 2nd harmonic up to 89 %
    group Current   [2nd 50 % 5th 4 % | 2nd 83 % 5th 10 % | 2nd 89 % 5th 28 %]
-      Inrush (energisation): 2nd harmonic 89 % on phase C, current halves in 0.19 s
+      Inrush (energisation): 2nd harmonic 89 % on phase C, current halves in 0.19 s; wave shape fits: one-sided, near zero for 7.0 ms or more of every cycle
 ## inrush_hv_lv   (record type guessed: xfmr)
    Fault Place: Energisation or inrush on Side-1, not a fault: 2nd harmonic up to 89 %
    group Current   [2nd 50 % 5th 4 % | 2nd 83 % 5th 10 % | 2nd 89 % 5th 28 %]
-      Inrush (energisation): 2nd harmonic 89 % on phase C, current halves in 0.19 s
+      Inrush (energisation): 2nd harmonic 89 % on phase C, current halves in 0.19 s; wave shape fits: one-sided, near zero for 7.0 ms or more of every cycle
+## inrush_low_2nd_harmonic   (record type guessed: xfmr)
+   Fault Place: Energisation or inrush on Side-1, not a fault: 2nd harmonic up to 7 %
+   group Current   [2nd 7 % 5th 2 % | 2nd 6 % 5th 2 % | 2nd 5 % 5th 2 %]
+      Inrush (energisation): 2nd harmonic 7 % on phase A (below the 15 % level, recognised by its wave shape), no decay to half in the record; wave shape fits: one-sided, near zero for 4.3 ms or more of every cycle
 ## inrush_short   (record type guessed: xfmr)
    Fault Place: Energisation or inrush on Side-1, not a fault: 2nd harmonic up to 67 %
    group Current   [2nd 0 % 5th 0 % | 2nd 0 % 5th 0 % | 2nd 0 % 5th 0 %]
@@ -69,7 +73,7 @@
 ## inrush_slow   (record type guessed: xfmr)
    Fault Place: Energisation or inrush on Side-1, not a fault: 2nd harmonic up to 72 %
    group Current   [2nd 61 % 5th 9 % | 2nd 72 % 5th 9 % | 2nd 0 % 5th 0 %]
-      Inrush (energisation): 2nd harmonic 72 % on phase B, current halves in 0.43 s
+      Inrush (energisation): 2nd harmonic 72 % on phase B, current halves in 0.43 s; wave shape fits: one-sided, near zero for 8.0 ms or more of every cycle
 ## load   (record type guessed: xfmr)
    group Current   [2nd 0 % 5th 0 % | 2nd 0 % 5th 0 % | 2nd 0 % 5th 0 %]
       No inrush, over-excitation or fault found
@@ -212,7 +216,7 @@
 ## sympathetic   (record type guessed: xfmr)
    Fault Place: Energisation or inrush on Side-1, not a fault: 2nd harmonic up to 56 %
    group Current   [2nd 42 % 5th 10 % | 2nd 55 % 5th 24 % | 2nd 56 % 5th 26 %]
-      Inrush: 2nd harmonic 56 % on phase C, current halves in 0.39 s
+      Inrush: 2nd harmonic 56 % on phase C, current halves in 0.39 s; wave shape fits: one-sided, near zero for 7.5 ms or more of every cycle
 ## two_feeders_not_transformer   (record type guessed: line)
    Fault Place: Internal fault (phase A, B, C at Side-1): 99 % of the fault current flows into the transformer
    group Current   [2nd 0 % 5th 0 % | 2nd 0 % 5th 0 % | 2nd 0 % 5th 0 %]
