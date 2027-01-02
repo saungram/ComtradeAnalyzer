@@ -12,6 +12,8 @@ Nothing to install. Records are read inside your browser and are never uploaded.
 
 ## User manual
 
+This page shows how to use the app. **How each value is calculated**, with equations, pictures, worked examples and the standards and papers behind it, is in the Help guide inside the app (<kbd>F1</kbd>): see its pages for each topic, *Line Checks: How They Work*, *Transformer Checks: How They Work*, *Calculations Reference* and *References*.
+
 1. [Quick start](#1-quick-start)
 2. [Opening records](#2-opening-records)
 3. [Header settings](#3-header-settings)

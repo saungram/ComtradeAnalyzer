@@ -448,6 +448,7 @@
         .help-body a[data-go] { color: var(--primary-text); cursor: pointer; text-decoration: underline; }
         .help-body code { background: var(--input-bg); padding: 0 4px; border-radius: 3px; }
         .help-f { display: block; font-family: Consolas, 'Courier New', monospace; background: var(--input-bg); border: 1px solid var(--border-color); border-radius: 4px; padding: 8px 12px; margin: 8px 0; white-space: pre-wrap; font-size: 0.95em; }
+        @media (max-width: 768px) { .help-f { white-space: pre; overflow-x: auto; } }   /* an equation keeps its columns on a phone: swipe it sideways (1.74.0) */
         /* 1.66.0: pictures, keys and tips in the guide */
         .help-fig { margin: 14px 0 18px; } .help-fig-s { max-width: 460px; }
         .help-pic { display: block; width: 100%; padding: 0; margin: 0; border: 1px solid var(--border-color); border-radius: 6px; background: transparent; box-shadow: none; overflow: hidden; cursor: zoom-in; line-height: 0; }
@@ -1705,6 +1706,18 @@
 <li>Every panel title has a small <span class="help-q-demo">?</span> that opens this guide at the part for that panel. The <span class="help-q-demo">?</span> in the header opens the whole guide.</li>
 </ul>
 <p>A typical fault study: open the record &rarr; check that the three-phase groups are right (<i>Group Signals</i>) &rarr; place C1 before the fault and C2 in the fault &rarr; read the value tables and the Phasor View &rarr; open <i>Fault Analysis</i>, enter the line parameters &rarr; read the fault type, the distance and the R-X locus against the zones.</p>
+<h3>From the File to a Result</h3>
+<p>Knowing the path of a value helps to find out why a result looks wrong. Every step uses only the one before it.</p>
+<ol>
+<li><b>Samples.</b> The DAT file holds a whole number n for each sample. The CFG gives the scale: value = a &#183; n + b. With a = 0.05, b = 0 and n = 2000 the value is 100.</li>
+<li><b>Primary or secondary.</b> The CT and VT ratios of the CFG turn the value into the side that P / S asks for.</li>
+<li><b>Phasors.</b> A window of one or more cycles gives the size and angle of the fundamental (<a data-go="header">Header Settings</a>).</li>
+<li><b>Sequence components and loop impedances</b> come from the phasors (<a data-go="seq">Sequence Components</a>, <a data-go="impedance">Impedance Analysis</a>).</li>
+<li><b>Fault time and fault type</b> come from the change of the currents (<a data-go="fa-timing">Fault Timing and Fault Type</a>).</li>
+<li><b>Distance</b> comes from the loop impedance and the line data (<a data-go="fa-algorithms">Algorithms</a>).</li>
+<li><b>Checks</b> compare all of this with the relay signals and the settings (<a data-go="checks">Fault Checks</a>).</li>
+</ol>
+<p>So a wrong CT ratio, phase order or polarity changes every later step. When a distance is not plausible, look at Record Quality in the Fault Checks first. All formulas are collected in <a data-go="formulas">Calculations Reference</a>, the sources in <a data-go="references">References</a>. The file format is defined in <a data-go="references">[1]</a>.</p>
 </section>
 
 <section id="help-shortcuts" data-toc="Shortcuts: keys, mouse, touch">
@@ -1828,6 +1841,28 @@
 Phasor X = (&radic;2 / N) &Sigma; x[k]&middot;e<sup>&minus;j&theta;[k]</sup>   over N = samples per cycle &times; FFT Win
 &theta;[k] = 2&pi; &int; f dt   (f = nominal, or the AFC tracked frequency)</span>
 <p>The phasor magnitude is an RMS value of the fundamental. Instantaneous values are the raw scaled samples (a&middot;x + b from the CFG).</p>
+<figure class="help-fig"><button type="button" class="help-pic" title="Click to enlarge"><img src="docs/manual/calc-window.webp" width="2000" height="780" loading="lazy" alt="Two waveforms with the calculation window ending at the sample and centred on it"></button><figcaption>Relay (Causal) and Centered with the same step of the current. The RMS needs one window to reach its new value: after the step (left), or half before and half after it (right).</figcaption></figure>
+<h4>What the Window Does</h4>
+<p>A phasor is an average over the window. While the window holds samples from before and after a change, the value is a mixture of both. Therefore:</p>
+<ul>
+<li>With <b>Relay (Causal)</b> and a window of one cycle, read fault values at least one cycle after the inception (20 ms at 50 Hz, 16.7 ms at 60 Hz).</li>
+<li>With <b>Centered</b>, values start to change half a window <i>before</i> the inception. Do not use it to judge when a relay could have seen the fault.</li>
+<li>A window of 2 or 5 cycles takes out more noise and off-nominal harmonics, but the fault must last longer than the window.</li>
+<li>One full cycle takes out the DC level and every whole harmonic. A decaying DC offset is not taken out completely, so the phasor swings a little in the first cycles of a fault.</li>
+</ul>
+<h4>Phasor Angle</h4>
+<figure class="help-fig"><button type="button" class="help-pic" title="Click to enlarge"><img src="docs/manual/phasor-angle.webp" width="2000" height="660" loading="lazy" alt="A waveform that leads the reference by 50 degrees and its phasor"></button><figcaption>The signal crosses zero 50&#176; before the reference, so its phasor is 50&#176; ahead. Angles count counter-clockwise.</figcaption></figure>
+<span class="help-f">Ref Angle = a channel:  shown angle = angle(X) &#8722; angle(X<sub>ref</sub> at C1)
+time and angle:         &#916;t = angle / (360&#176; &#183; f)        90&#176; at 50 Hz = 5 ms</span>
+<h4>Frequency and ROCOF</h4>
+<span class="help-f">f from zero crossings:  f = 1 / (t<sub>n</sub> &#8722; t<sub>n&#8722;1</sub>)       then a one-cycle moving mean
+ROCOF[k] = (f[k] &#8722; f[k &#8722; W]) / (time of W samples)     W = ROCOF Window in cycles</span>
+<p><b>Example.</b> The frequency falls from 50.00 to 49.90 Hz over a window of 5 cycles (0.1 s): ROCOF = &#8722;0.10 / 0.1 = &#8722;1.0 Hz/s.</p>
+<p>With a fixed 50 Hz reference and a real frequency of 49.9 Hz, an absolute angle turns by 360&#176; &#215; 0.1 = 36&#176; each second. Choose an AFC Source when phasors drift like this. During a fault the zero crossings of a collapsed voltage jump, so take a healthy phase as the source.</p>
+<h4>Primary and Secondary</h4>
+<span class="help-f">V<sub>sec</sub> = V<sub>pri</sub> / VT ratio       I<sub>sec</sub> = I<sub>pri</sub> / CT ratio
+Z<sub>sec</sub> = Z<sub>pri</sub> &#183; CT ratio / VT ratio</span>
+<p><b>Example.</b> VT 132 kV / 110 V (ratio 1200) and CT 1000 / 1 A (ratio 1000): 30 &#937; primary is 30 &#215; 1000 / 1200 = 25 &#937; secondary.</p>
 </section>
 
 <section id="help-tools" data-toc="Menu bar &amp; toolbar">
@@ -1869,16 +1904,37 @@ Phasor X = (&radic;2 / N) &Sigma; x[k]&middot;e<sup>&minus;j&theta;[k]</sup>   o
 <h3>Group Signals</h3>
 <p>Choose a name and the three phase signals in the order A, B, C. Many calculations assume this order: sequence components use a = 1&ang;120&deg;, and the fault loops are AB, BC, CA and AG, BG, CG. A wrong order or polarity gives wrong sequence values and a wrong fault type. Fix a reversed CT with a scaled trace (&times; &minus;1) and group the scaled traces.</p>
 <figure class="help-fig help-fig-s"><button type="button" class="help-pic" title="Click to enlarge"><img src="docs/manual/group-signals.webp" width="1044" height="826" loading="lazy" alt="The pop-up that creates a three-phase group"></button><figcaption>Group Signals: name, then phase A, B and C.</figcaption></figure>
+<h4>Check the Phase Order</h4>
+<p>Look at the phasors before the fault. With phase sequence ABC, B lags A by 120&#176; and C lags A by 240&#176;. Almost all of a healthy set is positive sequence:</p>
+<table class="help-keys"><thead><tr><th>What Sequence Components show before the fault</th><th>Likely cause</th></tr></thead><tbody>
+<tr><td>X1 large, X2 and X0 near zero</td><td>Right order and polarity</td></tr>
+<tr><td>X2 large, X1 near zero</td><td>Two phases are swapped, or the phase sequence is ACB</td></tr>
+<tr><td>X1, X2 and X0 about 1/3, 2/3 and 2/3 of a phase</td><td>One CT or VT has the wrong polarity. X0 points opposite to it</td></tr>
+<tr><td>X1 two thirds, X2 and X0 one third</td><td>One phase is missing</td></tr>
+</tbody></table>
 </section>
 
 <section id="help-transform" data-toc="Transformed trace" class="help-sub">
 <h3>Transformed Trace</h3>
 <p><b>Analog &rarr; Complex</b> stores the fundamental phasor (DFT with the current FFT window and methodology) of the signal at every sample. <b>Complex &rarr; Analog</b> makes a sampled waveform from a complex trace again. The new name gets (C) or (A).</p>
+<h4>How It Works</h4>
+<span class="help-f">Analog &#8594; Complex:  X[k] = (&#8730;2 / N) &#931; x[n] &#183; e<sup>&#8722;j&#952;[n]</sup>        one phasor for every sample
+Complex &#8594; Analog:  x[k] = &#8730;2 &#183; |X[k]| &#183; cos(&#952;[k] + angle(X[k]))</span>
+<p>The way there and back is a filter: the new waveform holds only the fundamental. Compare it with the original to see how much DC offset and harmonics the original has. Because of the window, the new trace needs one window to follow a step.</p>
 </section>
 
 <section id="help-scale" data-toc="Scaled trace" class="help-sub">
 <h3>Scaled Trace</h3>
 <p>New trace = source &times; multiplier. For a group, each of its three signals is scaled and a new group is made with the given prefix.</p>
+<h4>Uses</h4>
+<span class="help-f">y[k] = m &#183; x[k]</span>
+<table class="help-keys"><thead><tr><th>Multiplier</th><th>Use</th></tr></thead><tbody>
+<tr><td>&#8722;1</td><td>Turns a CT that points the other way</td></tr>
+<tr><td>CT or VT ratio, or 1 / ratio</td><td>Corrects a channel whose ratio in the CFG is wrong</td></tr>
+<tr><td>1.732 or 0.577</td><td>Phase-neutral value to phase-phase value and back (size only, the 30&#176; stay)</td></tr>
+<tr><td>0.3333</td><td>3I0 to I0</td></tr>
+</tbody></table>
+<p><b>Example.</b> The CFG says CT 600 / 1, the CT is really 1000 / 1. Multiply the primary trace by 1000 / 600 = 1.667. With <a data-go="sigedit">Edit Signals</a> the channel itself can be corrected, and all calculations then use it.</p>
 </section>
 
 <section id="help-math" data-toc="Math traces" class="help-sub">
@@ -1892,17 +1948,37 @@ Phasor X = (&radic;2 / N) &Sigma; x[k]&middot;e<sup>&minus;j&theta;[k]</sup>   o
 </ul>
 <p>Result type <b>A</b> is a waveform; type <b>C</b> is a phasor trace whose waveform is drawn from the phasor. Math traces can be wiped (deleted) from their chart; traces that depend on them are named first.</p>
 <figure class="help-fig help-fig-s"><button type="button" class="help-pic" title="Click to enlarge"><img src="docs/manual/math-trace.webp" width="1044" height="1062" loading="lazy" alt="The math trace pop-up set to power"></button><figcaption>Math trace: the power of phase A from VA and IA.</figcaption></figure>
+<figure class="help-fig"><button type="button" class="help-pic" title="Click to enlarge"><img src="docs/manual/power-quadrants.webp" width="2000" height="660" loading="lazy" alt="The power triangle and the four quadrants of P and Q"></button><figcaption>Left: P, Q and S. Right: what the signs mean when the CTs count the current from the bus into the line.</figcaption></figure>
+<h4>Power</h4>
+<span class="help-f">S = V &#183; I*  = P + jQ       P = |V|&#183;|I|&#183;cos &#966;       Q = |V|&#183;|I|&#183;sin &#966;       &#966; = angle(V) &#8722; angle(I)
+three phases:  S = V<sub>a</sub>&#183;I<sub>a</sub>* + V<sub>b</sub>&#183;I<sub>b</sub>* + V<sub>c</sub>&#183;I<sub>c</sub>*</span>
+<p><b>Example.</b> V = 76.2 kV &#8736;0&#176; and I = 500 A &#8736;&#8722;30&#176;: S = 76.2 &#215; 0.5 = 38.1 MVA &#8736;30&#176;, P = 33.0 MW, Q = 19.05 Mvar. All three phases together give 99 MW.</p>
+<p>The result of type A for three phases is the instantaneous power. It is a level line for a balanced system. In an unbalanced fault it swings with twice the frequency.</p>
+<h4>More Uses</h4>
+<table class="help-keys"><thead><tr><th>Wanted</th><th>Entry</th></tr></thead><tbody>
+<tr><td>Phase-phase voltage</td><td>VA &#8722; VB</td></tr>
+<tr><td>Residual current 3I0</td><td>(IA + IB) first, then that trace + IC. Or use Sequence Components</td></tr>
+<tr><td>Impedance of a loop</td><td>(VA &#8722; VB) / (IA &#8722; IB), type C, unit &#937;</td></tr>
+<tr><td>Current through a wye-delta transformer</td><td>IA &#215; ratio, turned by the phase shift</td></tr>
+</tbody></table>
 </section>
 
 <section id="help-ctsum" data-toc="Sum CT currents (double breaker)" class="help-sub">
 <h3>Sum CT Currents (Double Breaker)</h3>
 <p>In a breaker-and-a-half or double-breaker bay the line current is the sum of the two breaker CTs. <b>Tools &rarr; Sum CT currents</b>: choose the two 3-phase current groups and name the line current. Phase by phase the two currents are added sample by sample in primary amperes; the new channels (name A, B, C) take the higher of the two CT ratios, so the P / S switch still works. They form a new 3-phase group, the two input groups are hidden (Views &amp; Visibility shows them again), and Fault Analysis uses the new line current. It is also in Fault Analysis, Line Signals: <b>CT summing&hellip;</b> (the new current is selected there at once). Like a math trace, it can be wiped from its chart.</p>
+<h4>The Calculation</h4>
+<span class="help-f">i<sub>line</sub>[k] = i<sub>CT1</sub>[k] + i<sub>CT2</sub>[k]         in primary amperes, for each phase</span>
+<p>Both CTs must point into the line. During a fault on a neighbour line or the busbar a large current can flow through both breakers. The sum then is small although each CT carries a lot, and the error of a saturated CT stays in the sum. So check the two single currents too before you trust a fault current of the sum.</p>
+<p><b>Example.</b> CT1 gives 3000 A &#8736;0&#176;, CT2 gives 2400 A &#8736;180&#176;. The line carries 600 A. If CT1 loses 10 % through saturation, the sum reads 300 A, an error of 50 %.</p>
 </section>
 
 <section id="help-sigedit" data-toc="Edit signals" class="help-sub">
 <h3>Edit Signals (Name, Unit, Scale)</h3>
 <p><b>Tools &rarr; Edit signals&hellip;</b> lists every analog signal of the record with its original name and unit from the CFG. Type a new name, a new unit, or a scale factor (default 1) and press <b>Apply</b>: the signal itself is changed, no new trace is made. A unit with a prefix works as in a CFG: changing <i>V</i> to <i>kV</i> multiplies the values by 1000. After a unit change the signal's kind (voltage, current ...) is checked again, and a 3-phase group that no longer fits is regrouped. A signal that a calculation already uses (math, scaled or transformed trace, sequence components, summed CTs, the AFC source or the angle reference) is locked until that calculation is removed. <b>Original Values</b> fills in the CFG names and units again. The changes are kept with the record (refresh, L / R tabs) and a new record starts without them; exports write the changed names and values.</p>
 <figure class="help-fig help-fig-s"><button type="button" class="help-pic" title="Click to enlarge"><img src="docs/manual/edit-signals.webp" width="1604" height="902" loading="lazy" alt="The Edit Signals pop-up with name, unit and scale factor of six signals"></button><figcaption>Edit Signals: the CFG values stay beside the new ones.</figcaption></figure>
+<h4>Scale Factor or Unit?</h4>
+<span class="help-f">new value = scale factor &#215; unit factor &#215; CFG value          V to kV: the number is kept, the value becomes 1000 times larger</span>
+<p>Use the <b>unit</b> when the numbers are right but the CFG has the wrong unit, for example 76.2 named V instead of kV. Use the <b>scale factor</b> when the unit is right but the numbers are off, for example after a wrong CT ratio (1000 / 600 = 1.667) or a reversed CT (&#8722;1). Check the result against the known load or the rated voltage before the fault.</p>
 </section>
 
 <section id="help-seq" data-toc="Sequence components" class="help-sub">
@@ -1912,11 +1988,34 @@ X0 = (Xa + Xb + Xc) / 3
 X1 = (Xa + a&middot;Xb + a&sup2;&middot;Xc) / 3
 X2 = (Xa + a&sup2;&middot;Xb + a&middot;Xc) / 3</span>
 <p>Calculated from the phasors of the chosen group (current FFT window, methodology and AFC). 3I0 = Ia + Ib + Ic is the residual current IN.</p>
+<figure class="help-fig"><button type="button" class="help-pic" title="Click to enlarge"><img src="docs/manual/sequence-components.webp" width="2000" height="660" loading="lazy" alt="Three unbalanced phasors split into positive, negative and zero sequence"></button><figcaption>An unbalanced current and its three parts. Added together, phase by phase, they give the measured currents again.</figcaption></figure>
+<h4>What the Three Parts Mean</h4>
+<p>Fortescue showed that any three phasors are the sum of three balanced sets <a data-go="references">[12]</a>:</p>
+<table class="help-keys"><thead><tr><th>Part</th><th>Where it comes from</th></tr></thead><tbody>
+<tr><td><b>Positive (X1)</b></td><td>The normal system. Load is almost only positive sequence</td></tr>
+<tr><td><b>Negative (X2)</b></td><td>Any unbalance: every fault except a three-phase one, an open phase, unbalanced load</td></tr>
+<tr><td><b>Zero (X0)</b></td><td>Current that returns through earth or a neutral. It needs an earthed neutral, and a delta winding does not let it through</td></tr>
+</tbody></table>
+<span class="help-f">back to phases:   Xa = X0 + X1 + X2
+                  Xb = X0 + a&#178;&#183;X1 + a&#183;X2
+                  Xc = X0 + a&#183;X1 + a&#178;&#183;X2
+with phase sequence ACB, a and a&#178; change places</span>
+<p><b>Example.</b> IA = 1.90 &#8736;&#8722;60&#176;, IB = 0.75 &#8736;&#8722;145&#176;, IC = 0.95 &#8736;105&#176; give I1 = 1.12 &#8736;&#8722;41&#176;, I2 = 0.53 &#8736;&#8722;82&#176;, I0 = 0.39 &#8736;&#8722;86&#176;. The residual current is 3I0 = IA + IB + IC = 1.16 &#8736;&#8722;86&#176;.</p>
+<h4>Pattern of Each Fault Type</h4>
+<table class="help-keys"><thead><tr><th>Fault</th><th>Sequence currents at the fault point</th></tr></thead><tbody>
+<tr><td>One phase to earth (AG)</td><td>I1 = I2 = I0</td></tr>
+<tr><td>Phase to phase (BC)</td><td>I2 = &#8722;I1, I0 = 0</td></tr>
+<tr><td>Two phases to earth (BCG)</td><td>I1 = &#8722;(I2 + I0)</td></tr>
+<tr><td>Three phases</td><td>Only I1</td></tr>
+</tbody></table>
+<p>A relay at one end of the line sees only its share of each part, so the values there are near these patterns, not equal to them.</p>
 </section>
 
 <section id="help-vis" data-toc="Views &amp; visibility" class="help-sub">
 <h3>Views &amp; Visibility</h3>
 <p>Tick or untick groups and signals (All / None buttons per list) to show or hide their charts. Hidden signals stay in the record and in the calculations; they are only not drawn. The eye icon on a chart hides it too.</p>
+<h4>When to Hide a Signal</h4>
+<p>A relay record often has 20 or more analog channels. For a line fault the voltage group, the current group and IN are enough to start with. Hide the others to get a short page and a short report. Hiding changes no result: sequence components, impedances and checks still read a hidden signal. To take a wrong signal out of a calculation, choose another one in <a data-go="fault">Fault Analysis</a> instead.</p>
 </section>
 
 <section id="help-print" data-toc="Print to PDF" class="help-sub">
@@ -1942,11 +2041,26 @@ X2 = (Xa + a&sup2;&middot;Xb + a&middot;Xc) / 3</span>
 <h3>Export COMTRADE</h3>
 <p>Pick the version (1991, 1999, 2013, or 2013 CFF in one file), the data format and the analog channels (All / None). <b>Include Digital Events</b> adds the digital channels. The file name is the record name. 2013 adds the time code and time-quality lines; CFF puts the CFG and DAT parts in one file. The record's station and device names and each channel's phase, circuit and (digital) normal-state fields are kept; 1991 files follow the 1991 layout (3-field digital lines, no time-multiplier line).</p>
 <figure class="help-fig help-fig-s"><button type="button" class="help-pic" title="Click to enlarge"><img src="docs/manual/export.webp" width="1044" height="1036" loading="lazy" alt="The export pop-up"></button><figcaption>Export COMTRADE.</figcaption></figure>
+<h4>Versions and Formats</h4>
+<table class="help-keys"><thead><tr><th>Choice</th><th>When to use it</th></tr></thead><tbody>
+<tr><td>1991</td><td>Old test sets and programs</td></tr>
+<tr><td>1999</td><td>The widest support. A safe choice when you do not know the program</td></tr>
+<tr><td>2013</td><td>Adds the time code and the quality of the clock, needed to line up two ends by their time stamps</td></tr>
+<tr><td>CFF</td><td>As 2013, but one single file, which cannot lose its other half</td></tr>
+<tr><td>ASCII</td><td>Can be read in a text editor. The file is several times larger</td></tr>
+<tr><td>BINARY</td><td>Small. Each analog sample is a 16-bit whole number</td></tr>
+</tbody></table>
+<span class="help-f">value = a &#183; n + b          a and b stand in the CFG for each channel, n in the DAT</span>
+<p>The steps of a 16-bit sample are about 1 / 32 767 of the range of its channel: 0.3 A for a channel that reaches 10 kA. This matters only for very small signals beside a large fault current. The format is described in <a data-go="references">[1]</a>.</p>
 </section>
 
 <section id="help-trigger" data-toc="Adjust trigger time" class="help-sub">
 <h3>Adjust Trigger Time</h3>
 <p>Shows the trigger time from the CFG and lets you type a new one in DD/MM/YYYY,HH:mm:ss.ffffff. Useful when the relay clock was wrong, or to line two records up by hand.</p>
+<h4>What Changes</h4>
+<p>Time 0 on the charts stays at the trigger. Only the absolute times move: in the Sequence of Events, the report, an export, and the synchronisation by time stamps.</p>
+<span class="help-f">absolute time of an event = trigger time + time to trigger</span>
+<p><b>Example.</b> The relay clock was 1 h behind: a trigger of 10:00:00.100000 becomes 11:00:00.100000, and an event at +12 ms is listed at 11:00:00.112000. To line up two records of one fault, the <a data-go="tabs">synchronisation</a> pop-up is quicker than typing trigger times.</p>
 </section>
 
 <section id="help-charts" data-toc="Charts, cursors &amp; tables">
@@ -1979,6 +2093,13 @@ X2 = (Xa + a&sup2;&middot;Xb + a&middot;Xc) / 3</span>
 <dt>Fund Mag @ Phase Ang</dt><dd>Fundamental phasor (DFT, RMS value) and its angle against the Ref Angle.</dd>
 <dt>C1 &minus; C2</dt><dd>Instantaneous and RMS values are subtracted as numbers; phasors are subtracted as vectors (so it is the superimposed, fault minus pre-fault, phasor when C1 is pre-fault and C2 in the fault).</dd>
 </dl>
+<h4>Reading C1 &#8722; C2</h4>
+<p>Phasors are subtracted as vectors, so the result is usually not the difference of the two sizes.</p>
+<p><b>Example.</b> IA is 100 A &#8736;0&#176; at C1 (load) and 300 A &#8736;&#8722;80&#176; at C2 (fault). The sizes differ by 200 A, but C1 &#8722; C2 reads 299 A &#8736;81&#176;. This is the current that the fault has added, with the sign turned round.</p>
+<h4>RMS or Fund Mag?</h4>
+<span class="help-f">RMS&#178; = DC&#178; + H1&#178; + H2&#178; + H3&#178; + &#8230;
+RMS = H1 only for a clean sine wave</span>
+<p>When RMS is clearly above Fund Mag, the wave holds a DC offset or harmonics. A current of 1000 A with 500 A of DC and 10 % of 2nd harmonic has an RMS of &#8730;(1000&#178; + 500&#178; + 100&#178;) = 1122 A. Overcurrent and distance relays mostly work with the fundamental, and heating follows the RMS.</p>
 </section>
 
 <section id="help-timeline" data-toc="Time Line">
@@ -1990,6 +2111,8 @@ X2 = (Xa + a&sup2;&middot;Xb + a&middot;Xc) / 3</span>
 <li><b>Height:</b> drag the bottom edge.</li>
 <li><b>On a phone</b> it is pinned right below the menu bar, so its title, its list and the eye can always be reached.</li>
 </ul>
+<h4>A Good Signal to Choose</h4>
+<p>For a line fault choose the faulted phase current: the inception and clearing are easy to see. For an inrush choose the phase with the highest peak, and for a power swing a voltage. Put C1 about one cycle before the inception and C2 one to two cycles after it, then scroll through the phasors, harmonics and the R-X plot with these times.</p>
 </section>
 
 <section id="help-phasor" data-toc="Phasor View">
@@ -1997,6 +2120,17 @@ X2 = (Xa + a&sup2;&middot;Xb + a&middot;Xc) / 3</span>
 <p>A phasor diagram for each three-phase group: three circles, one at C1 and one at C2 with the time of each cursor, and a third for <b>C1 &minus; C2</b> (each phasor at C1 minus the same phasor at C2, vector subtraction, on its own scale; in print the three fit side by side). Arrows are the fundamental phasors at that cursor, drawn against the Ref Angle. Use <b>Show</b> to choose the diagrams (<b>All</b> is lit by default; a signal is lit only when picked by hand; hidden charts are not listed), the eye on a card to hide it, and the handle under a card to resize it. Move the cursors (or use the Time Line) to watch the phasors change through the fault.</p>
 <figure class="help-fig"><button type="button" class="help-pic" title="Click to enlarge"><img src="docs/manual/phasor.webp" width="2000" height="1650" loading="lazy" alt="Phasor circles of the voltage and the current group"></button><figcaption>An A-G fault: before it (C1), during it (C2), and the change that it made (C1 &minus; C2). The phase A voltage drops and the phase A current grows and swings.</figcaption></figure>
 <p>Reading a fault: the faulted phase current grows and swings towards lagging the voltage by about the line angle; the faulted phase voltage collapses. For a phase-ground fault, 3I0 and I2 appear; for a phase-phase fault only I2.</p>
+<h4>Typical Pictures</h4>
+<figure class="help-fig"><button type="button" class="help-pic" title="Click to enlarge"><img src="docs/manual/phasor-faults.webp" width="2000" height="660" loading="lazy" alt="Phasor diagrams of an AG, BC, BCG and ABC fault"></button><figcaption>Forward faults on a line with an angle of about 80&#176;. Dashed: the voltages before the fault.</figcaption></figure>
+<table class="help-keys"><thead><tr><th>Fault</th><th>Voltage</th><th>Current</th></tr></thead><tbody>
+<tr><td>AG</td><td>VA falls, VB and VC stay or rise a little</td><td>IA large, lags VA by about the line angle</td></tr>
+<tr><td>BC</td><td>VB and VC move towards each other, VA stays</td><td>IB and IC large and opposite to each other</td></tr>
+<tr><td>BCG</td><td>VB and VC fall</td><td>IB and IC large, not exactly opposite, 3I0 present</td></tr>
+<tr><td>ABC</td><td>All three fall alike</td><td>Three equal currents, 120&#176; apart</td></tr>
+</tbody></table>
+<h4>Direction and Fault Resistance</h4>
+<p>For a fault in front of the relay the current lags its voltage by the line angle (60&#176; to 85&#176; on overhead lines). For a fault behind the relay the current is turned by about 180&#176;. Fault resistance makes the angle smaller: an angle near 0&#176; with a voltage that hardly falls points to a high-resistance fault.</p>
+<p>The third circle, C1 &#8722; C2, shows the pure fault part without the load when C1 is before the fault and C2 in it. Its currents show the faulted phases even when the load is high.</p>
 </section>
 
 <section id="help-harmonic" data-toc="Harmonic View">
@@ -2021,6 +2155,15 @@ THD = &radic;( &Sigma;<sub>h&ge;2</sub> H<sub>h</sub>&sup2; ) / H<sub>1</sub> &t
 <tr><td>Many small harmonics, changing from cycle to cycle</td><td>An arcing fault</td></tr>
 <tr><td>High values right at the inception or clearing</td><td>The window holds the jump of the current. Move the cursor one window length further</td></tr>
 </tbody></table>
+<figure class="help-fig"><button type="button" class="help-pic" title="Click to enlarge"><img src="docs/manual/harmonic-sum.webp" width="2000" height="660" loading="lazy" alt="A distorted wave as the sum of its fundamental, 2nd and 3rd harmonic, and its bars"></button><figcaption>A wave is the sum of its harmonics. The bars show the size of each.</figcaption></figure>
+<p><b>Example.</b> The fundamental is 100 %, the 2nd harmonic 40 % and the 3rd 12 %: THD = &#8730;(40&#178; + 12&#178;) = 41.8 %.</p>
+<h4>Limits of the Calculation</h4>
+<ul>
+<li>Harmonics need enough samples: with 20 samples per cycle the highest one shown is the 9th. Anything above it folds back into lower harmonics if the recorder has no filter.</li>
+<li>A decaying DC offset spreads over all low harmonics. It gives a 2nd harmonic of several % in a plain fault current.</li>
+<li>If the frequency is not the nominal one, the fundamental leaks into the harmonics. Choose an AFC Source for such records.</li>
+<li>The values are for one cycle and follow fast changes. Power quality standards group and average over 10 or 12 cycles <a data-go="references">[11]</a>, so these bars are not a compliance measurement.</li>
+</ul>
 </section>
 
 <section id="help-impedance" data-toc="Impedance Analysis">
@@ -2046,6 +2189,29 @@ Phase-ground:  Z<sub>AG</sub> = Va / (Ia + k0&middot;IN [+ k0M&middot;INp])     
 <li><b>Zone entered:</b> while the impedance of a shown loop at cursor C1 lies inside a trip zone, that zone's boundary is drawn thicker. Move C1 through the fault to see the locus enter and leave each zone (with the C1 points switched off, C2 is used).</li>
 <li><b>On the boundary:</b> a C1 or C2 point is drawn twice as large while its loop impedance is on a trip zone's boundary (within 2&nbsp;% of the boundary impedance), and changes back at once when it leaves the line. Only the two impedance values count (|Z<sub>loop</sub> &minus; Z<sub>boundary</sub>| / |Z<sub>boundary</sub>|, to the nearest point of the boundary), so zooming or resizing the plot does not change the size.</li>
 </ul>
+<h3>What the Loop Impedance Means</h3>
+<figure class="help-fig"><button type="button" class="help-pic" title="Click to enlarge"><img src="docs/manual/fault-loop.webp" width="2000" height="1280" loading="lazy" alt="A line with a source at both ends and a fault resistance, and three R-X diagrams"></button><figcaption>The fault loop and what fault resistance and infeed do to the measured point.</figcaption></figure>
+<p>A distance relay measures the impedance from the bus to the fault. For a solid fault V<sub>loop</sub> is only the voltage drop along the line, so V<sub>loop</sub> / I<sub>loop</sub> lies on the line angle and is proportional to the distance. A fault resistance adds a second drop:</p>
+<span class="help-f">V<sub>loop</sub> = d&#183;Z<sub>L1</sub>&#183;I<sub>loop</sub> + R<sub>F</sub>&#183;I<sub>F</sub>
+Z<sub>loop</sub> = d&#183;Z<sub>L1</sub> + R<sub>F</sub>&#183;(I<sub>F</sub> / I<sub>loop</sub>)</span>
+<ul>
+<li><b>No infeed:</b> I<sub>F</sub> has the same angle as I<sub>loop</sub>. The point moves to the right, and X is still right.</li>
+<li><b>Infeed from the far end and load:</b> I<sub>F</sub> is larger and turned against I<sub>loop</sub>. The fault resistance looks larger than it is, and part of it appears as X. At the sending end X reads too low (overreach), at the receiving end too high (underreach).</li>
+<li><b>Phase-phase loops</b> need no k0: the zero-sequence part cancels in the difference of two phases.</li>
+</ul>
+<h4>Residual Compensation k0</h4>
+<p>In an earth fault the current returns through earth and the earth wires, whose impedance differs from that of the phase. k0 corrects the loop current so that the result is the positive-sequence impedance up to the fault.</p>
+<p><b>Example.</b> R1 = 0.03, X1 = 0.3, R0 = 0.1, X0 = 1.0 &#937;/km: k0 = (0.07 + j0.70) / (0.09 + j0.90) = 0.778 &#8736;0&#176;. For the practice record IA + k0&#183;IN gives Z<sub>AG</sub> = 10.08 + j11.63 &#937;. The line to 40 km has 1.2 + j12 &#937;: the 10 &#937; fault resistance appears mainly in R.</p>
+<h4>Reading the Path</h4>
+<table class="help-keys"><thead><tr><th>What the path does</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>Jumps from far right into a small area and stays</td><td>A fault</td></tr>
+<tr><td>Moves slowly, all three loops together</td><td>A power swing</td></tr>
+<tr><td>Lies in the 3rd quadrant</td><td>A fault behind the relay, or reversed current polarity</td></tr>
+<tr><td>Spirals at the end</td><td>DC offset in the current</td></tr>
+<tr><td>Jumps about after clearing</td><td>Current near zero, no meaning</td></tr>
+<tr><td>Two loops of an earth fault are large, one small</td><td>Normal. Only the faulted loop measures the distance</td></tr>
+</tbody></table>
+<p>References: <a data-go="references">[2]</a> <a data-go="references">[3]</a> <a data-go="references">[20]</a></p>
 </section>
 
 <section id="help-zones" data-toc="Zone builder" class="help-sub">
@@ -2058,6 +2224,21 @@ Phase-ground:  Z<sub>AG</sub> = Va / (Ia + k0&middot;IN [+ k0M&middot;INp])     
 <li>Shape: top line through the reach point (tilted by the tilt angle), right side at the characteristic angle through R reach, left side at half the R reach, 4th-quadrant line (default 15&deg; below the R axis) and 2nd-quadrant line (default 115&deg;). Reverse zones are the forward shape turned by 180&deg;.</li>
 <li><b>Load encroachment:</b> with Load R and Load angle set, the area beyond &plusmn;Load R within &plusmn;Load angle is cut out (dotted load lines). Load angle is used only when Load R is set.</li>
 </ul>
+<h4>The Shape, Side by Side</h4>
+<figure class="help-fig"><button type="button" class="help-pic" title="Click to enlarge"><img src="docs/manual/zone-shape.webp" width="2000" height="860" loading="lazy" alt="A quadrilateral zone with its six parts numbered"></button><figcaption>What each setting does to the shape.</figcaption></figure>
+<span class="help-f">reach point    Z<sub>r</sub> = reach % / 100 &#183; length &#183; Z1
+secondary      Z<sub>r,sec</sub> = Z<sub>r</sub> &#183; CT ratio / VT ratio</span>
+<p><b>Example.</b> 100 km with 0.03 + j0.3 &#937;/km is 30.15 &#937; &#8736;84.3&#176;. Zone 1 at 80 % reaches 24.1 &#937; primary. With VT ratio 1200 and CT ratio 1000 this is 20.1 &#937; secondary.</p>
+<h4>Why These Reaches</h4>
+<ul>
+<li><b>Zone 1</b> stays short of the line end, usually at 80 to 90 %, because CT, VT, line data and the relay have errors. It may trip at once.</li>
+<li><b>Zone 2</b> must cover the whole line with a margin, usually at least 120 %. It waits, so that the protection of the next line can trip first.</li>
+<li><b>Zone 3</b> is the backup for the next line. It has to stay clear of the largest load.</li>
+<li><b>R reach</b> has to cover the arc and the tower footing resistance, and stay away from the load. The top-line tilt keeps zone 1 from overreaching when load and fault resistance turn the measured point downwards.</li>
+</ul>
+<span class="help-f">smallest load impedance   Z<sub>load</sub> = V<sub>min</sub>&#178; / S<sub>max</sub>      (phase-phase voltage in kV, MVA)</span>
+<p><b>Example.</b> 0.9 &#215; 132 kV and 200 MVA: 118.8&#178; / 200 = 70.6 &#937; primary. Put Load R below this value.</p>
+<p>References: <a data-go="references">[3]</a></p>
 </section>
 
 <section id="help-fault" data-toc="Fault Analysis">
@@ -2066,6 +2247,25 @@ Phase-ground:  Z<sub>AG</sub> = Va / (Ia + k0&middot;IN [+ k0M&middot;INp])     
 <figure class="help-fig"><button type="button" class="help-pic" title="Click to enlarge"><img src="docs/manual/fault-analysis.webp" width="2000" height="2184" loading="lazy" alt="The Fault Analysis pop-up with its six panels numbered"></button><figcaption>1 Line signals &middot; 2 Fault timing and type &middot; 3 Parallel line effect &middot; 4 Algorithms &middot; 5 Line parameters &middot; 6 Source impedance. The results are below them and update as you type.</figcaption></figure>
 <p><b>Record type</b> (switch at the top): <b>Line</b> for fault type and location, <b>Transformer</b> for the <a data-go="transformer">Transformer Analysis</a>. It is found again for every record that is opened, see <a data-go="transformer-channels">Transformer Channels</a>, and can always be changed; each tab (L / R) keeps its own.</p>
 <p>On a line record, a CT that saturates during the fault is reported under the results and in the headsup, because the impedance and distance after that time are not reliable.</p>
+<h3>The Order of the Analysis</h3>
+<ol>
+<li>Find the inception and clearing from the currents.</li>
+<li>Choose the steadiest part of the fault and take the phasors there.</li>
+<li>Take the load off and find the fault type.</li>
+<li>Calculate the impedance of every loop and choose the main loop.</li>
+<li>Calculate the distance with the chosen method, over the whole fault window.</li>
+<li>With a second record, calculate the two-ended distance too.</li>
+</ol>
+<p>A change of any setting runs all steps again, so you can see at once what it does.</p>
+<h4>Is the Distance Good?</h4>
+<table class="help-keys"><thead><tr><th>Look at</th><th>A good result</th></tr></thead><tbody>
+<tr><td>Distance range</td><td>Narrow, a few % of the line or less</td></tr>
+<tr><td>Two or three location methods</td><td>They agree. Large differences point to fault resistance, load or wrong line data</td></tr>
+<tr><td>Rf est.</td><td>Small and positive. A clearly negative value points to wrong line data or polarity</td></tr>
+<tr><td>Duration</td><td>At least two cycles between inception and clearing</td></tr>
+<tr><td>CT saturation</td><td>None reported before the fault time</td></tr>
+</tbody></table>
+<p>General guidance on fault location and its errors is in <a data-go="references">[2]</a> <a data-go="references">[20]</a>.</p>
 </section>
 
 <section id="help-transformer" data-toc="Transformer Analysis" class="help-sub">
@@ -2079,6 +2279,15 @@ Phase-ground:  Z<sub>AG</sub> = Va / (Ia + k0&middot;IN [+ k0M&middot;INp])     
 <dt>Fault and CT Saturation</dt><dd>A fault is found from the current change (as Fault Analysis). In a faulted phase, from half a cycle after the inception, the waveform distortion (harmonics 2 to 7 against the fundamental) above its level (default 20 %) in two windows in a row means possible CT saturation, reported with the time after inception. This check also runs for line records.</dd>
 </dl>
 <p>Peaks are taken over steady cycles (not the cycle of an inception, energisation or clearing). The dots on the curves mark the cursors C1 and C2. The headsup shows the verdicts for a transformer record.</p>
+<h3>Why These Harmonics</h3>
+<figure class="help-fig"><button type="button" class="help-pic" title="Click to enlarge"><img src="docs/manual/core-saturation.webp" width="2000" height="720" loading="lazy" alt="Flux and current for an inrush and for over-excitation"></button><figcaption>The core saturates on one side only (inrush) or on both sides (over-excitation).</figcaption></figure>
+<p>The magnetising current is small while the flux stays below the knee of the core. Above the knee it grows steeply. Flux shifted to one side gives pulses of one sign, with a strong <b>2nd harmonic</b>. Flux that is too high on both sides gives pulses of both signs, which hold only odd harmonics. The 3rd stays inside a delta winding, so the <b>5th harmonic</b> is the one to look at.</p>
+<span class="help-f">flux        &#934; ~ V / f
+2nd in %  = 100 &#183; H2 / H1          5th in % = 100 &#183; H5 / H1
+DC in %   = 100 &#183; DC / H1
+distortion = &#8730;(H2&#178; + &#8230; + H7&#178;) / H1          for CT saturation</span>
+<p><b>Example.</b> A phase with H1 = 400 A, H2 = 140 A, H5 = 20 A: 2nd harmonic 35 % (above 15 %), 5th harmonic 5 % (below 30 %). This points to an inrush.</p>
+<p>References: <a data-go="references">[7]</a> <a data-go="references">[25]</a> <a data-go="references">[26]</a></p>
 </section>
 
 <section id="help-inrush" data-toc="Inrush recognition" class="help-sub">
@@ -2141,6 +2350,11 @@ Phase-ground:  Z<sub>AG</sub> = Va / (Ia + k0&middot;IN [+ k0M&middot;INp])     
 <li>Only the 2nd harmonic level is a setting. The limits for gaps, half waves and voltage are fixed.</li>
 <li>All of this was tested on simulated records. If a real record gets a wrong verdict, please report it with the record.</li>
 </ul>
+<h3>Why an Inrush Looks Like This</h3>
+<p>The flux is the sum of the voltage over time. If the transformer is switched on when the voltage passes zero, the flux starts at the wrong place and swings between its starting value and twice its normal peak. Flux left in the core from the last switching-off (remanence) adds to it:</p>
+<span class="help-f">largest flux &#8776; 2&#183;&#934;<sub>m</sub> + &#934;<sub>r</sub>          &#934;<sub>m</sub>: normal peak,  &#934;<sub>r</sub>: remanent flux</span>
+<p><b>Example.</b> With 50 % remanence the peak is 2.5 times the normal one. The core is full a little above its normal peak, so for a part of every cycle only the air-core inductance of the winding limits the current, and it can reach several times the rated current. A phase that is switched on at its voltage peak, without remanence, has no inrush.</p>
+<p>In the rest of the cycle the core is not full, and the current is almost zero: this is the gap that the wave shape test looks for. The resistance of the network takes the offset away little by little, so the pulses become smaller over some tenths of a second up to several seconds. The picture of the flux is in <a data-go="transformer">Transformer Analysis</a>. Waveshape-based detection in relays is described in <a data-go="references">[25]</a>.</p>
 </section>
 
 <section id="help-transformer-place" data-toc="Internal or external fault" class="help-sub">
@@ -2158,6 +2372,12 @@ Phase-ground:  Z<sub>AG</sub> = Va / (Ia + k0&middot;IN [+ k0M&middot;INp])     
 <dt>Close to a Neutral</dt><dd>An earth fault near the neutral of a winding hardly changes the phase currents. It is found when the neutral current is recorded and the 3I0 of the phases does not balance it.</dd>
 <dt>Limits</dt><dd>This is not the differential relay: pickup, slope and blocking are not used (see Transformer Differential in <a data-go="checks">Fault Checks</a> for those). A turn-to-turn fault, or an earth fault close to a neutral without a recorded neutral current, changes the currents only a little: read the result with the gas and pressure relays. A side without a recorded current, or a wrong ratio or clock number, gives a wrong share.</dd>
 </dl>
+<h4>The Share, in Numbers</h4>
+<figure class="help-fig"><button type="button" class="help-pic" title="Click to enlarge"><img src="docs/manual/place-principle.webp" width="2000" height="600" loading="lazy" alt="Currents of an external and an internal transformer fault"></button><figcaption>What the changes &#916;I of both sides do. Both are counted into the transformer.</figcaption></figure>
+<span class="help-f">&#916;I<sub>s</sub>' = (I<sub>s,fault</sub> &#8722; I<sub>s,pre</sub>) &#183; (kV<sub>s</sub> / kV<sub>1</sub>) &#183; 1&#8736;(30&#176; &#183; clock)      zero sequence taken out
+share = |&#916;I<sub>1</sub>' + &#916;I<sub>2</sub>' + &#8230;| / (|&#916;I<sub>1</sub>'| + |&#916;I<sub>2</sub>'| + &#8230;)</span>
+<p><b>Example.</b> External fault: 5.0 kA flows in on Side-1 and 4.8 kA (turned to Side-1) flows out on Side-2. Share = 0.2 / 9.8 = 2 %. Internal fault: 5.0 and 3.0 kA both flow in. Share = 8.0 / 8.0 = 100 %.</p>
+<p>With a fed side and a side without a source, an internal fault still gives about 100 %, because the second side adds almost nothing to the sum of the sizes. An external fault with a CT that loses half its current gives (5.0 &#8722; 2.5) / 7.5 = 33 %. That is why the first third of a cycle is looked at on its own.</p>
 </section>
 
 <section id="help-transformer-channels" data-toc="Transformer channels" class="help-sub">
@@ -2176,6 +2396,20 @@ Phase-ground:  Z<sub>AG</sub> = Va / (Ia + k0&middot;IN [+ k0M&middot;INp])     
 <dt>Channel Check</dt><dd>The load before the event is compared with the ratings and clock numbers: voltage level, phase order, phase shift and current ratio (up to about 20 % off, for the tap changer). An orange line points to a wrong group, swapped phases or a wrong clock number. CTs that both point into the transformer give 180&deg; more; both cases are accepted, and without a voltage on that side a clock number cannot be told from one 6 higher with a reversed CT. Without enough load the currents are not compared.</dd>
 <dt>Is It a Transformer?</dt><dd>When a record opens, the app looks for: HV, LV, winding numbers or a transformer bay in the channel names; two voltage levels that carry the same power, also during the fault; two currents that keep one ratio and a 30&deg; type shift from the load into the fault. The headsup then shows no line fault type or distance, and says what the record type was found from. <b>Line Record</b> on the headsup changes it back. Weaker signs only make the headsup offer <b>Transformer Record?</b>, and the record stays a line record: transformer signals among the digital names (87T, 64REF, Buchholz, tap changer), an inrush current, or CT ratios and voltage levels that differ. Records with more than three current groups are taken as line records unless the names say transformer.</dd>
 </dl>
+<h3>Clock Number and Ratios</h3>
+<figure class="help-fig"><button type="button" class="help-pic" title="Click to enlarge"><img src="docs/manual/clock-number.webp" width="2000" height="680" loading="lazy" alt="Clock faces for Dyn1, Dyn5, Dyn11 and Yy0"></button><figcaption>The high-voltage phasor is the minute hand at 12. The low-voltage phasor shows the hour.</figcaption></figure>
+<span class="help-f">rated current      I<sub>r</sub> = S<sub>r</sub> / (&#8730;3 &#183; kV)
+voltage angle      side lags Side-1 by 30&#176; &#183; clock number
+load currents      I<sub>2</sub> / I<sub>1</sub> = kV<sub>1</sub> / kV<sub>2</sub></span>
+<p><b>Example.</b> 63 MVA, 132 / 33 kV, Dyn11: I<sub>r</sub> = 276 A and 1102 A, ratio 4.0. The 33 kV voltage lags by 330&#176;, which is the same as leading by 30&#176;.</p>
+<h4>Limits of the Channel Check</h4>
+<table class="help-keys"><thead><tr><th>Test</th><th>Passes within</th></tr></thead><tbody>
+<tr><td>Voltage against the rated kV</td><td>&#177; 20 %</td></tr>
+<tr><td>Voltage angle against the clock number</td><td>&#177; 12&#176;</td></tr>
+<tr><td>Current angle against the clock number (or turned by 180&#176;)</td><td>&#177; 15&#176;</td></tr>
+<tr><td>Ratio of the load currents against the voltage ratio</td><td>0.82 to 1.22, room for a tap changer and CT errors</td></tr>
+</tbody></table>
+<p>The load before the event must be large enough, above 5 % of the CT rating. Clock numbers are defined in <a data-go="references">[8]</a>.</p>
 </section>
 
 <section id="help-fa-signals" data-toc="Line signals &amp; parameters" class="help-sub">
@@ -2188,11 +2422,42 @@ Phase-ground:  Z<sub>AG</sub> = Va / (Ia + k0&middot;IN [+ k0M&middot;INp])     
 </ul>
 <span class="help-f">k0  = (Z0 &minus; Z1) / (3&middot;Z1)          k0M = Z0M / (3&middot;Z1)
 kr  = RE/RL = (R0 &minus; R1) / (3&middot;R1)    kx = XE/XL = (X0 &minus; X1) / (3&middot;X1)</span>
+<h4>Where the Values Come From</h4>
+<p>Take the line parameters from the setting file of the relay, a line constants program or a measurement. Z0 depends on the soil and the earth wires and is the least certain value, often wrong by 10 % or more. It affects only earth faults.</p>
+<span class="help-f">B1 [&#181;S/km] = 2&#960;f &#183; C1 [&#181;F/km]        50 Hz, 0.0121 &#181;F/km: 3.8 &#181;S/km
+Z<sub>total</sub> = length &#183; (R1 + jX1)
+Z1 [&#937;] from per unit:  Z = z<sub>pu</sub> &#183; kV&#178; / MVA<sub>base</sub></span>
+<table class="help-keys"><thead><tr><th>Typical overhead line</th><th>Value</th></tr></thead><tbody>
+<tr><td>X1</td><td>0.25 to 0.45 &#937;/km</td></tr>
+<tr><td>X0 / X1</td><td>2.5 to 3.5</td></tr>
+<tr><td>B1</td><td>2.5 to 4.5 &#181;S/km</td></tr>
+<tr><td>Cables</td><td>X1 about 0.1 to 0.2 &#937;/km, B1 ten times higher or more</td></tr>
+</tbody></table>
+<p>An error of X1 moves the distance by the same share: X1 set 3 % too high gives a distance 3 % too short.</p>
 </section>
 
 <section id="help-fa-source" data-toc="Source impedance" class="help-sub">
 <h3>Source Impedance</h3>
 <p>Positive-sequence impedance of the network behind this relay (<b>This end</b>) and behind the other end of the line (<b>Far end</b>), in total ohms, primary or secondary as the line parameters. The <b>Eriksson</b> location method and the power swing check use them. Left empty, this end is measured from the record (&minus;&Delta;V1 / &Delta;I1, forward faults only), and the far end is taken from the record in the other tab, when it is open. The two ends change places with the L / R tabs.</p>
+<figure class="help-fig"><button type="button" class="help-pic" title="Click to enlarge"><img src="docs/manual/source-sir.webp" width="2000" height="660" loading="lazy" alt="The voltage profile for a strong and for a weak source"></button><figcaption>The same fault at the line end: with a strong source much voltage is left at the relay, with a weak one very little.</figcaption></figure>
+<h4>From the Record</h4>
+<p>The source is outside the fault, so before and during the fault its own voltage is the same. Only the fault changes V and I at the relay, and the ratio of both changes is the source impedance:</p>
+<span class="help-f">V = E &#8722; Z<sub>S</sub>&#183;I     so     Z<sub>S</sub> = &#8722;(V<sub>fault</sub> &#8722; V<sub>pre</sub>) / (I<sub>fault</sub> &#8722; I<sub>pre</sub>)
+short-circuit level   S<sub>sc</sub> = V<sub>n</sub>&#178; / |Z<sub>S1</sub>|          (phase-phase voltage)
+three-phase fault     I<sub>3</sub> = V<sub>n</sub> / (&#8730;3&#183;|Z<sub>S1</sub>|)
+earth fault           I<sub>1</sub> = &#8730;3&#183;V<sub>n</sub> / |2&#183;Z<sub>S1</sub> + Z<sub>S0</sub>|
+SIR, phase loops      |Z<sub>S1</sub>| / |Z<sub>L1</sub>|
+SIR, earth loops      |2&#183;Z<sub>S1</sub> + Z<sub>S0</sub>| / |2&#183;Z<sub>L1</sub> + Z<sub>L0</sub>|</span>
+<p><b>Example.</b> The practice record gives Z<sub>S1</sub> = 10.12 &#937; and Z<sub>S0</sub> = 20.25 &#937;. At 132 kV: S<sub>sc</sub> = 132&#178; / 10.12 = 1721 MVA, I<sub>3</sub> = 7.5 kA at the bus. For the 30.15 &#937; line the SIR of an earth loop is 0.25.</p>
+<h4>What SIR Tells</h4>
+<span class="help-f">voltage left at the relay for a fault at the line end = 1 / (1 + SIR)</span>
+<table class="help-keys"><thead><tr><th>SIR</th><th>Line, and what it means for the protection</th></tr></thead><tbody>
+<tr><td>below 0.5</td><td>Long line. Much voltage is left, distance protection works well</td></tr>
+<tr><td>0.5 to 4</td><td>Medium line</td></tr>
+<tr><td>above 4</td><td>Short line. Little voltage is left and zone 1 may overreach by VT transients. Differential protection is the better choice</td></tr>
+</tbody></table>
+<p>The limits are those of IEEE C37.113 <a data-go="references">[3]</a>; how to calculate SIR for each fault type is explained in <a data-go="references">[22]</a>.</p>
+<p><b>Limit:</b> the value is that of the network at the moment of the fault, not the highest or lowest fault level. When the voltage changes by less than 1 %, the source is strong and its value is not exact.</p>
 </section>
 
 <section id="help-fa-timing" data-toc="Fault timing &amp; type" class="help-sub">
@@ -2204,6 +2469,22 @@ kr  = RE/RL = (R0 &minus; R1) / (3&middot;R1)    kx = XE/XL = (X0 &minus; X1) / 
 <li><b>Pre-fault at:</b> <i>Auto</i> = one cycle before inception; or the first cycle of the record; or C1 / C2.</li>
 <li><b>Fault Type</b> <i>Auto</i> uses the superimposed currents &Delta;I = I<sub>fault</sub> &minus; I<sub>pre</sub>. Ground is decided by &Delta;I0 against &Delta;I2 (no &Delta;I0 in a phase-phase fault). For ground faults the angle of &Delta;I0 / &Delta;I2 gives the sector (near 0&deg;: AG or BCG, +120&deg;: BG or CAG, &minus;120&deg;: CG or ABG) and the phase current changes decide one phase or two. Otherwise the phase-pair changes |&Delta;Ia &minus; &Delta;Ib| etc. pick the phases; three about equal changes = ABC. If it can't decide, choose the type in the list shown.</li>
 </ul>
+<h4>How the Time Is Found</h4>
+<figure class="help-fig"><button type="button" class="help-pic" title="Click to enlarge"><img src="docs/manual/fault-timing.webp" width="2000" height="920" loading="lazy" alt="A fault current with its one-cycle change and its rms value"></button><figcaption>The three curves behind inception, clearing and the automatic fault time.</figcaption></figure>
+<span class="help-f">change      &#916;[k] = |i[k] &#8722; i[k &#8722; N]|                 N = samples of one cycle
+threshold   larger of  4 &#215; the largest change before the fault  and  8 % of the largest change
+clearing    one-cycle RMS &lt; (RMS<sub>pre</sub> + RMS<sub>fault</sub>) / 2</span>
+<p>A steady load repeats itself each cycle, so its change is zero whatever its size. That is why a small fault beside a large load is still found. In the last cycle of the fault the RMS window already holds samples after the clearing, so the time is taken with this in mind. An unsymmetrical fault counts as lasting while its negative- or zero-sequence change stays.</p>
+<h4>How the Type Is Found</h4>
+<figure class="help-fig"><button type="button" class="help-pic" title="Click to enlarge"><img src="docs/manual/fault-type.webp" width="2000" height="700" loading="lazy" alt="Sectors of the angle between zero and negative sequence, and bars of the phase current changes"></button><figcaption>Left: the sector for an earth fault. Right: one phase or two.</figcaption></figure>
+<span class="help-f">&#916;I = I<sub>fault</sub> &#8722; I<sub>pre</sub>                                    takes the load off
+earth fault        |&#916;I2| > 15 % of |&#916;I1|  and  |&#916;I0| > 5 % of |&#916;I2|
+sector             angle(&#916;I0 / &#916;I2):  near 0&#176; A or BC,  +120&#176; B or CA,  &#8722;120&#176; C or AB  (&#177; 60&#176;)
+one phase or two   second largest change / largest:  &lt; 0.4 one,  > 0.6 two
+no earth           smallest pair change > 75 % of the largest: ABC, else the largest pair</span>
+<p>Between 0.4 and 0.6 it is one phase when the phase of the sector has the largest change, otherwise two phases.</p>
+<p><b>Example.</b> The practice record: the change of IA is about 2 kA, IB and IC change by almost nothing, and &#916;I0 has the same angle as &#916;I2. Sector A, one phase: AG.</p>
+<p><b>Limits.</b> A weak source with a strong zero-sequence infeed (a transformer earthed behind the relay) makes the three phase currents almost alike. The ratio of second largest to largest is then high for a one-phase fault. Compare with the voltages, and choose the type by hand if needed.</p>
 </section>
 
 <section id="help-fa-parallel" data-toc="Parallel line effect" class="help-sub">
@@ -2211,6 +2492,17 @@ kr  = RE/RL = (R0 &minus; R1) / (3&middot;R1)    kx = XE/XL = (X0 &minus; X1) / 
 <p>On a double-circuit line, the zero-sequence current of the parallel line (INp) induces a voltage in the faulted line. With the switch on, a parallel line IN channel chosen (invert it if its CT points the other way) and R0M / X0M set, the ground loops add k0M&middot;INp to the loop current.</p>
 <p>The compensation is used only while |IN| / |INp| &times; 100 is at least the set ratio (default 80 %). This blocks it for faults on the parallel line, where it would make the healthy line over-reach (as relays do). The status line shows if it is active or blocked.</p>
 <p>When the parallel line's IN is in another record (its own relay or recorder), press <b>From another record&hellip;</b> and choose that record's CFG and DAT (or CFF). It is only read, not opened. Pick its current channel; the new channel is named <b>INp</b> by default. The two records are lined up by their fault current inception (the first one-cycle change of the currents in each, as in Fault timing), not by their trigger times; the triggers are used only when an inception is not found. The current is resampled to this record's sample times and added as a new analog channel in primary values with that record's CT ratio. Fault Analysis takes it as the parallel line IN. A manual time correction is set afterwards in the <b>&Delta;t ms</b> box on the new channel's chart (+ moves it later); Fault Analysis follows it. It stays with the record (refresh, saved configuration) and is deleted like any trace.</p>
+<h4>Why It Is Needed</h4>
+<figure class="help-fig"><button type="button" class="help-pic" title="Click to enlarge"><img src="docs/manual/mutual-coupling.webp" width="2000" height="660" loading="lazy" alt="Two parallel lines with the zero-sequence coupling between them"></button><figcaption>The earth current of the parallel line adds a voltage that an uncompensated relay takes for distance.</figcaption></figure>
+<span class="help-f">V<sub>A</sub> = d&#183;Z1&#183;(I<sub>A</sub> + k0&#183;I<sub>N</sub> + k0M&#183;I<sub>NP</sub>)        k0M = Z0M / (3&#183;Z1)
+error without compensation &#8776; k0M&#183;I<sub>NP</sub> / (I<sub>A</sub> + k0&#183;I<sub>N</sub>)</span>
+<p><b>Example.</b> X1 = 0.3, X0 = 1.0, X0M = 0.6 &#937;/km: k0 = 0.78, k0M = 0.67. With IA = IN = 2000 A and INp = 600 A in the same direction the loop current is 2000 + 1556 + 400 = 3956 A. Without the last part the impedance reads 400 / 3556 = 11 % too high, and 40 km shows as 44.5 km.</p>
+<ul>
+<li>INp in the <b>same</b> direction as IN: the relay underreaches without compensation.</li>
+<li>INp in the <b>opposite</b> direction: it overreaches.</li>
+<li>The parallel line out of service and <b>earthed at both ends</b> also carries a current, but its CTs may not measure it.</li>
+</ul>
+<p>Only the zero sequence couples strongly. Phase-phase loops, and the negative-sequence methods, need no compensation.</p>
 </section>
 
 <section id="help-fa-algorithms" data-toc="Algorithms" class="help-sub">
@@ -2235,6 +2527,53 @@ kr  = RE/RL = (R0 &minus; R1) / (3&middot;R1)    kx = XE/XL = (X0 &minus; X1) / 
 </dl>
 <span class="help-f">Takagi type:  d = Im(V<sub>loop</sub> &middot; I<sub>ref</sub>*) / Im(Z1 &middot; I<sub>loop</sub> &middot; I<sub>ref</sub>*)
 I<sub>ref</sub> = &Delta;I<sub>loop</sub> (Takagi), IN (modified Takagi), I2 of the loop (negative-sequence Takagi)</span>
+<h3>Which Method to Use</h3>
+<p>All single-ended methods solve the same equation, V<sub>loop</sub> = d&#183;Z1&#183;I<sub>loop</sub> + R<sub>F</sub>&#183;I<sub>F</sub>. They have V<sub>loop</sub> and I<sub>loop</sub>, but not the fault current I<sub>F</sub>, because part of it comes from the other end. The methods differ in how they deal with this.</p>
+<table class="help-keys"><thead><tr><th>Method</th><th>Assumption</th><th>Best for</th></tr></thead><tbody>
+<tr><td>Reactance</td><td>R<sub>F</sub> &#8776; 0, or I<sub>F</sub> in phase with I<sub>loop</sub></td><td>Solid faults, a first look</td></tr>
+<tr><td>Takagi <a data-go="references">[16]</a></td><td>I<sub>F</sub> in phase with the superimposed current</td><td>Good pre-fault data, load on the line</td></tr>
+<tr><td>Modified Takagi</td><td>I<sub>F</sub> in phase with 3I0</td><td>Earth faults without good pre-fault data</td></tr>
+<tr><td>Negative-Sequence Takagi</td><td>I<sub>F</sub> in phase with I2</td><td>Earth faults, mutual coupling, load</td></tr>
+<tr><td>Long-Line</td><td>As above, with the line capacitance</td><td>Lines over about 150 km, cables</td></tr>
+<tr><td>Eriksson <a data-go="references">[17]</a></td><td>None on the angle, but both source impedances must be known</td><td>Infeed with different source angles</td></tr>
+</tbody></table>
+<h4>How the Takagi Type Works</h4>
+<p>Multiply the equation with the conjugate of a current that has the same angle as I<sub>F</sub>. The term R<sub>F</sub>&#183;I<sub>F</sub>&#183;I<sub>ref</sub>* is then a real number, and the imaginary part of the equation holds only d:</p>
+<span class="help-f">Im(V<sub>loop</sub>&#183;I<sub>ref</sub>*) = d &#183; Im(Z1&#183;I<sub>loop</sub>&#183;I<sub>ref</sub>*) + Im(R<sub>F</sub>&#183;I<sub>F</sub>&#183;I<sub>ref</sub>*)
+                                                     = 0 when I<sub>ref</sub> and I<sub>F</sub> have the same angle</span>
+<p>What is left is the difference between the angles of the two networks. An angle error of a few degrees between I<sub>ref</sub> and I<sub>F</sub> matters more, the larger the fault resistance is.</p>
+<h4>The Same Fault With Every Method</h4>
+<p>The practice record is an AG fault at 40 km with 10 &#937;, measured from one end:</p>
+<table class="help-keys"><thead><tr><th>Method</th><th>Distance</th></tr></thead><tbody>
+<tr><td>Reactance</td><td>38.75 km</td></tr>
+<tr><td>Takagi</td><td>41.00 km</td></tr>
+<tr><td>Modified Takagi</td><td>40.93 km</td></tr>
+<tr><td>Negative-Sequence Takagi</td><td>41.10 km</td></tr>
+<tr><td>Eriksson with the far source 2 + j15 &#937;</td><td>40.82 km</td></tr>
+<tr><td>Two-ended, both records</td><td>40.00 km</td></tr>
+</tbody></table>
+<table class="help-keys"><thead><tr><th>Impedance method</th><th>AG loop of the same fault</th></tr></thead><tbody>
+<tr><td>Traditional (k0)</td><td>10.08 + j11.63 &#937;</td></tr>
+<tr><td>Classical (kr-kx)</td><td>10.08 + j11.63 &#937; (kr = kx here, so both are the same)</td></tr>
+<tr><td>Reactance (RMD)</td><td>17.59 + j12.33 &#937;</td></tr>
+<tr><td>Separate RF (SARC)</td><td>16.51 + j11.63 &#937;</td></tr>
+</tbody></table>
+<p>The line up to the fault has 1.2 + j12 &#937;. R is higher than 1.2 + 10 &#937; with RMD and SARC because the far end feeds the fault too, so its resistance looks larger.</p>
+<h4>Long Lines</h4>
+<p>A long line draws a charging current, so the current at the fault is not the one at the relay. The line equations carry V and I of each sequence along the line:</p>
+<span class="help-f">&#947; = &#8730;(z&#183;y)        Z<sub>c</sub> = &#8730;(z / y)        z = R + jX,  y = jB per km
+V(d) = V&#183;cosh(&#947;d) &#8722; Z<sub>c</sub>&#183;I&#183;sinh(&#947;d)
+I(d) = I&#183;cosh(&#947;d) &#8722; (V / Z<sub>c</sub>)&#183;sinh(&#947;d)</span>
+<p>d is where the remaining voltage is in phase with the fault current. X1 = 0.3 &#937;/km and B1 = 3.8 &#181;S/km give Z<sub>c</sub> = &#8730;(0.3 / 3.8&#183;10<sup>&#8722;6</sup>) = 281 &#937;.</p>
+<h4>Where Errors Come From</h4>
+<ul>
+<li>Z0 and the soil: affects all earth-fault methods that use k0.</li>
+<li>Fault resistance with infeed from the far end: mostly the reactance method.</li>
+<li>Parallel lines: see <a data-go="fa-parallel">Parallel Line Effect</a>.</li>
+<li>A short fault, CT saturation, or a fault time too close to the inception.</li>
+<li>Taps and lines with several conductor types: the distance assumes the same &#937;/km everywhere.</li>
+</ul>
+<p>References: <a data-go="references">[2]</a> <a data-go="references">[16]</a> <a data-go="references">[17]</a> <a data-go="references">[20]</a></p>
 </section>
 
 <section id="help-fa-results" data-toc="Results" class="help-sub">
@@ -2245,6 +2584,12 @@ I<sub>ref</sub> = &Delta;I<sub>loop</sub> (Takagi), IN (modified Takagi), I2 of 
 <li>Per-loop table: R, X, Z, distance, % and <b>Rf est. = R<sub>loop</sub> &minus; d&middot;R1</b> (fault resistance estimate).</li>
 <li>Two-ended results when a remote record is open, see <a data-go="tabs">Two-ended analysis</a>.</li>
 </ul>
+<h4>Distance, Range and Resistance</h4>
+<span class="help-f">distance %   = 100 &#183; d / line length
+range        = 10th to 90th percentile of d over the fault window
+R<sub>f</sub> est.      = R<sub>loop</sub> &#8722; d &#183; R1</span>
+<p><b>Example.</b> Practice record: R<sub>loop</sub> = 10.08 &#937;, d = 38.75 km, R1 = 0.03 &#937;/km: R<sub>f</sub> est. = 10.08 &#8722; 1.16 = 8.9 &#937;. The true value is 10 &#937;. For an earth fault it is the resistance as the compensated loop sees it: the infeed from the far end makes it larger, the larger loop current makes it smaller.</p>
+<p>For a patrol of the line use the range, not only the middle value, and add the uncertainty of the line data. On a 100 km line an error of 2 % is already 2 km.</p>
 </section>
 
 <section id="help-location" data-toc="Fault Location section">
@@ -2257,6 +2602,16 @@ I<sub>ref</sub> = &Delta;I<sub>loop</sub> (Takagi), IN (modified Takagi), I2 of 
 <li>Two-ended result row with a drop-down to choose the method (default: best).</li>
 <li>The C1 / C2 buttons are the same in the L and R tabs, and the Remote column shows the other end's phasors at the same instants (through the sync offset).</li>
 </ul>
+<h4>Reading the Distance Chart</h4>
+<table class="help-keys"><thead><tr><th>Shape</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>Level from the first cycle to clearing</td><td>A steady fault, a good result</td></tr>
+<tr><td>Falls or rises in the first cycle, then level</td><td>The window still holds samples before the fault. Normal</td></tr>
+<tr><td>A wave that becomes smaller</td><td>Decaying DC offset</td></tr>
+<tr><td>A step</td><td>The fault type or the resistance changed, see Fault Timeline in <a data-go="checks">Fault Checks</a></td></tr>
+<tr><td>Rises steadily</td><td>The arc grows longer, or a CT saturates</td></tr>
+<tr><td>Never level</td><td>Fault too short, wrong loop or a swing</td></tr>
+</tbody></table>
+<p>If the automatic fault time is not in the level part, set C2 there and switch on <b>C2</b>.</p>
 </section>
 
 <section id="help-bewley" data-toc="Travelling Wave (Bewley)">
@@ -2282,6 +2637,24 @@ I<sub>ref</sub> = &Delta;I<sub>loop</sub> (Takagi), IN (modified Takagi), I2 of 
 </ul>
 <p>The table lists every detected wave with its polarity, size, path on the lattice and time difference to it. A fault near a voltage zero launches almost no wave, so no travelling-wave result is given for it.</p>
 <p><b>Example records:</b> simulated local / remote travelling-wave records (200 kHz, 100 km line, several fault types and distances) are in the <a href="https://github.com/saungram/ComtradeAnalyzer/tree/main/examples/travelling-wave" target="_blank" rel="noopener">examples/travelling-wave</a> folder of the app's GitHub repository, with a README that gives the line data and the true fault distances.</p>
+<h3>The Theory</h3>
+<figure class="help-fig"><button type="button" class="help-pic" title="Click to enlarge"><img src="docs/manual/travelling-wave-principle.webp" width="2000" height="940" loading="lazy" alt="A lattice of waves for a fault at 30 km of a 100 km line"></button><figcaption>A fault at 30 km of a 100 km line: the times at which the waves reach both ends.</figcaption></figure>
+<p>The voltage at the fault collapses in microseconds. This step travels along the line in both directions as a wave, almost at the speed of light. At the bus and at the fault a part is reflected and a part passes on. The lattice diagram of these paths goes back to Bewley <a data-go="references">[15]</a>.</p>
+<span class="help-f">wave speed          v = 1 / &#8730;(L1&#183;C1) = &#969; / &#8730;(X1&#183;B1)
+surge impedance     Z<sub>c</sub> = &#8730;(L1 / C1)
+reflection          r = (Z &#8722; Z<sub>c</sub>) / (Z + Z<sub>c</sub>)           Z: what the wave meets
+double-ended        d = (L + v&#183;(t<sub>L</sub> &#8722; t<sub>R</sub>)) / 2
+single-ended        d = v&#183;&#916;t / 2   (from the fault)   or   L &#8722; v&#183;&#916;t / 2   (from the far bus)
+one sample          error = v / (2&#183;f<sub>s</sub>)</span>
+<p><b>Example.</b> L = 100 km, v = 294 000 km/s. t<sub>L</sub> = 102 &#181;s and t<sub>R</sub> = 238 &#181;s: d = (100 &#8722; 0.294 &#215; 136) / 2 = 30.0 km. At the local bus the second wave comes 204 &#181;s after the first: d = 0.294 &#215; 204 / 2 = 30.0 km.</p>
+<p><b>Example.</b> X1 = 0.3 &#937;/km and B1 = 3.8 &#181;S/km at 50 Hz: v = 314.16 / &#8730;(0.3 &#215; 3.8&#183;10<sup>&#8722;6</sup>) = 294 200 km/s. At 200 kHz, one sample is 0.74 km.</p>
+<ul>
+<li>The double-ended method needs clocks that agree: 1 &#181;s is 147 m.</li>
+<li>The ground mode is slower and flattens quickly, therefore the aerial modes &#945; and &#946; are used.</li>
+<li>Fault resistance does not disturb the arrival times, only the size of the waves.</li>
+<li>A wrong line length shifts the double-ended result by half of the error.</li>
+</ul>
+<p>References: <a data-go="references">[15]</a> <a data-go="references">[24]</a></p>
 </section>
 
 <section id="help-checks" data-toc="Fault Checks">
@@ -2349,7 +2722,147 @@ I<sub>ref</sub> = &Delta;I<sub>loop</sub> (Takagi), IN (modified Takagi), I2 of 
 <tr><td>Through-Fault Stress</td><td><b>Impedance Voltage</b> in % from the nameplate, <b>Withstand Time</b> (2 s).</td></tr>
 </tbody></table>
 <p><b>What the checks take care of.</b> The fault end is taken from the current really stopping, so the changed load after clearing is not counted as fault. A record with less than two cycles before the fault gives <b>Check</b>, not a verdict. A trip that comes after the fault current ended is not judged, and a second fault later in the record is named but not checked. The trip signal on <b>Auto</b> is the distance trip when the record has one, and the line names the signal used. Zone delays that are not in the RIO file or zone builder are marked <b>assumed</b>, and phase and earth zones with the same name keep their own delays. Without CT and VT ratios in the RIO file its zones are taken as secondary ohms, with a note. Ohm settings follow the P / S switch. The measured frequency is used for the cycles, the DC fit and the X/R. When the CT saturated by more than 10 %, the checks that depend on the current show <b>Check</b>. A drop of the load without a fault is named as such.</p>
-<p>The formulas are in <a data-go="formulas">Calculations</a>.</p>
+<p>How each check works, with pictures, equations and examples: <a data-go="checks-line">line checks</a> and <a data-go="checks-tx">transformer checks</a>. All formulas are in <a data-go="formulas">Calculations Reference</a>.</p>
+</section>
+
+<section id="help-checks-line" data-toc="Line checks: how they work" class="help-sub">
+<h3>Line Checks: How They Work</h3>
+<p>The idea, the equations and the limits behind each line of the <a data-go="checks">Fault Checks</a>. They are advice from one record: confirm a finding before you change a setting.</p>
+<h4>Record Quality</h4>
+<p>Uses the steady load before the fault. A channel is suspicious when it does not fit the other two phases.</p>
+<table class="help-keys"><thead><tr><th>Finding</th><th>Means</th></tr></thead><tbody>
+<tr><td>V2 or V0 without I2 and I0</td><td>VT circuit: blown fuse, open neutral</td></tr>
+<tr><td>I2 or I0 without V2 and V0</td><td>CT circuit: open, or a wrong ratio of one phase</td></tr>
+<tr><td>One phase has the power direction reversed</td><td>CT polarity of that phase</td></tr>
+<tr><td>Measured IN differs from IA + IB + IC</td><td>Ratio or polarity of the neutral channel</td></tr>
+</tbody></table>
+<h4>Fault Timeline</h4>
+<p>Runs the fault type detection every quarter cycle. Equal results next to each other are joined into one stage. The type needs about a cycle to settle, so a stage shorter than one cycle may come from the window.</p>
+<h4>Fault Signature</h4>
+<span class="help-f">r2 = &#916;I2 / &#916;I1       r0 = &#916;I0 / &#916;I1       compared with the pattern of the fault type</span>
+<table class="help-keys"><thead><tr><th>Type</th><th>|r2|</th><th>|r0|</th></tr></thead><tbody>
+<tr><td>AG, BG, CG</td><td>0.4 to 2.5</td><td>above 0.15</td></tr>
+<tr><td>AB, BC, CA</td><td>0.6 to 1.6</td><td>below 0.12</td></tr>
+<tr><td>ABG, BCG, CAG</td><td>0.08 to 1.2</td><td>above 0.05</td></tr>
+<tr><td>ABC</td><td>below 0.2</td><td>below 0.15</td></tr>
+</tbody></table>
+<p>The ranges are wide because the relay sees only its share of each sequence current. Background: <a data-go="seq">Sequence Components</a>.</p>
+<h4>Source Impedance and SIR</h4>
+<p>The equations, a picture and an example are in <a data-go="fa-source">Source Impedance</a>.</p>
+<h4>Distance Relay Operation</h4>
+<span class="help-f">expected trip = time the impedance enters the zone + zone delay + relay output time
+&#916;T            = real trip &#8722; expected trip             correct within &#177; tolerance</span>
+<p><b>Example.</b> The impedance enters zone 2 at 14 ms, delay 400 ms, output 10 ms: the trip is expected at 424 ms. A trip at 431 ms is correct (&#916;T = +7 ms), one at 520 ms is late.</p>
+<ul>
+<li>A zone counts as entered when the impedance stays inside for at least 10 ms.</li>
+<li>The app uses a one-cycle window and your zone data. A relay has its own filters, so differences of up to a cycle are normal.</li>
+<li>With communication schemes the relay may trip faster than its zone 2 delay. Choose the right trip signal.</li>
+</ul>
+<h4>Fault Direction</h4>
+<figure class="help-fig"><button type="button" class="help-pic" title="Click to enlarge"><img src="docs/manual/fault-direction-principle.webp" width="2000" height="800" loading="lazy" alt="The sequence impedance line with forward and reverse parts, and the torque circle"></button><figcaption>Left: the sequence impedance method. Right: the torque method.</figcaption></figure>
+<p>For a forward fault the relay measures the source <i>behind</i> it, for a reverse fault the line and the source <i>in front</i> of it. The two have opposite signs:</p>
+<span class="help-f">forward:  V2 = &#8722;Z<sub>S2</sub>&#183;I2                 z2 is negative
+reverse:  V2 = +(Z<sub>L1</sub> + Z<sub>R2</sub>)&#183;I2         z2 is positive
+z2  = Re[V2&#183;(I2&#183;1&#8736;&#966;<sub>L</sub>)*] / |I2|&#178;
+Z2F = |Z<sub>L1</sub>| / 2          Z2R = Z2F + 1 / (2&#183;I<sub>n</sub>) &#937; secondary          Z0F = |Z<sub>L0</sub>| / 2</span>
+<p><b>Example.</b> Line 30.15 &#937;, source behind the relay 10 &#937;, far source 15 &#937;. A forward fault gives z2 &#8776; &#8722;10 &#937;, a reverse fault z2 &#8776; +45 &#937;. The limit Z2F = 15 &#937; lies between them, also when a strong source makes the forward value almost 0.</p>
+<p>With <b>Dynamic Limits</b> the limits move with the measured ratio |V2 / I2|:</p>
+<span class="help-f">forward limit = 1.25&#183;Z2F &#8722; 0.25&#183;|V2 / I2|           reverse limit = 0.75&#183;Z2R + 0.25&#183;|V2 / I2|</span>
+<p>The torque method turns a polarising voltage by the setting angle and looks at which side of it the current lies:</p>
+<span class="help-f">T = |V<sub>pol</sub>|&#183;|I<sub>op</sub>|&#183;cos(angle of I<sub>op</sub> from the maximum torque line)          T > 0: forward</span>
+<table class="help-keys"><thead><tr><th>Element</th><th>Current</th><th>Polarising voltage</th></tr></thead><tbody>
+<tr><td>Phase A, 90&#176; connection</td><td>IA</td><td>VBC, maximum torque leads it by RCA (45&#176;)</td></tr>
+<tr><td>67N</td><td>3I0</td><td>&#8722;3V0, maximum torque lags it by MTA (60&#176;)</td></tr>
+<tr><td>67Q</td><td>I2</td><td>&#8722;V2, maximum torque lags it by MTA</td></tr>
+</tbody></table>
+<p>References: <a data-go="references">[21]</a></p>
+<h4>Superimposed (Delta) Waveforms</h4>
+<figure class="help-fig"><button type="button" class="help-pic" title="Click to enlarge"><img src="docs/manual/delta-principle.webp" width="2000" height="680" loading="lazy" alt="Recorded current minus the current n cycles earlier"></button><figcaption>What is left after the load has been taken off.</figcaption></figure>
+<span class="help-f">&#916;v(t) = v(t) &#8722; v(t &#8722; n&#183;T)          &#916;i(t) = i(t) &#8722; i(t &#8722; n&#183;T)          n = Cycles Back
+forward fault:  &#916;v and the replica current R&#183;&#916;i + L&#183;d&#916;i/dt have opposite signs
+reverse fault:  the same sign</span>
+<p>The check compares the two over the first quarter cycle: a correlation near &#8722;1 is forward, near +1 reverse. The superimposed value is right only for the first n cycles. After that the fault is subtracted from itself.</p>
+<h4>Peak Current, DC Offset and X/R</h4>
+<figure class="help-fig"><button type="button" class="help-pic" title="Click to enlarge"><img src="docs/manual/dc-offset.webp" width="2000" height="780" loading="lazy" alt="A fault current with its sine part and its decaying DC part"></button><figcaption>The DC part makes the first peak higher than the peak of the sine wave.</figcaption></figure>
+<span class="help-f">i(t) = &#8730;2&#183;I&#183;[sin(&#969;t + &#945; &#8722; &#966;) &#8722; sin(&#945; &#8722; &#966;)&#183;e<sup>&#8722;t/&#964;</sup>]          &#945;: voltage angle at the inception
+X/R = tan &#966; = &#969;&#183;&#964;
+first peak (largest possible) = &#954;&#183;&#8730;2&#183;I          &#954; = 1.02 + 0.98&#183;e<sup>&#8722;3&#183;R/X</sup>
+DC at contact parting = DC<sub>0</sub>&#183;e<sup>&#8722;t/&#964;</sup></span>
+<p><b>Example.</b> X/R = 14 at 50 Hz: &#964; = 14 / 314 = 44.6 ms and &#954; = 1.81. A fault of 10 kA can reach a first peak of 1.81 &#215; 1.414 &#215; 10 = 25.6 kA. 50 ms later 33 % of the DC part is left.</p>
+<p>&#954; is for the worst moment, an inception near the voltage zero. An inception near the voltage peak gives almost no DC part. A breaker is rated for a making current of 2.5 times its breaking current at 50 Hz (2.6 at 60 Hz) and for a DC time constant of 45 ms. A larger X/R needs a closer look at the breaker. Sources: <a data-go="references">[4]</a> <a data-go="references">[5]</a>.</p>
+<h4>Healthy-Phase Overvoltage</h4>
+<figure class="help-fig"><button type="button" class="help-pic" title="Click to enlarge"><img src="docs/manual/earthing-principle.webp" width="2000" height="680" loading="lazy" alt="Voltages of the healthy phases in an effectively earthed and an isolated network"></button><figcaption>The healthy phases during an A-G fault.</figcaption></figure>
+<span class="help-f">K = Z0 / Z1
+one phase to earth     |a&#178; &#8722; (K &#8722; 1) / (K + 2)|          two phases to earth     3K / (1 + 2K)</span>
+<table class="help-keys"><thead><tr><th>K</th><th>One phase to earth</th><th>Two phases to earth</th></tr></thead><tbody>
+<tr><td>1</td><td>1.00</td><td>1.00</td></tr>
+<tr><td>3</td><td>1.25</td><td>1.29</td></tr>
+<tr><td>very large (isolated)</td><td>1.73</td><td>1.50</td></tr>
+</tbody></table>
+<p>The check takes the larger of the two healthy phases, because with resistance in the network they differ. Up to 1.4 the network counts as effectively earthed. Surge arresters and insulation are chosen for this factor.</p>
+<h4>Power Swing and Out-of-Step</h4>
+<figure class="help-fig"><button type="button" class="help-pic" title="Click to enlarge"><img src="docs/manual/swing-principle.webp" width="2000" height="880" loading="lazy" alt="A swing path through two blinders and the two-machine equivalent"></button><figcaption>A swing crosses the blinders slowly, a fault jumps.</figcaption></figure>
+<span class="help-f">Z<sub>T</sub> = Z<sub>SA</sub> + Z<sub>L1</sub> + Z<sub>SB</sub>
+distance of a blinder from the line = (|Z<sub>T</sub>| / 2) / tan(&#948; / 2)
+outer: &#948; = 90&#176;          |Z<sub>T</sub>| / 2 &#183; 1/tan 45&#176; = 0.50&#183;|Z<sub>T</sub>|
+inner: &#948; = 120&#176;         |Z<sub>T</sub>| / 2 &#183; 1/tan 60&#176; = 0.29&#183;|Z<sub>T</sub>|</span>
+<p><b>Example.</b> Z<sub>T</sub> = 48 &#937;: outer blinder 24 &#937;, inner 13.9 &#937;. If the path needs 30 ms or more between them and the currents stay balanced (I2 / I1 below 30 %), it is a swing.</p>
+<p>&#948; is the angle between the two systems. At 180&#176; the voltage is zero at the electrical centre, and a distance relay sees a three-phase fault there. When the path leaves on the other side, the systems have slipped by one pole. A change of I1 by more than 60 % within one cycle is taken as a fault. Source: <a data-go="references">[23]</a>.</p>
+<h4>CT Saturation</h4>
+<figure class="help-fig"><button type="button" class="help-pic" title="Click to enlarge"><img src="docs/manual/ct-saturation-principle.webp" width="2000" height="860" loading="lazy" alt="A saturated secondary current above the flux of the core"></button><figcaption>The flux adds up the secondary voltage. Once the core is full, the secondary current collapses until the flux falls again.</figcaption></figure>
+<span class="help-f">V<sub>k</sub> &#8805; (1 + X/R) &#183; I<sub>F</sub> &#183; (R<sub>CT</sub> + R<sub>lead</sub> + R<sub>burden</sub>)          secondary values, no remanence</span>
+<p><b>Example.</b> Fault current 40 A secondary, loop 1.5 &#937;, X/R = 14: V<sub>k</sub> &#8805; 15 &#215; 40 &#215; 1.5 = 900 V. Without DC offset 60 V would be enough, so the DC part is what saturates a CT.</p>
+<ul>
+<li>A saturated current is too small and its angle is too early. A distance relay then measures an impedance that is too high and may underreach.</li>
+<li>The first quarter to half cycle is nearly always right, even with a poor CT.</li>
+<li>Remanence can take away much of the core from the start. A CT that fits the formula can still saturate after a reclose.</li>
+</ul>
+<p>References: <a data-go="references">[6]</a> <a data-go="references">[27]</a></p>
+</section>
+
+<section id="help-checks-tx" data-toc="Transformer checks: how they work" class="help-sub">
+<h3>Transformer Checks: How They Work</h3>
+<h4>Transformer Differential (87T)</h4>
+<figure class="help-fig"><button type="button" class="help-pic" title="Click to enlarge"><img src="docs/manual/differential-principle.webp" width="2000" height="840" loading="lazy" alt="The differential principle and the ID over IR characteristic"></button><figcaption>Left: what is added. Right: the characteristic decides whether the sum is large enough to trip.</figcaption></figure>
+<span class="help-f">I<sub>s</sub>' = (I<sub>s</sub> / rated current of the side) &#183; 1&#8736;(30&#176; &#183; clock) &#8722; zero sequence
+I<sub>D</sub> = |I<sub>1</sub>' + I<sub>2</sub>' + &#8230;|
+I<sub>R</sub> = max(|I<sub>s</sub>'|),  &#931;|I<sub>s</sub>'|  or  &#189;&#183;&#931;|I<sub>s</sub>'|              depends on the relay</span>
+<p>A healthy transformer also has some ID: magnetising current, tap changer and CT errors. They grow with the current, so the limit rises with IR.</p>
+<table class="help-keys"><thead><tr><th>Relay</th><th>I<sub>R</sub></th><th>Default: pickup, slope 1, break points, slope 2</th></tr></thead><tbody>
+<tr><td>Siemens 7UT8</td><td>maximum</td><td>0.2, 30 %, 2.5, 70 %</td></tr>
+<tr><td>GE T60</td><td>maximum</td><td>0.1, 25 %, 2 to 8, 100 %</td></tr>
+<tr><td>SEL-487E</td><td>sum</td><td>0.5, 35 %, 75 %</td></tr>
+<tr><td>SEL-787</td><td>sum</td><td>0.3, 25 %, 6, 50 %</td></tr>
+<tr><td>SEL-387 / 587</td><td>half sum</td><td>0.3, 25 %, 3, 50 %</td></tr>
+<tr><td>MiCOM P652</td><td>half sum</td><td>0.2, 30 %, 1, 80 %</td></tr>
+<tr><td>Hitachi RET670</td><td>maximum of all phases</td><td>0.3 up to 1.25, 40 %, 3, 80 %</td></tr>
+</tbody></table>
+<p><b>Example.</b> 7UT8 with default settings and IR = 5: ID has to exceed 0.3 &#215; 2.5 + 0.7 &#215; (5 &#8722; 2.5) = 2.5. An external fault with 5 times rated current and 10 % error has ID = 0.5: no trip. An internal fault with ID = IR = 5 trips.</p>
+<p>The same percentage means something else with each IR: SEL-487E with a sum has twice the IR of a relay with the half sum. Never compare slopes of two makes without this. Theory: <a data-go="references">[7]</a> <a data-go="references">[26]</a>.</p>
+<h4>Restricted Earth Fault (87N / 64REF)</h4>
+<figure class="help-fig"><button type="button" class="help-pic" title="Click to enlarge"><img src="docs/manual/ref-principle.webp" width="2000" height="600" loading="lazy" alt="Neutral and residual current for an outside and an inside earth fault"></button><figcaption>Outside, IN and 3I0 cancel. Inside, they do not.</figcaption></figure>
+<span class="help-f">I<sub>D</sub> = |I<sub>N</sub> + 3I0|             both counted into the winding</span>
+<p><b>Example.</b> Outside: IN = 1000 A and 3I0 = &#8722;1000 A, ID = 0. Inside: IN = 3000 A and 3I0 = 500 A, ID = 3500 A.</p>
+<p>The zone is only one winding, without the clock number, load or magnetising current in it. It can therefore be set sensitive and sees earth faults near the neutral that 87T does not: there only few turns are shorted, and the phase currents hardly change although IN is large. A saturated phase CT during an outside phase-phase fault gives a false 3I0 without IN. This is why the relays also compare directions or add a restraint.</p>
+<h4>Inrush and Harmonic Blocking</h4>
+<p>The rules are in <a data-go="inrush">Inrush Recognition</a>, the reason for the 2nd harmonic in <a data-go="transformer">Transformer Analysis</a>. The relay blocks each phase where H2 / H1 is above its setting. In one of the three phases the 2nd harmonic can be low. Cross-blocking lets the other phases block it too. The price is a slower trip when a transformer with a fault is switched on.</p>
+<h4>Over-Excitation (V/f)</h4>
+<span class="help-f">V/f [pu] = (highest phase-phase voltage / rated kV) / (f / f<sub>n</sub>)</span>
+<p><b>Example.</b> 1.08 times the rated voltage at 49 Hz of a 50 Hz network: 1.08 / 0.98 = 1.10. The limit is reached although the voltage alone looks harmless.</p>
+<p>The value must stay above the limit for five cycles. How long a transformer can stand it is on the curve of its maker. Background: <a data-go="references">[7]</a>.</p>
+<h4>Through-Fault Stress</h4>
+<span class="help-f">largest through current = 100 / u<sub>k</sub> &#215; rated            with an infinite network
+I&#178;t used = &#931; (i / I<sub>r</sub>)&#178;&#183;&#916;t                        the phase with the most
+withstand = (100 / u<sub>k</sub>)&#178; &#183; withstand time
+measured impedance = (&#916;V1<sub>Side-1</sub> &#8722; &#916;V1<sub>Side-2</sub>') / &#916;I1</span>
+<p><b>Example.</b> u<sub>k</sub> = 10 %: at most 10 times rated, withstand 10&#178; &#215; 2 = 200. A fault with 6 times rated for 0.5 s has 6&#178; &#215; 0.5 = 18, which is 9 % of the withstand.</p>
+<p>This is the heat. The forces on the winding go with the square of the peak, and many through faults add up. A measured impedance more than 10 % off the nameplate gives a warning: check the ratings and the tap position first, then think of a moved winding. Sources: <a data-go="references">[9]</a> <a data-go="references">[10]</a>.</p>
+<h4>Protection Operation, Earth Fault Current and Channel Check</h4>
+<ul>
+<li><b>Protection Operation</b> compares the trip signals with the <a data-go="transformer-place">place of the fault</a>: 87T and 64REF should trip only inside, overcurrent and earth fault may trip as backup outside.</li>
+<li><b>Earth Fault Current and Neutral</b>: earth fault current on a side normally needs an earthed neutral on that side. 3I0 on a side that is set ungrounded, or none on a grounded one, points to a wrong setting or channel.</li>
+<li><b>Ratio, Clock and CT Direction</b>: see <a data-go="transformer-channels">Transformer Channels</a>.</li>
+</ul>
 </section>
 
 <section id="help-tabs" data-toc="Two-ended analysis (L/R)">
@@ -2377,6 +2890,24 @@ I<sub>ref</sub> = &Delta;I<sub>loop</sub> (Takagi), IN (modified Takagi), I2 of 
 <p><b>Best</b> (&#9733;): the result that is on the line, steady over the overlap of both fault windows (small p90 &minus; p10 spread) and closest to the median of the other methods; zero sequence, and lumped methods when B1 is set, get a small handicap.</p>
 <figure class="help-fig"><button type="button" class="help-pic" title="Click to enlarge"><img src="docs/manual/two-ended.webp" width="2000" height="950" loading="lazy" alt="The Fault Location section with a two-ended result"></button><figcaption>The practice records: 38.75 km from one end, 40.00 km with both. The true distance is 40 km.</figcaption></figure>
 <figure class="help-fig help-fig-s"><button type="button" class="help-pic" title="Click to enlarge"><img src="docs/manual/sync.webp" width="1124" height="636" loading="lazy" alt="The synchronisation pop-up"></button><figcaption>Local / Remote Synchronisation.</figcaption></figure>
+<h3>How the Two Ends Are Used</h3>
+<figure class="help-fig"><button type="button" class="help-pic" title="Click to enlarge"><img src="docs/manual/sync-principle.webp" width="2000" height="660" loading="lazy" alt="Two records before and after synchronisation"></button><figcaption>Each relay starts its record on its own trigger. The offset lines up the two inceptions.</figcaption></figure>
+<span class="help-f">angle error = 360&#176; &#183; f &#183; &#916;t              0.1 ms at 50 Hz = 1.8&#176;,   1 ms = 18&#176;</span>
+<p>Synchronised methods subtract voltages of both ends, so an angle error goes straight into the distance. Unsynchronised methods use sizes only and are safe when the clocks are not.</p>
+<figure class="help-fig"><button type="button" class="help-pic" title="Click to enlarge"><img src="docs/manual/two-ended-principle.webp" width="2000" height="720" loading="lazy" alt="The voltage calculated from both ends along the line, meeting at the fault"></button><figcaption>The voltage along the line, calculated from each end. Both are right only up to the fault, so they meet there.</figcaption></figure>
+<p>The fault resistance and the infeed do not appear in the equations at all: the voltage <i>at</i> the fault is the same for both ends, whatever it is. This is why two-ended results are better than single-ended ones.</p>
+<span class="help-f">V<sub>L</sub> &#8722; d&#183;z1&#183;I<sub>L</sub> = V<sub>R</sub> &#8722; (len &#8722; d)&#183;z1&#183;I<sub>R</sub>
+d = (V<sub>L</sub> &#8722; V<sub>R</sub> + len&#183;z1&#183;I<sub>R</sub>) / (z1&#183;(I<sub>L</sub> + I<sub>R</sub>))
+sizes only:  |V<sub>L</sub> &#8722; d&#183;z1&#183;I<sub>L</sub>|&#178; = |V<sub>R</sub> &#8722; (len &#8722; d)&#183;z1&#183;I<sub>R</sub>|&#178;      a quadratic in d</span>
+<p><b>Example.</b> The practice records (40 km, 10 &#937;): 38.75 km with the reactance method from one end, 40.00 km from both.</p>
+<h4>Which One to Trust</h4>
+<ul>
+<li><b>Negative sequence</b> is the usual first choice for unbalanced faults: load and mutual coupling do not touch it.</li>
+<li><b>Positive sequence</b> works for every fault, also three-phase, but the load flow is in it.</li>
+<li><b>Zero sequence</b> depends on the least certain line data. Use it as a comparison.</li>
+<li>When several methods agree within 1 or 2 %, the line data and the synchronisation are right.</li>
+</ul>
+<p>References: <a data-go="references">[2]</a> <a data-go="references">[18]</a> <a data-go="references">[19]</a></p>
 </section>
 
 <section id="help-transformview" data-toc="Transform View (αβγ / dq0)">
@@ -2386,6 +2917,18 @@ I<sub>ref</sub> = &Delta;I<sub>loop</sub> (Takagi), IN (modified Takagi), I2 of 
 <span class="help-f">Clarke:  &alpha; = (2a &minus; b &minus; c) / 3     &beta; = (b &minus; c) / &radic;3     &gamma; = (a + b + c) / 3
 Park:    d = &alpha; cos &theta; + &beta; sin &theta;     q = &minus;&alpha; sin &theta; + &beta; cos &theta;     0 = &gamma;</span>
 <p>Amplitude-invariant: a balanced set of peak A traces an &alpha;&beta; circle of radius A. &gamma; (and 0) is the zero-sequence part, a third of the residual. &theta; is the angle of the absolute reference (a sine at 0&deg; at the trigger, as the phasors; it follows the AFC source when one is chosen), so in steady state d and q are the real and imaginary parts of the positive-sequence phasor (peak). With a signal chosen as <b>Ref Angle</b>, d and q turn with that signal at every instant (its angle is 0&deg; all along the record, not only at C1), so they stay level when the system is a little off the nominal frequency and do not depend on where the cursors are. With phase A voltage as the reference, a balanced voltage lies on d (q = 0); with phase B or C it lies at +120&deg; or &minus;120&deg;, as in the phasors. While the signal is dead its last angle is held; &alpha;&beta;&gamma; is a fixed frame and does not change. Unbalance (negative sequence) shows as a ripple at twice the frequency, and a DC offset as a ripple at the frequency. With phase sequence ACB, b and c are swapped.</p>
+<h4>What It Shows</h4>
+<figure class="help-fig"><button type="button" class="help-pic" title="Click to enlarge"><img src="docs/manual/clarke-park.webp" width="2000" height="680" loading="lazy" alt="Three phases, the two Clarke axes and the two turning Park axes"></button><figcaption>Three phases become one vector. Seen from axes that turn with the system, the vector stands still.</figcaption></figure>
+<p>Three phase values without a zero-sequence part hold only two independent values. Clarke <a data-go="references">[13]</a> gives them as two axes at right angles, Park <a data-go="references">[14]</a> turns these axes with the system.</p>
+<p><b>Example.</b> During a solid AG fault on an unloaded line, at an instant with ia = 90 A, ib = ic = 0: &#945; = 2 &#215; 90 / 3 = 60 A, &#946; = 0, &#947; = 90 / 3 = 30 A.</p>
+<table class="help-keys"><thead><tr><th>Shape of the &#945;&#946; locus</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>A circle</td><td>Balanced system or three-phase fault</td></tr>
+<tr><td>An ellipse</td><td>Negative sequence: an unbalanced fault</td></tr>
+<tr><td>A line</td><td>A single phase-phase fault current, or one phase only</td></tr>
+<tr><td>A spiral that settles to a circle</td><td>DC offset that decays</td></tr>
+<tr><td>Pulses out from the centre to one side</td><td>Transformer inrush</td></tr>
+</tbody></table>
+<p>In d and q the positive sequence is a level line, a DC offset is a ripple at the system frequency, and the negative sequence a ripple at twice the frequency. This makes small unbalances easy to see.</p>
 </section>
 
 <section id="help-digital" data-toc="Digital Event Chart">
@@ -2393,18 +2936,45 @@ Park:    d = &alpha; cos &theta; + &beta; sin &theta;     q = &minus;&alpha; sin
 <p>All digital (status) channels as bars against the same time axis as the analog charts. Click a signal to select it (bold; also highlighted in Signal Timing). Filters: <b>A</b> = active signals only (has a 1), <b>I</b> = inactive only (always 0), <b>&Delta;</b> = signals that change state. The eye icon folds the chart. Hover a name for the full name.</p>
 <figure class="help-fig"><button type="button" class="help-pic" title="Click to enlarge"><img src="docs/manual/digital.webp" width="2000" height="910" loading="lazy" alt="The digital chart with relay and breaker signals"></button><figcaption>Relay start, trip, breaker and autoreclose signals on the time axis of the analog charts.</figcaption></figure>
 <figure class="help-fig"><button type="button" class="help-pic" title="Click to enlarge"><img src="docs/manual/events-headsup.webp" width="2000" height="1281" loading="lazy" alt="The events headsup at the right of the charts"></button><figcaption>The Events headsup (F4) lists the signals that are high at C1.</figcaption></figure>
+<h4>What to Look For</h4>
+<ul>
+<li><b>Order:</b> start, zone pickup, trip, breaker open. A trip without a start before it comes from another function.</li>
+<li><b>Overlap:</b> the trip signal should last until the breaker has opened.</li>
+<li><b>Chatter:</b> a contact that changes several times within a few ms is bouncing. Use the first change for times.</li>
+<li><b>Teleprotection:</b> compare carrier send at one end with carrier receive at the other.</li>
+</ul>
+<p>The time resolution is the sample time of the record: 1 ms at 1000 samples per second. Many relays update their digital signals only each 2 to 5 ms, so a time taken from one signal can be late by that much. An auxiliary contact of the breaker moves a few ms before or after the current really stops: take the clearing time from the current.</p>
 </section>
 
 <section id="help-timing" data-toc="Signal Timing">
 <h2>Signal Timing</h2>
 <p>One row per digital signal that changes: the time (ms, relative to the trigger) and new state of each change, and &Delta;t between consecutive changes. Use it for relay operating times: trip &minus; fault inception, breaker open &minus; trip, reclose dead time.</p>
 <figure class="help-fig"><button type="button" class="help-pic" title="Click to enlarge"><img src="docs/manual/signal-timing.webp" width="2000" height="810" loading="lazy" alt="The Signal Timing table"></button><figcaption>Signal Timing: the times of each change, and &Delta;t between them.</figcaption></figure>
+<h4>The Times of a Protection Operation</h4>
+<figure class="help-fig"><button type="button" class="help-pic" title="Click to enlarge"><img src="docs/manual/timing-chain.webp" width="2000" height="660" loading="lazy" alt="Bars for fault, pickup, trip, breaker and close command with the times between them"></button><figcaption>Which time is measured between which signals.</figcaption></figure>
+<span class="help-f">relay time            = relay trip &#8722; fault inception
+breaker opening time  = breaker open &#8722; relay trip
+fault clearing time   = current stops &#8722; fault inception
+dead time             = close command, or breaker closed, &#8722; breaker open</span>
+<p><b>Example.</b> Practice record: inception 0.3 ms, zone 1 trip 21.0 ms, breaker open 65.0 ms, breaker closed again 565.0 ms. Relay time 20.7 ms, breaker opening 44.0 ms, dead time 500 ms.</p>
+<table class="help-keys"><thead><tr><th>Time</th><th>Usual order of size</th></tr></thead><tbody>
+<tr><td>Zone 1 or differential relay</td><td>10 to 30 ms</td></tr>
+<tr><td>High-voltage breaker with arcing</td><td>40 to 60 ms (2 to 3 cycles)</td></tr>
+<tr><td>Fault clearing, main protection</td><td>60 to 100 ms</td></tr>
+<tr><td>Zone 2</td><td>300 to 500 ms</td></tr>
+<tr><td>Dead time of a fast autoreclose</td><td>300 to 1000 ms</td></tr>
+</tbody></table>
+<p>These are general values. The settings of your relay and the data of your breaker decide.</p>
 </section>
 
 <section id="help-soe" data-toc="Sequence of Events">
 <h2>Sequence of Events</h2>
 <p>All digital changes in time order with absolute time (trigger time + offset), time to trigger and state. Filters show only HIGH or only LOW events; a click on a row selects that signal on the Digital Event Chart. <b>Export</b> writes the list to Excel (XLSX).</p>
 <figure class="help-fig"><button type="button" class="help-pic" title="Click to enlarge"><img src="docs/manual/sequence-of-events.webp" width="2000" height="688" loading="lazy" alt="The Sequence of Events table"></button><figcaption>Sequence of Events, with the state of each signal at C1 and C2.</figcaption></figure>
+<h4>Absolute and Relative Time</h4>
+<span class="help-f">absolute time = trigger time from the CFG + time to trigger</span>
+<p><b>Example.</b> The trigger is at 10:00:00.100000 and 21 START changes at +12.000 ms: the list shows 10:00:00.112000.</p>
+<p>To compare with the SCADA list or another relay, check the clocks first. A time offset that is the same for all events is a clock error. SCADA often stamps an event when it arrives, tens of ms or more after the relay. Signals that change in one sample have no known order: the list shows them in channel order.</p>
 </section>
 
 <section id="help-formulas" data-toc="Calculations (reference)">
@@ -2443,6 +3013,76 @@ Swing:      Z1 = V1 / I1,  E<sub>S</sub> = V1 + Z<sub>SA</sub>&middot;I1,  E<sub
             default blinders where &delta; = 90&deg; (outer) and 120&deg; (inner)</span>
 <h3>Primary and Secondary Ohms</h3>
 <span class="help-f">Z<sub>pri</sub> = Z<sub>sec</sub> &times; (VT ratio / CT ratio)</span>
+<h3>Symbols</h3>
+<table class="help-keys"><thead><tr><th>Symbol</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>V, I</td><td>Phasors, RMS values. <b>*</b> is the conjugate (the angle with the other sign)</td></tr>
+<tr><td>a</td><td>1&#8736;120&#176;</td></tr>
+<tr><td>X0, X1, X2</td><td>Zero, positive and negative sequence</td></tr>
+<tr><td>IN, INp</td><td>Residual current of this line, and of the parallel line</td></tr>
+<tr><td>Z1, Z0, Z0M</td><td>Impedance of the line per km: positive, zero, mutual zero sequence</td></tr>
+<tr><td>Z<sub>L1</sub>, Z<sub>S1</sub></td><td>Impedance of the whole line, and of the source</td></tr>
+<tr><td>d</td><td>Distance to the fault in km, or as a share of the line where the text says so</td></tr>
+<tr><td>R<sub>F</sub>, I<sub>F</sub></td><td>Fault resistance and the current in it</td></tr>
+<tr><td>&#916;</td><td>Fault value minus the value before the fault</td></tr>
+<tr><td>N, T, &#969;</td><td>Samples of one cycle, time of one cycle, 2&#960;f</td></tr>
+</tbody></table>
+<h3>Sampled Values</h3>
+<span class="help-f">RMS = &#8730;(&#931; x&#178; / N)          X = (&#8730;2 / N)&#183;&#931; x&#183;e<sup>&#8722;j&#952;</sup>          H<sub>h</sub> = (&#8730;2 / N)&#183;|&#931; x&#183;e<sup>&#8722;jh&#952;</sup>|
+THD = &#8730;(&#931; H<sub>h</sub>&#178;) / H1     ROCOF = &#916;f / &#916;t</span>
+<h3>Sequence Components and Power</h3>
+<span class="help-f">X0 = (Xa + Xb + Xc) / 3     X1 = (Xa + a&#183;Xb + a&#178;&#183;Xc) / 3     X2 = (Xa + a&#178;&#183;Xb + a&#183;Xc) / 3
+S = V&#183;I*     3&#934;: S = Va&#183;Ia* + Vb&#183;Ib* + Vc&#183;Ic*</span>
+<h3>Two-Ended Location</h3>
+<span class="help-f">synchronised      d = Re[(V<sub>L</sub> &#8722; V<sub>R</sub> + len&#183;z1&#183;I<sub>R</sub>) / (z1&#183;(I<sub>L</sub> + I<sub>R</sub>))]
+unsynchronised    |V<sub>L</sub> &#8722; d&#183;z1&#183;I<sub>L</sub>| = |V<sub>R</sub> &#8722; (len &#8722; d)&#183;z1&#183;I<sub>R</sub>|
+long line         &#947; = &#8730;(z&#183;y),  Z<sub>c</sub> = &#8730;(z / y),  V(d) = V&#183;cosh &#947;d &#8722; Z<sub>c</sub>&#183;I&#183;sinh &#947;d</span>
+<h3>Travelling Waves</h3>
+<span class="help-f">v = 1 / &#8730;(L1&#183;C1) = &#969; / &#8730;(X1&#183;B1)     d = (L + v&#183;(t<sub>L</sub> &#8722; t<sub>R</sub>)) / 2     d = v&#183;&#916;t / 2</span>
+<h3>Source, Breaker and CT</h3>
+<span class="help-f">S<sub>sc</sub> = V<sub>n</sub>&#178; / |Z<sub>S1</sub>|     I<sub>3</sub> = V<sub>n</sub> / (&#8730;3&#183;|Z<sub>S1</sub>|)     I<sub>1</sub> = &#8730;3&#183;V<sub>n</sub> / |2&#183;Z<sub>S1</sub> + Z<sub>S0</sub>|
+first peak = &#954;&#183;&#8730;2&#183;I     &#964; = (X/R) / &#969;     V<sub>k</sub> &#8805; (1 + X/R)&#183;I<sub>F</sub>&#183;(R<sub>CT</sub> + R<sub>lead</sub> + R<sub>burden</sub>)</span>
+<h3>Transformer</h3>
+<span class="help-f">I<sub>r</sub> = S<sub>r</sub> / (&#8730;3&#183;kV)     side lags by 30&#176;&#183;clock
+87T:    I<sub>D</sub> = |&#931; I<sub>s</sub>'|     64REF:  I<sub>D</sub> = |I<sub>N</sub> + 3I0|     share = |&#931; &#916;I<sub>s</sub>'| / &#931;|&#916;I<sub>s</sub>'|
+V/f = (V / V<sub>r</sub>) / (f / f<sub>n</sub>)     withstand I&#178;t = (100 / u<sub>k</sub>)&#178;&#183;t</span>
+<h3>Clarke and Park</h3>
+<span class="help-f">&#945; = (2a &#8722; b &#8722; c) / 3     &#946; = (b &#8722; c) / &#8730;3     &#947; = (a + b + c) / 3
+d = &#945;&#183;cos &#952; + &#946;&#183;sin &#952;     q = &#8722;&#945;&#183;sin &#952; + &#946;&#183;cos &#952;</span>
+</section>
+
+<section id="help-references" data-toc="References">
+<h2>References</h2>
+<p>The standards and papers behind the calculations. The numbers in square brackets in this guide point here. Use the edition of a standard that applies to you.</p>
+<ol>
+<li>IEEE C37.111 / IEC 60255-24, Common format for transient data exchange (COMTRADE) for power systems</li>
+<li>IEEE C37.114, Guide for Determining Fault Location on AC Transmission and Distribution Lines</li>
+<li>IEEE C37.113, Guide for Protective Relay Applications to Transmission Lines</li>
+<li>IEC 60909-0, Short-circuit currents in three-phase a.c. systems, Calculation of currents</li>
+<li>IEC 62271-100, High-voltage switchgear and controlgear, Alternating-current circuit-breakers</li>
+<li>IEEE C37.110, Guide for the Application of Current Transformers Used for Protective Relaying Purposes</li>
+<li>IEEE C37.91, Guide for Protecting Power Transformers</li>
+<li>IEC 60076-1, Power transformers, General</li>
+<li>IEC 60076-5, Power transformers, Ability to withstand short circuit</li>
+<li>IEEE C57.109, Guide for Liquid-Immersed Transformers Through-Fault-Current Duration</li>
+<li>IEC 61000-4-7, Harmonics and interharmonics measurements and instrumentation</li>
+<li>C. L. Fortescue, Method of Symmetrical Co-ordinates Applied to the Solution of Polyphase Networks, AIEE, 1918</li>
+<li>E. Clarke, Circuit Analysis of A-C Power Systems, 1943</li>
+<li>R. H. Park, Two-Reaction Theory of Synchronous Machines, AIEE, 1929</li>
+<li>L. V. Bewley, Traveling Waves on Transmission Systems</li>
+<li>T. Takagi et al., Development of a New Type Fault Locator Using the One-Terminal Voltage and Current Data, IEEE Transactions on Power Apparatus and Systems, 1982</li>
+<li>L. Eriksson, M. M. Saha, G. D. Rockefeller, An Accurate Fault Locator with Compensation for Apparent Reactance in the Fault Resistance Resulting from Remote-End Infeed, IEEE Transactions on Power Apparatus and Systems, 1985</li>
+<li>D. Novosel et al., Unsynchronized Two-Terminal Fault Location Estimation, IEEE Transactions on Power Delivery, 1996</li>
+<li>A. A. Girgis, D. G. Hart, W. L. Peterson, A New Fault Location Technique for Two- and Three-Terminal Lines, IEEE Transactions on Power Delivery, 1992</li>
+<li><a href="https://selinc.com/api/download/4912" target="_blank" rel="noopener">K. Zimmerman, D. Costello, Impedance-Based Fault Location Experience, SEL, 2004</a></li>
+<li><a href="https://selinc.com/api/download/7273" target="_blank" rel="noopener">K. Zimmerman, D. Costello, Fundamentals and Improvements for Directional Relays, SEL, 2010</a></li>
+<li><a href="https://selinc.com/api/download/106181" target="_blank" rel="noopener">M. J. Thompson, A. Somani, A Tutorial on Calculating Source Impedance Ratios for Determining Line Length, SEL, 2015</a></li>
+<li><a href="https://selinc.com/api/download/2811" target="_blank" rel="noopener">D. Tziouvaras, D. Hou, Out-of-Step Protection Fundamentals and Advancements, SEL, 2003</a></li>
+<li><a href="https://selinc.com/api/download/102562" target="_blank" rel="noopener">E. O. Schweitzer et al., Locating Faults by the Traveling Waves They Launch, SEL, 2014</a></li>
+<li><a href="https://selinc.com/api/download/117205" target="_blank" rel="noopener">B. Kasztenny, N. Fischer, Y. Xia, A New Inrush Detection Algorithm for Transformer Differential Protection, SEL, 2014</a></li>
+<li>A. Guzm&#225;n et al., A Current-Based Solution for Transformer Differential Protection, Part I: Problem Statement, IEEE Transactions on Power Delivery, 2001</li>
+<li><a href="https://selinc.com/api/download/129027" target="_blank" rel="noopener">R. Chowdhury et al., Determining CT Requirements for Generator and Transformer Protective Relays, SEL</a></li>
+</ol>
+<p>The setting names and default values of relays come from the manuals of their makers. Where a default differs in your firmware, your relay is right.</p>
 </section>
 
             </div>
