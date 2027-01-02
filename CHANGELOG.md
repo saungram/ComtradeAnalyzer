@@ -11,6 +11,7 @@ All notable changes to Comtrade Analyzer. Versions follow `MAJOR.MINOR.PATCH`: a
 
 ### Changed
 - **Harmonic View**: the values on top of the bars are off by default; the % button turns them on for a chart (sheet SN 28.11).
+- **Help guide and README**: a new page *Inrush Recognition* with the rules, pictures of the wave shapes, the columns of the check, records to try and the limits. More detail for the Harmonic View, the Time Line, the results of Distance Relay Operation and the troubleshooting table.
 
 ### Fixed
 - **Time Line on phones**: it was pinned under the menu bar, which covered its title and its hide button. It is now pinned below the menu bar (sheet SN 5.5).

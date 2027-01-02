@@ -440,6 +440,7 @@
         .help-body { flex: 1 1 auto; overflow-y: auto; padding: 4px 24px 40vh; line-height: 1.55; font-size: 0.92em; color: var(--text-main); }
         .help-body h2 { color: var(--primary-text); margin: 22px 0 8px; font-size: 1.3em; border-bottom: 1px solid var(--border-color); padding-bottom: 4px; }
         .help-body h3 { margin: 18px 0 6px; font-size: 1.08em; }
+        .help-body h4 { margin: 16px 0 4px; font-size: 1em; color: var(--primary-text); }
         .help-body dt { font-weight: 600; margin-top: 8px; }
         .help-body dd { margin: 2px 0 0 18px; }
         .help-body ul { padding-left: 20px; }
@@ -1781,6 +1782,8 @@
 <tr><td>Phase-ground impedance too high</td><td>R0 and X0 are missing, so there is no residual compensation</td></tr>
 <tr><td>A section is missing</td><td>Switch it on in the <b>View</b> menu. Travelling Wave needs 20 kHz sampling or more</td></tr>
 <tr><td>A chart is missing</td><td><i>View &rarr; Signals and Groups</i></td></tr>
+<tr><td>An energisation is reported as a fault</td><td>Choose the voltage of that side in <a data-go="transformer-channels">Transformer Channels</a>: a short inrush, or one with little 2nd harmonic, is only found with it. Then open <i>Fault Checks &rarr; Inrush and Harmonic Blocking</i> or compare the current with the pictures in <a data-go="inrush">Inrush Recognition</a></td></tr>
+<tr><td>No values on the harmonic bars</td><td>Press <b>%</b> on the card of that signal in the Harmonic View</td></tr>
 <tr><td>A chart cannot be hidden</td><td>It is selected in the lists of Fault Analysis. Choose another signal there first</td></tr>
 <tr><td>Text is hard to read after a colour change</td><td><i>View &rarr; Theme Colours&hellip; &rarr; Standard Colours</i></td></tr>
 <tr><td>The files are not accepted</td><td>Open the CFG and the DAT together, unzipped</td></tr>
@@ -1980,7 +1983,13 @@ X2 = (Xa + a&sup2;&middot;Xb + a&middot;Xc) / 3</span>
 
 <section id="help-timeline" data-toc="Time Line">
 <h2>Time Line</h2>
-<p>One small chart pinned under the header while you scroll through the analysis sections, so you can move the cursors while looking at phasors, harmonics or impedances. Choose the signal in the drop-down (only charts that are shown are listed). The eye icon folds the chart away and unpins it. It is not printed.</p>
+<p>One small chart pinned under the header while you scroll through the analysis sections, so you can move the cursors while looking at phasors, harmonics or impedances. Choose the signal in the drop-down (only charts that are shown are listed). It is not printed.</p>
+<ul>
+<li><b>Move the cursors:</b> a click or tap on the Time Line works as on any other chart; zoom and pan too.</li>
+<li><b>Hide it:</b> the eye icon folds the chart away and unpins it. Its title stays at its own place after the analog charts, and the eye there brings the chart back.</li>
+<li><b>Height:</b> drag the bottom edge.</li>
+<li><b>On a phone</b> it is pinned right below the menu bar, so its title, its list and the eye can always be reached.</li>
+</ul>
 </section>
 
 <section id="help-phasor" data-toc="Phasor View">
@@ -1994,11 +2003,24 @@ X2 = (Xa + a&sup2;&middot;Xb + a&middot;Xc) / 3</span>
 <h2>Harmonic View</h2>
 <p>Harmonic spectrum of each signal at the cursors: bars in % of the fundamental (the <b>%</b> button beside the Table button shows the value on top of each bar of that chart, off by default; the print follows it), the THD above the bars, and a table (Table button) with fundamental, DC, THD, I2/I1 and each harmonic: one row per signal, the harmonics in columns (on screen and in print). The window is 1, 2, 4 or 10 cycles; longer windows separate harmonics better.</p>
 <p><b>C1</b> and <b>C2</b> in the header choose the cursor: C1 is on when the section opens, and with both on, the bars of C2 stand beside those of C1 in a paler colour, so two moments can be compared. One of them always stays on. <b>Show</b> chooses the groups (All, or one or more of them), and the eye on a card hides it.</p>
-<figure class="help-fig"><button type="button" class="help-pic" title="Click to enlarge"><img src="docs/manual/harmonic.webp" width="2000" height="589" loading="lazy" alt="Harmonic bars of three transformer currents"></button><figcaption>Transformer inrush: a high 2nd harmonic in all three phases.</figcaption></figure>
+<figure class="help-fig"><button type="button" class="help-pic" title="Click to enlarge"><img src="docs/manual/harmonic.webp" width="2000" height="589" loading="lazy" alt="Harmonic bars of three transformer currents"></button><figcaption>Transformer inrush: a high 2nd harmonic in all three phases. The % button is on, so each bar shows its value.</figcaption></figure>
 <span class="help-f">H<sub>h</sub> = (&radic;2 / N) | &Sigma; x[k]&middot;e<sup>&minus;j h &theta;[k]</sup> |      h = 1 &hellip; 31 (or up to half the sample rate)
 DC = &Sigma; x[k] / N
 THD = &radic;( &Sigma;<sub>h&ge;2</sub> H<sub>h</sub>&sup2; ) / H<sub>1</sub> &times; 100 %</span>
-<p>Uses: inrush (high 2nd harmonic, &gt; 15&ndash;20 % I2/I1), over-excitation (5th), CT saturation (DC and even harmonics), arcing faults.</p>
+<h3>Buttons of a Card</h3>
+<ul>
+<li><b>%</b> shows the value on top of every bar. It is off when a record opens, each card has its own button and the choice is kept through a refresh. The print shows the bars the same way.</li>
+<li><b>Table</b> opens the table under the bars. With the mouse over a bar, its exact value is shown in any case.</li>
+<li>The eye hides the card, and the handle under the bars changes their height.</li>
+</ul>
+<h3>What the Harmonics Tell</h3>
+<table class="help-keys"><thead><tr><th>What stands out</th><th>Likely cause</th></tr></thead><tbody>
+<tr><td>2nd harmonic above 15&ndash;20&nbsp;% of the fundamental</td><td>Transformer inrush, see <a data-go="inrush">Inrush Recognition</a>. A saturated CT gives it too</td></tr>
+<tr><td>5th harmonic</td><td>Over-excitation of a transformer</td></tr>
+<tr><td>DC and even harmonics in a fault current</td><td>CT saturation while the DC offset lasts</td></tr>
+<tr><td>Many small harmonics, changing from cycle to cycle</td><td>An arcing fault</td></tr>
+<tr><td>High values right at the inception or clearing</td><td>The window holds the jump of the current. Move the cursor one window length further</td></tr>
+</tbody></table>
 </section>
 
 <section id="help-impedance" data-toc="Impedance Analysis">
@@ -2052,11 +2074,73 @@ Phase-ground:  Z<sub>AG</sub> = Va / (Ia + k0&middot;IN [+ k0M&middot;INp])     
 <figure class="help-fig"><button type="button" class="help-pic" title="Click to enlarge"><img src="docs/manual/transformer.webp" width="2000" height="1114" loading="lazy" alt="The transformer analysis section with an inrush verdict"></button><figcaption>An inrush record: the verdict on top, the harmonics of each phase over time below.</figcaption></figure>
 <dl>
 <dt>Harmonic Trend</dt><dd>2nd harmonic (solid), 5th harmonic (dashed) and DC offset (dotted, click its legend entry) of each phase in % of the fundamental, over the whole record: a one-cycle DFT every 1/8 cycle, with the DC level and its decay (from one-cycle means) removed first. The level lines are drawn on the chart. The group shown is chosen at the top right of the section.</dd>
-<dt>Inrush</dt><dd>The 2nd harmonic stays above its level (default 15 %) for at least 3 cycles, and the current has lobes on one side of zero only, with gaps between them. A current with both half waves is a fault, whatever the voltage does; when the shape does not decide, the voltage must not dip (less than 15 %). An energisation that dies out sooner is found from the gaps of the current: in the first two cycles it stays near zero for a third of each cycle. One that is over after 1 to 3 cycles, also on top of a load, is found from its pulses: one-sided, with gaps, each smaller than the one before, while the voltage does not move; this needs a voltage group. Current that appears from about zero is an energisation; inrush on top of load is a sympathetic inrush. The <b>wave shape</b> is tested as well: in an inrush the current of every phase with a large current rests near zero for at least a sixth of every cycle and its pulses have one sign. An inrush with little 2nd harmonic is found from it alone (three cycles, with a steady voltage), and a current with both half waves and without these gaps is not taken for an inrush, whatever its 2nd harmonic. The verdict says when the wave shape fits. Without a voltage group only an energisation can be told. A fault whose CT saturates also has 2nd harmonic, but both half waves come back as its DC offset fades, so it is reported as a fault. A fault that starts during an inrush is reported with its own time. Shown: the phase and peak 2nd harmonic, and the time for the current peaks to halve.</dd>
+<dt>Inrush</dt><dd>Found from the 2nd harmonic (above its level, default 15 %, for at least three cycles), the wave shape (pulses on one side of zero, with gaps near zero in every cycle) and the voltage. An inrush with little 2nd harmonic, a short one, one on top of a load and a fault that starts during an inrush are found as well. Shown: the phase and peak 2nd harmonic, the time for the current peaks to halve, and the shortest gap when the wave shape fits. The rules, a picture of the shapes and records to try are in <a data-go="inrush">Inrush Recognition</a>.</dd>
 <dt>Over-Excitation</dt><dd>The 5th harmonic stays above its level (default 30 %) for at least 5 cycles.</dd>
 <dt>Fault and CT Saturation</dt><dd>A fault is found from the current change (as Fault Analysis). In a faulted phase, from half a cycle after the inception, the waveform distortion (harmonics 2 to 7 against the fundamental) above its level (default 20 %) in two windows in a row means possible CT saturation, reported with the time after inception. This check also runs for line records.</dd>
 </dl>
 <p>Peaks are taken over steady cycles (not the cycle of an inception, energisation or clearing). The dots on the curves mark the cursors C1 and C2. The headsup shows the verdicts for a transformer record.</p>
+</section>
+
+<section id="help-inrush" data-toc="Inrush recognition" class="help-sub">
+<h3>Inrush Recognition</h3>
+<p>When a transformer is energised, its core can saturate for a part of every cycle. The current is then large, but it is no fault. The app tells the two apart with the <b>2nd harmonic</b>, the <b>wave shape</b> and the <b>voltage</b>. Each three-phase current group is judged on its own.</p>
+<figure class="help-fig"><button type="button" class="help-pic" title="Click to enlarge"><img src="docs/manual/inrush-shapes.webp" width="2000" height="760" loading="lazy" alt="Three currents over five cycles: an inrush, a fault with DC offset and a fault with a saturated CT"></button><figcaption>The three cases. Only the inrush rests near zero in every cycle (thick parts) and keeps its pulses on one side.</figcaption></figure>
+<h4>1. 2nd Harmonic</h4>
+<p>A one-cycle DFT runs every 1/8 cycle. The DC offset and its decay are taken out first, so they do not show up as harmonics. The 2nd harmonic of one phase has to stay above the level for at least three cycles. Cycles in which the current starts or stops are left out. The level is 15&nbsp;% of the fundamental; change it in Fault Analysis &rarr; Transformer Checks &rarr; <b>2nd Harmonic Level (Inrush)</b>.</p>
+<h4>2. Wave Shape</h4>
+<p>Two values are measured for each phase, over up to five cycles from the start. A load that flowed before is subtracted first.</p>
+<ul>
+<li><b>Shortest gap:</b> in each cycle, the longest time the current stays flat and near zero; the shortest of these counts. An inrush needs at least a sixth of a cycle (3.3&nbsp;ms at 50&nbsp;Hz, 2.8&nbsp;ms at 60&nbsp;Hz) in every cycle.</li>
+<li><b>Smaller / larger half wave:</b> the peak on one side of zero against the peak on the other side. An inrush has pulses on one side only, so the value is close to 0&nbsp;%. A current without DC offset gives about 100&nbsp;%.</li>
+</ul>
+<table class="help-keys"><thead><tr><th>Inrush Wave Shape</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><b>yes</b></td><td>A gap of a sixth of a cycle or more in every cycle, and the smaller half wave is below 30&nbsp;% of the larger one</td></tr>
+<tr><td><b>no</b></td><td>At least one cycle has a shorter gap, or both half waves are there (50&nbsp;% or more) with a gap of less than a quarter of a cycle</td></tr>
+<tr><td><b>not clear</b></td><td>The gaps are there, but the pulses are not clearly on one side. This can happen on the delta side, where the line current is the difference of two phases</td></tr>
+<tr><td><b>little current</b></td><td>The peak of this phase is below 20&nbsp;% of the largest phase, or hardly above the noise, so it is not judged</td></tr>
+</tbody></table>
+<h4>3. How the Verdict Is Made</h4>
+<table class="help-keys"><thead><tr><th>What the record shows</th><th>Verdict</th></tr></thead><tbody>
+<tr><td>2nd harmonic above the level for three cycles, pulses on one side (below 30&nbsp;%)</td><td>Inrush, unless the voltage falls by more than 35&nbsp;%</td></tr>
+<tr><td>The same 2nd harmonic, but the sides are not clearly different (30 to 50&nbsp;%)</td><td>Inrush only when the voltage falls by less than 15&nbsp;%. Without a voltage group: only when the current started from about zero</td></tr>
+<tr><td>Both half waves (50&nbsp;% or more)</td><td>Not an inrush, whatever the 2nd harmonic is</td></tr>
+<tr><td>2nd harmonic below the level, but the wave shape is <b>yes</b> in every phase with a large current, for three cycles</td><td>Inrush, <i>recognised by its wave shape</i>, when the voltage falls by less than 15&nbsp;%. Needs a voltage group</td></tr>
+<tr><td>2nd harmonic above the level, but no phase has the shape: both sides (20&nbsp;% or more) and a gap below a tenth of a cycle</td><td>Not an inrush. Often a fault with a saturated CT</td></tr>
+<tr><td>It is over after one to three cycles</td><td>Inrush, when the first pulses are on one side, have gaps and get smaller, and the voltage stays. An energisation is also found from gaps of a third of a cycle in its first two cycles. Needs a voltage group</td></tr>
+<tr><td>Later the current rises again and the voltage falls</td><td>Inrush, then a fault with its own start time</td></tr>
+</tbody></table>
+<p>Current that starts from about zero is an <b>energisation</b>. Inrush on top of a load is a <b>sympathetic inrush</b>, as when a neighbouring transformer is switched on.</p>
+<h4>4. Where You See It</h4>
+<ul>
+<li><b>Fault Headsup</b> (<kbd>F8</kbd>) and <b>Transformer Analysis:</b> the verdict, with the phase and value of the highest 2nd harmonic and the time in which the current halves. When the wave shape fits in every large phase, the line adds the length of the shortest gap.</li>
+<li><b>Fault Checks &rarr; Inrush and Harmonic Blocking:</b> the values of each phase, the 2nd harmonic over time, and the first cycles of the current with the gaps drawn thick.</li>
+</ul>
+<figure class="help-fig"><button type="button" class="help-pic" title="Click to enlarge"><img src="docs/manual/inrush-check.webp" width="2000" height="1520" loading="lazy" alt="The Inrush and Harmonic Blocking check with its table, the 2nd harmonic chart and the current chart with its gaps"></button><figcaption>Inrush on top of a load. All three phases stay above 15&nbsp;% and have the wave shape of an inrush.</figcaption></figure>
+<table class="help-keys"><thead><tr><th>Column</th><th>What it tells you</th></tr></thead><tbody>
+<tr><td>First Peak</td><td>The highest peak in the first two cycles, in primary amperes. With the rated MVA and kV entered, the line on top also gives it in multiples of the rated peak</td></tr>
+<tr><td>Lowest / Highest 2nd Harmonic (%)</td><td>From one cycle after the start, over five cycles, while the phase carries current</td></tr>
+<tr><td>Harmonic Blocks Alone</td><td><b>yes</b>: the 2nd harmonic stays above the level, so a relay that blocks phase by phase holds this phase. <b>no</b>: it falls below the level, and the relay needs cross-blocking or a wave shape method for this phase</td></tr>
+<tr><td>Shortest Gap (ms)</td><td>See Wave Shape above</td></tr>
+<tr><td>Smaller / Larger Half Wave (%)</td><td>See Wave Shape above</td></tr>
+<tr><td>Inrush Wave Shape</td><td>yes, no, not clear, or little current</td></tr>
+</tbody></table>
+<h4>5. Try It</h4>
+<p>Open these records from <code>examples/transformer/records</code>, each time the <code>.cfg</code> and the <code>.dat</code> together:</p>
+<table class="help-keys"><thead><tr><th>Record</th><th>What you should see</th></tr></thead><tbody>
+<tr><td><code>inrush</code></td><td>Inrush (energisation) with a high 2nd harmonic, and the wave shape fits</td></tr>
+<tr><td><code>inrush_low_2nd_harmonic</code></td><td>Only 7&nbsp;% 2nd harmonic: recognised by its wave shape</td></tr>
+<tr><td><code>sympathetic</code></td><td>Inrush on top of a load</td></tr>
+<tr><td><code>inrush_short</code></td><td>Inrush that is over after about two cycles</td></tr>
+<tr><td><code>events_inrush_then_fault</code></td><td>Inrush, then a fault about 200 ms later</td></tr>
+<tr><td><code>fault_ct_saturation</code></td><td>A fault with possible CT saturation, not an inrush</td></tr>
+</tbody></table>
+<h4>6. Limits</h4>
+<ul>
+<li>The recorded winding currents are tested, not the differential current inside the relay, so percentages can differ from those of the relay.</li>
+<li>The wave shape needs at least 12 samples per cycle and a start at least one cycle after the beginning of the record.</li>
+<li>Only the 2nd harmonic level is a setting. The limits for gaps, half waves and voltage are fixed.</li>
+<li>All of this was tested on simulated records. If a real record gets a wrong verdict, please report it with the record.</li>
+</ul>
 </section>
 
 <section id="help-transformer-place" data-toc="Internal or external fault" class="help-sub">
@@ -2217,6 +2301,17 @@ I<sub>ref</sub> = &Delta;I<sub>loop</sub> (Takagi), IN (modified Takagi), I2 of 
 <dt>Power Swing and Out-of-Step</dt><dd>The path of V1 / I1 between two blinders. A balanced change that takes longer than the set time is a swing, a faster one a fault. Leaving on the opposite side is a pole slip (out of step). A trip during the swing is reported. V and I coherency is tested too: on a swing all three phases move together, I1 changes smoothly and V1 falls as I1 rises, so a swing that stays outside the blinders is still reported, and a change in one step is taken as a fault. Swings need long records.</dd>
 <dt>CT Saturation</dt><dd>Finds the parts where the measured current falls below the sine wave plus DC part fitted to the healthy samples, and shows the current the CT should have given. With the knee voltage and resistances it also checks the size of the CT: V<sub>k</sub> &ge; (1 + X/R)&middot;I<sub>F</sub>&middot;(R<sub>CT</sub> + R<sub>L</sub> + R<sub>B</sub>).</dd>
 </dl>
+<h3>Results of Distance Relay Operation</h3>
+<table class="help-keys"><thead><tr><th>Result</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><b class="fc-fwd">tripped</b></td><td>The trip fits the time of this zone</td></tr>
+<tr><td><b class="fc-rev">time ran out, no trip</b></td><td>The impedance stayed in the zone past its delay, but the relay did not trip then</td></tr>
+<tr><td><b class="fc-amb">time ran out</b></td><td>The impedance was still in the zone when its delay ran out. With no trip in the record this is a failure to trip; the line on top says so</td></tr>
+<tr><td>left before its time</td><td>The impedance left the zone, or the fault was cleared, before the delay ran out. This is normal for the slower zones</td></tr>
+<tr><td>tripped by Zx</td><td>Another zone tripped first, so no &Delta;T is given</td></tr>
+<tr><td>not entered</td><td>The impedance was never inside this zone</td></tr>
+<tr><td>no delay set</td><td>The zone has no delay, so it is not judged</td></tr>
+</tbody></table>
+<p>In print, the result stays on one line in all tables of the Fault Checks.</p>
 <h3>Settings of the Line Checks</h3>
 <p>Open a check to see its settings. An empty box uses the value shown in grey. Record Quality, Fault Timeline, Fault Signature and Source Impedance have no settings of their own.</p>
 <table class="help-keys"><thead><tr><th>Check</th><th>Settings (value while empty)</th></tr></thead><tbody>
@@ -2239,7 +2334,7 @@ I<sub>ref</sub> = &Delta;I<sub>loop</sub> (Takagi), IN (modified Takagi), I2 of 
 <dt>Transformer Differential (87T)</dt><dd>The differential current ID and the restraint current IR of each phase over time, and ID over IR with the characteristic. ID is the size of the sum of all sides, turned with their clock numbers and without zero sequence, from one-cycle phasors. Choose the <b>Relay</b> (Siemens 7UT8, GE T60, SEL-487E, SEL-787, SEL-387 / SEL-587, MiCOM P652, Hitachi RET670): its restraint current, the shape of its characteristic and its default settings are filled in, under the names the relay uses. Enter the values of your setting sheet. The defaults come from the makers' manuals; where they are only values in common use, the check says so. The dots mark the cursors C1 and C2, on both charts. 1 pu is the rated current of Side-1, or its CT primary when no MVA is entered. The 2nd and 5th harmonic of ID block each phase on its own, all phases (cross-blocking), or not at all. The table shows the result of every relay with its default settings.</dd>
 <dt>Restricted Earth Fault (87N / 64REF)</dt><dd>For each side with a <b>Neutral Current</b>, and for the common winding of an auto transformer. Choose the <b>Relay</b>: ID = |IN + 3I0|, and the restraint, the characteristic and the default settings follow the relay. Siemens and Hitachi also ask that IN and 3I0 point the same way; SEL compares only that direction, without a restraint. The formula in use is written in the check. Both checks show what such a characteristic does with the recorded currents. The filters, delays and logic of the relay itself are not copied.</dd>
 <dt>Transformer Protection Operation</dt><dd>The relay signals found by name (87T, 64REF, Buchholz and pressure, 24, 50/51, harmonic block), their times after the inception, and whether they fit the place of the fault: a differential trip for an external fault or an inrush is unwanted, no trip for an internal fault is a failure.</dd>
-<dt>Inrush and Harmonic Blocking</dt><dd>First peak, and the lowest 2nd harmonic of each phase over five cycles. A phase that falls below the level does not block alone, so the relay needs cross-blocking. The <b>wave shape</b> of each phase stands beside it: the shortest gap (time near zero) in a cycle, the smaller half wave against the larger one, and whether that is the shape of an inrush (a gap of a sixth of a cycle or more in every cycle, and pulses of one sign). The second chart shows the first cycles with the gaps drawn thick.</dd>
+<dt>Inrush and Harmonic Blocking</dt><dd>For each phase the first peak, the lowest and highest 2nd harmonic over five cycles, and the wave shape: shortest gap, smaller against larger half wave, and whether it is that of an inrush. A phase that falls below the 2nd harmonic level does not block alone, so the relay needs cross-blocking. Every column is explained in <a data-go="inrush">Inrush Recognition</a>.</dd>
 <dt>Over-Excitation (V/f)</dt><dd>The highest phase-phase voltage over the rated kV divided by the frequency over nominal, for each side, against a limit (1.10 unless set) for five cycles or more.</dd>
 <dt>Through-Fault Stress</dt><dd>Current in multiples of rated, duration and I&sup2;t of each side. With the impedance voltage of the nameplate: the largest through current it allows (100 / u<sub>k</sub>) and the share of the thermal withstand used (2 s, IEC 60076-5). For an external fault with the voltages of both sides, the impedance is measured from the record; more than 10 % away from the nameplate can mean a moved winding. Needs the rated MVA.</dd>
 <dt>Earth Fault Current and Neutral</dt><dd>3I0 and V0 of each side against its Neutral setting, and the recorded neutral currents.</dd>
