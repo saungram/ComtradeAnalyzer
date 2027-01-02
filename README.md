@@ -197,7 +197,7 @@ An A-G fault: before it (C1), during it (C2), and the change that it made (C1 âˆ
 
 ### 8. Harmonic View
 
-The harmonic spectrum of each signal in % of the fundamental (each bar shows its value on top), with THD. **C1** and **C2** in the header choose the cursor. With both on, the bars of C2 stand beside those of C1 in a paler colour. **%** hides the values on the bars. The **Table** button lists the fundamental, DC, THD, I2/I1 and each harmonic (one row per signal, harmonics in columns). The window is 1, 2, 4 or 10 cycles. Use it for inrush (high 2nd harmonic), over-excitation (5th), CT saturation (DC and even harmonics) and arcing faults.
+The harmonic spectrum of each signal in % of the fundamental (with **%** on, each bar shows its value on top), with THD. **C1** and **C2** in the header choose the cursor. With both on, the bars of C2 stand beside those of C1 in a paler colour. **%** shows or hides the values on the bars; it is off by default. The **Table** button lists the fundamental, DC, THD, I2/I1 and each harmonic (one row per signal, harmonics in columns). The window is 1, 2, 4 or 10 cycles. Use it for inrush (high 2nd harmonic), over-excitation (5th), CT saturation (DC and even harmonics) and arcing faults.
 
 ![Harmonic bars of three transformer currents](docs/manual/harmonic.webp)
 
@@ -321,7 +321,7 @@ The app finds out by itself whether a record is of a transformer: from the chann
 On a transformer record the Fault Location section is replaced by a **Transformer Analysis** section:
 
 - **Harmonic trend:** 2nd, 5th harmonic and DC offset of each phase over the whole record, with the level lines.
-- **Inrush:** 2nd harmonic above its level (default 15 %) for 3 cycles, and a current with lobes on one side of zero only. One that dies out sooner is found from its first pulses. A fault that starts during the inrush is found with its own time.
+- **Inrush:** 2nd harmonic above its level (default 15 %) for 3 cycles, and a current with lobes on one side of zero only. The wave shape is tested too: the current rests near zero for at least a sixth of every cycle. It finds an inrush with little 2nd harmonic, and keeps a fault with a saturated CT from being taken for one. An inrush that dies out sooner is found from its first pulses. A fault that starts during the inrush is found with its own time.
 - **Over-excitation:** 5th harmonic above its level (default 30 %) for 5 cycles.
 - **Fault and possible CT saturation:** distortion (harmonics 2â€“7) above its level (default 20 %) after inception. This check also runs for line records.
 - Dots on the curves mark the cursors C1 and C2.

@@ -390,7 +390,7 @@
         #row-TimeLine.tl-hidden .tl-tools > :not(.tl-hide),
         .chart-row.fold-collapsed > .chart-header .action-box > :not(.fold-btn) { display: none !important; }
         #row-TimeLine select { max-width: 70%; padding: 3px 6px; background: var(--input-bg); color: var(--text-main); border: 1px solid var(--border-color); border-radius: 4px; }
-        @media screen and (max-width: 768px), screen and (hover: none) and (pointer: coarse) and (max-height: 500px) { .analysis-zone { gap: 10px; } #row-TimeLine { top: 0; } }
+        @media screen and (max-width: 768px), screen and (hover: none) and (pointer: coarse) and (max-height: 500px) { .analysis-zone { gap: 10px; } #row-TimeLine { top: 34px; } }   /* under the menu bar, which stays on top on phones too (sheet SN 5.5) */
         @media print { .analysis-zone { display: block; } #row-TimeLine { display: none !important; } .chart-row.fold-collapsed { display: none !important; } }
         .zv-tables { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; max-width: 100%; }
         .stats-table.zv-table { width: 480px; min-width: 480px; table-layout: fixed; font-size: 0.8em; margin: 0; }   /* a fixed size: the values do not move it (1.58.0) */
@@ -938,6 +938,7 @@
         .fcp .fc-sigt .stats-table.fc-table.fc-res { width: 100% !important; } .fcp .fc-res col:nth-child(1) { width: 24% !important; } .fcp .fc-res col:nth-child(2) { width: 33% !important; } .fcp .fc-res col:nth-child(3) { width: 30% !important; } .fcp .fc-res col:nth-child(4) { width: 13% !important; } .fcp .fc-sigt .stats-table.fa-table.fc-table.fc-res td { font-family: inherit; padding-left: 5px; padding-right: 5px; } .fcp .fc-sigt .stats-table.fa-table.fc-table.fc-res td.fc-sm { font-size: 0.86em; }
         .fcp tr, .fcp .fc-chart, .fcp .fc-bars, .fcp figure, .fcp .fa-summary { break-inside: avoid; page-break-inside: avoid; } .fcp .fc-chart { height: calc(200px * var(--fcf, 1)); width: var(--fcp-w, 1000px); margin: 6px 0; } .fcp .fc-two { grid-template-columns: 1fr 1fr; } .fcp .fc-two .fc-chart { width: calc((var(--fcp-w, 1000px) - 12px) / 2); height: calc(320px * var(--fcf, 1)); } .fcp .fc-xpair { grid-template-columns: calc((var(--fcp-w, 1000px) - 12px) * 0.585) calc((var(--fcp-w, 1000px) - 12px) * 0.415); margin: 6px 0; break-inside: avoid; } .fcp .fc-xpair .fc-chart { width: 100%; height: calc(330px * var(--fcf, 1)); margin: 0; } .fcp .fc-polars { grid-template-columns: repeat(5, 189px); } body.pl-port .fcp .fc-polars { grid-template-columns: repeat(3, 189px); } .fcp .fc-chart.fc-pol { width: 189px; height: 190px; margin: 0; }
         .fcp .fc-brow { grid-template-columns: 90px minmax(0, 1fr); } .fcp .fc-key { margin-left: 98px; } .fcp .fa-summary { grid-template-columns: repeat(4, 1fr); } .fcp .fa-warn { color: #6d440a; } .fcp .fc-swf, .fcp .fc-grp { display: none; }
+        .fcp .stats-table.fa-table.fc-table.fc-rc td:last-child { white-space: nowrap; }   /* 1.74.0 (sheet R1.15): a result stays on one line in every table, the other columns give the room */
         .fcp td:has(> .fc-pill) { text-align: center !important; } .fcp .fa-hint { font-size: 10.5px; color: #444b48; margin-top: 4px; }
         /* Print Layout (1.73.0): the report as real pages, made of the page itself with the print rules on. #plUi stands beside the body, so nothing of it is printed.
            Phone rules hang on .pl-phone: printMedia switches the max-width rules while the window is open */
@@ -1991,7 +1992,7 @@ X2 = (Xa + a&sup2;&middot;Xb + a&middot;Xc) / 3</span>
 
 <section id="help-harmonic" data-toc="Harmonic View">
 <h2>Harmonic View</h2>
-<p>Harmonic spectrum of each signal at the cursors: bars in % of the fundamental (each bar carries its value on top; the <b>%</b> button beside the Table button hides or shows these values for that chart, and the print follows it), the THD above the bars, and a table (Table button) with fundamental, DC, THD, I2/I1 and each harmonic: one row per signal, the harmonics in columns (on screen and in print). The window is 1, 2, 4 or 10 cycles; longer windows separate harmonics better.</p>
+<p>Harmonic spectrum of each signal at the cursors: bars in % of the fundamental (the <b>%</b> button beside the Table button shows the value on top of each bar of that chart, off by default; the print follows it), the THD above the bars, and a table (Table button) with fundamental, DC, THD, I2/I1 and each harmonic: one row per signal, the harmonics in columns (on screen and in print). The window is 1, 2, 4 or 10 cycles; longer windows separate harmonics better.</p>
 <p><b>C1</b> and <b>C2</b> in the header choose the cursor: C1 is on when the section opens, and with both on, the bars of C2 stand beside those of C1 in a paler colour, so two moments can be compared. One of them always stays on. <b>Show</b> chooses the groups (All, or one or more of them), and the eye on a card hides it.</p>
 <figure class="help-fig"><button type="button" class="help-pic" title="Click to enlarge"><img src="docs/manual/harmonic.webp" width="2000" height="589" loading="lazy" alt="Harmonic bars of three transformer currents"></button><figcaption>Transformer inrush: a high 2nd harmonic in all three phases.</figcaption></figure>
 <span class="help-f">H<sub>h</sub> = (&radic;2 / N) | &Sigma; x[k]&middot;e<sup>&minus;j h &theta;[k]</sup> |      h = 1 &hellip; 31 (or up to half the sample rate)
@@ -2051,7 +2052,7 @@ Phase-ground:  Z<sub>AG</sub> = Va / (Ia + k0&middot;IN [+ k0M&middot;INp])     
 <figure class="help-fig"><button type="button" class="help-pic" title="Click to enlarge"><img src="docs/manual/transformer.webp" width="2000" height="1114" loading="lazy" alt="The transformer analysis section with an inrush verdict"></button><figcaption>An inrush record: the verdict on top, the harmonics of each phase over time below.</figcaption></figure>
 <dl>
 <dt>Harmonic Trend</dt><dd>2nd harmonic (solid), 5th harmonic (dashed) and DC offset (dotted, click its legend entry) of each phase in % of the fundamental, over the whole record: a one-cycle DFT every 1/8 cycle, with the DC level and its decay (from one-cycle means) removed first. The level lines are drawn on the chart. The group shown is chosen at the top right of the section.</dd>
-<dt>Inrush</dt><dd>The 2nd harmonic stays above its level (default 15 %) for at least 3 cycles, and the current has lobes on one side of zero only, with gaps between them. A current with both half waves is a fault, whatever the voltage does; when the shape does not decide, the voltage must not dip (less than 15 %). An energisation that dies out sooner is found from the gaps of the current: in the first two cycles it stays near zero for a third of each cycle. One that is over after 1 to 3 cycles, also on top of a load, is found from its pulses: one-sided, with gaps, each smaller than the one before, while the voltage does not move; this needs a voltage group. Current that appears from about zero is an energisation; inrush on top of load is a sympathetic inrush. Without a voltage group only an energisation can be told. A fault whose CT saturates also has 2nd harmonic, but both half waves come back as its DC offset fades, so it is reported as a fault. A fault that starts during an inrush is reported with its own time. Shown: the phase and peak 2nd harmonic, and the time for the current peaks to halve.</dd>
+<dt>Inrush</dt><dd>The 2nd harmonic stays above its level (default 15 %) for at least 3 cycles, and the current has lobes on one side of zero only, with gaps between them. A current with both half waves is a fault, whatever the voltage does; when the shape does not decide, the voltage must not dip (less than 15 %). An energisation that dies out sooner is found from the gaps of the current: in the first two cycles it stays near zero for a third of each cycle. One that is over after 1 to 3 cycles, also on top of a load, is found from its pulses: one-sided, with gaps, each smaller than the one before, while the voltage does not move; this needs a voltage group. Current that appears from about zero is an energisation; inrush on top of load is a sympathetic inrush. The <b>wave shape</b> is tested as well: in an inrush the current of every phase with a large current rests near zero for at least a sixth of every cycle and its pulses have one sign. An inrush with little 2nd harmonic is found from it alone (three cycles, with a steady voltage), and a current with both half waves and without these gaps is not taken for an inrush, whatever its 2nd harmonic. The verdict says when the wave shape fits. Without a voltage group only an energisation can be told. A fault whose CT saturates also has 2nd harmonic, but both half waves come back as its DC offset fades, so it is reported as a fault. A fault that starts during an inrush is reported with its own time. Shown: the phase and peak 2nd harmonic, and the time for the current peaks to halve.</dd>
 <dt>Over-Excitation</dt><dd>The 5th harmonic stays above its level (default 30 %) for at least 5 cycles.</dd>
 <dt>Fault and CT Saturation</dt><dd>A fault is found from the current change (as Fault Analysis). In a faulted phase, from half a cycle after the inception, the waveform distortion (harmonics 2 to 7 against the fundamental) above its level (default 20 %) in two windows in a row means possible CT saturation, reported with the time after inception. This check also runs for line records.</dd>
 </dl>
@@ -2238,7 +2239,7 @@ I<sub>ref</sub> = &Delta;I<sub>loop</sub> (Takagi), IN (modified Takagi), I2 of 
 <dt>Transformer Differential (87T)</dt><dd>The differential current ID and the restraint current IR of each phase over time, and ID over IR with the characteristic. ID is the size of the sum of all sides, turned with their clock numbers and without zero sequence, from one-cycle phasors. Choose the <b>Relay</b> (Siemens 7UT8, GE T60, SEL-487E, SEL-787, SEL-387 / SEL-587, MiCOM P652, Hitachi RET670): its restraint current, the shape of its characteristic and its default settings are filled in, under the names the relay uses. Enter the values of your setting sheet. The defaults come from the makers' manuals; where they are only values in common use, the check says so. The dots mark the cursors C1 and C2, on both charts. 1 pu is the rated current of Side-1, or its CT primary when no MVA is entered. The 2nd and 5th harmonic of ID block each phase on its own, all phases (cross-blocking), or not at all. The table shows the result of every relay with its default settings.</dd>
 <dt>Restricted Earth Fault (87N / 64REF)</dt><dd>For each side with a <b>Neutral Current</b>, and for the common winding of an auto transformer. Choose the <b>Relay</b>: ID = |IN + 3I0|, and the restraint, the characteristic and the default settings follow the relay. Siemens and Hitachi also ask that IN and 3I0 point the same way; SEL compares only that direction, without a restraint. The formula in use is written in the check. Both checks show what such a characteristic does with the recorded currents. The filters, delays and logic of the relay itself are not copied.</dd>
 <dt>Transformer Protection Operation</dt><dd>The relay signals found by name (87T, 64REF, Buchholz and pressure, 24, 50/51, harmonic block), their times after the inception, and whether they fit the place of the fault: a differential trip for an external fault or an inrush is unwanted, no trip for an internal fault is a failure.</dd>
-<dt>Inrush and Harmonic Blocking</dt><dd>First peak, and the lowest 2nd harmonic of each phase over five cycles. A phase that falls below the level does not block alone, so the relay needs cross-blocking.</dd>
+<dt>Inrush and Harmonic Blocking</dt><dd>First peak, and the lowest 2nd harmonic of each phase over five cycles. A phase that falls below the level does not block alone, so the relay needs cross-blocking. The <b>wave shape</b> of each phase stands beside it: the shortest gap (time near zero) in a cycle, the smaller half wave against the larger one, and whether that is the shape of an inrush (a gap of a sixth of a cycle or more in every cycle, and pulses of one sign). The second chart shows the first cycles with the gaps drawn thick.</dd>
 <dt>Over-Excitation (V/f)</dt><dd>The highest phase-phase voltage over the rated kV divided by the frequency over nominal, for each side, against a limit (1.10 unless set) for five cycles or more.</dd>
 <dt>Through-Fault Stress</dt><dd>Current in multiples of rated, duration and I&sup2;t of each side. With the impedance voltage of the nameplate: the largest through current it allows (100 / u<sub>k</sub>) and the share of the thermal withstand used (2 s, IEC 60076-5). For an external fault with the voltages of both sides, the impedance is measured from the record; more than 10 % away from the nameplate can mean a moved winding. Needs the rated MVA.</dd>
 <dt>Earth Fault Current and Neutral</dt><dd>3I0 and V0 of each side against its Neutral setting, and the recorded neutral currents.</dd>
@@ -3085,7 +3086,7 @@ ${top || b.lock ? '' : `<label class="pl-c"><input type="checkbox" class="pl-new
         document.documentElement.appendChild(ui); const q = (s) => ui.querySelector(s), block = (k) => PL.V.find(v => v.key === k);
         q('.pl-back').addEventListener('click', () => plClose(true)); q('.pl-go').addEventListener('click', () => plPrint()); q('.pl-undo').addEventListener('click', plUndo);
         q('.pl-top nav').addEventListener('click', e => { const k = e.target.dataset.q; if (k) { plAct(() => { PL.cfg.q = k; PL.cfg.b = {}; }); window.scrollTo(0, 0); if (PL.V[0]) plShow(PL.V[0].key); } });
-        q('.pl-paper').addEventListener('change', e => plAct(() => { PL.cfg.paper = e.target.value; })); q('.pl-ori').addEventListener('change', e => plAct(() => { PL.cfg.ori = e.target.value; })); q('.pl-zoom').addEventListener('change', () => { plDecor(); plShow(PL.sel); });
+        q('.pl-paper').addEventListener('change', e => plAct(() => { PL.cfg.paper = e.target.value; })); q('.pl-ori').addEventListener('change', e => plAct(() => { PL.cfg.ori = e.target.value; })); q('.pl-zoom').addEventListener('change', () => { if (!PL.V) return; plDecor(); plShow(PL.sel); });   // still being laid out: the layout draws it with this size
         q('.pl-over').addEventListener('click', e => {
             const t = e.target, hit = t.closest('.pl-hit'); if (PL.drag) return;
             if (t.dataset.un) { const b = block(t.dataset.un); plAct(() => plSet(b, { brk: false }), b.key); return; }
@@ -5873,7 +5874,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         if (!xlsxLoading) xlsxLoading = new Promise((ok, fail) => { const sc = document.createElement('script'); sc.src = 'lib/xlsx-0.18.5.full.min.js'; sc.onload = ok; sc.onerror = () => { xlsxLoading = null; fail(); }; document.head.appendChild(sc); });
         return xlsxLoading;
     }
-    const APP_VERSION = '1.73.6', APP_RELEASE = '01 Jan 2027';
+    const APP_VERSION = '1.74.0', APP_RELEASE = '02 Jan 2027';
     document.getElementById('aboutVersion').textContent = APP_VERSION; document.getElementById('aboutDate').textContent = APP_RELEASE;
     // ---- Events headsup (1.49.0, Nahid): a panel listing the binary signals that are high (1) at cursor C1, each with
     // the time it last went high (its last 0 → 1 change at or before C1), in channel order. It follows C1 as it moves.
@@ -8138,7 +8139,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
     const ICON_GEAR = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>';
     const ICON_EYE_OFF = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>', ICON_EYE = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
     const pvState = { id: 'row-PhasorView', noTimeline: true, iconToggle: true, sel: null, collapsed: false, cards: [], sizes: {} };
-    const hvState = { id: 'row-HarmonicView', noTimeline: true, iconToggle: true, sel: null, collapsed: false, cards: [], cycles: 2, show: [true, false], heights: {}, tables: {}, vals: {} };   // vals: title -> false when the % values on the bars are off (1.53.0)   // show: C1, C2 (at least one on)
+    const hvState = { id: 'row-HarmonicView', noTimeline: true, iconToggle: true, sel: null, collapsed: false, cards: [], cycles: 2, show: [true, false], heights: {}, tables: {}, vals: {} };   // vals: title -> true when the % values on the bars are on (off by default since 1.74.0, sheet SN 28.11)   // show: C1, C2 (at least one on)
     const cleanChName = (i) => chLabel(cfgData.analogs[i].name);
     // the parallel line IN is kept by its full name (sessions saved before 1.65.1 hold the shortened one)
     const faIpCh = (list) => faState.ip ? list.find(x => cfgData.analogs[x.i].name === faState.ip) || list.find(x => cleanChName(x.i) === faState.ip) || null : null;
@@ -8567,7 +8568,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
             // Table button beside the hide icon, same height
             const tb = document.createElement('button'); tb.type = 'button'; tb.className = 'pv-chip hv-tbtn chip-icon'; tb.innerHTML = ICON_TABLE; tb.title = 'Show or hide the harmonic table under the bar chart';
             tb.addEventListener('click', () => openHarmonicTable(card));
-            // 1.53.0 (sheet SN 28.9): % button shows or hides the values on top of the bars (on by default; print follows it)
+            // 1.53.0 (sheet SN 28.9): % button shows or hides the values on top of the bars (off by default; print follows it)
             const vb = document.createElement('button'); vb.type = 'button'; vb.className = 'pv-chip hv-vbtn chip-icon'; vb.textContent = '%';
             vb.addEventListener('click', () => toggleHarmonicValues(card));
             const btns = document.createElement('div'); btns.className = 'hv-title-btns'; btns.appendChild(vb); btns.appendChild(tb); btns.appendChild(hb); t.appendChild(btns);
@@ -8612,14 +8613,14 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         card.el.querySelector('.hv-tbtn').classList.toggle('on', card.tableOpen);
         drawHarmonicView(); saveViewState();
     }
-    function harmonicValuesOn(card) { return hvState.vals[card.title] !== false; }
+    function harmonicValuesOn(card) { return hvState.vals[card.title] === true; }
     function paintHarmonicValBtn(card) {
         const b = card.valBtn; if (!b) return; const on = harmonicValuesOn(card);
         b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on));
         b.title = on ? 'Hide the % values on top of the bars (also in print)' : 'Show the % values on top of the bars (also in print)';
     }
     function toggleHarmonicValues(card) {
-        if (harmonicValuesOn(card)) hvState.vals[card.title] = false; else delete hvState.vals[card.title];
+        if (harmonicValuesOn(card)) delete hvState.vals[card.title]; else hvState.vals[card.title] = true;
         paintHarmonicValBtn(card); if (card.bar) { card.bar.$hvNoVals = !harmonicValuesOn(card); card.bar.update('none'); } saveViewState();
     }
     // the hide icon on a bar chart: keeps every other chart shown now and drops this one from the Show selection
@@ -10546,6 +10547,39 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         let best = null; Y.forEach((o, p) => { if (pk[p] < 0.4 * top) return; const r = []; for (let c = 0; c < nc; c++) { let hi = 0, lo = 0; for (let k = c * N; k < (c + 1) * N; k++) { hi = Math.max(hi, o[k]); lo = Math.max(lo, -o[k]); } if (Math.max(hi, lo) > 0.1 * pk[p]) r.push(Math.min(hi, lo) / Math.max(hi, lo)); } r.sort((x, y) => y - x); const v = r.length > 1 ? r[1] : r[0]; if (best === null || v < best) best = v; });
         return best;
     }
+    // 1.74.0 (sheet Transformer 3.3): wave shape recognition, beside the 2nd harmonic. The current of a saturated core rests near zero, flat, for at
+    // least a sixth of every cycle (the dwell time of waveshape-based relays), and its pulses have one sign. Per phase, over up to five cycles from
+    // sample a: the longest flat part near zero of each cycle and the smaller peak over the larger one. off: the load before, one cycle, taken out.
+    // v: 'yes' (gap in every cycle and one-sided), 'no' (a cycle without gap, or both half waves), '?' (gaps, but both signs), '' (no large current)
+    function txWave(g, a, b, off) {
+        const M = cfgData.sampleRate / (cfgData.nominalFreq || 50), st = Math.max(1, Math.floor(M / 128)), L = M / st; if (L < 12) return null;
+        if (!off) { let t = 0; const Y = g.indices.map(i => signalData[i]); for (let k = a; k <= b; k++) Y.forEach(y => { t = Math.max(t, Math.abs(y[k])); }); let k = a; while (k < b && !Y.some(y => Math.abs(y[k]) > 0.08 * t)) k++; if (k - a > M / 4) a = k; }   // the start was taken from noise
+        const nc = Math.min(5, Math.floor((b - a) / M)); if (nc < 2) return null; const N = Math.round(M), e0 = Math.max(2, Math.round(N / 8));   // the last samples before the start can belong to it already
+        const P = g.indices.map((i, p) => {
+            const y = signalData[i], o = []; for (let k = a; k <= b && k < a + (nc + 1) * M; k += st) o.push(y[k] - (off ? off[p][(k - a) % off[p].length] : 0));
+            let nz = 0; if (!off) for (let k = Math.max(0, a - N); k < a - e0; k++) nz = Math.max(nz, Math.abs(y[k])); else for (let k = Math.max(N, a - N); k < a - e0; k++) nz = Math.max(nz, Math.abs(y[k] - y[k - N]));
+            const cy = []; for (let c = 0; c < nc; c++) {
+                const i0 = Math.round(c * L), i1 = Math.min(o.length, Math.round((c + 1) * L)); let hi = 0, lo = 0; for (let j = i0; j < i1; j++) { hi = Math.max(hi, o[j]); lo = Math.max(lo, -o[j]); }
+                cy.push({ i0, i1, hi, lo, m: Math.max(hi, lo) });
+            }
+            return { o, nz, cy, pk: Math.max(...cy.map(c => c.m)) };
+        });
+        const top = Math.max(...P.map(q => q.pk));
+        const ph = P.map((q, p) => {
+            const C = q.cy.filter(c => c.m > 0.15 * q.pk && c.m > 6 * q.nz); if (!(q.pk > 0.2 * top) || C.length < 2) return { p, pk: q.pk, v: '', gap: NaN, one: NaN, n: 0, segs: [] };
+            const segs = []; let gap = Infinity;
+            C.forEach(c => { // the longest part that begins in this cycle and stays within 6 % of its peak, near zero
+                const w = 0.06 * c.m + 2 * q.nz, z = 0.2 * c.m; let best = 0, at = -1;
+                for (let j = c.i0; j < c.i1; j++) { let hi = -Infinity, lo = Infinity, e = j; while (e < q.o.length && e - j < L) { const v = q.o[e]; if (Math.abs(v) > z) break; hi = Math.max(hi, v); lo = Math.min(lo, v); if (hi - lo > w) break; e++; } if (e - 1 - j > best) { best = e - 1 - j; at = j; } }
+                if (at >= 0) segs.push([a + at * st, a + (at + best) * st]); gap = Math.min(gap, best / L);
+            });
+            // one sign: the side of the largest pulse against the other side, second highest of the cycles (a DC offset fades, a saturated core does not change side)
+            const r = C.map(c => Math.min(c.hi, c.lo) / c.m).sort((x, y) => y - x), one = r.length > 2 ? r[1] : r[0], g6 = gap >= 1 / 6;
+            return { p, pk: q.pk, gap, one, n: C.length, v: !g6 || (one >= 0.5 && gap < 0.25) ? 'no' : one < 0.3 ? 'yes' : '?', segs, off: !!off };
+        });
+        const big = ph.filter(q => q.v && q.pk > 0.4 * top);
+        return { a, ph, against: big.length > 0 && big.every(q => q.v !== 'yes' && q.one >= 0.2 && q.n >= 3) && Math.min(...big.map(q => q.gap)) < 0.1, all: big.length > 0 && big.every(q => q.v === 'yes'), n: big.length ? Math.min(...big.map(q => q.n)) : 0, gap: big.length ? Math.min(...big.map(q => q.gap)) : NaN, ms: M / cfgData.sampleRate * 1000, src: P };
+    }
     function txTrend(g) {
         const src = g.indices.map(i => signalData[i]), n = timeData.length, c = txCache.get(g.name);
         if (c && c.n === n && c.src.every((a, k) => a === src[k])) return c.res;
@@ -10626,6 +10660,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
             const p = big.reduce((a, q) => cy[q][0].m > cy[a][0].m ? q : a, big[0]), F = [1, 2].map(h => { let re = 0, im = 0; for (let j = 0; j < N; j++) { const t = 2 * Math.PI * h * j / M0; re += Y[p].o[j] * Math.cos(t); im += Y[p].o[j] * Math.sin(t); } return Math.hypot(re, im); }), h = F[0] > 0 ? 100 * F[1] / F[0] : 0, half = cy[p].findIndex(c => c.m < 0.5 * cy[p][0].m);
             return h >= thr2 ? { p, h, k: kS, decay: half > 0 ? half * M0 / cfgData.sampleRate * 1000 : NaN } : null;
         })();
+        const waveAt = (a, b) => txWave(g, a, Math.min(b, timeData.length - 1), load ? g.indices.map((_, p) => load[p].map((__, j) => load[p][(j + 2 + a - tm0.kInc + 100 * N) % N])) : null);
         // is there an inrush up to sample kE (the whole record, or the start of a fault that follows it)
         const tryInrush = (kE) => {
             const iE = kE >= timeData.length - 1 ? n : k.findIndex(e => e > kE), lim = iE < 0 ? n : iE;
@@ -10642,23 +10677,28 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
             // the shape decides: one-sided lobes are an inrush unless the voltage falls far; both half waves are a fault, whatever the voltage
             const steady = rb.len >= 3 * cyc || !!dl, yes = (brief && !(one !== null && one >= 0.5)) || (steady && (one !== null && one < 0.3 ? !(vDip > 0.35) : one !== null && one >= 0.5 ? false : vDip !== null ? vDip < 0.15 : quiet));
             if (!yes && burst && burst.k < kE) return { R2, r2best, rb, brief: false, dl: null, bu: burst, kRef: burst.k, lim };
+            // 1.74.0: the wave shape alone, for an inrush with little 2nd harmonic: three cycles, every large phase, and a voltage that stays
+            if (!yes && VT && (quiet || load)) { const k0 = quiet ? kOn : tm0.kInc, w = k0 > N ? waveAt(k0, kE) : null; if (w && w.all && w.n >= 3 && dipOver(k0, Math.min(kE, k0 + 5 * N)) < 0.15) { let bp = 0, bh = 0; ph.forEach((q, p) => { for (let i = 0; i < lim; i++) if (k[i] >= k0 + N && k[i] <= k0 + 5 * N && q.f1[i] > 0.2 * f1max && q.h2[i] > bh) { bh = q.h2[i]; bp = p; } }); return { R2, r2best, rb, brief: false, dl: null, wv: { p: bp, h: bh }, kRef: k0, lim }; } }
             return yes ? { R2, r2best, rb, brief, dl, kRef: quiet || rb.i < 0 ? (load ? tm0.kInc : kOn) : Math.max(0, k[rb.i] - N + 1), lim } : null;
         };
         // inrush
         let hit = tryInrush(timeData.length - 1), kFlt = -1;
+        // 1.74.0: both half waves and no gap in any phase with a large current: a fault, often behind a saturated CT, whatever its 2nd harmonic
+        const noShape = (h, kE) => { if (!h || h.bu || h.wv) return false; const w = waveAt(load ? tm0.kInc : h.kRef, kE); return !!w && w.against; };
+        if (noShape(hit, timeData.length - 1)) hit = null;
         // 1.72.0 (C77): a fault later in the inrush: the current rises again and the voltage falls
         for (let i = 0; i < n; i++) { const a = k[i] - N + 1; if (a < kOn + 3 * N) continue; const now = Math.max(...ph.map(q => q.pk[i])), was = Math.max(...ph.map(q => q.pk[i - 2 * C] || 0), ...ph.map(q => q.pk[i - C] || 0)); const vd = VT ? dipOver(k[i], k[i], VT.V.ph.map(q => { const j = VT.V.k.findIndex(e => e >= k[i - 2 * C]); return j < 0 ? 0 : q.f1[j]; })) : null; if (now > (vd === null ? 2.5 : 1.5) * was && now > 0.4 * Math.max(...ph.map(q => Math.max(...q.pk))) && (vd === null || vd > 0.15)) {
             // the first sample of it: where the change against the cycle before begins
             const src = g.indices.map(q => signalData[q]), d = (e) => Math.max(...src.map(y => Math.abs(y[e] - y[e - N]))); let mx = 0; for (let e = k[i] - N; e <= k[i]; e++) mx = Math.max(mx, d(e)); let e0 = Math.max(N, k[i] - 2 * N); while (e0 < k[i] && d(e0) < 0.25 * mx) e0++; while (e0 > N && d(e0 - 1) > 0.05 * mx) e0--; kFlt = e0; break; } }
         if (kFlt > 0) { const h2 = tryInrush(kFlt - 1); if (h2) hit = h2; else kFlt = -1; }
         if (hit) {
-            const { R2, r2best, rb, brief, dl, bu, kRef, lim } = hit;
+            const { R2, r2best, rb, brief, dl, bu, wv, kRef, lim } = hit, wave = waveAt(load ? tm0.kInc : kRef, kFlt > 0 ? kFlt - 1 : timeData.length - 1);
             if (brief && !(rb.len >= 3 * cyc)) phs.forEach((q, p) => { for (let i = 0; i < lim; i++) if (k[i] >= kOn + N && k[i] <= kOn + 4 * N && ph[p].f1[i] > 0.2 * f1max) q.p2 = Math.max(q.p2, ph[p].h2[i]); });
             const env = k.map((_, i) => i < lim ? Math.max(...ph.map(q => q.pk[i])) : 0); let ip = 0; env.forEach((v, i) => { if (v > env[ip]) ip = i; });
             let ih = -1; for (let i = ip + 1; i < lim; i++) if (env[i] < 0.5 * env[ip]) { ih = i; break; }
-            const pk = bu ? bu.h : dl ? dl.h : lim < n ? rb.max : Math.max(...phs.map(q => q.p2)), pp = bu ? bu.p : dl ? dl.p : lim < n ? r2best : phs.findIndex(q => q.p2 === pk);
-            out.inrush = { k: kRef, phase: pp, p2: pk, decay: bu ? bu.decay : ih > 0 ? ms(kOn, k[ih]) : NaN, quiet }; if (kFlt > 0) out.inrush.then = kFlt;
-            out.verdicts.push({ kind: 'inrush', k: out.inrush.k, text: `<b>Inrush</b>${quiet ? ' (energisation)' : ''}: 2nd harmonic ${pk.toFixed(0)} %${dl || (bu && !quiet) ? ' of the change' : ''} on phase ${'ABC'[pp]}${kFlt > 0 ? `, then a fault ${ms(kRef, kFlt).toFixed(0)} ms later` : isFinite(out.inrush.decay) ? `, current halves in ${out.inrush.decay < 100 ? out.inrush.decay.toFixed(0) + ' ms' : (out.inrush.decay / 1000).toFixed(2) + ' s'}` : ', no decay to half in the record'}` });
+            const pk = wv ? wv.h : bu ? bu.h : dl ? dl.h : lim < n ? rb.max : Math.max(...phs.map(q => q.p2)), pp = wv ? wv.p : bu ? bu.p : dl ? dl.p : lim < n ? r2best : phs.findIndex(q => q.p2 === pk);
+            out.inrush = { k: kRef, phase: pp, p2: pk, decay: bu ? bu.decay : ih > 0 ? ms(kOn, k[ih]) : NaN, quiet, wave, byWave: !!wv }; if (kFlt > 0) out.inrush.then = kFlt;
+            out.verdicts.push({ kind: 'inrush', k: out.inrush.k, text: `<b>Inrush</b>${quiet ? ' (energisation)' : ''}: 2nd harmonic ${pk.toFixed(0)} %${dl || (bu && !quiet) ? ' of the change' : ''} on phase ${'ABC'[pp]}${wv && pk < thr2 ? ` (below the ${thr2} % level, recognised by its wave shape)` : ''}${kFlt > 0 ? `, then a fault ${ms(kRef, kFlt).toFixed(0)} ms later` : isFinite(out.inrush.decay) ? `, current halves in ${out.inrush.decay < 100 ? out.inrush.decay.toFixed(0) + ' ms' : (out.inrush.decay / 1000).toFixed(2) + ' s'}` : ', no decay to half in the record'}${wave && wave.all ? `; wave shape fits: one-sided, near zero for ${(wave.gap * wave.ms).toFixed(1)} ms or more of every cycle` : ''}` });
         }
         // over-excitation. 1.72.0 (C78): not while the voltage is down, and not from a current that a saturated CT distorts in a fault
         const r5best = phs.reduce((a, q, p) => q.r5.len > phs[a].r5.len ? p : a, 0), r5 = phs[r5best].r5, over = r5.len >= 5 * cyc && !(dipOver(k[r5.i], k[Math.min(n - 1, r5.i + r5.len - 1)]) > 0.1);
@@ -11013,7 +11053,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
             b.querySelectorAll('.fc-cflag').forEach(e => { const i = e.dataset.cur - 1, p = P[i]; e.style.display = isFinite(p) ? 'block' : 'none'; if (!isFinite(p)) return; e.style.left = p.toFixed(2) + '%'; e.textContent = `C${i + 1} ${c[i].toFixed(0)}`; e.style.transform = `translateX(${close ? (P[i] <= P[1 - i] && !(P[i] === P[1 - i] && i) ? -100 : 0) : p < 4 ? 0 : p > 96 ? -100 : -50}%)`; }); });
         fcCharts.forEach(q => { if (q.ch.fcCur) q.ch.draw(); });
     }
-    const fcTable = (head, rows, main) => `<table class="stats-table fa-table fc-table"><thead><tr>${head.map(h => `<th>${fcTc(h)}</th>`).join('')}</tr></thead><tbody>${rows.map((r, i) => `<tr${main === i ? ' class="fa-main"' : ''}>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+    const fcTable = (head, rows, main) => `<table class="stats-table fa-table fc-table${/^(Result|Direction|Fits|Then|Inrush Wave Shape)$/.test(head[head.length - 1]) ? ' fc-rc' : ''}"><thead><tr>${head.map(h => `<th>${fcTc(h)}</th>`).join('')}</tr></thead><tbody>${rows.map((r, i) => `<tr${main === i ? ' class="fa-main"' : ''}>${r.map(c => `<td>${String(c).replace(/^(-?[\d.]+) (\S{1,3})$/, '$1\u00a0$2')}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
     // a chart of the Fault Checks: lines over x; hl: level lines [[y, text]], shade: [[x0, x1]], vl: [[x, colour]]
     function fcChart(cv, ds, o) {
         const txt = getTextColor(), grid = getGridColor(), curCols = () => { const cs = getComputedStyle(document.body); return [cs.getPropertyValue('--c1-txt').trim() || '#f472b6', cs.getPropertyValue('--c2-txt').trim() || '#22d3ee']; };
@@ -11781,13 +11821,16 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
     }
     // the 2nd harmonic of each phase during the inrush: does it hold a relay that blocks phase by phase?
     function fcXInrush() {
-        const L = txAnalyseAll(), a = L.find(z => z.inrush); if (!a) return L.length ? { st: 'ok', line: 'No inrush found', body: '' } : fcNA('No current group'); const T = a.T, N = T.N, thr = a.thr2, k0 = a.inrush.k, src = a.g.indices.map(i => signalData[i]), pm = a.g.indices.map(txPrimMult), t5 = k0 + 6 * N;
+        const L = txAnalyseAll(), a = L.find(z => z.inrush); if (!a) return L.length ? { st: 'ok', line: 'No inrush found', body: '' } : fcNA('No current group'); const T = a.T, N = T.N, thr = a.thr2, k0 = a.inrush.k, kw = a.inrush.wave ? a.inrush.wave.a : k0, src = a.g.indices.map(i => signalData[i]), pm = a.g.indices.map(txPrimMult), t5 = k0 + 6 * N, wv = a.inrush.wave, W = (p) => wv && wv.ph[p].v ? wv.ph[p] : null;
         const R = T.ph.map((q, p) => { let lo = Infinity, hi = 0, pk = 0; T.k.forEach((k, i) => { if (k < k0 + N || k > t5) return; const top = Math.max(...T.ph.map(z => z.f1[i])); if (q.f1[i] > 0.1 * top && q.f1[i] > 0.05 * Math.max(...T.ph.map(z => Math.max(...z.f1)))) { lo = Math.min(lo, q.h2[i]); hi = Math.max(hi, q.h2[i]); } }); for (let k = k0; k < Math.min(src[p].length, k0 + 2 * N); k++) pk = Math.max(pk, Math.abs(src[p][k]) * pm[p]); return { p, lo, hi, pk }; });
         const weak = R.filter(r => r.lo < thr), best = Math.max(...R.map(r => isFinite(r.lo) ? r.lo : 0)), top = R.reduce((x, y) => y.pk > x.pk ? y : x), rt = a.side && a.side.rated;
-        return { st: weak.length ? 'warn' : 'info', line: `Inrush on ${fcPlain(a.label)}: first peak ${fcI(top.pk)}${rt > 0 ? ` (${(top.pk / (Math.SQRT2 * rt)).toFixed(1)} × rated peak)` : ''}. ${weak.length ? `Phase ${weak.map(r => 'ABC'[r.p]).join(', ')} falls below ${thr} % 2nd harmonic${best >= thr ? ', so blocking phase by phase could trip and cross-blocking is needed' : ' and no phase holds the block all the time'}` : `All phases stay above ${thr} % 2nd harmonic`}`,
-            body: fcTable(['Phase', 'First Peak', 'Lowest 2nd Harmonic (%)', 'Highest 2nd Harmonic (%)', 'Blocks Alone'], R.map(r => ['ABC'[r.p], fcI(r.pk), isFinite(r.lo) ? r.lo.toFixed(0) : '--', r.hi.toFixed(0), !isFinite(r.lo) ? 'no current' : r.lo < thr ? '<b class="fc-rev">no</b>' : '<b class="fc-fwd">yes</b>'])) + '<div class="fc-chart" data-n="0"><canvas></canvas></div>'
-                + `<div class="fa-hint">From one cycle after the start, over five cycles, where the phase carries current. The level is the 2nd harmonic level of Fault Analysis (${thr} %). The relay measures its own differential current, so its values can differ.${isFinite(a.inrush.decay) ? ` The current halves in ${(a.inrush.decay / 1000).toFixed(2)} s.` : ''}</div>`,
-            charts: [(cv) => fcChart(cv, T.ph.map((q, p) => ({ label: `2nd harmonic ${'ABC'[p]}`, data: T.k.map((k, i) => ({ x: fcMsAt(k), y: q.f1[i] > 0.05 * Math.max(...q.f1) && k > k0 + N ? q.h2[i] : NaN })).filter(z => isFinite(z.y)), borderColor: FC_COL[p] })), { x: 'Time (ms)', y: '2nd harmonic (%)', y0: 0, cur: true, hl: [[thr, `${thr} % level`, '#f59e0b']] })] };
+        return { st: weak.length ? 'warn' : 'info', line: `Inrush on ${fcPlain(a.label)}: first peak ${fcI(top.pk)}${rt > 0 ? ` (${(top.pk / (Math.SQRT2 * rt)).toFixed(1)} × rated peak)` : ''}. ${weak.length ? `Phase ${weak.map(r => 'ABC'[r.p]).join(', ')} falls below ${thr} % 2nd harmonic${best >= thr ? ', so blocking phase by phase could trip and cross-blocking is needed' : ' and no phase holds the block all the time'}` : `All phases stay above ${thr} % 2nd harmonic`}${wv && wv.ph.some(q => q.v) ? wv.all ? '. The wave shape is that of an inrush in every phase with a large current' : '. The wave shape is not that of an inrush in every phase with a large current' : ''}`,
+            body: fcTable(['Phase', 'First Peak', 'Lowest 2nd Harmonic (%)', 'Highest 2nd Harmonic (%)', 'Harmonic Blocks Alone', 'Shortest Gap (ms)', 'Smaller / Larger Half Wave (%)', 'Inrush Wave Shape'], R.map(r => ['ABC'[r.p], fcI(r.pk), isFinite(r.lo) ? r.lo.toFixed(0) : '--', r.hi.toFixed(0), !isFinite(r.lo) ? 'no current' : r.lo < thr ? '<b class="fc-rev">no</b>' : '<b class="fc-fwd">yes</b>', W(r.p) ? (W(r.p).gap * wv.ms).toFixed(1) : '--', W(r.p) ? (100 * W(r.p).one).toFixed(0) : '--', !W(r.p) ? 'little current' : W(r.p).v === 'yes' ? '<b class="fc-fwd">yes</b>' : W(r.p).v === 'no' ? '<b class="fc-rev">no</b>' : 'not clear'])) + '<div class="fc-chart" data-n="0"><canvas></canvas></div>' + (wv ? '<div class="fc-chart" data-n="1"><canvas></canvas></div>' : '')
+                + (wv ? `<div class="fa-hint">Wave shape: in an inrush the current rests near zero for at least a sixth of every cycle (${(wv.ms / 6).toFixed(1)} ms) and its pulses have one sign; up to five cycles from the start are tested. The thick parts in the current chart are the gaps found.${wv.ph.some(q => q.off) ? ' The load before the inrush is taken out.' : ''}</div>` : '')
+                + `<div class="fa-hint">2nd harmonic: from one cycle after the start, over five cycles, where the phase carries current. The level is the 2nd harmonic level of Fault Analysis (${thr} %). The relay measures its own differential current, so its values can differ.${isFinite(a.inrush.decay) ? ` The current halves in ${(a.inrush.decay / 1000).toFixed(2)} s.` : ''}</div>`,
+            charts: [(cv) => fcChart(cv, T.ph.map((q, p) => ({ label: `2nd harmonic ${'ABC'[p]}`, data: T.k.map((k, i) => ({ x: fcMsAt(k), y: q.f1[i] > 0.05 * Math.max(...q.f1) && k > k0 + N ? q.h2[i] : NaN })).filter(z => isFinite(z.y)), borderColor: FC_COL[p] })), { x: 'Time (ms)', y: '2nd harmonic (%)', y0: 0, cur: true, hl: [[thr, `${thr} % level`, '#f59e0b']] })].concat(wv ? [(cv) => {
+                const M = cfgData.sampleRate / (cfgData.nominalFreq || 50), st = Math.max(1, Math.floor(M / 128)), big = Math.max(...wv.ph.map((q, p) => q.pk * pm[p])), sc = big >= 1e3 ? 1e3 : 1, at = (p, j) => ({ x: fcMsAt(kw + j * st), y: wv.src[p].o[j] * pm[p] / sc });
+                return fcChart(cv, wv.src.map((q, p) => ({ label: `I${'ABC'[p]}`, data: q.o.map((_, j) => at(p, j)), borderColor: FC_COL[p] })).concat(wv.src.map((q, p) => ({ label: `Gap ${'ABC'[p]}`, data: wv.ph[p].segs.flatMap(([u, v]) => { const o = []; for (let j = Math.round((u - kw) / st); j <= Math.round((v - kw) / st); j++) o.push(at(p, j)); return o.concat({ x: fcMsAt(v), y: NaN }); }), borderColor: FC_COL[p], borderWidth: 5 })).filter(d => d.data.length)), { x: 'Time (ms)', y: `Current (${sc === 1 ? 'A' : 'kA'})`, zero: true }); }] : []) };
     }
     // the flux against rated: highest phase-phase voltage over rated kV, divided by frequency over nominal
     function fcXFlux() {

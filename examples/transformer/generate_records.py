@@ -91,6 +91,21 @@ def rec_inrush_short(tau):
     return d
 
 
+def rec_inrush_low_h2():
+    """Every core stays far in saturation: long pulses of one sign, short gaps, 2nd harmonic below 15 %. The record ends after 7 cycles."""
+    n, t_on = int(0.24 * FS), 0.1
+    d = blank(n, 6)
+    for k in range(n):
+        t = k * DT
+        for p in range(3):
+            d[p][k] = volt(t, p)
+            if t >= t_on:
+                sign = (1, -1, 1)[p]
+                flux = (1.42 + 0.04 * p) * math.exp(-(t - t_on) / 3) - sign * math.cos(ang(t, p))
+                d[3 + p][k] = sign * 600 * max(0.0, flux - 0.63)
+    return d
+
+
 def rec_sympathetic():
     """The transformer already carries load; a neighbour is energised and the inrush is added, the voltage stays."""
     n = int(1.2 * FS)
@@ -438,6 +453,7 @@ def main(out):
     sig = lambda dif=None, h2=None, h5=None, vf=None, oc=None, pk=None, cb=None: [
         ('87T TRIP', dif), ('87T 2ND HARM BLOCK', h2), ('87T 5TH HARM BLOCK', h5), ('24 V/F ALARM', vf), ('50/51 HV PICKUP', pk), ('50/51 HV TRIP', oc), ('HV CB OPEN', cb)]
     write(out, 'inrush', VCH + HV, rec_inrush(0.35), digs=sig(h2=(0.115, 0.9), cb=(0.0, 0.1)))
+    write(out, 'inrush_low_2nd_harmonic', VCH + HV, rec_inrush_low_h2(), digs=sig(cb=(0.0, 0.1)))
     write(out, 'inrush_short', VCH + HV, rec_inrush_short(0.01), digs=sig(h2=(0.115, 0.14), cb=(0.0, 0.1)))
     write(out, 'inrush_slow', VCH + HV, rec_inrush(1.0, (0.6, -0.7, 0.1), 2.0), digs=sig(h2=(0.115, 1.8), cb=(0.0, 0.1)))
     write(out, 'sympathetic', VCH + HV, rec_sympathetic(), digs=sig(h2=(0.115, 1.0)))

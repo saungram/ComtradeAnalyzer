@@ -8,6 +8,7 @@ Open one with **File → Open** (the `.cfg` and `.dat` together). The record typ
 | `inrush` | Energisation at 0 ms, decay time constant 0.35 s | Inrush (energisation) |
 | `inrush_slow` | Energisation, decay time constant 1.0 s, one phase without inrush | Inrush (energisation), slower decay |
 | `inrush_short` | Energisation that dies out within about 2 cycles | Inrush (energisation), not a fault |
+| `inrush_low_2nd_harmonic` | Energisation far into saturation: 2nd harmonic below 15 %, gaps of about 4 ms in every cycle | Inrush (energisation), recognised by its wave shape |
 | `inrush_hv_lv` | Energisation from the HV side, LV breaker open (two current groups) | Inrush on Side-1, nothing on Side-2 |
 | `sympathetic` | Load before, then inrush added while the voltage stays | Inrush (not called a fault) |
 | `overexcitation` | 1.25 pu voltage, 45 % 5th harmonic | Over-Excitation |
@@ -74,5 +75,5 @@ Records with the whole row of events (pickup, harmonic block, trip, Buchholz, 50
 
 The records have relay and breaker signals (87T, 64REF, harmonic block, 24, 50/51, Buchholz, breaker open) that fit the event.
 
-`expected-results.txt` has the verdict line the app gives for every record (version 1.71.0), with the highest 2nd and 5th harmonic of each phase.
+`expected-results.txt` has the verdict line the app gives for every record (version 1.74.0), with the highest 2nd and 5th harmonic of each phase.
 `generate_records.py` makes the records again: `python3 generate_records.py records`.
